@@ -213,15 +213,27 @@ def cmd_extract(args):
         return _fail("E_EXISTS", "refusing to overwrite: " + ", ".join(existing))
 
     total_chars = 0
+    prev_text = ""
+    overlap = getattr(args, "overlap_chars", 0) or 0
     for path, chunk in planned:
         lines = [f"# Session {args.session} window {chunk[0][0]}-{chunk[-1][0]}",
                  f"# messages: {len(chunk)}", ""]
+        if overlap and prev_text:
+            tail = prev_text[-overlap:]
+            nl = tail.find("\n")
+            if nl != -1 and nl + 1 < len(tail):
+                tail = tail[nl + 1:]
+            lines.append("# --- overlap context from previous chunk (do not re-extract alone) ---")
+            lines.append(tail)
+            lines.append("# --- end overlap ---")
+            lines.append("")
         for ts, role, content in chunk:
             lines.append(f"## [{ts}] {role.upper()}")
             lines.append("")
             lines.append(content)
             lines.append("")
-        path.write_text("\n".join(lines), encoding="utf-8")
+        prev_text = "\n".join(lines)
+        path.write_text(prev_text, encoding="utf-8")
         total_chars += sum(len(c) for _, _, c in chunk)
 
     result = {"files": [str(p) for p, _ in planned], "chunks": len(chunks),
@@ -363,6 +375,8 @@ def main(argv=None):
     p_extract.add_argument("--out", required=True)
     p_extract.add_argument("--since", type=_ts, default=None)
     p_extract.add_argument("--until", type=_ts, default=None)
+    p_extract.add_argument("--overlap-chars", type=int, default=2000,
+                           help="tail chars of each chunk prepended to the next (evidence: boundary-spanning events are missed at 0)")
     p_extract.add_argument("--max-chars", type=int, default=80000,
                            help="chunk size ceiling; spike-validated windows "
                                 "were 59-82k chars per extraction pass")

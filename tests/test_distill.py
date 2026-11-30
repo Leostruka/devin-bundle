@@ -134,8 +134,10 @@ def test_extract_chunks_large_windows(tmp_path):
             "x" * 300 + f" message {i}") for i in range(20)]
     db = _make_db(tmp_path, big)
     out = tmp_path / "out"
+    # core chunker invariant tested in isolation: overlap explicitly off,
+    # overlap behavior covered by the dedicated overlap tests below
     proc = _run(["extract", "--db", db, "--session", "s1", "--out", str(out),
-                 "--max-chars", "2000"])
+                 "--max-chars", "2000", "--overlap-chars", "0"])
     assert proc.returncode == 0, proc.stderr
     payload = json.loads(proc.stdout)
     files = sorted(out.glob("*.md"))
@@ -263,3 +265,30 @@ def test_envelope_v2(tmp_path):
     payload = json.loads(proc.stdout)
     assert payload.get("api_version") == 2
     assert "answered_by" in payload.get("meta", {})
+
+
+def test_extract_overlap_tail_carried_into_next_chunk(tmp_path):
+    db = _make_db(tmp_path, [(1, "user", "a" * 60000), (2, "user", "b" * 60000),
+                             (3, "user", "c" * 60000)])
+    out = tmp_path / "out"
+    proc = _run(["extract", "--db", db, "--session", "s1",
+                 "--since", "0", "--until", "10", "--out", str(out),
+                 "--max-chars", "70000", "--overlap-chars", "1000"])
+    assert proc.returncode == 0, proc.stderr
+    parts = sorted(out.glob("*.md"))
+    assert len(parts) == 3
+    c2 = parts[1].read_text(encoding="utf-8")
+    assert "overlap context" in c2
+    assert "aaaa" in c2[:1600]
+
+
+def test_extract_default_overlap_zero_behavior_unchanged(tmp_path):
+    db = _make_db(tmp_path, [(1, "user", "x" * 60000), (2, "user", "y" * 60000)])
+    out = tmp_path / "out"
+    proc = _run(["extract", "--db", db, "--session", "s1",
+                 "--since", "0", "--until", "10", "--out", str(out),
+                 "--max-chars", "70000", "--overlap-chars", "0"])
+    assert proc.returncode == 0, proc.stderr
+    parts = sorted(out.glob("*.md"))
+    c2 = parts[1].read_text(encoding="utf-8")
+    assert "xxx" not in c2
