@@ -292,3 +292,29 @@ def test_extract_default_overlap_zero_behavior_unchanged(tmp_path):
     parts = sorted(out.glob("*.md"))
     c2 = parts[1].read_text(encoding="utf-8")
     assert "xxx" not in c2
+
+
+def test_extract_nonexistent_session_names_cause(tmp_path):
+    # operator-confusion fix: wrong session id and empty window both produced
+    # the same unhelpful E_EMPTY - twice in one day during validation
+    db = _make_db(tmp_path, [(1, "user", "hello")])
+    out = tmp_path / "out"
+    proc = _run(["extract", "--db", db, "--session", "ghost-session",
+                 "--since", "0", "--until", "10", "--out", str(out)])
+    assert proc.returncode != 0
+    payload = json.loads(proc.stdout)
+    assert payload["ok"] is False
+    assert "ghost-session" in payload["error"]["message"]
+    assert "not found" in payload["error"]["message"].lower()
+
+
+def test_extract_empty_window_in_real_session_distinguished(tmp_path):
+    db = _make_db(tmp_path, [(1, "user", "hello")])
+    out = tmp_path / "out"
+    proc = _run(["extract", "--db", db, "--session", "s1",
+                 "--since", "5000", "--until", "9000", "--out", str(out)])
+    assert proc.returncode != 0
+    payload = json.loads(proc.stdout)
+    assert payload["ok"] is False
+    assert "window" in payload["error"]["message"].lower()
+    assert "not found" not in payload["error"]["message"].lower()

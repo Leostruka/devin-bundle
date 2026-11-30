@@ -185,6 +185,9 @@ def cmd_extract(args):
         return _fail("E_IO", str(exc))
     try:
         rows = _load_window(con, args.session, args.since, args.until)
+        session_exists = bool(con.execute(
+            "SELECT 1 FROM message_nodes WHERE session_id = ? LIMIT 1",
+            (args.session,)).fetchone())
     except sqlite3.Error as exc:
         con.close()
         return _fail("E_SCHEMA", f"message query failed: {exc}")
@@ -192,6 +195,10 @@ def cmd_extract(args):
 
     condensed = _condense(rows)
     if not condensed:
+        if not session_exists:
+            return _fail("E_EMPTY",
+                         f"session {args.session!r} not found in db - "
+                         "check the id with the sessions verb")
         return _fail("E_EMPTY", "no user/assistant messages in window")
 
     chunks = _chunk(condensed, args.max_chars)
