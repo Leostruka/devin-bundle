@@ -138,7 +138,7 @@ def c47(ctx):
         print("  SKIP evidence timestamp lint failed: " + str(exc))
 
 
-_CLAIM_WORD = re.compile(r"\b(measured|medido|verified|verificado)\b", re.I)
+_CLAIM_WORD = re.compile(r"\b(measured|medido|medida|verified|verificado|verificada)\b", re.I)
 _METHOD_TOKEN = re.compile(
     r"(git log|git show|\bexec\b|mtime|\bstat\b|pytest|python|audit\.py"
     r"|\bdate\b|reconcile|powershell|pwsh|bash|output)", re.I)
