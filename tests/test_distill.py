@@ -192,6 +192,24 @@ def test_context_skips_malformed_lines(tmp_path):
     assert len(payload["result"]["encoded"]) == 2
 
 
+def test_extract_accepts_iso_timestamps(tmp_path):
+    db = _make_db(tmp_path, MSGS)
+    out = tmp_path / "out"
+    proc = _run(["extract", "--db", db, "--session", "s1", "--out", str(out),
+                 "--since", "1970-01-01T00:18:45+00:00"])  # epoch 1125
+    assert proc.returncode == 0, proc.stderr
+    text = list(out.glob("*.md"))[0].read_text(encoding="utf-8")
+    assert "fix the thing" not in text  # ts 1100 < 1125 filter boundary
+    assert "measure timestamps" in text  # ts 1140 survives
+
+
+def test_extract_rejects_garbage_timestamp(tmp_path):
+    db = _make_db(tmp_path, MSGS)
+    proc = _run(["extract", "--db", db, "--session", "s1",
+                 "--out", str(tmp_path / "o"), "--since", "yesterday-ish"])
+    assert proc.returncode != 0
+
+
 def test_envelope_v2(tmp_path):
     db = _make_db(tmp_path, MSGS)
     proc = _run(["sessions", "--db", db])

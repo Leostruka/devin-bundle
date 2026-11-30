@@ -10,6 +10,7 @@ prepares windows and validates/ingests results. JSON responses use Envelope v2.
 """
 
 import argparse
+from datetime import datetime, timezone
 import json
 from pathlib import Path
 import sqlite3
@@ -51,6 +52,28 @@ def _dumps(payload):
 def _fail(code, message):
     print(_dumps({"ok": False, "error": {"code": code, "message": message}}))
     return 1
+
+
+def _ts(value):
+    """Argparse type accepting epoch seconds or ISO 8601 datetimes.
+
+    Epoch-only input caused a real operator error in validation (year-off
+    epoch typed from memory, silently empty window). ISO input removes the
+    mental-conversion step. Naive datetimes are read as UTC; document the
+    offset explicitly to avoid timezone confusion.
+    """
+    try:
+        return int(value)
+    except ValueError:
+        pass
+    try:
+        dt = datetime.fromisoformat(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            f"invalid timestamp {value!r}: use epoch seconds or ISO 8601")
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return int(dt.timestamp())
 
 
 def _open_ro(db_path):
@@ -173,12 +196,15 @@ def cmd_extract(args):
     out_dir.mkdir(parents=True, exist_ok=True)
 
     planned = []
+    existing = []
     for i, chunk in enumerate(chunks):
         name = f"{args.session}-{chunk[0][0]}-{chunk[-1][0]}"
         if multi:
             name += f"-part{i + 1}of{len(chunks)}"
-        planned.append((out_dir / f"{name}.md", chunk))
-    existing = [str(p) for p, _ in planned if p.exists()]
+        out_file = out_dir / f"{name}.md"
+        if out_file.exists():
+            existing.append(str(out_file))
+        planned.append((out_file, chunk))
     if existing:
         return _fail("E_EXISTS", "refusing to overwrite: " + ", ".join(existing))
 
@@ -314,8 +340,8 @@ def main(argv=None):
     p_extract.add_argument("--db", default=_default_db())
     p_extract.add_argument("--session", required=True)
     p_extract.add_argument("--out", required=True)
-    p_extract.add_argument("--since", type=int, default=None)
-    p_extract.add_argument("--until", type=int, default=None)
+    p_extract.add_argument("--since", type=_ts, default=None)
+    p_extract.add_argument("--until", type=_ts, default=None)
     p_extract.add_argument("--max-chars", type=int, default=80000,
                            help="chunk size ceiling; spike-validated windows "
                                 "were 59-82k chars per extraction pass")
