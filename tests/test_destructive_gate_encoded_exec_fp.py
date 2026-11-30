@@ -65,3 +65,13 @@ def test_encoded_exec_fp_allowed(cmd):
 def test_encoded_exec_payload_still_blocked(cmd):
     rc, out = run_gate(cmd)
     assert rc == 2, f"bypass allowed: {cmd!r}"
+
+
+def test_block_message_includes_matched_excerpt():
+    # telemetry gap measured 2026-11-30: 6 encoded-exec blocks with no
+    # 'matched' field - the operator cannot see what triggered the block
+    # and friction analysis cannot classify FP vs real patterns
+    rc, out = run_gate("python -c 'import subprocess'")
+    assert rc == 2
+    assert "Matched" in out, f"excerpt missing from block message: {out}"
+    assert "subprocess" in out

@@ -1332,12 +1332,14 @@ def main():
     # Gate 8c: encoded execution - a decoded payload is uninspectable to
     # the command scan, so the transport itself is blocked.
     try:
-        if ENCODED_EXEC.search(scan_command):
+        enc_match = ENCODED_EXEC.search(scan_command)
+        if enc_match:
             block(
                 "encoded/obfuscated execution (powershell -enc, base64/"
                 "certutil/openssl/xxd decode piped or substituted into a "
                 "shell/eval) hides the real command from the gate. "
-                "Run the decoded command as plain text instead.")
+                "Run the decoded command as plain text instead. Matched "
+                f"{enc_match.group(0)[:80]!r}")
     except SystemExit:
         raise
     except Exception:
