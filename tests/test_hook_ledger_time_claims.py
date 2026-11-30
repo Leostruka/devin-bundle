@@ -111,3 +111,22 @@ def test_fail_open_on_garbage_payload(tmp_path):
         capture_output=True, text=True, encoding="utf-8", errors="replace",
         cwd=ROOT, timeout=20)
     assert p.returncode == 0
+
+
+def test_allows_duration_after_in(tmp_path):
+    # FP captured live 2026-11-30: "in 3:52" is an MM:SS duration, not a
+    # time-of-day claim. Corpus scan: every "in M:SS" in ledgers is a duration.
+    # Content must carry a claim-word and no method token, or the test is vacuous.
+    ledger = tmp_path / ".devin" / "ledgers" / "x.md"
+    payload = {"hook_event_name": "PreToolUse", "tool_name": "write",
+               "tool_input": {"file_path": str(ledger),
+                              "content": "VERIFIED: full xdist 3770 passed in 3:52. Pushed abc1234.\n"}}
+    assert _run(payload).returncode == 0
+
+
+def test_still_blocks_real_claim_after_fix(tmp_path):
+    ledger = tmp_path / ".devin" / "ledgers" / "x.md"
+    payload = {"hook_event_name": "PreToolUse", "tool_name": "write",
+               "tool_input": {"file_path": str(ledger),
+                              "content": "finished at 14:30 measured\n"}}
+    assert _run(payload).returncode == 2

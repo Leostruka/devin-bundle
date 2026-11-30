@@ -142,3 +142,15 @@ def test_portuguese_medido_claim_flagged(tmp_path):
     ledger.write_text("registrado 14:22 medido\n", encoding="utf-8")
     findings = scan_ledger_prose_claims(str(ledger))
     assert len(findings) == 1
+
+
+def test_in_duration_not_flagged():
+    # regression for the live FP captured 2026-11-30: MM:SS durations after
+    # "in" are runtimes, not time-of-day claims
+    from audit_checks.m_evidence import scan_text_for_narrative_times
+    assert scan_text_for_narrative_times("full xdist 3770 passed in 3:52") == []
+
+
+def test_within_word_boundary_not_stripped():
+    from audit_checks.m_evidence import scan_text_for_narrative_times
+    assert len(scan_text_for_narrative_times("within 3:52 cited")) == 1
