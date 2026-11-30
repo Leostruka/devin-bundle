@@ -79,7 +79,7 @@
       "name": "ai3d-gen",
       "source": "devin-bundle",
       "purpose": "Use when the user asks for generative 3D assets (text-to-3D, image-to-3D, mesh synthesis) via self-hosted open models. Routes to extensions/comfyui-operator/wrapper.py against a local ComfyUI server, with direct-model fallbacks (TRELLIS, TripoSG, InstantMesh, Hunyuan3D). All free/open weights, no paid SaaS.",
-      "export_hash": "06756af52b95d6b9d087c0564c48c776f8cb55ecdc207c7062ffe2889c0cb058"
+      "export_hash": "33db485e8f74ef06b7ae5812d51e60715ad84ad245a3d52e13dcbcdb54bbd230"
     },
     {
       "name": "animation-direction",

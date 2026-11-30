@@ -80,6 +80,40 @@ Before spending a reconstruction/splat run on user photos:
    light) -> correct with confidence; small uniform spread -> consider
    training uncorrected and comparing.
 
+## Photos -> Gaussian splat (PERF-GS backend, optional)
+
+PERF-GS (EA SEED, `github.com/electronicarts/perf-gs`, v1.0.0 Nov 2026,
+verified upstream in the ig8yt1 cycle) trains 3D Gaussian splats from a
+photo folder: COLMAP camera reconstruction -> training -> `.ply` export.
+Slang/Vulkan/D3D12, no CUDA or PyTorch dependency; NVIDIA and AMD.
+
+Preflight disclosure (yt7 issue-05 standard; numbers are UPSTREAM-measured
+on RTX 4090 over 9 Mip-NeRF-360 scenes, not ours):
+
+| Item | Value |
+|---|---|
+| Ultrafast preset | 27.13 dB PSNR avg in 10.51s (RTX 4090) |
+| Quality preset | 27.90 dB in 22.68s; Quality+ 28.227 dB held-out in ~2min |
+| Headline exclusion | the "10 seconds" covers training only; COLMAP camera reconstruction is extra time |
+| Platforms | Windows + macOS (macOS unbenchmarked); Linux absent upstream |
+| Hardware floor | 6 GB VRAM notebook GPU runs standard mode in ~2min20s (upstream) |
+| Dependencies | Python + the standalone app; free and open source |
+| Verified on this machine | UNMEASURED - run one scene before trusting any number here |
+
+Rules:
+
+1. **Measure before repeating claims.** "Fastest open-source 3DGS trainer"
+   is upstream's own assessment vs LiteGS/SAD-GS/FastGS. Do not repeat it
+   without our own run (inference-optimisation standard).
+2. **Opt-in install.** Never install implicitly. If the user wants
+   photos-to-splat and PERF-GS is absent, state the exact step:
+   `git clone https://github.com/electronicarts/perf-gs` and the repo's
+   release/install notes; Windows was the tested platform upstream.
+3. **Feed it QC'd photos.** The intake preflight above applies first:
+   provenance check plus photometric QC before any reconstruction spend.
+4. Output `.ply` splats are not meshes; for mesh pipelines convert or
+   treat the splat as the deliverable itself.
+
 ## Recipes
 
 **image -> textured GLB (ComfyUI path)**
