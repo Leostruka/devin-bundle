@@ -893,6 +893,13 @@ def _log_block(reason):
         m = re.search(r"Matched '((?:[^'\\]|\\.){0,120})'", reason)
         if m:
             entry["matched"] = m.group(1)
+        if os.environ.get("PYTEST_CURRENT_TEST"):
+            # Test traffic dominates naive counts (2026-11-30 analysis:
+            # thousands of blocks were suite writes from cwd devin-bundle).
+            # The tag separates real friction measurement from test noise
+            # without weakening the telemetry tests, which assert writes
+            # happen under pytest.
+            entry["test"] = True
         with open(os.path.join(metrics, "gate-blocks.jsonl"), "a",
                   encoding="utf-8") as fh:
             fh.write(json.dumps(entry, ensure_ascii=False) + "\n")

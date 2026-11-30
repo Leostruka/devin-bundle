@@ -122,3 +122,28 @@ def test_matched_excerpt_absent_unit_portable(mdir, monkeypatch):
     assert len(after) == before + 1
     entry = json.loads(after[-1])
     assert "matched" not in entry
+
+
+def test_pytest_origin_tagged(mdir):
+    """2026-11-30 analysis: naive telemetry counts are dominated by suite
+    writes, making real-friction measurement impossible. Entries written
+    under pytest must carry a tag so analysis can separate populations."""
+    r = run_gate("rm -rf /", mdir)
+    assert r.returncode == 2
+    entry = json.loads(_lines(mdir)[-1])
+    assert entry.get("test") is True
+
+
+def test_untagged_when_outside_pytest(mdir):
+    # run_gate passes the current env, which under pytest always carries
+    # PYTEST_CURRENT_TEST; stripping it simulates production invocation.
+    payload = json.dumps({"hook_event_name": "PreToolUse",
+                          "tool_name": "exec",
+                          "tool_input": {"command": "rm -rf /"}})
+    env = {k: v for k, v in os.environ.items() if k != "PYTEST_CURRENT_TEST"}
+    env["DEVIN_GATE_METRICS_DIR"] = mdir
+    r = subprocess.run([PY, HOOK], input=payload, capture_output=True,
+                       text=True, encoding="utf-8", errors="replace", env=env)
+    assert r.returncode == 2
+    entry = json.loads(_lines(mdir)[-1])
+    assert "test" not in entry
