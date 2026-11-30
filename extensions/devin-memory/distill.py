@@ -3,7 +3,7 @@
 
 Read-only extraction of session transcript windows from the CLI sessions.db
 and ingestion of LLM extraction output into pending memory proposals.
-Propose-only always (ADR-02); no automation wiring; dry-run default.
+Propose-only always (ADR-02); no automation wiring. Ingest writes real proposals unless --dry-run is passed (opt-in, not default - corrected 2026-11-30 after review found this docstring contradicted the CLI).
 
 The LLM extraction step itself is agent-driven (run_subagent): this tool
 prepares windows and validates/ingests results. JSON responses use Envelope v2.

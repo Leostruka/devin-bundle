@@ -102,3 +102,22 @@ def test_legitimate_paths_still_accepted(tmp_path):
     live.mkdir()
     proc = _run(["scripts/destructive-gate.py", "--live", str(live), "--dry-run"])
     assert proc.returncode == 0, proc.stderr + proc.stdout
+
+
+def test_custom_live_propagates_to_ledger(tmp_path):
+    # spec finding 2026-11-30: with --live the ledger subprocess still resolved
+    # its root from DEVIN_HOME/defaults - record hashed the wrong file or
+    # failed outright. Fixture runs the REAL install-ledger with cwd pointed
+    # at the fixture repo so the ledger write lands there, not the bundle.
+    live = tmp_path / "custom-live"
+    (live / "scripts").mkdir(parents=True)
+    repo = tmp_path / "repo"
+    (repo / "scripts").mkdir(parents=True)
+    (repo / "scripts" / "x.py").write_text("print('v1')\n", encoding="utf-8")
+    proc = _run(["scripts/x.py", "--live", str(live), "--repo", str(repo)],
+                cwd=str(repo))
+    payload = json.loads(proc.stdout)
+    assert payload["ok"], payload
+    assert (live / "scripts" / "x.py").read_text(encoding="utf-8") == "print('v1')\n"
+    # recording must have succeeded - a failure surfaces as an error entry
+    assert payload["result"]["errors"] == []

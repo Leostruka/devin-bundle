@@ -135,10 +135,14 @@ def main(argv=None):
             continue
         if not args.no_record:
             import subprocess
+            # propagate the effective live root - install-ledger resolves
+            # DEVIN_HOME itself, and a custom --live would otherwise record
+            # hashes read from the wrong tree (review 2026-11-30)
+            ledger_env = dict(os.environ, DEVIN_HOME=str(live))
             proc = subprocess.run(
                 [sys.executable, str(ledger_script), "record", _live_rel(rel)],
                 capture_output=True, text=True, encoding="utf-8",
-                errors="replace", timeout=30, cwd=str(repo))
+                errors="replace", timeout=30, cwd=str(repo), env=ledger_env)
             if proc.returncode != 0:
                 errors.append(f"{rel}: ledger record failed: {proc.stderr[:80]}")
                 continue
