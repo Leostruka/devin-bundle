@@ -143,6 +143,22 @@ designmotionhq.com/patterns/file-upload-ux):
 Anti-patterns: spinner-only progress, silent dropzones, re-select after
 failure, no per-file state in batches.
 
+Nested rounded corners follow concentric geometry, not equal radii. A card
+and its button both at radius 12 leave a gap of 4px on the sides but almost
+6px in the corners, which reads as off even when nobody can say why. The
+rule, deterministic and checkable (source: media-osint-20261130, ariakitjs
+reel DgVq7kDSK1N):
+
+- `inner_radius = outer_radius - border_width - padding`. Example: outer
+  12, border 1, padding 4 gives inner 7 (`12 - 1 - 4 = 7`); with no border,
+  `12 - 4 = 8`. Nested corners are circle arcs sharing one center.
+- Clamp: never let the inner radius go below half the outer radius, even
+  when the subtraction yields less. As edges separate further, ease back
+  toward the element's own radius; the independent radius is fully
+  restored when the distance between edges reaches twice the outer radius.
+- A 1px border already breaks naive subtraction: count everything between
+  the two edges, because the outer radius starts at the outside edge.
+
 For visual-style vocabulary (neo-brutalism, claymorphism, bento-grid,
 wabi-sabi, etc.) the canonical grouped taxonomy is the filtercoffee.dev
 "field guide to web design styles" (22 styles in 5 groups,
