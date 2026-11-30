@@ -53,6 +53,32 @@ def _dumps(payload):
     return json.dumps(_stamp(payload))
 
 
+def _sanitize(text, cap=1000):
+    """Neutralize invisible-smuggling characters in distilled content.
+
+    ADR-02 gap (adversarial review 2026-11-30): lessons carry raw transcript
+    text - including content originating from untrusted web pages and tool
+    output - into the memory store. Human reviewers cannot see control or
+    zero-width characters, so those are stripped before anything is written.
+    Newlines and tabs are legitimate formatting and survive. Length is
+    capped: memory notes inject into future prompts and bloat is a cost.
+    Injection-pattern detection is deliberately out of scope - the
+    pending-only human review gate is the control for semantic payloads.
+    """
+    out = []
+    for ch in text[:cap * 2]:
+        cp = ord(ch)
+        if ch in ("\n", "\t"):
+            out.append(ch)
+        elif cp < 32 or 0x7F <= cp <= 0x9F:
+            continue  # C0/C1 control characters
+        elif cp in (0x200B, 0x200C, 0x200D, 0xFEFF):
+            continue  # zero-width space/non-joiner/joiner/BOM
+        else:
+            out.append(ch)
+    return "".join(out)[:cap]
+
+
 def _fail(code, message):
     print(_dumps({"ok": False, "status": "error",
                   "error": {"code": code, "message": message}}))
@@ -379,7 +405,7 @@ def cmd_ingest(args):
 
     if args.dry_run:
         result = {"would_propose": len(valid), "dry_run": True,
-                  "lessons": [v["lesson"][:80] for v in valid]}
+                  "lessons": [_sanitize(v["lesson"], cap=500)[:80] for v in valid]}
         print(_dumps({"ok": True, "status": "ok", "result": result}))
         return 0
 
@@ -388,12 +414,14 @@ def cmd_ingest(args):
     failed = []
     duplicates = []
     for item in valid:
-        content = (f"{item['lesson']}\n\ntype: {item['type']}\n"
+        lesson = _sanitize(item["lesson"], cap=500)
+        evidence = _sanitize(item["evidence_quote"])
+        content = (f"{lesson}\n\ntype: {item['type']}\n"
                    f"confidence: {item['confidence']}\n"
-                   f"evidence: {item['evidence_quote']}\n"
+                   f"evidence: {evidence}\n"
                    f"provenance: distilled from session transcript via distill.py")
         key = "distilled-" + hashlib.sha256(
-            item["lesson"].encode("utf-8")).hexdigest()[:8]
+            lesson.encode("utf-8")).hexdigest()[:8]
         tmp = None
         try:
             fd, tmp = tempfile.mkstemp(suffix=".md", prefix="distill-")

@@ -459,3 +459,17 @@ def test_sqlite_uri_percent_encodes_special_chars(tmp_path):
     proc = _run(["extract", "--db", db, "--session", "s1",
                  "--since", "0", "--until", "10", "--out", str(out)])
     assert proc.returncode == 0, proc.stderr + proc.stdout[:200]
+
+
+def test_ingest_strips_control_and_zero_width_chars(tmp_path):
+    # ADR-02 gap (adversarial review 2026-11-30): distilled lessons carry raw
+    # transcript text into the memory store - invisible control/zero-width
+    # characters smuggle payload past the human review gate
+    ext = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                       "extensions", "devin-memory")
+    sys.path.insert(0, ext)
+    import distill
+    assert distill._sanitize("a\x00b") == "ab"
+    assert distill._sanitize("a​b") == "ab"
+    assert distill._sanitize("a\nb\tc") == "a\nb\tc"
+    assert len(distill._sanitize("x" * 2000)) <= 1000
