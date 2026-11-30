@@ -799,8 +799,18 @@ _ADS_BASENAME = (r"(?:[^\s|;&>\"']*[\\/])*"
                  r"(?![A-Za-z](?::[\\/]|:\s|:$))"
                  r"(?<![^\s|;&>\"'\\/])[^\s|;&>\"'/\\@]+:(?![\\/])")
 ADS_REDIRECT = re.compile(r">{1,2}\s*[\"']?" + _ADS_BASENAME)
+# 2026-11-30 (yt7 issue 07): the verb alternation is anchored to command
+# position - start of the command string, or after a shell separator,
+# newline, or command-substitution opener. Previously `\b` matched the verb
+# anywhere, so English prose containing "install" inside quoted echo data
+# or heredoc text false-positive-blocked 3x in one measured session while
+# every real attack form (separator-led, substitution-inner) is unaffected.
+# NARROWING CONSTRAINT: merged only with adversarial council probe review
+# per the issue's security control; the exploit pins live in
+# tests/test_destructive_gate_ads_fp.py.
 ADS_VERB = re.compile(
-    r"\b(?:tee|touch|mkdir|cp|mv|ln|install)\b(?:\s+-[\w-]+)*\s+[^|;&]*?"
+    r"(?:^|[;|&\n(`])\s*(?:tee|touch|mkdir|cp|mv|ln|install)\b"
+    r"(?:\s+-[\w-]+)*\s+[^|;&]*?"
     + _ADS_BASENAME)
 
 # Trailing-dot/space collapse: Win32 strips them, so '> f.' writes 'f' -
