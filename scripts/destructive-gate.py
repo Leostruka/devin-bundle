@@ -879,7 +879,8 @@ def _log_block(reason):
     """
     try:
         cfg = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        metrics = os.path.join(cfg, "metrics")
+        metrics = (os.environ.get("DEVIN_GATE_METRICS_DIR")
+                   or os.path.join(cfg, "metrics"))
         os.makedirs(metrics, exist_ok=True)
         entry = {
             "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),

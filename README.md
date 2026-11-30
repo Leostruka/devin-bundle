@@ -465,6 +465,8 @@ python -m pytest tests/held-out/ -q
 python scripts/validate-skill-format.py
 ```
 
+Suite completa local: com `pytest-xdist` instalado, `python -m pytest tests/ -q -n auto --dist loadfile` corta o wall-clock de ~12min para ~4min (medido em 16 CPUs, 2026-11-30; `--dist loadfile` preserva a ordem intra-arquivo). CI roda o mesmo modo.
+
 Os hooks não transformam o runtime em sandbox. Código não confiável deve ser executado em ambiente isolado. Credenciais nunca devem ser exibidas ou versionadas.
 
 ## Estrutura do repositório
