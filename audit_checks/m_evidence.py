@@ -32,9 +32,14 @@ _IPPORT = re.compile(r"\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}(:\d+)?")
 _TOD = re.compile(r"\b\d{1,2}:\d{2}\b")
 _EVIDENCE_LINE = re.compile(r"^\s*(?:[-*]\s*)?(?:\*\*)?EVIDENCE")
 
+# Method tokens must be concrete measurement methods, never the claim-words
+# themselves - adversarial review 2026-11-30 verified "finished 16:55 measured"
+# passed the scan because 'measured' was its own evidence, which is exactly
+# the fabrication shape C148 targets. Keep in sync with the copy in
+# scripts/ledger-time-claims.py (enforced by test_method_token_lists_in_sync).
 _MEASUREMENT = re.compile(
-    r"(verified|measured|exec:|git log|git show|mtime|medido|verificado)",
-    re.I)
+    r"(git log|git show|\bexec\b|mtime|\bstat\b|pytest|python|audit\.py"
+    r"|\bdate\b|reconcile|powershell|pwsh|bash|output)", re.I)
 
 
 def _strip_non_claims(text):
@@ -120,11 +125,13 @@ def c47(ctx):
 
         for ledger in sorted(glob.glob(os.path.join(".devin", "ledgers", "*.md"))):
             base = os.path.basename(ledger)
-            for lineno, time_str, snippet in scan_ledger_evidence_lines(ledger):
-                total.append("%s:%d %s" % (os.path.basename(ledger), lineno, time_str))
             date_m = re.search(r"(\d{4}-\d{2}-\d{2})", base)
             if date_m and date_m.group(1) < BASELINE_DATE:
-                continue  # immutable history: prose scan is prospective
+                continue  # immutable history: both scans are prospective - a
+                # warning on append-only files is permanent noise (warning
+                # fatigue regression class documented in module docstring)
+            for lineno, time_str, snippet in scan_ledger_evidence_lines(ledger):
+                total.append("%s:%d %s" % (os.path.basename(ledger), lineno, time_str))
             for lineno, time_str, snippet in scan_ledger_prose_claims(ledger):
                 total.append("%s:%d %s (prose claim)" % (
                     os.path.basename(ledger), lineno, time_str))

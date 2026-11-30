@@ -23,9 +23,32 @@ def test_bare_time_without_measurement_flagged():
 
 
 def test_time_with_measurement_keyword_passes():
-    assert scan_text_for_narrative_times("verified 15:34, exit=0") == []
+    # claim-words are NOT measurement methods (adversarial review 2026-11-30:
+    # "finished 16:55 measured" passed because 'measured' was its own evidence)
+    assert scan_text_for_narrative_times("verified 15:34 by pytest output") == []
     assert scan_text_for_narrative_times("exec: git log shows commits 13:51-14:23") == []
     assert scan_text_for_narrative_times("(measured 08:52 by date)") == []
+
+
+def test_bare_claim_word_is_not_method_evidence():
+    # the exact fabrication shape C148 targets: claim-word self-citation
+    findings = scan_text_for_narrative_times("finished 16:55 measured")
+    assert len(findings) == 1
+    findings = scan_text_for_narrative_times("done 16:55 verified")
+    assert len(findings) == 1
+
+
+def test_method_token_lists_in_sync():
+    # the hook duplicates the regex because audit_checks is not exported to
+    # live installs; this test is the drift guard for the duplication
+    import importlib.util
+    from pathlib import Path
+    hook_path = Path(__file__).resolve().parents[1] / "scripts" / "ledger-time-claims.py"
+    spec = importlib.util.spec_from_file_location("ledger_time_claims", hook_path)
+    hook_mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(hook_mod)
+    from audit_checks.m_evidence import _MEASUREMENT
+    assert hook_mod._METHOD_TOKEN.pattern == _MEASUREMENT.pattern
 
 
 def test_iso_timestamps_are_not_time_of_day_claims():
@@ -154,3 +177,22 @@ def test_in_duration_not_flagged():
 def test_within_word_boundary_not_stripped():
     from audit_checks.m_evidence import scan_text_for_narrative_times
     assert len(scan_text_for_narrative_times("within 3:52 cited")) == 1
+
+
+def test_prebaseline_ledgers_exempt_from_both_scans(tmp_path, monkeypatch):
+    # ordering bug found 2026-11-30: the evidence-lines scan ran before the
+    # filename-date baseline check, so immutable pre-baseline ledgers produced
+    # permanent-noise warnings after the method-token tightening
+    import audit_checks.m_evidence as mev
+    ledgers = tmp_path / ".devin" / "ledgers"
+    ledgers.mkdir(parents=True)
+    old = ledgers / "self-improvement-2026-11-27.md"
+    old.write_text("EVIDENCE: done (verified 15:20, exit=0)\n", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+
+    class Ctx:
+        warnings = []
+    ctx = Ctx()
+    ctx.warnings = []
+    mev.c47(ctx)
+    assert not any("15:20" in w for w in ctx.warnings), ctx.warnings
