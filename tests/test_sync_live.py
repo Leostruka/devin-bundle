@@ -121,3 +121,18 @@ def test_custom_live_propagates_to_ledger(tmp_path):
     assert (live / "scripts" / "x.py").read_text(encoding="utf-8") == "print('v1')\n"
     # recording must have succeeded - a failure surfaces as an error entry
     assert payload["result"]["errors"] == []
+
+
+def test_result_reports_post_sync_reconcile(tmp_path):
+    # spec finding 2026-11-30: docstring promises post-sync reconcile state
+    # but the result carried only synced/errors - operators could not see
+    # whether other managed files remained stale after the sync
+    live = tmp_path / "live"
+    (live / "scripts").mkdir(parents=True)
+    repo = tmp_path / "repo"
+    (repo / "scripts").mkdir(parents=True)
+    (repo / "scripts" / "x.py").write_text("print('v1')", encoding="utf-8")
+    proc = _run(["scripts/x.py", "--live", str(live), "--repo", str(repo)],
+                cwd=str(repo))
+    payload = json.loads(proc.stdout)
+    assert "reconcile" in payload["result"], payload

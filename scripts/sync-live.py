@@ -126,6 +126,10 @@ def main(argv=None):
         return 0 if not errors else 1
 
     ledger_script = Path(__file__).with_name("install-ledger.py")
+    # propagate the effective live root - install-ledger resolves DEVIN_HOME
+    # itself, and a custom --live would otherwise operate on the wrong tree
+    # (review 2026-11-30)
+    ledger_env = dict(os.environ, DEVIN_HOME=str(live))
     for rel, src, dst in planned:
         try:
             dst.parent.mkdir(parents=True, exist_ok=True)
@@ -135,10 +139,6 @@ def main(argv=None):
             continue
         if not args.no_record:
             import subprocess
-            # propagate the effective live root - install-ledger resolves
-            # DEVIN_HOME itself, and a custom --live would otherwise record
-            # hashes read from the wrong tree (review 2026-11-30)
-            ledger_env = dict(os.environ, DEVIN_HOME=str(live))
             proc = subprocess.run(
                 [sys.executable, str(ledger_script), "record", _live_rel(rel)],
                 capture_output=True, text=True, encoding="utf-8",
@@ -148,7 +148,21 @@ def main(argv=None):
                 continue
         synced.append(rel)
 
-    result = {"synced": synced, "errors": errors}
+    reconcile = None
+    if not args.no_record:
+        try:
+            rep = subprocess.run(
+                [sys.executable, str(ledger_script), "reconcile"],
+                capture_output=True, text=True, encoding="utf-8",
+                errors="replace", timeout=30, cwd=str(repo), env=ledger_env)
+            if rep.returncode == 0:
+                counts = {k: len(v) for k, v in json.loads(rep.stdout).items()
+                          if isinstance(v, list)}
+                reconcile = counts
+        except Exception:
+            reconcile = None  # reporting is advisory; sync already succeeded
+
+    result = {"synced": synced, "errors": errors, "reconcile": reconcile}
     print(_dumps({"ok": not errors, "status": "ok" if not errors else "error",
                   "result": result}, str(repo)))
     return 0 if not errors else 1
