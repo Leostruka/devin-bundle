@@ -1,0 +1,120 @@
+"""Audit check 47: C148 evidence-timestamp lint.
+
+ADR-01 conversion (ig8yt1 cycle, Lauren Tan rule 3): the C148 correction
+(timestamps in evidence must be command-measured, never narrative) becomes
+a deterministic check. Invariant: a time-of-day claim (HH:MM) inside an
+evidence-bearing field must coexist with measurement context in the SAME
+field. Machine-formatted timestamps (ISO-8601) and H:MM:SS durations or
+video positions are not time-of-day claims.
+
+Grandfathering: entries timestamped before BASELINE_DATE are exempt.
+Append-only logs cannot be retro-edited, so warnings on them would be
+permanent noise (warning fatigue regression, cf. 2026-11-27 session).
+"""
+import re
+
+BASELINE_DATE = "2026-11-30"
+
+_ISO = re.compile(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2})?")
+_HMS = re.compile(r"\d+:\d{2}:\d{2}(\.\d+)?")
+_IPPORT = re.compile(r"\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}(:\d+)?")
+_TOD = re.compile(r"\b\d{1,2}:\d{2}\b")
+_MEASUREMENT = re.compile(
+    r"(verified|measured|exec:|git log|git show|mtime|medido|verificado)",
+    re.I)
+
+
+def _strip_non_claims(text):
+    text = _ISO.sub("", text)
+    text = _IPPORT.sub("", text)
+    text = _HMS.sub("", text)
+    return text
+
+
+def scan_text_for_narrative_times(text):
+    """Return list of (time_str, snippet) for time-of-day claims lacking
+    measurement context in the same text."""
+    if not text:
+        return []
+    if _MEASUREMENT.search(text):
+        return []
+    stripped = _strip_non_claims(text)
+    findings = []
+    for m in _TOD.finditer(stripped):
+        start = max(0, m.start() - 30)
+        snippet = text[start:m.end() + 30]
+        findings.append((m.group(), snippet))
+    return findings
+
+
+def scan_jsonl_entries(entries):
+    """Scan refinement-log style entries. Returns list of finding dicts
+    {id, field, time, snippet}. Pre-baseline entries are grandfathered."""
+    findings = []
+    for entry in entries:
+        ts = entry.get("timestamp") or ""
+        if ts and ts[:10] < BASELINE_DATE:
+            continue
+        for field in ("evidence", "vf"):
+            value = entry.get(field) or ""
+            for time_str, snippet in scan_text_for_narrative_times(value):
+                findings.append({
+                    "id": entry.get("id", "?"),
+                    "field": field,
+                    "time": time_str,
+                    "snippet": snippet[:80],
+                })
+    return findings
+
+
+def scan_ledger_evidence_lines(path):
+    """Scan EVIDENCE: lines of a session ledger. Returns list of
+    (lineno, time_str, snippet)."""
+    findings = []
+    try:
+        with open(path, encoding="utf-8") as f:
+            for lineno, line in enumerate(f, 1):
+                if "EVIDENCE" not in line:
+                    continue
+                for time_str, snippet in scan_text_for_narrative_times(line):
+                    findings.append((lineno, time_str, snippet.strip()[:80]))
+    except OSError:
+        pass
+    return findings
+
+
+def c47(ctx):
+    import glob
+    import json
+    import os
+    try:
+        total = []
+
+        log_path = os.path.join(".devin", "refinements.log.jsonl")
+        if os.path.exists(log_path):
+            entries = []
+            with open(log_path, encoding="utf-8") as f:
+                for line in f:
+                    if line.strip():
+                        try:
+                            entries.append(json.loads(line))
+                        except json.JSONDecodeError:
+                            continue
+            for finding in scan_jsonl_entries(entries):
+                total.append("log %s/%s %s" % (
+                    finding["id"], finding["field"], finding["time"]))
+
+        for ledger in sorted(glob.glob(os.path.join(".devin", "ledgers", "*.md"))):
+            for lineno, time_str, snippet in scan_ledger_evidence_lines(ledger):
+                total.append("%s:%d %s" % (os.path.basename(ledger), lineno, time_str))
+
+        if total:
+            ctx.warnings.append(
+                "narrative time-of-day claims without measurement context: "
+                + ", ".join(total[:8]))
+            print("  WARN " + str(len(total)) + " narrative time claim(s): "
+                  + ", ".join(total[:5]))
+        else:
+            print("  OK  no narrative time-of-day claims in evidence")
+    except Exception as exc:
+        print("  SKIP evidence timestamp lint failed: " + str(exc))

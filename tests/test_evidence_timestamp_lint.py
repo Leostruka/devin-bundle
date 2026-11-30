@@ -1,0 +1,84 @@
+"""Tests for the C148 evidence-timestamp lint (audit check 47).
+
+Invariant (ADR-01 conversion of C148): time-of-day claims (HH:MM) in
+evidence fields must coexist with measurement context in the same field.
+ISO-8601 timestamps and H:MM:SS durations/video positions are not
+time-of-day claims. Entries older than the lint baseline are grandfathered
+(append-only logs cannot be retro-fixed; warnings on them are permanent
+noise).
+"""
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from audit_checks.m_evidence import scan_text_for_narrative_times, scan_jsonl_entries, BASELINE_DATE
+
+
+def test_bare_time_without_measurement_flagged():
+    findings = scan_text_for_narrative_times("audit limpo as 16:50, fim 16:55")
+    times = [f[0] for f in findings]
+    assert "16:50" in times and "16:55" in times
+
+
+def test_time_with_measurement_keyword_passes():
+    assert scan_text_for_narrative_times("verified 15:34, exit=0") == []
+    assert scan_text_for_narrative_times("exec: git log shows commits 13:51-14:23") == []
+    assert scan_text_for_narrative_times("(measured 08:52 by date)") == []
+
+
+def test_iso_timestamps_are_not_time_of_day_claims():
+    assert scan_text_for_narrative_times("logged 2026-11-27T14:16:12 by writer") == []
+    assert scan_text_for_narrative_times("at 2026-11-27 16:50 the run finished") == []
+
+
+def test_hms_durations_and_video_positions_stripped():
+    assert scan_text_for_narrative_times("video 00:53:15.839-01:02:20.240 covers it") == []
+    assert scan_text_for_narrative_times("suite ran in 0:11:40") == []
+
+
+def test_jsonl_entry_scan_respects_baseline():
+    old = {"id": "X1", "timestamp": "2020-01-01T00:00:00",
+           "evidence": "sweeps 10:45 BRT bare claim"}
+    new = {"id": "X2", "timestamp": BASELINE_DATE + "T00:00:01",
+           "evidence": "sweeps 10:45 BRT bare claim"}
+    findings = scan_jsonl_entries([old, new])
+    ids = [f["id"] for f in findings]
+    assert "X1" not in ids, "pre-baseline entries are grandfathered"
+    assert "X2" in ids, "post-baseline bare time claim must be flagged"
+
+
+def test_jsonl_measurement_keyword_passes():
+    entry = {"id": "X3", "timestamp": BASELINE_DATE + "T01:00:00",
+             "evidence": "exec: date measured 09:06 at push",
+             "vf": "git log reproducible"}
+    assert scan_jsonl_entries([entry]) == []
+
+
+def test_range_claims_flag_each_time_once():
+    findings = scan_text_for_narrative_times("window 13:51-14:23 no command cited")
+    assert len(findings) == 2
+
+
+def test_keywords_must_be_in_same_field_not_somewhere_else():
+    # measurement keyword in vf must not excuse a bare claim in evidence
+    entry = {"id": "X4", "timestamp": BASELINE_DATE + "T02:00:00",
+             "evidence": "finished 16:55 sharp",
+             "vf": "exec: git log reproducible"}
+    findings = scan_jsonl_entries([entry])
+    assert any(f["id"] == "X4" and f["field"] == "evidence" for f in findings)
+
+
+def test_real_log_has_no_post_baseline_violations():
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                        ".devin", "refinements.log.jsonl")
+    if not os.path.exists(path):
+        return  # log absent until first use; nothing to check
+    entries = []
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            if line.strip():
+                entries.append(json.loads(line))
+    findings = scan_jsonl_entries(entries)
+    assert findings == [], "real log violations: " + json.dumps(findings[:5], ensure_ascii=False)
