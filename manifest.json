@@ -237,7 +237,7 @@
       "source": "devin-bundle",
       "purpose": "Use when you need to see or control the local screen (screenshots, screen recording with video + contact sheet for catching transient bugs/animations, mouse clicks/movement, typing text and hotkeys) or to read/control terminals (Windows Terminal, conhost, mintty, spawned PTYs). GUI automation for desktop apps and browsers, replicating Devin Cloud Computer Use in the CLI.",
       "original_path": "%APPDATA%\\devin\\skills\\computer-use",
-      "export_hash": "886a115693b104c532691f58791602dd31581ecc8e51eba781156226551d2bce",
+      "export_hash": "1682f4cf9b5c658cd5aaa0b7af8d5a06ea5584e7f2f825dc860d1a2fc03d4095",
       "exported_at": "2026-09-15T23:29:25.416194"
     },
     {
