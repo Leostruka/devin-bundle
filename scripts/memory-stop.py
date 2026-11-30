@@ -56,6 +56,7 @@ def main():
 
     # devin-memory SQLite reporting is independent of the legacy Markdown
     # system: proposals exist even in projects without .devin/memory/.
+    propose_session_lessons()
     report_memory_proposals()
 
     if not os.path.isdir(BASE):
@@ -103,7 +104,89 @@ def devin_home():
     return os.path.join(os.path.expanduser("~"), ".config", "devin")
 
 
+def memory_wrapper():
+    """Resolve the devin-memory wrapper path, live install first then repo."""
+    wrapper = os.path.join(devin_home(), "extensions", "devin-memory", "wrapper.py")
+    if os.path.isfile(wrapper):
+        return wrapper
+    repo = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        "extensions", "devin-memory", "wrapper.py",
+    )
+    return repo if os.path.isfile(repo) else None
+
+
+def propose_session_lessons():
+    """Shallow distillation loop closure (ADR-02). Todays memory/agent
+    refinement entries become pending devin-memory proposals. High precision
+    by construction - entries are already curated lessons captured inline.
+    Cap 3 per session, idempotent keys, fail-open always."""
+    import re
+    import tempfile
+    try:
+        project = os.environ.get('DEVIN_PROJECT_DIR') or os.getcwd()
+        logpath = os.path.join(project, '.devin', 'refinements.log.jsonl')
+        if not os.path.isfile(logpath):
+            return
+        today = date.today().isoformat()
+        entries = []
+        with open(logpath, encoding='utf-8') as f:
+            for line in f:
+                if not line.strip():
+                    continue
+                try:
+                    rec = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if (str(rec.get('timestamp', ''))[:10] == today
+                        and rec.get('type') in ('memory', 'agent')
+                        and rec.get('status') == 'applied'
+                        and rec.get('change')):
+                    entries.append(rec)
+        if not entries:
+            return
+        wrapper = memory_wrapper()
+        if not wrapper:
+            return
+        slug = re.sub(r'[^a-z0-9]+', '-', os.path.basename(project).lower()).strip('-') or 'proj'
+        proposed = 0
+        for rec in entries[-3:]:
+            key = ('lesson-%s-%s' % (slug, str(rec.get('id', 'x')).lower()))[:80]
+            body = (rec['change']
+                    + '\n\nevidence: ' + str(rec.get('evidence') or '')[:400]
+                    + '\nsource: refinement ' + str(rec.get('id', '?'))
+                    + ' in ' + os.path.basename(project) + ', session ' + str(rec.get('session') or '?')
+                    + '\n')
+            tmp = None
+            try:
+                with tempfile.NamedTemporaryFile(
+                        mode='w', encoding='utf-8', suffix='.md', delete=False) as tf:
+                    tf.write(body)
+                    tmp = tf.name
+                proc = subprocess.run(
+                    [sys.executable, wrapper, '--json', 'propose',
+                     '--scope', 'global', '--key', key, '--file', tmp],
+                    capture_output=True, text=True, encoding='utf-8',
+                    errors='replace', timeout=5)
+                if proc.returncode == 0 and proc.stdout.strip():
+                    if json.loads(proc.stdout).get('ok'):
+                        proposed += 1
+            except Exception:
+                pass
+            finally:
+                if tmp:
+                    try:
+                        os.unlink(tmp)
+                    except OSError:
+                        pass
+        if proposed:
+            log('%d session lesson(s) proposed to memory as pending candidates' % proposed)
+    except Exception:
+        pass
+
+
 def report_memory_proposals():
+
     """Report devin-memory pending proposals awaiting review; fail-open always.
 
     ADR-02 surface (ig8yt1): agent-proposed memory candidates enter the store as
@@ -111,13 +194,7 @@ def report_memory_proposals():
     visibility point: the user sees the queue size and the review gesture.
     """
     try:
-        wrapper = os.path.join(devin_home(), "extensions", "devin-memory", "wrapper.py")
-        if not os.path.isfile(wrapper):
-            repo = os.path.join(
-                os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                "extensions", "devin-memory", "wrapper.py",
-            )
-            wrapper = repo if os.path.isfile(repo) else None
+        wrapper = memory_wrapper()
         if not wrapper:
             return
         proc = subprocess.run(
