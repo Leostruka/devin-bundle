@@ -46,7 +46,7 @@ def test_scope_manual_resume(tmp_path, cli):
     second = tmp_path / "b" / "same-name"
     first.mkdir(parents=True)
     second.mkdir(parents=True)
-    assert run(first, "status") == {"state": "uninitialized", "revision": 0}
+    assert run(first, "status") == {"state": "uninitialized", "revision": 0, "pending": 0}
     assert run(first, "search", "pytest") == []
     assert not profile.exists()
 
@@ -127,6 +127,43 @@ def test_curation_edit_archive_review(tmp_path, cli):
     assert len(run(tmp_path, "review", "runner")["versions"]) == 2
 
 
+def test_propose_pending_never_searchable_until_approved(tmp_path, cli):
+    """ADR-02 (ig8yt1): agent-generated candidates enter pending and never
+    self-activate. Search ignores them; review shows them; approve activates."""
+    run, _ = cli
+    (tmp_path / "candidate.md").write_text("Session distilled: use pytest -x for failures.", encoding="utf-8")
+    proposed = run(tmp_path, "propose", "--scope", "project", "--key", "distilled", "--file", "candidate.md")
+    assert proposed["state"] == "pending"
+    assert proposed["key"] == "distilled"
+
+    assert run(tmp_path, "search", "distilled") == []
+    assert run(tmp_path, "search", "pytest") == []
+    status = run(tmp_path, "status")
+    assert status["pending"] == 1
+
+    history = run(tmp_path, "review", "distilled")["versions"]
+    assert [(v["version"], v["state"]) for v in history] == [(proposed["version"], "pending")]
+
+    run(tmp_path, "propose", "--scope", "project", "--key", "distilled", "--file", "candidate.md", ok=False)
+
+    run(tmp_path, "review", "distilled", "--scope", "project", "--approve", proposed["version"])
+    hit, = run(tmp_path, "search", "distilled")
+    assert hit["version"] == proposed["version"]
+    assert "pytest -x" in hit["excerpt"]
+    assert run(tmp_path, "status")["pending"] == 0
+
+
+def test_propose_sanitization_matches_remember(tmp_path, cli):
+    """Proposals pass through the same boundary validation as remember:
+    credential files refused, private keys refused, body limit enforced."""
+    run, _ = cli
+    (tmp_path / ".env").write_text("TOKEN=abc", encoding="utf-8")
+    assert run(tmp_path, "propose", "--key", "creds", "--file", ".env", ok=False) == "E_FORMAT"
+    (tmp_path / "key.md").write_text("-----BEGIN PRIVATE KEY-----\nabc", encoding="utf-8")
+    assert run(tmp_path, "propose", "--key", "pk", "--file", "key.md", ok=False) == "E_FORMAT"
+    assert run(tmp_path, "status")["pending"] == 0
+
+
 def test_curation_requires_explicit_mutation_scope(tmp_path, cli):
     run, profile = cli
     archive = ("archive", "runner", "--scope", "project")
@@ -183,7 +220,7 @@ def test_curation_preserves_t01_store(tmp_path, cli):
         tmp_path, "remember", "--scope", "global", "--key", "runner",
         "--file", "new.md", "--base-version", version,
     )
-    assert run(tmp_path, "status") == {"state": "ready", "revision": 2}
+    assert run(tmp_path, "status") == {"state": "ready", "revision": 2, "pending": 0}
     assert run(tmp_path, "search", "unittest") == []
     assert run(tmp_path, "search", "pytest")[0]["source"] == "new.md"
     old = run(tmp_path, "review", "runner")["versions"][1]

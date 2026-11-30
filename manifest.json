@@ -537,7 +537,7 @@
       "name": "frontend-design",
       "source": "devin-bundle",
       "purpose": "Use when building new UI or reshaping an existing one and the result must look distinctive and intentional, not templated. Guides aesthetic direction, typography, layout, and copy so the page has a specific point of view for this brief.",
-      "export_hash": "d8ceccb44307f2235ae990b81075f0d793db73b345cf56426ee28a1d47159153",
+      "export_hash": "4dfb4f46dca06afbab3a80fbb0100b83924d04efa40e176ef4b747f3c98490db",
       "exported_at": "2026-11-13T08:50:22.026078"
     },
     {
@@ -716,7 +716,7 @@
       "source": "created:v3.18.0 reels-adoption (port of DietrichGebert/ponytail, MIT)",
       "purpose": "Use when writing, fixing, refactoring, or reviewing code, choosing dependencies, or when the user asks for the simplest solution, minimal diff, yagni, or complains about over-engineering or bloat.",
       "original_path": "%APPDATA%\\devin\\skills\\lean-code",
-      "export_hash": "0243d9d26d516e96e299732fb6ab91d0e731ada55e371b964e846e178cf557b3",
+      "export_hash": "af758863cf737689aa983a0ea67d7dca258d0998043fb427734f7b344cd66fd0",
       "exported_at": "2026-11-03T19:51:51.994561"
     },
     {
@@ -803,7 +803,7 @@
       "name": "memory-management",
       "source": "devin-bundle",
       "purpose": "Use when deciding whether to persist knowledge in cross-session agent memory (MEMORY.md, auto-memory), when auto-memory seems stale or preferences leak across tasks, or capturing session outputs worth remembering (answered questions, business rules, conventions, failed approaches). Scope - memory hygiene only - improving skills/rules/hooks belongs to `self-improvement`.",
-      "export_hash": "4d48f3e8b4a6f526f5d7793306ac19c7ce342b3c7968b114f2dbb0296a98e62f"
+      "export_hash": "0b04dabb3f3b3b12b2e65cfc4c7d0130aa867d7e9e6093777255cf8792c4030d"
     },
     {
       "name": "mesh-utils",
@@ -1640,7 +1640,7 @@
     {
       "name": "memory-stop.py",
       "purpose": "Stop hook — logs .devin/memory/ state and prompts session capture review",
-      "export_hash": "0377ac3412e129872ed9acc3f631d6cade7682b5d7da4b3885f2e7b8281bbac4",
+      "export_hash": "9a99b21b4f9f5fa793c9fde3dd093fa3d204ab3ad88ecc9c77d69ec4ed88012a",
       "exported_at": "2026-11-17"
     },
     {

@@ -76,6 +76,35 @@ triggers).
 After a feature/fix lands and before `clear`/`compact`: capture intent (why),
 state (what + deviations), lessons (worked/failed) — then ask approval.
 
+## Agent-generated candidates: propose-first (ADR-02)
+
+The devin-memory SQLite extension (`extensions/devin-memory`) has a second
+capture lane for agent-distilled knowledge. The governance rule is absolute:
+**agent-generated candidates enter as pending proposals and never
+self-activate**. The user holds the activation key.
+
+```text
+python <wrapper> propose --scope project --key <slug> --file <note.md>
+python <wrapper> review <slug> --scope project            # human inspects
+python <wrapper> review <slug> --scope project --approve <sha>   # human activates
+```
+
+Rules for agents:
+
+1. **Use `propose`, not `remember`, for session-distilled candidates.**
+   `remember` activates immediately and is reserved for user-directed or
+   user-approved captures. Pending proposals are invisible to search until
+   a human approves them.
+2. **New keys only.** `propose` fails with `E_EXISTS` on an existing key;
+   curating existing memory is a deliberate `remember --base-version` flow,
+   not a proposal.
+3. **Propose sparingly.** Distill only what a future session cannot
+   reconstruct from the repo: verified environment facts, user decisions
+   with rationale, failed approaches with evidence. If approval rates run
+   low, proposals are noise; stop proposing.
+4. **SessionEnd visibility.** The memory-stop hook reports the pending
+   count at session end; the review gesture is the user's, not yours.
+
 ## Evidence
 
 | Claim | Source |

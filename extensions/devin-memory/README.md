@@ -32,6 +32,30 @@ Edit using `remember --base-version SHA` and an explicit scope.
 Relations are tied to versions. Search cites the source and reason, with
 up to three excerpts, two relation hops, and 1536 UTF-8 bytes of context.
 
+## Proposals: agent-generated candidates never self-activate
+
+`propose` saves a note as a pending version. Pending versions are invisible
+to search and never become active on their own: a human activates one
+explicitly with `review KEY --scope SCOPE --approve SHA`. This is the
+governance surface for agent-generated memory (ADR-02, ig8yt1 cycle):
+agents may distill session knowledge into candidates, but the user keeps
+the activation key.
+
+```text
+python $memory propose --scope project --key session-distilled-x --file candidate.md
+python $memory status          # reports pending count when nonzero
+python $memory review session-distilled-x --scope project
+python $memory review session-distilled-x --scope project --approve SHA
+```
+
+Proposals are new keys only (`E_EXISTS` otherwise); curating an existing
+key stays a deliberate `remember`/`review` flow. The same boundary
+validation as `remember` applies: credential files and private key
+material are refused, bodies cap at 8192 UTF-8 bytes. `status` reports
+the pending count, and the SessionEnd hook surfaces it as a review
+reminder. If approval rates stay low, treat proposals as noise and
+stop proposing (kill criterion in the originating ADR).
+
 ## Transfer and legacy notes
 
 ```text
