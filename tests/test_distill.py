@@ -159,6 +159,39 @@ def test_extract_never_splits_single_oversized_message(tmp_path):
     assert "a" * 5000 in joined  # oversized message kept intact in own chunk
 
 
+def test_context_emits_encoded_lessons(tmp_path):
+    log = tmp_path / "refinements.log.jsonl"
+    entries = [
+        {"id": "C148", "type": "rule", "target": "AGENTS.md",
+         "change": "timestamps measured at write time", "outcome": "helped"},
+        {"id": "C149", "type": "script", "target": "scripts/x.py",
+         "change": "other", "outcome": "helped"},
+    ]
+    log.write_text("\n".join(json.dumps(e) for e in entries), encoding="utf-8")
+    proc = _run(["context", "--refinements", str(log)])
+    assert proc.returncode == 0, proc.stderr
+    payload = json.loads(proc.stdout)
+    assert payload["ok"] is True
+    items = payload["result"]["encoded"]
+    assert len(items) == 2
+    assert any("C148" in i and "timestamps measured" in i for i in items)
+
+
+def test_context_handles_missing_log(tmp_path):
+    proc = _run(["context", "--refinements", str(tmp_path / "absent.jsonl")])
+    assert proc.returncode != 0  # E_IO envelope
+
+
+def test_context_skips_malformed_lines(tmp_path):
+    log = tmp_path / "refinements.log.jsonl"
+    log.write_text('{"id":"C1","type":"rule","change":"good"}\nnot-json\n'
+                   '{"id":"C2","type":"hook","change":"also good"}', encoding="utf-8")
+    proc = _run(["context", "--refinements", str(log)])
+    assert proc.returncode == 0
+    payload = json.loads(proc.stdout)
+    assert len(payload["result"]["encoded"]) == 2
+
+
 def test_envelope_v2(tmp_path):
     db = _make_db(tmp_path, MSGS)
     proc = _run(["sessions", "--db", db])

@@ -200,6 +200,37 @@ def cmd_extract(args):
     return 0
 
 
+def cmd_context(args):
+    """Emit already-encoded lessons as exclusion lines for extraction prompts.
+
+    The extractor cannot know which lessons already became deterministic
+    checks, rules, or ADRs - feeding this list into the prompt closes the
+    dedupe gap found in live-fire validation (2/7 proposals restated
+    already-encoded decisions).
+    """
+    src = Path(args.refinements)
+    if not src.is_file():
+        return _fail("E_IO", f"refinements log not found: {args.refinements}")
+    encoded = []
+    malformed = 0
+    for line in src.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            malformed += 1
+            continue
+        if not isinstance(entry, dict) or not entry.get("id") or not entry.get("change"):
+            malformed += 1
+            continue
+        encoded.append(f"{entry['id']} [{entry.get('type', '?')}] {entry['change']}")
+    result = {"encoded": encoded, "count": len(encoded), "malformed_skipped": malformed}
+    print(_dumps({"ok": True, "status": "ok", "result": result}))
+    return 0
+
+
 def cmd_ingest(args):
     src = Path(args.json)
     if not src.is_file():
@@ -289,6 +320,10 @@ def main(argv=None):
                            help="chunk size ceiling; spike-validated windows "
                                 "were 59-82k chars per extraction pass")
 
+    p_context = sub.add_parser("context")
+    p_context.add_argument("--refinements",
+                           default=str(Path(".devin") / "refinements.log.jsonl"))
+
     p_ingest = sub.add_parser("ingest")
     p_ingest.add_argument("--json", required=True)
     p_ingest.add_argument("--dry-run", action="store_true")
@@ -298,6 +333,8 @@ def main(argv=None):
         return cmd_sessions(args)
     if args.command == "extract":
         return cmd_extract(args)
+    if args.command == "context":
+        return cmd_context(args)
     return cmd_ingest(args)
 
 

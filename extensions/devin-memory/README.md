@@ -79,6 +79,38 @@ items fail the whole ingest (E_FORMAT) - fix or drop them first. Dedupe
 of consecutive duplicate messages and tool/system noise exclusion happen
 at extract time. Always `--dry-run` before a real ingest.
 
+### Full batch workflow (agent-driven)
+
+```text
+1. python distill.py sessions                          # pick target session
+2. python distill.py extract --session ID --out DIR    # chunked windows
+3. python distill.py context                           # already-encoded list
+4. for each chunk file: dispatch extraction subagent with the prompt below,
+   pasting the context output as the exclusion list
+5. python distill.py ingest --json OUT.json --dry-run  # validate
+6. python distill.py ingest --json OUT.json            # propose (pending-only)
+7. human reviews pending keys per the Proposals section above
+```
+
+Extraction prompt template (the exclusion list is what stops the
+extractor re-proposing lessons that already became checks/rules/ADRs -
+live-fire measured 2/7 noise without it):
+
+```text
+You are a memory-distillation extractor. Read the transcript file at PATH.
+Extract cross-session reusable lessons: corrections with their trigger,
+decisions with rationale, incident learnings, conventions worth persisting.
+REJECT: task-specific details without cross-task value, lessons restating
+documentation the agent already had, one-off facts about repo state.
+ALREADY ENCODED - do not re-propose anything covering the same ground:
+<paste distill.py context output here>
+For each lesson output: lesson (one imperative sentence), type
+(correction|decision|incident-learning|convention|pattern|anti-pattern),
+evidence_quote (verbatim short quote), confidence (high|medium|low).
+Return ONLY a JSON array, no prose. Maximum 8 lessons per chunk; prefer
+fewer high-quality over many weak ones.
+```
+
 ## Transfer and legacy notes
 
 ```text
