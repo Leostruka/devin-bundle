@@ -1460,6 +1460,12 @@
       "exported_at": "2026-11-25"
     },
     {
+      "name": "behavioral-eval.py",
+      "purpose": "Behavioral tool-use eval harness - deterministic grading, append-only ledger, same-model baseline compare (never calls models; T3 evals pattern)",
+      "export_hash": "898c7d426532d5d4acdfb4c68ed5e38d1e6d067195daa5869581731ab3b431fb",
+      "exported_at": "2026-11-26"
+    },
+    {
       "name": "behavioral-nudge.py",
       "purpose": "PostToolUse hook — injects behavioral reminders",
       "export_hash": "221d1575f087c8bc5e09f671476ebf04df9c0729689cd0ce1f8ef73493a94e6c",
@@ -1482,6 +1488,11 @@
       "purpose": "PreCommit hook — blocks AI signatures in commits",
       "export_hash": "3a8ff3095ca74290bc4c1786dce343aefb37b8325577976dd02befe087b6c4e7",
       "exported_at": "2026-11-17"
+    },
+    {
+      "name": "check-export-regression.py",
+      "purpose": "Export direction preflight - blocks export when ledger reports Outdated (stale live) or export-target paths are dirty; incident 2026-11-27",
+      "export_hash": "0D2F8755E650B3B25E6FF4185F595DD84623E434CDFB91FA7E5A295654F54FDE"
     },
     {
       "name": "check-push-green.py",
@@ -1836,15 +1847,9 @@
       "purpose": "Validator — checks tool argument schemas",
       "export_hash": "1aac82e893a54aa2e97f2d8d5d2c2a014352e5ea0a682e2b99210507f46fc816",
       "exported_at": "2026-11-17"
-    },
-    {
-      "name": "behavioral-eval.py",
-      "purpose": "Behavioral tool-use eval harness - deterministic grading, append-only ledger, same-model baseline compare (never calls models; T3 evals pattern)",
-      "export_hash": "898c7d426532d5d4acdfb4c68ed5e38d1e6d067195daa5869581731ab3b431fb",
-      "exported_at": "2026-11-26"
     }
   ],
-  "script_count": 65,
+  "script_count": 66,
   "mcp_count": 1,
   "agent_count": 22,
   "tool_count": 28,

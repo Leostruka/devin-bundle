@@ -24,6 +24,7 @@ MANIFEST_VERSION = json.loads(
 # (wrapper path, argv that yields a JSON envelope without side effects,
 #  expected answered_by.wrapper)
 PROBES = [
+    ("scripts/check-export-regression.py", [], "check-export-regression"),
     ("extensions/devin-memory/wrapper.py", ["--json", "status"], "devin-memory"),
     ("extensions/agent-reach/wrapper.py", [], "agent-reach"),
     ("extensions/voicebox/wrapper.py", [], "voicebox"),

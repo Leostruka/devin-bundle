@@ -17,12 +17,13 @@ Devin bundle exporter (Linux / WSL / macOS)
 
 Exports the full Devin CLI configuration to the bundle.
 
-Usage: ./export.sh [--dry-run] [--commit] [--push] [--no-mask] [--help]
+Usage: ./export.sh [--dry-run] [--commit] [--push] [--no-mask] [--force] [--help]
 
   --dry-run   Show what would be copied without writing.
   --commit    After export, git add + commit with a generated message.
   --push      After commit, git push. Implies --commit.
   --no-mask   Do not mask sensitive values in config.json, mcp_config.json, credentials.toml.
+  --force     Override the regression preflight (stale-live/dirty-tree guard).
   --help      Show this message.
 EOF
 }
@@ -33,6 +34,7 @@ for arg in "$@"; do
     --commit)  COMMIT=1 ;;
     --push)    COMMIT=1; PUSH=1 ;;
     --no-mask) NO_MASK=1 ;;
+    --force)   FORCE=1 ;;
     --help|-h) usage; exit 0 ;;
     *) echo "Unknown option: $arg"; usage; exit 1 ;;
   esac
@@ -79,6 +81,27 @@ if command -v python3 &>/dev/null; then
 elif command -v python &>/dev/null; then
   PY="python"
 fi
+
+# --- Regression preflight: never export a stale live over newer repo work ---
+# Incident 2026-11-27: live->bundle copy silently regressed committed skill
+# edits because live had not been refreshed. scripts/check-export-regression.py
+# fails closed on ledger-Outdated entries or dirty export-target paths.
+if [[ ${FORCE:-0} -eq 0 && ! -f "$BUNDLE_ROOT/scripts/check-export-regression.py" ]]; then
+  warn "regression preflight unavailable (checker script missing) - proceeding unguarded"
+elif [[ ${FORCE:-0} -eq 0 ]]; then
+  guard_out=$("$PY" "$BUNDLE_ROOT/scripts/check-export-regression.py" 2>&1) && guard_rc=0 || guard_rc=$?
+  if [[ $guard_rc -ne 0 ]]; then
+    printf '%s
+' "$guard_out"
+    if [[ $DRY_RUN -eq 1 ]]; then
+      warn "regression hazard detected (see above) - dry-run continues, real export requires resolution or --force"
+    else
+      err "FATAL: export would regress or destroy repo work. Resolve the hazards above or pass --force to override."
+      exit 1
+    fi
+  fi
+fi
+
 python() {
   if [[ -z "$PY" ]]; then
     echo "python: interpreter not found" >&2
