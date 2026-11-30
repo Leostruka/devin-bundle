@@ -89,7 +89,7 @@ fi
 if [[ ${FORCE:-0} -eq 0 && ! -f "$BUNDLE_ROOT/scripts/check-export-regression.py" ]]; then
   warn "regression preflight unavailable (checker script missing) - proceeding unguarded"
 elif [[ ${FORCE:-0} -eq 0 ]]; then
-  guard_out=$("$PY" "$BUNDLE_ROOT/scripts/check-export-regression.py" 2>&1) && guard_rc=0 || guard_rc=$?
+  guard_out=$(DEVIN_PROJECT_DIR="$BUNDLE_ROOT" "$PY" "$BUNDLE_ROOT/scripts/check-export-regression.py" 2>&1) && guard_rc=0 || guard_rc=$?
   if [[ $guard_rc -ne 0 ]]; then
     printf '%s
 ' "$guard_out"

@@ -32,8 +32,13 @@ from bundle_envelope import bind
 
 _stamp, _dumps = bind("check-export-regression")
 
+# Repo-side dirty checking must cover the install-ledger remap: live docs/
+# dissolves into .devin/docs (and plans/templates likewise). Watching only
+# the live-side names left the exact uncommitted-work-overwrite hazard
+# unguarded - verified 2026-11-30: dirty .devin/docs/X.md passed ok:true.
 EXPORT_TARGET_PREFIXES = ("skills/", "scripts/", "agents/", "docs/",
-                          "data/", "extensions/")
+                          "data/", "extensions/",
+                          ".devin/docs/", ".devin/plans/", ".devin/templates/")
 EXPORT_TARGET_FILES = {"AGENTS.md", "config.json", "hooks.v1.json",
                        "manifest.json", "mcp_config.json"}
 

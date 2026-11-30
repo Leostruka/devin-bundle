@@ -98,3 +98,37 @@ def test_envelope_v2_shape(tmp_path):
     payload = json.loads(proc.stdout)
     assert payload.get("api_version") == 2
     assert "meta" in payload and "answered_by" in payload["meta"]
+
+
+def test_dirty_devin_docs_detected(tmp_path):
+    # spec finding 2026-11-30: exporters dissolve live docs/ into .devin/docs
+    # but the guard only watched the docs/ pathspec - dirty .devin/docs work
+    # passed ok:true, leaving the exact overwrite hazard unguarded
+    root = tmp_path / "repo"
+    (root / ".devin" / "docs").mkdir(parents=True)
+    (root / ".devin" / "install-ledger").mkdir(parents=True)
+    (root / "manifest.json").write_text(
+        json.dumps({"name": "devin-bundle", "version": "0.0.0"}), encoding="utf-8")
+    subprocess.run(["git", "init", "-q"], cwd=root, capture_output=True)
+    subprocess.run(["git", "add", "."], cwd=root, capture_output=True)
+    subprocess.run(["git", "-c", "user.email=t@t", "-c", "user.name=t",
+                    "commit", "-qm", "init"], cwd=root, capture_output=True)
+    (root / ".devin" / "docs" / "T.md").write_text("dirty\n", encoding="utf-8")
+    proc = _run(cwd=str(root))
+    payload = json.loads(proc.stdout)
+    assert any(".devin/docs" in d.replace("\\", "/") for d in payload["result"]["dirty"]), payload
+
+
+def test_clean_devin_docs_passes(tmp_path):
+    root = tmp_path / "repo"
+    (root / ".devin" / "docs").mkdir(parents=True)
+    (root / ".devin" / "install-ledger").mkdir(parents=True)
+    (root / "manifest.json").write_text(
+        json.dumps({"name": "devin-bundle", "version": "0.0.0"}), encoding="utf-8")
+    subprocess.run(["git", "init", "-q"], cwd=root, capture_output=True)
+    subprocess.run(["git", "add", "."], cwd=root, capture_output=True)
+    subprocess.run(["git", "-c", "user.email=t@t", "-c", "user.name=t",
+                    "commit", "-qm", "init"], cwd=root, capture_output=True)
+    proc = _run(cwd=str(root))
+    payload = json.loads(proc.stdout)
+    assert payload["result"]["dirty"] == []

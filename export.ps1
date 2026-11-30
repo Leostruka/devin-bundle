@@ -373,7 +373,11 @@ $guardScript = Join-Path $bundleRoot "scripts\check-export-regression.py"
 if (-not $Force -and -not (Test-Path $guardScript)) {
   Write-Warn "regression preflight unavailable (checker script missing) - proceeding unguarded"
 } elseif (-not $Force) {
+  # the guard audits the repo tree - without an explicit root it uses cwd,
+  # which is wrong when the exporter runs from anywhere else (review 2026-11-30)
+  $env:DEVIN_PROJECT_DIR = $bundleRoot
   $guardOut = python $guardScript 2>&1 | Out-String
+  Remove-Item Env:DEVIN_PROJECT_DIR -ErrorAction SilentlyContinue
   if ($LASTEXITCODE -ne 0) {
     Write-Host $guardOut -ForegroundColor DarkGray
     if ($DryRun) {
