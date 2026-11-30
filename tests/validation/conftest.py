@@ -18,7 +18,7 @@ def _profile_cli(profile):
         proc = subprocess.run(
             [sys.executable, str(WRAPPER), "--json", *args],
             cwd=cwd, env=env, capture_output=True, text=True, encoding="utf-8",
-            errors="replace", timeout=10,
+            errors="replace", timeout=30,  # 10s proved insufficient under full-suite xdist load: Windows subprocess spawn contention (measured 2026-11-30, two intermittent TimeoutExpired at 10s, baseline invocation 0.14s)
         )
         data = json.loads(proc.stdout)
         assert (proc.returncode == 0) is ok, data
