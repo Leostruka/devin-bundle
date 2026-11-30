@@ -1640,7 +1640,7 @@
     {
       "name": "memory-stop.py",
       "purpose": "Stop hook — logs .devin/memory/ state and prompts session capture review",
-      "export_hash": "8a9c52e41b9c4cecbf6cc670870006b25e20c00c0d902ff77a9c9eb56ef04209",
+      "export_hash": "ab00397a8da1d3837261be82d19e551a0195a249f77a0fc8a0cdd7f005b8da90",
       "exported_at": "2026-11-17"
     },
     {

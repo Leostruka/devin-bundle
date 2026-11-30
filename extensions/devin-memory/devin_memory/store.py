@@ -124,15 +124,23 @@ def _revision(db: sqlite3.Connection) -> int:
 def status() -> dict:
     path = _database()
     if not path.is_file():
-        return {"state": "uninitialized", "revision": 0, "pending": 0}
+        return {"state": "uninitialized", "revision": 0, "pending": 0, "pending_keys": []}
     with _connect(path) as db:
         result = {"state": "ready", "revision": _revision(db)}
         try:
             result["pending"] = db.execute(
                 "SELECT COUNT(*) FROM entries WHERE state = 'pending'"
             ).fetchone()[0]
+            result["pending_keys"] = [
+                {"scope": scope, "key": key}
+                for scope, key in db.execute(
+                    "SELECT DISTINCT scope, key FROM entries WHERE state = 'pending'"
+                    " ORDER BY scope, key LIMIT 20"
+                ).fetchall()
+            ]
         except sqlite3.Error:
             result["pending"] = 0
+            result["pending_keys"] = []
         return result
 
 

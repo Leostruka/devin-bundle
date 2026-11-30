@@ -23,7 +23,7 @@ def test_scope_manual_resume(tmp_path, cli):
     second = tmp_path / "b" / "same-name"
     first.mkdir(parents=True)
     second.mkdir(parents=True)
-    assert run(first, "status") == {"state": "uninitialized", "revision": 0, "pending": 0}
+    assert run(first, "status") == {"state": "uninitialized", "revision": 0, "pending": 0, "pending_keys": []}
     assert run(first, "search", "pytest") == []
     assert not profile.exists()
 
@@ -141,6 +141,29 @@ def test_propose_sanitization_matches_remember(tmp_path, cli):
     assert run(tmp_path, "status")["pending"] == 0
 
 
+def test_status_lists_pending_keys_for_review(tmp_path, cli):
+    """Governance loop closure: SessionEnd reports the pending count, and
+    status must expose WHICH keys await review - a count without keys is
+    not actionable."""
+    run, _ = cli
+    (tmp_path / "a.md").write_text("candidate alpha body", encoding="utf-8")
+    (tmp_path / "b.md").write_text("candidate beta body", encoding="utf-8")
+    run(tmp_path, "propose", "--scope", "project", "--key", "alpha", "--file", "a.md")
+    run(tmp_path, "propose", "--scope", "global", "--key", "beta", "--file", "b.md")
+    status = run(tmp_path, "status")
+    assert status["pending"] == 2
+    by_key = {entry["key"]: entry["scope"] for entry in status["pending_keys"]}
+    assert set(by_key) == {"alpha", "beta"}
+    assert by_key["alpha"].startswith("project:")
+    assert by_key["beta"] == "global"
+    # after approval the key leaves the pending list
+    versions = run(tmp_path, "review", "alpha")["versions"]
+    run(tmp_path, "review", "alpha", "--scope", "project", "--approve", versions[0]["version"])
+    status = run(tmp_path, "status")
+    assert status["pending"] == 1
+    assert [entry["key"] for entry in status["pending_keys"]] == ["beta"]
+
+
 def test_curation_requires_explicit_mutation_scope(tmp_path, cli):
     run, profile = cli
     archive = ("archive", "runner", "--scope", "project")
@@ -197,7 +220,7 @@ def test_curation_preserves_t01_store(tmp_path, cli):
         tmp_path, "remember", "--scope", "global", "--key", "runner",
         "--file", "new.md", "--base-version", version,
     )
-    assert run(tmp_path, "status") == {"state": "ready", "revision": 2, "pending": 0}
+    assert run(tmp_path, "status") == {"state": "ready", "revision": 2, "pending": 0, "pending_keys": []}
     assert run(tmp_path, "search", "unittest") == []
     assert run(tmp_path, "search", "pytest")[0]["source"] == "new.md"
     old = run(tmp_path, "review", "runner")["versions"][1]

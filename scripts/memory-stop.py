@@ -207,7 +207,7 @@ def report_memory_proposals():
         pending = (data.get("result") or {}).get("pending", 0)
         if pending:
             log(f"{pending} devin-memory proposal(s) pending review; "
-                "inspect with: review KEY --scope project|global")
+                "keys listed in: status (pending_keys); inspect with: review KEY --scope project|global")
     except Exception:
         pass
 
