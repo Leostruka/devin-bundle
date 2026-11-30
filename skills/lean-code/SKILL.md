@@ -43,6 +43,13 @@ Take the first option that fully works:
 - The shortest working diff wins, once you know everything it must touch. A
   one-liner that needs decoding is not short.
 - Comment only the why the code cannot show, in one line.
+- Never write a comment that justifies a workaround or normalizes a
+  deviation from project convention. Comments are examples the next agent
+  imitates: a justified hack reads as license to copy the hack (evidence:
+  Cursor agents wrote self-justifying `setTimeout` comments and later
+  agents copied them, relayed from Lauren Tan's talk, ig8yt1 cycle). Fix
+  the root cause instead; if the workaround is truly unavoidable, the
+  `shortcut:` form below names the limit, not the excuse.
 - Bug fix: before editing, grep every caller of the function touched, then fix
   the root cause once in the shared code.
 - Code moved or merged keeps its error handling and validation.
