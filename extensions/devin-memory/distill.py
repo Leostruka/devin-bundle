@@ -54,7 +54,8 @@ def _dumps(payload):
 
 
 def _fail(code, message):
-    print(_dumps({"ok": False, "error": {"code": code, "message": message}}))
+    print(_dumps({"ok": False, "status": "error",
+                  "error": {"code": code, "message": message}}))
     return 1
 
 
@@ -85,7 +86,8 @@ def _open_ro(db_path):
     p = Path(db_path)
     if not p.is_file():
         raise FileNotFoundError(f"sessions db not found: {db_path}")
-    uri = "file:" + str(p.absolute()).replace("\\", "/") + "?immutable=1"
+    uri = p.absolute().as_uri() + "?immutable=1"  # as_uri percent-encodes:
+    # raw concatenation misparse paths containing ? % or # (review 2026-11-30)
     return sqlite3.connect(uri, uri=True)
 
 
@@ -355,6 +357,14 @@ def cmd_ingest(args):
         if missing:
             errors.append(f"item {i}: missing {','.join(missing)}")
             continue
+        # strict types - LLM-produced input: truthy non-strings passed the
+        # presence check then crashed on .encode with a raw traceback
+        # (adversarial review 2026-11-30)
+        bad_type = next((tf for tf in ("lesson", "evidence_quote")
+                         if not isinstance(item[tf], str) or not item[tf].strip()), None)
+        if bad_type:
+            errors.append(f"item {i}: {bad_type} must be a non-empty string")
+            continue
         if item["type"] not in ("correction", "decision", "incident-learning",
                                 "convention", "pattern", "anti-pattern"):
             errors.append(f"item {i}: unknown type {item['type']!r}")
@@ -410,7 +420,7 @@ def cmd_ingest(args):
               "duplicates": len(duplicates),
               "proposed_lessons": proposed, "failed_lessons": failed,
               "duplicate_lessons": duplicates}
-    print(_dumps({"ok": not failed, "status": "ok" if not failed else "partial",
+    print(_dumps({"ok": not failed, "status": "ok" if not failed else "error",
                   "result": result}))
     return 0 if not failed else 1
 

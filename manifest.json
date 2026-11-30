@@ -1857,7 +1857,7 @@
     {
       "name": "sync-live.py",
       "purpose": "Utility - one-step repo-to-live sync for managed files (copy + install-ledger record + envelope v2); closes the wiring-cascade friction where forgotten sync steps surfaced as egm validation failures",
-      "export_hash": "0b72c1ea51b51067b88b534d9e1e95782297bddc335445f86f44c7cbd853827a",
+      "export_hash": "cf89e0cbaf696432a98813f2a99ca2c518fb664aa28ae35436fb9b460fcfd5ff",
       "exported_at": "2026-11-30"
     }
   ],

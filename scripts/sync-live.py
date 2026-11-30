@@ -145,7 +145,7 @@ def main(argv=None):
         synced.append(rel)
 
     result = {"synced": synced, "errors": errors}
-    print(_dumps({"ok": not errors, "status": "ok" if not errors else "partial",
+    print(_dumps({"ok": not errors, "status": "ok" if not errors else "error",
                   "result": result}, str(repo)))
     return 0 if not errors else 1
 

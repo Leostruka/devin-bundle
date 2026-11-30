@@ -422,3 +422,40 @@ def test_extract_includes_precompaction_lineage_excludes_subagents(tmp_path):
     assert "pre-compaction tip lesson" in text, "compaction lineage lost"
     assert "post-compaction work" in text
     assert "SUBAGENT noise" not in text
+
+
+def test_ingest_rejects_nonstring_lesson_without_traceback(tmp_path):
+    # adversarial review 2026-11-30: truthy non-string lesson passed presence
+    # validation then crashed on .encode with a raw traceback - extraction
+    # JSON is LLM-produced input and needs strict type validation
+    bad = tmp_path / "bad.json"
+    bad.write_text(json.dumps([{"lesson": 123, "type": "correction",
+                                "evidence_quote": "q", "confidence": "high"}]),
+                   encoding="utf-8")
+    proc = _run(["ingest", "--json", str(bad), "--dry-run"])
+    assert proc.returncode != 0
+    assert "Traceback" not in proc.stderr
+    payload = json.loads(proc.stdout)
+    assert payload["ok"] is False
+    assert payload["error"]["code"] == "E_FORMAT"
+
+
+def test_error_envelope_carries_status_error(tmp_path):
+    # contract finding: failures omitted the status field entirely; the
+    # envelope v2 contract requires the fixed enum on every response
+    proc = _run(["ingest", "--json", str(tmp_path / "absent.json"), "--dry-run"])
+    assert proc.returncode != 0
+    payload = json.loads(proc.stdout)
+    assert payload.get("status") == "error"
+
+
+def test_sqlite_uri_percent_encodes_special_chars(tmp_path):
+    # review minor: raw path concatenation into the immutable URI breaks on
+    # paths containing ? % or # - misparse as URI query/fragment
+    weird = tmp_path / "with%percent#hash"
+    weird.mkdir()
+    db = _make_db(weird, [(1, "user", "hello")])
+    out = tmp_path / "out"
+    proc = _run(["extract", "--db", db, "--session", "s1",
+                 "--since", "0", "--until", "10", "--out", str(out)])
+    assert proc.returncode == 0, proc.stderr + proc.stdout[:200]
