@@ -151,7 +151,10 @@ def _show(command, result):
     if command in ("status", "doctor"):
         print(f"Memory: {result['state']} (revision {result['revision']})")
         if result.get("pending"):
-            print(f"Pending: {result['pending']} proposal(s) awaiting review. Inspect: review KEY --scope SCOPE")
+            print(f"Pending: {result['pending']} proposal(s) awaiting review.")
+            for entry in result.get("pending_keys", []):
+                print(f"  - {entry['key']} ({entry['scope']})")
+            print("Inspect: review KEY --scope SCOPE")
         if command == "doctor":
             print(f"Check: {result['action']}; SQLite FTS5 available.")
     elif command == "remember":
