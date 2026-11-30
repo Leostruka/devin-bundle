@@ -19,6 +19,8 @@ _ISO = re.compile(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2})?")
 _HMS = re.compile(r"\d+:\d{2}:\d{2}(\.\d+)?")
 _IPPORT = re.compile(r"\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}(:\d+)?")
 _TOD = re.compile(r"\b\d{1,2}:\d{2}\b")
+_EVIDENCE_LINE = re.compile(r"^\s*(?:[-*]\s*)?(?:\*\*)?EVIDENCE")
+
 _MEASUREMENT = re.compile(
     r"(verified|measured|exec:|git log|git show|mtime|medido|verificado)",
     re.I)
@@ -74,7 +76,7 @@ def scan_ledger_evidence_lines(path):
     try:
         with open(path, encoding="utf-8") as f:
             for lineno, line in enumerate(f, 1):
-                if "EVIDENCE" not in line:
+                if not _EVIDENCE_LINE.match(line):
                     continue
                 for time_str, snippet in scan_text_for_narrative_times(line):
                     findings.append((lineno, time_str, snippet.strip()[:80]))

@@ -82,3 +82,23 @@ def test_real_log_has_no_post_baseline_violations():
                 entries.append(json.loads(line))
     findings = scan_jsonl_entries(entries)
     assert findings == [], "real log violations: " + json.dumps(findings[:5], ensure_ascii=False)
+
+
+def test_prose_mentioning_evidence_is_not_an_evidence_line(tmp_path):
+    """Regression (audit FP 2026-11-30): prose discussing evidence lines,
+    e.g. meta-commentary in a CORRECTION section, must not be scanned."""
+    from audit_checks.m_evidence import scan_ledger_evidence_lines
+    ledger = tmp_path / "l.md"
+    ledger.write_text(
+        'Blind spot: check scans only EVIDENCE-prefixed lines ("Deadline: 18:00").\n'
+        "EVIDENCE: verified 15:34 with git log output\n",
+        encoding="utf-8")
+    assert scan_ledger_evidence_lines(str(ledger)) == []
+
+
+def test_real_evidence_line_still_scanned(tmp_path):
+    from audit_checks.m_evidence import scan_ledger_evidence_lines
+    ledger = tmp_path / "l.md"
+    ledger.write_text("- EVIDENCE: finished 16:55 sharp\n", encoding="utf-8")
+    findings = scan_ledger_evidence_lines(str(ledger))
+    assert len(findings) == 1 and findings[0][1] == "16:55"
