@@ -1,0 +1,137 @@
+"""Tests for extensions/devin-memory/distill.py - batch transcript distiller.
+
+Mechanical half of issue 07: read-only extraction of session transcript
+windows + ingestion of LLM extraction output into pending memory proposals.
+Propose-only always (ADR-02); no automation wiring; dry-run default.
+"""
+import json
+import os
+import sqlite3
+import subprocess
+import sys
+
+import pytest
+
+SCRIPT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                      "extensions", "devin-memory", "distill.py")
+
+
+def _make_db(tmp_path, messages):
+    """Build a minimal sessions.db fixture with the real schema shape."""
+    db = tmp_path / "sessions.db"
+    con = sqlite3.connect(str(db))
+    con.execute("CREATE TABLE sessions (id TEXT, working_directory TEXT, "
+                "backend_type TEXT, model TEXT, agent_mode TEXT, created_at INTEGER, "
+                "last_activity_at INTEGER, title TEXT, main_chain_id TEXT, "
+                "shell_last_seen_index INTEGER)")
+    con.execute("CREATE TABLE message_nodes (row_id INTEGER PRIMARY KEY, session_id TEXT, "
+                "node_id INTEGER, parent_node_id INTEGER, chat_message TEXT, "
+                "created_at INTEGER, metadata TEXT)")
+    con.execute("INSERT INTO sessions VALUES ('s1','/x','b','m','a',1000,2000,'t','c',0)")
+    for i, (ts, role, content) in enumerate(messages):
+        cm = json.dumps({"role": role, "content": content})
+        con.execute("INSERT INTO message_nodes VALUES (?,?,?,?,?,?,NULL)",
+                    (i + 1, "s1", i, i - 1 if i else None, cm, ts))
+    con.commit()
+    con.close()
+    return str(db)
+
+
+def _run(args, env_extra=None):
+    env = dict(os.environ)
+    if env_extra:
+        env.update(env_extra)
+    return subprocess.run(
+        [sys.executable, SCRIPT] + args, capture_output=True, text=True,
+        encoding="utf-8", errors="replace", env=env, timeout=30)
+
+
+MSGS = [
+    (1100, "user", "fix the thing"),
+    (1110, "assistant", "working on it"),
+    (1110, "assistant", "working on it"),  # duplicate condensation artifact
+    (1120, "tool", '{"result": "noise"}'),
+    (1130, "system", "hook injection"),
+    (1140, "user", "that is wrong, measure timestamps instead"),
+    (1150, "assistant", "understood, correcting"),
+]
+
+
+def test_extract_excludes_tool_and_system(tmp_path):
+    db = _make_db(tmp_path, MSGS)
+    out = tmp_path / "out"
+    proc = _run(["extract", "--db", db, "--session", "s1", "--out", str(out)])
+    assert proc.returncode == 0, proc.stderr
+    payload = json.loads(proc.stdout)
+    assert payload["ok"] is True
+    files = list(out.glob("*.md"))
+    assert len(files) == 1
+    text = files[0].read_text(encoding="utf-8")
+    assert "fix the thing" in text
+    assert "noise" not in text and "hook injection" not in text
+
+
+def test_extract_dedupes_consecutive_duplicates(tmp_path):
+    db = _make_db(tmp_path, MSGS)
+    out = tmp_path / "out"
+    proc = _run(["extract", "--db", db, "--session", "s1", "--out", str(out)])
+    assert proc.returncode == 0, proc.stderr
+    text = list(out.glob("*.md"))[0].read_text(encoding="utf-8")
+    assert text.count("working on it") == 1
+
+
+def test_extract_refuses_overwrite(tmp_path):
+    db = _make_db(tmp_path, MSGS)
+    out = tmp_path / "out"
+    assert _run(["extract", "--db", db, "--session", "s1", "--out", str(out)]).returncode == 0
+    proc = _run(["extract", "--db", db, "--session", "s1", "--out", str(out)])
+    assert proc.returncode != 0
+
+
+def test_extract_never_mutates_db(tmp_path):
+    db = _make_db(tmp_path, MSGS)
+    before = os.path.getsize(db)
+    with open(db, "rb") as f:
+        h1 = f.read()
+    _run(["extract", "--db", db, "--session", "s1", "--out", str(tmp_path / "o")])
+    with open(db, "rb") as f:
+        assert f.read() == h1
+    assert os.path.getsize(db) == before
+
+
+def test_sessions_lists(tmp_path):
+    db = _make_db(tmp_path, MSGS)
+    proc = _run(["sessions", "--db", db])
+    assert proc.returncode == 0
+    payload = json.loads(proc.stdout)
+    assert payload["ok"] is True
+    assert any(s["id"] == "s1" for s in payload["result"]["sessions"])
+
+
+def test_ingest_validates_shape(tmp_path):
+    bad = tmp_path / "bad.json"
+    bad.write_text(json.dumps([{"lesson": "x"}]), encoding="utf-8")  # missing fields
+    proc = _run(["ingest", "--json", str(bad), "--dry-run"])
+    assert proc.returncode != 0
+
+
+def test_ingest_dry_run_makes_no_proposals(tmp_path):
+    good = tmp_path / "good.json"
+    good.write_text(json.dumps([{
+        "lesson": "measure timestamps at write time",
+        "type": "correction",
+        "evidence_quote": "measure timestamps",
+        "confidence": "high"}]), encoding="utf-8")
+    proc = _run(["ingest", "--json", str(good), "--dry-run"])
+    assert proc.returncode == 0
+    payload = json.loads(proc.stdout)
+    assert payload["ok"] is True
+    assert payload["result"]["would_propose"] == 1
+
+
+def test_envelope_v2(tmp_path):
+    db = _make_db(tmp_path, MSGS)
+    proc = _run(["sessions", "--db", db])
+    payload = json.loads(proc.stdout)
+    assert payload.get("api_version") == 2
+    assert "answered_by" in payload.get("meta", {})

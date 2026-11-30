@@ -56,6 +56,29 @@ the pending count, and the SessionEnd hook surfaces it as a review
 reminder. If approval rates stay low, treat proposals as noise and
 stop proposing (kill criterion in the originating ADR).
 
+## Batch distillation: distill.py
+
+`distill.py` is the mechanical half of session-transcript distillation
+(issue 07, ig8yt1 cycle). It reads the CLI sessions database strictly
+read-only (`immutable=1` URI, never mutates) and prepares condensed
+transcript windows; the LLM extraction step itself is agent-driven
+(`run_subagent` over the window file); `ingest` validates the extraction
+JSON and writes proposals - pending-only, the ADR-02 boundary holds.
+
+```text
+python distill.py sessions [--limit N]          # list sessions by activity
+python distill.py extract --session ID --out DIR [--since TS] [--until TS]
+python distill.py ingest --json EXTRACTION.json --dry-run   # validate only
+python distill.py ingest --json EXTRACTION.json             # propose all valid
+```
+
+Extraction JSON shape: an array of `{lesson, type, evidence_quote,
+confidence}` objects; type in correction/decision/incident-learning/
+convention/pattern/anti-pattern, confidence in high/medium/low. Invalid
+items fail the whole ingest (E_FORMAT) - fix or drop them first. Dedupe
+of consecutive duplicate messages and tool/system noise exclusion happen
+at extract time. Always `--dry-run` before a real ingest.
+
 ## Transfer and legacy notes
 
 ```text
