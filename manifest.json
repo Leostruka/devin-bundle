@@ -1616,7 +1616,7 @@
     {
       "name": "log-refinement.py",
       "purpose": "append verified refinement records to .devin/refinements.log.jsonl",
-      "export_hash": "fd5ada81b5ac0e1184e03c1a5721911e2363d9ee6d99f5f248fcbaa009eaa846",
+      "export_hash": "bb22ad52018ada972e783c096828d4bb536eb5e978c1c559315ff774581da80a",
       "exported_at": "2026-11-24"
     },
     {
