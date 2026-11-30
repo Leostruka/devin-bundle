@@ -130,3 +130,13 @@ def test_still_blocks_real_claim_after_fix(tmp_path):
                "tool_input": {"file_path": str(ledger),
                               "content": "finished at 14:30 measured\n"}}
     assert _run(payload).returncode == 2
+
+
+def test_relative_ledger_path_not_bypassed(tmp_path):
+    # review minor 2026-11-30: "/.devin/ledgers/" substring matching missed
+    # relative paths - the same edit written as .devin/ledgers/x.md (no
+    # leading slash) escaped the enforcement entirely
+    _ledger(tmp_path, "x.md")
+    p = _run(_write(".devin/ledgers/x.md", "finished 16:55 measured"),
+             cwd=str(tmp_path))
+    assert p.returncode == 2

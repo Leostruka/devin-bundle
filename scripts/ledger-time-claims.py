@@ -53,7 +53,10 @@ def _violations(line):
 
 def _is_ledger_path(file_path):
     norm = str(file_path).replace("\\", "/")
-    return "/.devin/ledgers/" in norm and norm.endswith(".md")
+    # relative paths like ".devin/ledgers/x.md" lack the leading slash that
+    # substring matching required - a bypass verified 2026-11-30
+    return (norm.startswith(".devin/ledgers/") or "/.devin/ledgers/" in norm) \
+        and norm.endswith(".md")
 
 
 def _added_lines(file_path, content):
