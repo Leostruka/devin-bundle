@@ -136,6 +136,21 @@ def _condense(rows):
     return out
 
 
+def _chunk(condensed, max_chars):
+    """Split at message boundaries; an oversized message forms its own chunk."""
+    chunks, cur, size = [], [], 0
+    for entry in condensed:
+        entry_len = len(entry[2]) + 30
+        if cur and size + entry_len > max_chars:
+            chunks.append(cur)
+            cur, size = [], 0
+        cur.append(entry)
+        size += entry_len
+    if cur:
+        chunks.append(cur)
+    return chunks
+
+
 def cmd_extract(args):
     try:
         con = _open_ro(args.db)
@@ -152,22 +167,35 @@ def cmd_extract(args):
     if not condensed:
         return _fail("E_EMPTY", "no user/assistant messages in window")
 
+    chunks = _chunk(condensed, args.max_chars)
+    multi = len(chunks) > 1
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
-    out_file = out_dir / f"{args.session}-{condensed[0][0]}-{condensed[-1][0]}.md"
-    if out_file.exists():
-        return _fail("E_EXISTS", f"refusing to overwrite: {out_file}")
 
-    lines = [f"# Session {args.session} window {condensed[0][0]}-{condensed[-1][0]}",
-             f"# messages: {len(condensed)}", ""]
-    for ts, role, content in condensed:
-        lines.append(f"## [{ts}] {role.upper()}")
-        lines.append("")
-        lines.append(content)
-        lines.append("")
-    out_file.write_text("\n".join(lines), encoding="utf-8")
-    result = {"file": str(out_file), "messages": len(condensed),
-              "chars": sum(len(c) for _, _, c in condensed)}
+    planned = []
+    for i, chunk in enumerate(chunks):
+        name = f"{args.session}-{chunk[0][0]}-{chunk[-1][0]}"
+        if multi:
+            name += f"-part{i + 1}of{len(chunks)}"
+        planned.append((out_dir / f"{name}.md", chunk))
+    existing = [str(p) for p, _ in planned if p.exists()]
+    if existing:
+        return _fail("E_EXISTS", "refusing to overwrite: " + ", ".join(existing))
+
+    total_chars = 0
+    for path, chunk in planned:
+        lines = [f"# Session {args.session} window {chunk[0][0]}-{chunk[-1][0]}",
+                 f"# messages: {len(chunk)}", ""]
+        for ts, role, content in chunk:
+            lines.append(f"## [{ts}] {role.upper()}")
+            lines.append("")
+            lines.append(content)
+            lines.append("")
+        path.write_text("\n".join(lines), encoding="utf-8")
+        total_chars += sum(len(c) for _, _, c in chunk)
+
+    result = {"files": [str(p) for p, _ in planned], "chunks": len(chunks),
+              "messages": len(condensed), "chars": total_chars}
     print(_dumps({"ok": True, "status": "ok", "result": result}))
     return 0
 
@@ -257,6 +285,9 @@ def main(argv=None):
     p_extract.add_argument("--out", required=True)
     p_extract.add_argument("--since", type=int, default=None)
     p_extract.add_argument("--until", type=int, default=None)
+    p_extract.add_argument("--max-chars", type=int, default=80000,
+                           help="chunk size ceiling; spike-validated windows "
+                                "were 59-82k chars per extraction pass")
 
     p_ingest = sub.add_parser("ingest")
     p_ingest.add_argument("--json", required=True)

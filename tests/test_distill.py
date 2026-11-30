@@ -129,6 +129,36 @@ def test_ingest_dry_run_makes_no_proposals(tmp_path):
     assert payload["result"]["would_propose"] == 1
 
 
+def test_extract_chunks_large_windows(tmp_path):
+    big = [(1100 + i, "user" if i % 2 == 0 else "assistant",
+            "x" * 300 + f" message {i}") for i in range(20)]
+    db = _make_db(tmp_path, big)
+    out = tmp_path / "out"
+    proc = _run(["extract", "--db", db, "--session", "s1", "--out", str(out),
+                 "--max-chars", "2000"])
+    assert proc.returncode == 0, proc.stderr
+    payload = json.loads(proc.stdout)
+    files = sorted(out.glob("*.md"))
+    assert len(files) > 1
+    assert payload["result"]["chunks"] == len(files)
+    for f in files:
+        assert len(f.read_text(encoding="utf-8")) < 2600  # chunk + headers
+    joined = "".join(f.read_text(encoding="utf-8") for f in files)
+    for i in range(20):
+        assert f"message {i}" in joined  # no message lost across chunks
+
+
+def test_extract_never_splits_single_oversized_message(tmp_path):
+    msgs = [(1100, "user", "a" * 5000), (1110, "user", "small")]
+    db = _make_db(tmp_path, msgs)
+    out = tmp_path / "out"
+    proc = _run(["extract", "--db", db, "--session", "s1", "--out", str(out),
+                 "--max-chars", "1000"])
+    assert proc.returncode == 0, proc.stderr
+    joined = "".join(f.read_text(encoding="utf-8") for f in sorted(out.glob("*.md")))
+    assert "a" * 5000 in joined  # oversized message kept intact in own chunk
+
+
 def test_envelope_v2(tmp_path):
     db = _make_db(tmp_path, MSGS)
     proc = _run(["sessions", "--db", db])
