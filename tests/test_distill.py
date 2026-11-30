@@ -210,6 +210,53 @@ def test_extract_rejects_garbage_timestamp(tmp_path):
     assert proc.returncode != 0
 
 
+def test_ingest_real_writes_pending_proposals(tmp_path):
+    """Non-dry-run path: proposals must land in the store as pending,
+    never active (ADR-02). Isolated store via LOCALAPPDATA/XDG override,
+    same technique as the envelope probe."""
+    good = tmp_path / "good.json"
+    good.write_text(json.dumps([{
+        "lesson": "test isolation lesson for ingest path",
+        "type": "convention",
+        "evidence_quote": "test evidence",
+        "confidence": "low"}]), encoding="utf-8")
+    state = str(tmp_path / "memstate")
+    proc = _run(["ingest", "--json", str(good)],
+                env_extra={"LOCALAPPDATA": state, "XDG_STATE_HOME": state})
+    assert proc.returncode == 0, proc.stderr
+    payload = json.loads(proc.stdout)
+    assert payload["result"]["proposed"] == 1
+    assert payload["result"]["failed"] == 0
+
+    # verify through the wrapper in the same isolated state: pending, invisible to recall
+    wrapper = os.path.join(os.path.dirname(SCRIPT), "wrapper.py")
+    env = dict(os.environ, LOCALAPPDATA=state, XDG_STATE_HOME=state)
+    status = subprocess.run(
+        [sys.executable, wrapper, "--json", "status"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=30)
+    sp = json.loads(status.stdout)
+    result = sp.get("result", sp)
+    assert result.get("pending", 0) >= 1, f"no pending proposals in isolated store: {sp}"
+
+
+def test_ingest_rerun_reports_duplicates_not_failures(tmp_path):
+    good = tmp_path / "good.json"
+    good.write_text(json.dumps([{
+        "lesson": "idempotent re-ingest lesson",
+        "type": "convention",
+        "evidence_quote": "test evidence",
+        "confidence": "low"}]), encoding="utf-8")
+    state = str(tmp_path / "memstate")
+    env = {"LOCALAPPDATA": state, "XDG_STATE_HOME": state}
+    first = _run(["ingest", "--json", str(good)], env_extra=env)
+    assert json.loads(first.stdout)["result"]["proposed"] == 1
+    second = _run(["ingest", "--json", str(good)], env_extra=env)
+    payload = json.loads(second.stdout)
+    assert payload["result"]["proposed"] == 0
+    assert payload["result"]["duplicates"] == 1
+    assert payload["result"]["failed"] == 0
+
+
 def test_envelope_v2(tmp_path):
     db = _make_db(tmp_path, MSGS)
     proc = _run(["sessions", "--db", db])

@@ -11,10 +11,14 @@ prepares windows and validates/ingests results. JSON responses use Envelope v2.
 
 import argparse
 from datetime import datetime, timezone
+import hashlib
 import json
+import os
 from pathlib import Path
 import sqlite3
+import subprocess
 import sys
+import tempfile
 
 WRAPPER = "devin-memory-distill"
 REQUIRED_FIELDS = ("lesson", "type", "evidence_quote", "confidence")
@@ -299,23 +303,40 @@ def cmd_ingest(args):
     wrapper = Path(__file__).with_name("wrapper.py")
     proposed = []
     failed = []
-    import subprocess
+    duplicates = []
     for item in valid:
         content = (f"{item['lesson']}\n\ntype: {item['type']}\n"
                    f"confidence: {item['confidence']}\n"
                    f"evidence: {item['evidence_quote']}\n"
                    f"provenance: distilled from session transcript via distill.py")
-        proc = subprocess.run(
-            [sys.executable, str(wrapper), "propose", "--content", content,
-             "--scope", "project"],
-            capture_output=True, text=True, encoding="utf-8", errors="replace",
-            timeout=30)
+        key = "distilled-" + hashlib.sha256(
+            item["lesson"].encode("utf-8")).hexdigest()[:8]
+        tmp = None
+        try:
+            fd, tmp = tempfile.mkstemp(suffix=".md", prefix="distill-")
+            with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                fh.write(content)
+            proc = subprocess.run(
+                [sys.executable, str(wrapper), "propose", "--key", key,
+                 "--file", tmp, "--scope", "project"],
+                capture_output=True, text=True, encoding="utf-8", errors="replace",
+                timeout=30)
+        finally:
+            if tmp:
+                try:
+                    os.unlink(tmp)
+                except OSError:
+                    pass
         if proc.returncode == 0:
             proposed.append(item["lesson"][:80])
+        elif "E_EXISTS" in proc.stdout + proc.stderr:
+            duplicates.append(item["lesson"][:80])
         else:
             failed.append(item["lesson"][:80])
     result = {"proposed": len(proposed), "failed": len(failed),
-              "proposed_lessons": proposed, "failed_lessons": failed}
+              "duplicates": len(duplicates),
+              "proposed_lessons": proposed, "failed_lessons": failed,
+              "duplicate_lessons": duplicates}
     print(_dumps({"ok": not failed, "status": "ok" if not failed else "partial",
                   "result": result}))
     return 0 if not failed else 1
