@@ -10,6 +10,15 @@ video positions are not time-of-day claims.
 Grandfathering: entries timestamped before BASELINE_DATE are exempt.
 Append-only logs cannot be retro-edited, so warnings on them would be
 permanent noise (warning fatigue regression, cf. 2026-11-27 session).
+
+Prose scan (scan_ledger_prose_claims): covers section headers and prose
+where the 2026-11-30 recurrence proved fabrication happens. Fires only
+when a measurement claim-word (measured/medido/verified/verificado)
+co-occurs with a time-of-day and no method token is cited. Known FP
+classes, accepted and documented: measured-as-adjective near a deadline
+time ('larger measured candidate remains before 18:00') and quoted tool
+output containing times. Both are rare in practice; pre-baseline ledgers
+are skipped by filename date.
 """
 import re
 
@@ -107,8 +116,15 @@ def c47(ctx):
                     finding["id"], finding["field"], finding["time"]))
 
         for ledger in sorted(glob.glob(os.path.join(".devin", "ledgers", "*.md"))):
+            base = os.path.basename(ledger)
             for lineno, time_str, snippet in scan_ledger_evidence_lines(ledger):
                 total.append("%s:%d %s" % (os.path.basename(ledger), lineno, time_str))
+            date_m = re.search(r"(\d{4}-\d{2}-\d{2})", base)
+            if date_m and date_m.group(1) < BASELINE_DATE:
+                continue  # immutable history: prose scan is prospective
+            for lineno, time_str, snippet in scan_ledger_prose_claims(ledger):
+                total.append("%s:%d %s (prose claim)" % (
+                    os.path.basename(ledger), lineno, time_str))
 
         if total:
             ctx.warnings.append(
@@ -120,3 +136,32 @@ def c47(ctx):
             print("  OK  no narrative time-of-day claims in evidence")
     except Exception as exc:
         print("  SKIP evidence timestamp lint failed: " + str(exc))
+
+
+_CLAIM_WORD = re.compile(r"\b(measured|medido|verified|verificado)\b", re.I)
+_METHOD_TOKEN = re.compile(
+    r"(git log|git show|\bexec\b|mtime|\bstat\b|pytest|python|audit\.py"
+    r"|\bdate\b|reconcile|powershell|pwsh|bash|output)", re.I)
+
+
+def scan_ledger_prose_claims(path):
+    """Scan ALL ledger lines (not just evidence fields) for time-of-day
+    claims carrying a measurement claim-word but no method citation. The
+    2026-11-30 recurrence proved fabrication happens in section headers
+    ('logged 10:05 measured') where evidence-scoped scans never look.
+    Deadline mentions carry no claim-word and stay silent by construction.
+    """
+    findings = []
+    try:
+        with open(path, encoding="utf-8") as f:
+            for lineno, line in enumerate(f, 1):
+                if not _CLAIM_WORD.search(line):
+                    continue
+                if _METHOD_TOKEN.search(line):
+                    continue
+                stripped = _strip_non_claims(line)
+                for m in _TOD.finditer(stripped):
+                    findings.append((lineno, m.group(), line.strip()[:120]))
+    except OSError:
+        pass
+    return findings

@@ -102,3 +102,43 @@ def test_real_evidence_line_still_scanned(tmp_path):
     ledger.write_text("- EVIDENCE: finished 16:55 sharp\n", encoding="utf-8")
     findings = scan_ledger_evidence_lines(str(ledger))
     assert len(findings) == 1 and findings[0][1] == "16:55"
+
+
+def test_measured_claim_without_method_flagged_in_prose(tmp_path):
+    """Blind-spot regression (C148 recurrence 2026-11-30): a section header
+    reading 'logged 10:05 measured' with no method citation is the exact
+    fabrication pattern observed live. Deadline mentions carry no measured
+    claim and must stay silent."""
+    from audit_checks.m_evidence import scan_ledger_prose_claims
+    ledger = tmp_path / "l.md"
+    ledger.write_text(
+        "## ITERATION outcome, logged 10:05 measured\n"
+        "some prose without times\n",
+        encoding="utf-8")
+    findings = scan_ledger_prose_claims(str(ledger))
+    assert len(findings) == 1 and findings[0][1] == "10:05"
+
+
+def test_measured_claim_with_method_passes(tmp_path):
+    from audit_checks.m_evidence import scan_ledger_prose_claims
+    ledger = tmp_path / "l.md"
+    ledger.write_text(
+        "## outcome, logged 09:55 measured by git log\n"
+        "logged 10:12 measured (git log f97e8b6 timestamp)\n",
+        encoding="utf-8")
+    assert scan_ledger_prose_claims(str(ledger)) == []
+
+
+def test_deadline_without_measured_claim_not_flagged(tmp_path):
+    from audit_checks.m_evidence import scan_ledger_prose_claims
+    ledger = tmp_path / "l.md"
+    ledger.write_text("Deadline: 18:00 sharp.\nhard stop 18:00\n", encoding="utf-8")
+    assert scan_ledger_prose_claims(str(ledger)) == []
+
+
+def test_portuguese_medido_claim_flagged(tmp_path):
+    from audit_checks.m_evidence import scan_ledger_prose_claims
+    ledger = tmp_path / "l.md"
+    ledger.write_text("registrado 14:22 medido\n", encoding="utf-8")
+    findings = scan_ledger_prose_claims(str(ledger))
+    assert len(findings) == 1
