@@ -85,11 +85,34 @@ def main(argv=None):
     errors = []
     planned = []
     for rel in args.files:
+        # Containment validation - adversarial review 2026-11-30: unvalidated
+        # input joined into both sides, so ../outside.py resolved a live
+        # target outside the live root (verified with a real copy attempt).
+        norm_probe = rel.replace("\\", "/")
+        if os.path.isabs(rel) or norm_probe.startswith("/") \
+                or any(seg == ".." for seg in norm_probe.split("/")):
+            errors.append(f"{rel}: absolute/traversal paths rejected")
+            continue
         src = repo / rel
+        try:
+            if not src.resolve().is_relative_to(repo):
+                errors.append(f"{rel}: escapes repo root")
+                continue
+        except OSError:
+            errors.append(f"{rel}: unresolvable source path")
+            continue
         if not src.is_file():
             errors.append(f"{rel}: not found in repo")
             continue
         dst = live / _live_rel(rel)
+        try:
+            if not dst.resolve().parent.is_relative_to(live) \
+                    and dst.resolve().parent != live:
+                errors.append(f"{rel}: escapes live root")
+                continue
+        except OSError:
+            errors.append(f"{rel}: unresolvable target path")
+            continue
         planned.append((rel, src, dst))
 
     if errors and not planned:

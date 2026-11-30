@@ -62,3 +62,43 @@ def test_refuses_nonexistent_repo_file(tmp_path):
     repo.mkdir()
     proc = _run(["scripts/absent.py", "--live", str(live), "--repo", str(repo)])
     assert proc.returncode != 0
+
+
+def test_rejects_traversal_paths(tmp_path):
+    # adversarial review finding 2026-11-30: ../outside/evil.py produced a
+    # live target outside the live root - path containment vulnerability.
+    # Non-vacuous: the target file must EXIST so the copy path is exercised.
+    live = tmp_path / "live"
+    live.mkdir()
+    repo = tmp_path / "repo"
+    (repo / "scripts").mkdir(parents=True)
+    victim = tmp_path / "outside.py"
+    victim.write_text("original\n", encoding="utf-8")
+    proc = _run(["../outside.py", "--live", str(live), "--repo", str(repo),
+                 "--no-record"])
+    assert proc.returncode != 0, "traversal accepted"
+    assert victim.read_text(encoding="utf-8") == "original\n"
+
+
+def test_traversal_in_docs_form_also_rejected(tmp_path):
+    live = tmp_path / "live"
+    live.mkdir()
+    repo = tmp_path / "repo"
+    (repo / ".devin" / "docs").mkdir(parents=True)
+    proc = _run([".devin/docs/../../escape.md", "--live", str(live),
+                 "--repo", str(repo), "--no-record"])
+    assert proc.returncode != 0, "remapped traversal accepted"
+
+
+def test_rejects_absolute_paths(tmp_path):
+    live = tmp_path / "live"
+    live.mkdir()
+    proc = _run(["/etc/passwd", "--live", str(live), "--dry-run"])
+    assert proc.returncode != 0
+
+
+def test_legitimate_paths_still_accepted(tmp_path):
+    live = tmp_path / "live"
+    live.mkdir()
+    proc = _run(["scripts/destructive-gate.py", "--live", str(live), "--dry-run"])
+    assert proc.returncode == 0, proc.stderr + proc.stdout

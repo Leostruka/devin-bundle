@@ -318,3 +318,107 @@ def test_extract_empty_window_in_real_session_distinguished(tmp_path):
     assert payload["ok"] is False
     assert "window" in payload["error"]["message"].lower()
     assert "not found" not in payload["error"]["message"].lower()
+
+
+def _make_branched_db(tmp_path):
+    """Forest fixture: main chain 0-1-2-3-4 plus a side branch at node 2
+    (nodes 100,101) - models real sessions.db structure verified 2026-11-30:
+    8755 flat nodes vs 455 main chain in the live db."""
+    db = tmp_path / "sessions.db"
+    con = sqlite3.connect(str(db))
+    con.execute("CREATE TABLE sessions (id TEXT, working_directory TEXT, "
+                "backend_type TEXT, model TEXT, agent_mode TEXT, created_at INTEGER, "
+                "last_activity_at INTEGER, title TEXT, main_chain_id INTEGER, "
+                "shell_last_seen_index INTEGER)")
+    con.execute("CREATE TABLE message_nodes (row_id INTEGER PRIMARY KEY, session_id TEXT, "
+                "node_id INTEGER, parent_node_id INTEGER, chat_message TEXT, "
+                "created_at INTEGER, metadata TEXT)")
+    con.execute("INSERT INTO sessions VALUES ('s1','/x','b','m','a',1000,2000,'t',4,0)")
+    def cm(role, content):
+        return json.dumps({"role": role, "content": content})
+    rows = [
+        (1, "s1", 0, None, cm("user", "main root"), 1100),
+        (2, "s1", 1, 0, cm("assistant", "main one"), 1110),
+        (3, "s1", 2, 1, cm("user", "main two"), 1120),
+        (4, "s1", 100, 2, cm("user", "BRANCH noise"), 1125),
+        (5, "s1", 101, 100, cm("assistant", "BRANCH noise reply"), 1126),
+        (6, "s1", 3, 2, cm("assistant", "main three"), 1130),
+        (7, "s1", 4, 3, cm("user", "main four"), 1140),
+    ]
+    for r in rows:
+        con.execute("INSERT INTO message_nodes VALUES (?,?,?,?,?,?,NULL)", r)
+    con.commit()
+    con.close()
+    return str(db)
+
+
+def test_extract_follows_main_chain_excludes_branches(tmp_path):
+    db = _make_branched_db(tmp_path)
+    out = tmp_path / "out"
+    proc = _run(["extract", "--db", db, "--session", "s1",
+                 "--since", "0", "--until", "99999", "--out", str(out)])
+    assert proc.returncode == 0, proc.stderr
+    text = next(out.glob("*.md")).read_text(encoding="utf-8")
+    assert "main four" in text
+    assert "BRANCH noise" not in text
+    assert "main chain noise" not in text
+
+
+def test_extract_chain_order_is_chronological(tmp_path):
+    db = _make_branched_db(tmp_path)
+    out = tmp_path / "out"
+    proc = _run(["extract", "--db", db, "--session", "s1",
+                 "--since", "0", "--until", "99999", "--out", str(out)])
+    assert proc.returncode == 0, proc.stderr
+    text = next(out.glob("*.md")).read_text(encoding="utf-8")
+    positions = [text.find(f"main {w}") for w in ("root", "one", "two", "three", "four")]
+    assert all(p != -1 for p in positions)
+    assert positions == sorted(positions), f"chain order wrong: {positions}"
+
+
+def _make_compacted_db(tmp_path):
+    """Forest with a compaction boundary: pre-compaction branch nodes 0-2,
+    post-compaction chain 100-102 where 100 carries summarized_from=2 in
+    metadata. Plus subagent subtree 200-201 that never joins the lineage.
+    Models the live-db structure verified 2026-11-30."""
+    db = tmp_path / "sessions.db"
+    con = sqlite3.connect(str(db))
+    con.execute("CREATE TABLE sessions (id TEXT, working_directory TEXT, "
+                "backend_type TEXT, model TEXT, agent_mode TEXT, created_at INTEGER, "
+                "last_activity_at INTEGER, title TEXT, main_chain_id INTEGER, "
+                "shell_last_seen_index INTEGER)")
+    con.execute("CREATE TABLE message_nodes (row_id INTEGER PRIMARY KEY, session_id TEXT, "
+                "node_id INTEGER, parent_node_id INTEGER, chat_message TEXT, "
+                "created_at INTEGER, metadata TEXT)")
+    con.execute("INSERT INTO sessions VALUES ('s1','/x','b','m','a',1000,2000,'t',102,0)")
+    def cm(role, content):
+        return json.dumps({"role": role, "content": content})
+    def md(sf):
+        return json.dumps({"summarized_from": sf}) if sf else None
+    rows = [
+        (1, "s1", 0, None, cm("user", "pre-compaction root"), 1100, None),
+        (2, "s1", 1, 0, cm("assistant", "pre-compaction mid"), 1110, None),
+        (3, "s1", 2, 1, cm("user", "pre-compaction tip lesson"), 1120, None),
+        (4, "s1", 100, None, cm("system", "compaction summary"), 1130, md(2)),
+        (5, "s1", 101, 100, cm("user", "post-compaction work"), 1140, None),
+        (6, "s1", 102, 101, cm("assistant", "post reply"), 1150, None),
+        (7, "s1", 200, 101, cm("user", "SUBAGENT noise"), 1145, None),
+        (8, "s1", 201, 200, cm("assistant", "SUBAGENT noise reply"), 1146, None),
+    ]
+    for r in rows:
+        con.execute("INSERT INTO message_nodes VALUES (?,?,?,?,?,?,?)", r)
+    con.commit()
+    con.close()
+    return str(db)
+
+
+def test_extract_includes_precompaction_lineage_excludes_subagents(tmp_path):
+    db = _make_compacted_db(tmp_path)
+    out = tmp_path / "out"
+    proc = _run(["extract", "--db", db, "--session", "s1",
+                 "--since", "0", "--until", "99999", "--out", str(out)])
+    assert proc.returncode == 0, proc.stderr
+    text = next(out.glob("*.md")).read_text(encoding="utf-8")
+    assert "pre-compaction tip lesson" in text, "compaction lineage lost"
+    assert "post-compaction work" in text
+    assert "SUBAGENT noise" not in text

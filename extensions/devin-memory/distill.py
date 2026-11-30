@@ -121,8 +121,59 @@ def cmd_sessions(args):
     return 0
 
 
+def _main_chain_nodes(con, session_id):
+    """Node ids of the session's main lineage across compactions.
+
+    Real sessions.db is a forest (verified 2026-11-30: 8755 flat rows vs
+    455 current-chain nodes in the live db). Two noise classes must be
+    excluded: subagent subtrees and abandoned exploration branches. But the
+    CURRENT main chain alone is wrong too: compaction rewrites lineage, so
+    pre-compaction main-conversation nodes live on detached branches - in
+    the live db a gap of 4431 nodes sat between the current chain segments.
+
+    The schema carries the linkage: metadata.summarized_from points from
+    post-compaction nodes to their pre-compaction ancestor. Traversing
+    parent links plus summarized_from links from the main tip yields the
+    full operator-experienced lineage across compactions while excluding
+    subagent subtrees (they never join the main lineage). Returns None
+    when nothing can be reconstructed (caller degrades to flat scan).
+    """
+    row = con.execute("SELECT main_chain_id FROM sessions WHERE id = ?",
+                      (session_id,)).fetchone()
+    if not row or row[0] is None:
+        return None
+    parent = {}
+    summarized = {}
+    for nid, pid, md in con.execute(
+            "SELECT node_id, parent_node_id, metadata FROM message_nodes"
+            " WHERE session_id = ?", (session_id,)).fetchall():
+        parent[nid] = pid
+        if md:
+            try:
+                data = json.loads(md)
+            except ValueError:
+                continue
+            if isinstance(data, dict) and data.get("summarized_from"):
+                summarized[nid] = data["summarized_from"]
+    tip = row[0]
+    if tip not in parent:
+        return None  # tip not in forest: schema variant or corruption - flat fallback
+    lineage = set()
+    frontier = [tip]
+    while frontier:
+        cur = frontier.pop()
+        if cur in lineage or cur is None:
+            continue
+        lineage.add(cur)
+        frontier.append(parent.get(cur))
+        if cur in summarized:
+            frontier.append(summarized[cur])
+    return lineage or None
+
+
 def _load_window(con, session_id, since=None, until=None):
-    sql = ("SELECT created_at, chat_message FROM message_nodes"
+    chain = _main_chain_nodes(con, session_id)
+    sql = ("SELECT created_at, chat_message, node_id FROM message_nodes"
            " WHERE session_id = ?")
     params = [session_id]
     if since is not None:
@@ -132,7 +183,10 @@ def _load_window(con, session_id, since=None, until=None):
         sql += " AND created_at <= ?"
         params.append(until)
     sql += " ORDER BY created_at, row_id"
-    return con.execute(sql, params).fetchall()
+    rows = con.execute(sql, params).fetchall()
+    if chain is None:
+        return [(ts, cm) for ts, cm, _ in rows]
+    return [(ts, cm) for ts, cm, nid in rows if nid in chain]
 
 
 def _condense(rows):
