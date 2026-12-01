@@ -30,7 +30,9 @@ worktree, grading, and review machinery.
 3. Worktree root ignored: `git check-ignore -q <worktree-root>`; add to
    `.gitignore` and commit if not.
 4. Open the board: `.devin/ledgers/<feature>-factory.md` with one row per
-   issue: `| issue | lane | risk | status | pr | sha | notes |`.
+   issue: `| issue | lane | risk | status | pr | sha | provenance | notes |`.
+   The `provenance` cell carries the key-value payload from
+   `.devin/docs/REVIEW-PROVENANCE.md` when the row becomes terminal.
    Every dispatch is also recorded via
    `python scripts/subagent-trace.py record` (see
    dispatching-parallel-agents, dispatch trace contract).
@@ -80,8 +82,11 @@ requeues once, then marks the issue blocked with the reason.
    integration branch and open one PR per issue
    (`gh pr create`, `Closes #<n>`) unless the user wants local-only.
 6. Update the board row and the issue `Status:` (`resolved`, `blocked`,
-   or `pr-opened`) after every transition. The board is the state; do not
-   rely on memory.
+   or `pr-opened`) after every transition. Terminal implementation rows
+   record implementer id/profile, reviewer id/profile, optional `qa_ci_id`,
+   diff artifact, gate evidence artifact, and verdict in `provenance`;
+   trivial inline rows use `trivial: true` or `mode=inline`. The board is
+   the state; do not rely on memory.
 
 ## Stop conditions
 

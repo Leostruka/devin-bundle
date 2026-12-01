@@ -101,7 +101,7 @@ thermo-nuclear-review-subagent, triage-labels, ux-researcher, video-fixer. 29 pe
 validados (parity com `agents/*.md` + `.devin/agents/*.md` garantida por
 `tests/validation/test_profile_parity.py`).
 
-## Hooks (8 eventos, 16 entry points, 68 scripts)
+## Hooks (8 eventos, 16 entry points, 69 scripts)
 
 Duas camadas: `hooks.v1.json` liga 16 comandos (6 entry points consolidados + 10 diretos); cada
 entry point agregador executa seus scripts internos num único processo
@@ -153,6 +153,7 @@ hooks.v1.json cobre apenas falha do próprio entry point.
 - validate-refinement-evidence.py — verifica refinements.log.jsonl
 - validate-skill-format.py — valida formato de skills
 - spec-consistency.py - checa drift plano/ADR/ledger vs repo (gate manual, stdlib-only)
+- review-provenance.py - checa proveniencia de revisao independente em SDD/AFK/issue-factory (report-only por padrao)
 
 ## Configs do runtime
 
@@ -167,7 +168,7 @@ hooks.v1.json cobre apenas falha do próprio entry point.
 | agents/ | `./agents/` | `~/.config/devin/agents/` | 22 perfis user-level |
 | .devin/agents/ | `./.devin/agents/` | — | 4 perfis project-local + README (ver `.devin/agents/README.md`) |
 | skills/ | `./skills/` | `~/.config/devin/skills/` | 195 skills || extensions/ | `./extensions/` | `~/.config/devin/extensions/` | Utilitários locais (`computer-use` - GUI automation; `system-control` - OS autorizado; `scrape-tools` - fetch/parse web via Scrapling, ver `extensions/scrape-tools/USAGE.md`; `asr` - whisper.cpp local; `gcal` - Google Calendar free/busy + roteiro + escrita `add`/`apply` (gated por `--confirm`); `code-graph` - índice estrutural FTS5; `harness-tree` - árvore c1..c8 diff/validate/snapshot; `design-intelligence` - BM25 + corpus design 34 domínios) |
-| scripts/ | `./scripts/` | `~/.config/devin/scripts/` | 68 scripts Python + 1 JS |
+| scripts/ | `./scripts/` | `~/.config/devin/scripts/` | 69 scripts Python + 1 JS |
 | docs/ (dissolvida) | `./.devin/{docs,plans,templates}/` | `~/.config/devin/docs/` | Documentação do bundle |
 | MODEL-GUIDE.md | `./.devin/docs/MODEL-GUIDE.md` | `~/.config/devin/docs/MODEL-GUIDE.md` | Guia de modelos (veja `data/bundle-models.json`) |
 | SKILL-TIERS.md | `./.devin/docs/SKILL-TIERS.md` | `~/.config/devin/docs/SKILL-TIERS.md` | Discovery por domínio + custos |

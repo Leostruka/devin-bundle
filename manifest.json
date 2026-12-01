@@ -32,7 +32,7 @@
       "source": "devin-bundle",
       "purpose": "Use when you want the agent to work unattended through local Markdown implementation issues, picking the next ready task from a DAG of blocking relationships.",
       "original_path": "%APPDATA%\\devin\\skills\\afk-loop",
-      "export_hash": "2fc4e471bbbc45aa5b6c7894a5ca10be42334b2c1599fb6b87f6cb45c7860086",
+      "export_hash": "26ff37b43267b1eba311344a68635289d753cebeca7a55f6d93c8aef8b67f592",
       "exported_at": "2026-11-02T20:52:47.097911"
     },
     {
@@ -426,7 +426,7 @@
       "source": "devin-bundle",
       "purpose": "Use when facing two or more independent tasks with no shared state or ordering, OR when executing a multi-task plan by dispatching a fresh subagent per task.",
       "original_path": "%APPDATA%\\devin\\skills\\dispatching-parallel-agents",
-      "export_hash": "8d201bd633acd86e0397dc9b9dfb5da5ff3ed14a4b65fdfa1d92377defe7f687",
+      "export_hash": "21090367331904e0da94e7846a7fff933a3be32cd8cb9b10421f9c81d0d327e5",
       "exported_at": "2026-09-08T21:39:22.437929"
     },
     {
@@ -689,7 +689,7 @@
       "name": "issue-factory",
       "source": "devin-bundle",
       "purpose": "Use when running a batch of ready implementation issues through one \"factory\" pipeline - intake and risk tiering, parallel implementer subagents in per-issue worktrees, graded gates, risk-tiered review, one PR per issue - instead of working issues one at a time. Composes afk-loop, dispatching-parallel-agents, git-workflows, and pr-review; for the sequential unattended variant use afk-loop.",
-      "export_hash": "679554e96b3b497055c69de88a0d6f904ab85a5ad3059ab7ac7f52ba77298811"
+      "export_hash": "bade8e39bab9568364e5707506b502649117189fc331cfaec1a9dfba975bee8b"
     },
     {
       "name": "jira",
@@ -769,7 +769,7 @@
       "name": "mcp-governance",
       "source": "devin-bundle",
       "purpose": "Use when considering adding an MCP server, when context feels bloated with tool definitions, when auditing which servers consume the most context budget, before committing mcp_config.json changes, or when deciding which servers to keep active per task. Estimates per-server tool-definition token cost and guides lazy enablement.",
-      "export_hash": "df5439e575e56902b6bd0b741a813e353f73e8f4570d553685361649eea3ee9b"
+      "export_hash": "a4d01cc9af84a8607cd48edc95f2abb7f7ba814087046fe941b121fb1d4bfe44"
     },
     {
       "name": "mcp-lazy-enablement",
@@ -1521,7 +1521,7 @@
     {
       "name": "context-budget.py",
       "purpose": "SessionStart hook — reports AGENTS.md token cost",
-      "export_hash": "ec8162149907c61da0be1ab2e8e9bae391dd434397b5ddf732dbbc07333f2509",
+      "export_hash": "a01e2e92895e2642fec5833ab409e14e487d2202107f61565e558914f9125fcb",
       "exported_at": "2026-11-17"
     },
     {
@@ -1728,6 +1728,13 @@
       "exported_at": "2026-11-17"
     },
     {
+      "name": "review-provenance.py",
+      "source": "devin-bundle",
+      "purpose": "Validator - report-only/strict provenance audit for independent review in SDD, AFK, and issue-factory completion records",
+      "export_hash": "d1cff48333d64a00f2e2101a0b407b91449bc63b652886733348d65b8a3576d4",
+      "exported_at": "2026-12-01"
+    },
+    {
       "name": "rl-resume-detect.py",
       "purpose": "Stop hook - rate-limit signature in last message writes .devin/rts/intents/ resume_at intent (opt-in, never auto-resumed)",
       "export_hash": "de3a934f42f827821fe9510fee73a15602c00209cf0503b8c3030e5f9153f198",
@@ -1861,7 +1868,7 @@
       "exported_at": "2026-11-30"
     }
   ],
-  "script_count": 68,
+  "script_count": 69,
   "mcp_count": 1,
   "agent_count": 22,
   "tool_count": 28,

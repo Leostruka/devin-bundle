@@ -25,10 +25,12 @@ count.
 1. **List configured servers:**
    `python3 "{{APPDATA}}/devin/skills/mcp-governance/scripts/mcp-context-audit.py" --config mcp_config.json`
    Reports transport, command/url, static bloat risk. No tool calls made.
-2. **Measure real tool counts:** `mcp_list_tools server_name="<srv>"`, then
-   pipe the tool list to the estimator:
+2. **Measure real tool counts:** `mcp_list_tools server_name="<srv>"`, save
+   the JSON as `tools_<srv>.json`, then pipe it to the estimator:
    `python3 ".../scripts/mcp-context-audit.py" --tools tools_<srv>.json`
-   Estimates token cost (chars/4) and flags >10-15 tools.
+   Estimates token cost (chars/4) and flags >10-15 tools. Keep the dump in the
+   project root, `.devin/`, `.devin/mcp-tools/`, or `%APPDATA%/devin/mcp-tools/`
+   so `context-budget.py --full` can measure it offline.
 3. **Decide:**
 
    | Signal | Action |
@@ -38,8 +40,10 @@ count.
    | Token cost > 5% of window | Justify with concrete usage; else remove |
    | Untrusted server | Review code/permissions first; sandbox |
 
-4. **Verify after removal:** re-run step 1; confirm budget dropped
-   (`context-budget.py --full`).
+4. **Verify after removal:** re-run step 1; confirm fixed cost dropped with
+   `python3 "{{APPDATA}}/devin/scripts/context-budget.py" --full --json`.
+   The MCP tool-definition section is measured only for servers with local
+   dumps; otherwise it is explicitly `unmeasured`, never zero.
 
 ## Lazy enablement workflow
 
@@ -56,7 +60,10 @@ count.
    `mcp_config.disabled.json`, restart session; move back when needed.
 3. **Plugin installs:** `devin plugins info <name>` shows which MCP servers a
    plugin provides — factor that cost into keeping the plugin.
-4. **Verify savings:** re-run `context-budget.py --full`.
+4. **Verify savings:** re-run
+   `python3 "{{APPDATA}}/devin/scripts/context-budget.py" --full --json`.
+   For a dump outside the discovery locations, pass it explicitly:
+   `--mcp-tools <srv>=/path/to/tools_<srv>.json`.
 
 Decision heuristic: task starts → needs MCP tools? NO → minimal servers
 active. YES → enable only what's needed → audit cost → work → disable.

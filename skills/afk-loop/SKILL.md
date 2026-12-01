@@ -58,6 +58,9 @@ For the chosen issue:
    - Run the full test suite after each green.
 4. When the acceptance criteria are met:
    - Append `## Answer` with a one-line gist and any context pointer.
+   - Include a `Provenance:` line using `.devin/docs/REVIEW-PROVENANCE.md`
+     when implementation used subagent implementer/reviewer lanes. Trivial
+     inline work uses `Provenance: trivial: true` or `mode=inline`.
    - Set `Status: resolved`.
    - Save the issue file.
 5. Recompute the frontier.

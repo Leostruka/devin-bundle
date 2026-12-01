@@ -189,6 +189,9 @@ m_packages.c46(ctx)
 print('[47] Evidence timestamp lint (C148)')
 m_evidence.c47(ctx)
 
+print('[48] Independent-review provenance (report-only)')
+m_evidence.c48(ctx)
+
 print()
 print('=== SUMMARY ===')
 print('Errors:   ' + str(len(ctx.errors)))

@@ -175,3 +175,53 @@ def scan_ledger_prose_claims(path):
     except OSError:
         pass
     return findings
+
+
+def c48(ctx):
+    """Report-only independent-review provenance audit.
+
+    Wires scripts/review-provenance.py into the repo audit without turning
+    legacy SDD records into permanent warnings. Invalid explicit provenance
+    is a warning in this first iteration; write hooks stay unwired.
+    """
+    import glob
+    import importlib.util
+    import os
+    try:
+        paths = []
+        sdd = os.path.join(".devin", "sdd")
+        if os.path.isdir(sdd):
+            paths.append(sdd)
+        paths.extend(sorted(glob.glob(os.path.join(
+            ".devin", "ledgers", "*factory*.md"))))
+        if not paths:
+            print("  SKIP no SDD or factory completion records")
+            return
+        script = os.path.join("scripts", "review-provenance.py")
+        spec = importlib.util.spec_from_file_location("review_provenance", script)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        report = module.build_report(paths, False, False)
+        summary = report["summary"]
+        detail = "%d records, %d valid, %d invalid, %d legacy exempt" % (
+            summary["records"], summary["valid"], summary["invalid"],
+            summary["legacy_exempt"])
+        if report["input_errors"]:
+            ctx.warnings.append("review provenance audit input errors: "
+                                + str(len(report["input_errors"])))
+            print("  WARN review provenance input errors")
+        elif summary["invalid"]:
+            first = []
+            invalid_findings = [f for f in report["findings"]
+                                if f["severity"] == "warning"]
+            for finding in invalid_findings[:3]:
+                first.append(os.path.basename(finding["path"]) + ":"
+                             + str(finding["line"]) + " " + finding["kind"])
+            ctx.warnings.append(
+                "review provenance invalid explicit records: "
+                + "; ".join(first))
+            print("  WARN review provenance " + detail + " - report-only")
+        else:
+            print("  OK  review provenance " + detail + " - report-only")
+    except Exception as exc:
+        print("  SKIP review provenance audit failed: " + str(exc))

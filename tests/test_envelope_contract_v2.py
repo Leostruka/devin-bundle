@@ -164,6 +164,7 @@ PROBES = [
      "behavioral-eval"),
     ("scripts/dep-audit.py", [], "dep-audit"),
     ("scripts/spec-consistency.py", ["nonexistent"], "spec-consistency"),
+    ("scripts/review-provenance.py", ["nonexistent"], "review-provenance"),
     ("scripts/subagent-trace.py", [], "subagent-trace"),
     # issue-612 adaptive git/github engine: offline-safe battery; --timeout
     # bounds each git/gh probe so the subprocess run stays fast without

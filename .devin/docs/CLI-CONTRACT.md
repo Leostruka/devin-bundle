@@ -143,7 +143,8 @@ false}` on unreadable input), `fold_store.py save`,
 `devin-manager`/`devin-config` `devin-manager.py scan` (also fixed a
 crash on JSON-array artifacts),
 `youtube-fetcher/fetch.py`, `structured-knowledge-extraction/extract.py`,
-`knowledge-modeling/search.py`, and `grilling/scripts/stop-server.py`.
+`knowledge-modeling/search.py`, `grilling/scripts/stop-server.py`, and
+`scripts/review-provenance.py`.
 `grilling/start-server.py` relays the spawned server's first line
 verbatim (passthrough, deliberately unstamped); `gcal/oauth_setup.py`
 carries the stamp machinery but is excluded from PROBES (interactive

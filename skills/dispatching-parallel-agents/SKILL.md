@@ -455,13 +455,18 @@ a ledger file, not only in todos.
 
   ## Detail Log
   Task 1: complete (commits a1b2c3d..d4e5f6a, review clean)
+    Provenance: implementer_id=<implementer-agent-id>; implementer_profile=<profile>; reviewer_id=<reviewer-agent-id>; reviewer_profile=<profile>; diff=<review-package-path>; evidence=<report-or-gate-evidence-path>; verdict=pass
   Task 2: fix round 1/5 (2 addressed, 0 open — magic number, missing progress; commits d4e5f6a..b7c8d9e)
   Task 2: complete (commits d4e5f6a..b7c8d9e, review clean)
+    Provenance: implementer_id=<implementer-agent-id>; implementer_profile=<profile>; reviewer_id=<reviewer-agent-id>; reviewer_profile=<profile>; diff=<review-package-path>; evidence=<report-or-gate-evidence-path>; verdict=pass
   ```
 
   The Index lets you reconstruct task status at a glance after compaction.
   Commit Boundaries mark points where `git reset --hard <SHA>` is safe.
-  The Detail Log is the append-only record of every action.
+  The Detail Log is the append-only record of every action. Each task
+  completion line carries the indented `Provenance:` line defined in
+  `.devin/docs/REVIEW-PROVENANCE.md`; trivial controller-inline work uses
+  `Provenance: trivial: true` or `Provenance: mode=inline` instead.
 - The ledger is your recovery map: the commits it names exist in git even
   when your context no longer remembers creating them. After compaction,
   trust the ledger and `git log` over your own recollection.
@@ -726,6 +731,13 @@ message as your other bookkeeping:
 - `Task <N>: complete (commits <base7>..<head7>, review clean)`
 - `Task <N>: complete (commits <base7>..<head7>, <K> parked)` after a
   tripped breaker
+
+Indent one `Provenance:` continuation under each completion line with the
+implementer id/profile, reviewer id/profile, optional `qa_ci_id`, diff
+artifact, gate evidence artifact, and verdict from
+`.devin/docs/REVIEW-PROVENANCE.md`. The diff artifact is the review package
+path already generated for the task reviewer; the gate evidence path is the
+report file or a narrower verification artifact.
 
 Then mark the todo complete and move on. Never move to the next task while
 the review has open Critical/Important issues that are neither fixed nor
