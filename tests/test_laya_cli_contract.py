@@ -33,9 +33,13 @@ laya_cli = _load("laya_cli")
 CLI = LAYA_DIR / "laya_cli.py"
 
 
-def run_cli(*argv):
-    return subprocess.run([sys.executable, str(CLI), *argv],
-                          capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
+def run_cli(*argv, no_site=False):
+    cmd = [sys.executable]
+    if no_site:
+        cmd.append("-S")
+    cmd.extend([str(CLI), *argv])
+    return subprocess.run(cmd, capture_output=True, text=True,
+                          encoding="utf-8", errors="replace", timeout=30)
 
 
 # --- check_questions: pure validator ----------------------------------------
@@ -156,7 +160,8 @@ def test_check_questions_cli_valid(tmp_path):
 def test_predict_missing_dep_or_preset_json_error():
     """predict --preset without laya installed → JSON + nonzero,
     never a traceback on stderr."""
-    r = run_cli("predict", "--state", '{"a":1}', "--preset", "triage")
+    r = run_cli("predict", "--state", '{"a":1}', "--preset", "triage",
+                no_site=True)
     assert r.returncode != 0
     out = json.loads(r.stdout)          # stdout is pure JSON
     assert out["ok"] is False
