@@ -1,5 +1,7 @@
 # Memory distillation policy (defined 2026-12-01 per user delegation)
 
+validated_by: none (prose-only - decisional document; pipeline mechanics covered by tests/test_distill.py)
+
 Evidence base: spike precision 18/18, batch recall 11/12 measured against
 ground truth, dedupe noise 2/7 -> 0/6, 50 raw candidates per 3.5h window
 (~30 after semantic merge), annotation reduces review to items with explicit

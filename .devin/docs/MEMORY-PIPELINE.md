@@ -1,5 +1,7 @@
 # Memory pipeline
 
+validated_by: tests/validation/test_devin_memory.py, tests/validation/test_devin_memory_legacy.py, tests/validation/test_devin_memory_curation.py, tests/test_distill.py
+
 Deterministic, cue-anchored project memory. Notes live in
 `.devin/memory/` as Markdown with YAML frontmatter; hooks inject the
 top-scoring notes as `additionalContext`. Design evidence: retrieval

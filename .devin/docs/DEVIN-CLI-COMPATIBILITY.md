@@ -1,5 +1,7 @@
 # Devin CLI compatibility
 
+validated_by: tests/validation/test_cli_3000_15_14_compatibility.py, tests/validation/test_cli_contract_doc.py
+
 ## Validated release
 
 The bundle is validated against Devin CLI `3000.15.14` (see `data/bundle-identity.json`).

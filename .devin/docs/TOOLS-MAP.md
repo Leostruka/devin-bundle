@@ -1,5 +1,7 @@
 # Tools Map - mapeamento completo do runtime
 
+validated_by: tests/validation/test_tools_map_hooks.py
+
 Mapeia TODAS as ferramentas, subagentes, hooks, e configs do Devin CLI
 runtime vs o que o bundle cobre. Fonte: docs.devin.ai + runtime observado
 (versão validada: `3000.14.30821` em `data/bundle-identity.json`).
