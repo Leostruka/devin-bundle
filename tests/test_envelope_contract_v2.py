@@ -26,6 +26,9 @@ MANIFEST_VERSION = json.loads(
 PROBES = [
     ("scripts/check-export-regression.py", [], "check-export-regression"),
     ("scripts/sync-live.py", ["x", "--dry-run", "--live", "z"], "sync-live"),
+    ("scripts/hook-cost-report.py",
+     ["--metrics", "nonexistent-metrics.jsonl", "--json"],
+     "hook-cost-report"),
     ("extensions/devin-memory/wrapper.py", ["--json", "status"], "devin-memory"),
     ("extensions/devin-memory/distill.py",
      ["sessions", "--db", "nonexistent-probe.db"], "devin-memory-distill"),

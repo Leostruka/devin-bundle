@@ -1450,7 +1450,7 @@
     {
       "name": "_hookrun.py",
       "purpose": "Shared in-process hook runner — merges N hook checks into one spawn",
-      "export_hash": "998DBA299C5C1DD2041419AA1A6AC46E1B38827757D8F6FC67874E59038628AE",
+      "export_hash": "1dfcb38d3bc58fa0b53c4358bff1d1ceedea2c1d643d73dbae4f954fe884cfe5",
       "exported_at": "2026-11-17"
     },
     {
@@ -1599,6 +1599,12 @@
       "purpose": "graph-before-grep retrieval - fuses code-graph FTS + memory cues into ranked file results (issue #442)",
       "export_hash": "7ed37116c136a1e87563e6a9e88195b1ba37537c5f7985069a6c0c6b729e32cd",
       "exported_at": "2026-11-17"
+    },
+    {
+      "name": "hook-cost-report.py",
+      "purpose": "Hook cost report - latency/context/block-rate percentiles per entry point and inner script against budgets",
+      "export_hash": "21f03eee6c6a10959d5bae4c56935148ff5302694b680ab1fd97d0b933f22d00",
+      "exported_at": "2026-12-01"
     },
     {
       "name": "hook-drift.py",
@@ -1868,7 +1874,7 @@
       "exported_at": "2026-11-30"
     }
   ],
-  "script_count": 69,
+  "script_count": 70,
   "mcp_count": 1,
   "agent_count": 22,
   "tool_count": 28,

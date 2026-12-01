@@ -29,7 +29,10 @@ import sys
 import time
 
 SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
-METRICS_MAX_BYTES = 512 * 1024
+# Cost attribution adds per-script records (~2.5KB per consolidated row).
+# 2MiB keeps hundreds of rows instead of rotating away a multi-day baseline
+# after only ~200 rows, while remaining a small local diagnostic file.
+METRICS_MAX_BYTES = 2 * 1024 * 1024
 SLOW_SCRIPT_MS = 5000
 
 
@@ -430,6 +433,69 @@ def _normalize_wtp(payload):
         pass
 
 
+def _utf8_len(text):
+    """UTF-8 byte length without letting metric collection fail the hook."""
+    try:
+        return len(str(text).encode("utf-8", errors="replace"))
+    except Exception:
+        return 0
+
+
+def _payload_cost_meta(payload, payload_state):
+    """Small, non-sensitive payload shape metadata for cost attribution.
+
+    Paths and commands are attacker-controlled and can be large or sensitive,
+    so only type, extension, and sizes are recorded. The runner never writes
+    the command or file path itself into metrics.
+    """
+    tool_input = payload.get("tool_input") if isinstance(payload, dict) else None
+    file_ext = ""
+    command_chars = 0
+    if isinstance(tool_input, dict):
+        file_path = tool_input.get("file_path")
+        if not isinstance(file_path, str) or not file_path:
+            file_path = tool_input.get("notebook_path")
+        if isinstance(file_path, str) and file_path:
+            file_ext = os.path.splitext(file_path)[1].lower()
+        command = tool_input.get("command")
+        if isinstance(command, str):
+            command_chars = len(command)
+    payload_event = ""
+    if isinstance(payload, dict):
+        payload_event = str(
+            payload.get("hook_event_name")
+            or payload.get("hookEventName") or "")
+    return {
+        "state": payload_state,
+        "event": payload_event,
+        "tool_name": (
+            str(payload.get("tool_name", ""))
+            if isinstance(payload, dict) else ""),
+        "tool_input_type": type(tool_input).__name__,
+        "file_ext": file_ext,
+        "command_chars": command_chars,
+    }
+
+
+def _new_script_stat(ms, code, out, err):
+    return {
+        "ms": ms,
+        "exit_code": code,
+        "stdout_bytes": _utf8_len(out),
+        "stderr_bytes": _utf8_len(err),
+        "json_lines": 0,
+        "context_chars": 0,
+        "context_bytes": 0,
+        "context_tokens_est": 0,
+        "decision": "",
+        "blocked": False,
+        "updated_input": False,
+        "fired": False,
+        "quick_exit": True,
+        "silent": not out and not err,
+    }
+
+
 def _run_one(script_name, payload):
     """Run scripts/<script_name> main() in-process. Returns (exit_code, stdout, stderr)."""
     path = os.path.join(SCRIPTS_DIR, script_name)
@@ -459,7 +525,7 @@ def _run_one(script_name, payload):
     return code, stdout_buf.getvalue(), stderr_buf.getvalue()
 
 
-def run(script_names, payload, event=None):
+def run(script_names, payload, event=None, payload_state=None):
     """Run scripts in order, merge hook output, print result. Returns exit code.
 
     `event` is the runner's statically registered hook event (e.g.
@@ -474,11 +540,18 @@ def run(script_names, payload, event=None):
     final_code = 0
     t0 = time.time()
     timings = {}
+    script_stats = {}
+    entry_point = os.path.basename(sys.argv[0]) if sys.argv and sys.argv[0] else ""
+    if payload_state is None:
+        payload_state = "empty_or_invalid" if not payload else "ok"
+    payload_meta = _payload_cost_meta(payload, payload_state)
     for name in script_names:
         ts = time.time()
         code, out, err = _run_one(name, payload)
         ms = int((time.time() - ts) * 1000)
         timings[name] = ms
+        stat = _new_script_stat(ms, code, out, err)
+        script_stats[name] = stat
         # Slow scripts are observable via the timings_ms metric below. Do NOT
         # warn on stderr: under `fail_closed: true` the CLI treats hook stderr
         # as failure and rejects the tool call (audit-2026-11-12 #544).
@@ -504,6 +577,12 @@ def run(script_names, payload, event=None):
                 continue
             if not isinstance(obj, dict):
                 continue
+            stat['json_lines'] += 1
+            if 'decision' in obj:
+                stat['decision'] = str(obj.get('decision') or '')
+                stat['blocked'] = (
+                    stat['blocked'] or obj.get('decision') == 'block')
+                stat['fired'] = True
             if obj.get('decision') == 'block' and blocked is None:
                 blocked = obj
             elif 'decision' in obj and 'decision' not in merged:
@@ -512,15 +591,26 @@ def run(script_names, payload, event=None):
                     merged['reason'] = obj.get('reason', '')
             hso = obj.get('hookSpecificOutput')
             if isinstance(hso, dict):
+                stat['fired'] = True
                 ctx = hso.get('additionalContext')
                 if ctx:
-                    contexts.append(str(ctx))
+                    ctx_text = str(ctx)
+                    contexts.append(ctx_text)
+                    stat['context_chars'] += len(ctx_text)
+                    stat['context_bytes'] += _utf8_len(ctx_text)
                 ui = hso.get('updatedInput')
                 if isinstance(ui, dict):
+                    stat['updated_input'] = True
                     updated_input.update(ui)
                 for k, v in hso.items():
                     if k not in ('additionalContext', 'updatedInput'):
                         merged.setdefault('hookSpecificOutput', {})[k] = v
+        if code == 2:
+            stat['blocked'] = True
+            stat['fired'] = True
+        if stat['context_chars']:
+            stat['context_tokens_est'] = (stat['context_chars'] + 3) // 4
+        stat['quick_exit'] = not stat['fired']
     if (blocked is not None or final_code == 2) and \
             payload.get('tool_name') == 'write_to_process':
         # The denied keystrokes are still on the real input line.
@@ -553,16 +643,31 @@ def run(script_names, payload, event=None):
     rc = 2 if blocked is not None or final_code == 2 else 0
     emit_metric(
         'hookrun',
+        cost_schema=1,
+        entry_point=entry_point,
+        runner_event=event or '',
         hook_event=payload.get('hook_event_name') or event or '',
         scripts=','.join(script_names),
         duration_ms=int((time.time() - t0) * 1000),
         exit_code=rc,
         timings_ms=timings,
+        script_stats=script_stats,
+        payload_meta=payload_meta,
+        context_chars=sum(s['context_chars'] for s in script_stats.values()),
+        context_bytes=sum(s['context_bytes'] for s in script_stats.values()),
+        context_tokens_est=sum(
+            s['context_tokens_est'] for s in script_stats.values()),
+        active_scripts=sum(1 for s in script_stats.values() if s['fired']),
+        quick_exit_scripts=sum(
+            1 for s in script_stats.values() if s['quick_exit']),
+        entry_quick_exit=all(
+            s['quick_exit'] for s in script_stats.values()) if script_stats else True,
     )
     return rc
 
 
 def main(script_names, event=None):
+    payload_state = "ok"
     try:
         _recfg = getattr(sys.stdin, "reconfigure", None)
         if _recfg:
@@ -573,9 +678,14 @@ def main(script_names, event=None):
         payload = json.load(sys.stdin)
     except (json.JSONDecodeError, EOFError, ValueError):
         payload = {}
+        payload_state = "invalid_json"
     if not isinstance(payload, dict):
         payload = {}
-    sys.exit(run(script_names, payload, event=event))
+        payload_state = "non_dict_payload"
+    elif not payload and payload_state == "ok":
+        payload_state = "empty"
+    sys.exit(run(script_names, payload, event=event,
+                 payload_state=payload_state))
 
 
 if __name__ == '__main__':

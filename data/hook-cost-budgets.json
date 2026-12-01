@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "status": "report-warning-only",
+  "measured_baseline": {
+    "source": ".devin/ledgers/metrics.jsonl",
+    "measured_at": "2026-12-01T10:17:00-03:00",
+    "hookrun_rows": 1205,
+    "timing_scope": "inner in-process runner and script time only",
+    "python_boot_included": false,
+    "controller_end_to_end_quick_exit_ms_median": 82,
+    "controller_python_boot_ms_estimate": 58,
+    "entry_p95_ms": {
+      "pre-exec-guard.py": 89,
+      "post-exec-guard.py": 88,
+      "post-exec.py": 71,
+      "pre-write-guard.py": 22,
+      "post-write-guard.py": 26
+    },
+    "script_p95_ms": {
+      "post-exec.py": 83,
+      "destructive-gate.py": 61,
+      "compact-gate.py": 23,
+      "laya-guard.py": 25,
+      "stuck-detect.py": 17,
+      "silent-error-review.py": 18,
+      "memory-post-exec.py": 10,
+      "dep-audit-gate.py": 6,
+      "validate-mermaid.py": 15,
+      "context-pressure.py": 6,
+      "check-push-green.py": 5,
+      "architecture-gate.py": 2,
+      "validate-tool-args.py": 2,
+      "memory-post-edit.py": 6,
+      "check-ai-signature.py": 1,
+      "no-em-dash.py": 2,
+      "file-size-guard.py": 1,
+      "gh-pr-assignee.py": 1,
+      "git-diff-stat.py": 1,
+      "ledger-time-claims.py": 1,
+      "design-lint-gate.py": 1
+    }
+  },
+  "defaults": {
+    "entry_p95_ms": 150,
+    "script_p95_ms": 100,
+    "quick_exit_p95_ms": 50,
+    "context_bytes_p95": 4096,
+    "context_bytes_max": 8192,
+    "min_samples": 20
+  },
+  "entry_points": {
+    "pre-exec-guard.py": {"p95_ms": 135, "baseline_p95_ms": 89},
+    "post-exec-guard.py": {"p95_ms": 135, "baseline_p95_ms": 88},
+    "post-exec.py": {"p95_ms": 110, "baseline_p95_ms": 71},
+    "pre-write-guard.py": {"p95_ms": 35, "baseline_p95_ms": 22},
+    "post-write-guard.py": {"p95_ms": 40, "baseline_p95_ms": 26}
+  },
+  "scripts": {
+    "post-exec.py": {"p95_ms": 125, "baseline_p95_ms": 83, "quick_exit_p95_ms": 125},
+    "destructive-gate.py": {"p95_ms": 95, "baseline_p95_ms": 61},
+    "compact-gate.py": {"p95_ms": 35, "baseline_p95_ms": 23},
+    "laya-guard.py": {"p95_ms": 40, "baseline_p95_ms": 25},
+    "stuck-detect.py": {"p95_ms": 30, "baseline_p95_ms": 17},
+    "silent-error-review.py": {"p95_ms": 30, "baseline_p95_ms": 18},
+    "memory-post-exec.py": {"p95_ms": 15, "baseline_p95_ms": 10},
+    "dep-audit-gate.py": {"p95_ms": 10, "baseline_p95_ms": 6},
+    "validate-mermaid.py": {"p95_ms": 25, "baseline_p95_ms": 15},
+    "context-pressure.py": {"p95_ms": 10, "baseline_p95_ms": 6},
+    "check-push-green.py": {"p95_ms": 10, "baseline_p95_ms": 5},
+    "architecture-gate.py": {"p95_ms": 5, "baseline_p95_ms": 2},
+    "validate-tool-args.py": {"p95_ms": 5, "baseline_p95_ms": 2},
+    "memory-post-edit.py": {"p95_ms": 10, "baseline_p95_ms": 6},
+    "check-ai-signature.py": {"p95_ms": 5, "baseline_p95_ms": 1},
+    "no-em-dash.py": {"p95_ms": 5, "baseline_p95_ms": 2},
+    "file-size-guard.py": {"p95_ms": 5, "baseline_p95_ms": 1},
+    "gh-pr-assignee.py": {"p95_ms": 5, "baseline_p95_ms": 1},
+    "git-diff-stat.py": {"p95_ms": 5, "baseline_p95_ms": 1},
+    "ledger-time-claims.py": {"p95_ms": 5, "baseline_p95_ms": 1},
+    "design-lint-gate.py": {"p95_ms": 5, "baseline_p95_ms": 1}
+  }
+}
