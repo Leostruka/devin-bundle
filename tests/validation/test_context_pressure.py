@@ -43,7 +43,7 @@ def test_resolve_preferred_model_fast_role(monkeypatch):
                 'BUNDLE_MEDIUM_MODEL', 'BUNDLE_DEFAULT_SUBAGENT_MODEL'):
         monkeypatch.delenv(var, raising=False)
     recipe = {'name': 'implement', 'preferred_model_role': 'fast', 'preferred_model': None}
-    assert context_pressure.resolve_preferred_model(recipe) == 'swe-2-flash-high'
+    assert context_pressure.resolve_preferred_model(recipe) == 'swe-2-flash-medium'
 
 
 def test_resolve_preferred_model_fast_env_override(monkeypatch):

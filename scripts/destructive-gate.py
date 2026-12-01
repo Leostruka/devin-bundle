@@ -431,9 +431,12 @@ _BRANCH_VALUE_FLAGS = frozenset({
 # exec-capable keys turn a benign git op into code execution - the
 # command text still reads `git status` while core.hooksPath / alias.* /
 # credential.helper / filter.*.clean / mergetool.*.cmd etc. exec on the
-# op itself or every later git call. Reads/removals (`config key`,
-# `--get`, `--unset`, `--list`, `-e`) stay allowed - only a WRITE of a
-# denied key blocks.
+# op itself or every later git call. safe.directory is the exception in
+# the deny set: not exec-capable at write time, but it disables the
+# ownership trust boundary so foreign-repo hooks/fsmonitor execute on
+# later ordinary operations (council probes 2026-12-01). Reads/removals
+# (`config key`, `--get`, `--unset`, `--list`, `-e`) stay allowed - only
+# a WRITE of a denied key blocks.
 _GIT_SEG = re.compile(
     # `git` must sit at command position - `echo "git config x y"` /
     # `man git-config` are prose, not invocations. Wrappers that exec
@@ -879,7 +882,8 @@ def _log_block(reason):
     """
     try:
         cfg = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        metrics = os.path.join(cfg, "metrics")
+        metrics = (os.environ.get("DEVIN_GATE_METRICS_DIR")
+                   or os.path.join(cfg, "metrics"))
         os.makedirs(metrics, exist_ok=True)
         entry = {
             "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -892,6 +896,13 @@ def _log_block(reason):
         m = re.search(r"Matched '((?:[^'\\]|\\.){0,120})'", reason)
         if m:
             entry["matched"] = m.group(1)
+        if os.environ.get("PYTEST_CURRENT_TEST"):
+            # Test traffic dominates naive counts (2026-11-30 analysis:
+            # thousands of blocks were suite writes from cwd devin-bundle).
+            # The tag separates real friction measurement from test noise
+            # without weakening the telemetry tests, which assert writes
+            # happen under pytest.
+            entry["test"] = True
         with open(os.path.join(metrics, "gate-blocks.jsonl"), "a",
                   encoding="utf-8") as fh:
             fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
@@ -1223,6 +1234,19 @@ def main():
     try:
         bad_key = _git_cfg_danger(scan_command)
         if bad_key:
+            if bad_key.lower() == "safe.directory":
+                # Council-verified 2026-12-01: not exec-capable at write
+                # time, but persistently disables git's ownership trust
+                # boundary - a trusted foreign repo executes repo-controlled
+                # hooks and fsmonitor commands on later ordinary git
+                # operations including `git status` (probe evidence in
+                # .devin/ledgers/council-ads-verb-narrowing.md).
+                block(
+                    "git config key 'safe.directory' disables git's "
+                    "ownership trust boundary. Trusting a foreign repo "
+                    "enables repo-controlled code execution on later "
+                    "ordinary git operations (hooks, fsmonitor) - including "
+                    "a bare `git status`.")
             block(
                 f"git config key '{bad_key}' executes code (hooks, "
                 "alias expansion, credential/pager/filter programs, or "
@@ -1324,12 +1348,14 @@ def main():
     # Gate 8c: encoded execution - a decoded payload is uninspectable to
     # the command scan, so the transport itself is blocked.
     try:
-        if ENCODED_EXEC.search(scan_command):
+        enc_match = ENCODED_EXEC.search(scan_command)
+        if enc_match:
             block(
                 "encoded/obfuscated execution (powershell -enc, base64/"
                 "certutil/openssl/xxd decode piped or substituted into a "
                 "shell/eval) hides the real command from the gate. "
-                "Run the decoded command as plain text instead.")
+                "Run the decoded command as plain text instead. Matched "
+                f"{enc_match.group(0)[:80]!r}")
     except SystemExit:
         raise
     except Exception:

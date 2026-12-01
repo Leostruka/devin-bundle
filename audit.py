@@ -2,6 +2,7 @@ import sys
 import re
 from audit_checks._ctx import Ctx
 from audit_checks import m_contract
+from audit_checks import m_evidence
 from audit_checks import m_integrity
 from audit_checks import m_lifecycle
 from audit_checks import m_manifest
@@ -184,6 +185,9 @@ m_contract.c45(ctx)
 
 print('[46] Package install/exec refs (slop-squatting guard)')
 m_packages.c46(ctx)
+
+print('[47] Evidence timestamp lint (C148)')
+m_evidence.c47(ctx)
 
 print()
 print('=== SUMMARY ===')

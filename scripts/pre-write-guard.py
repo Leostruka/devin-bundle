@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _hookrun
 
 ALWAYS = ['architecture-gate.py', 'validate-tool-args.py',
-          'no-em-dash.py']
+          'no-em-dash.py', 'ledger-time-claims.py']
 TEXT_ONLY = ['check-ai-signature.py', 'validate-mermaid.py']
 
 if __name__ == '__main__':

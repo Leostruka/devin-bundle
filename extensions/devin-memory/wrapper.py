@@ -80,6 +80,10 @@ def _parser(as_json):
     remember.add_argument("--base-version", help="Edit against the active version SHA-256; requires --scope")
     remember.add_argument("--relate", action="append", default=[], metavar="TYPE:KEY@VERSION",
                           help="Declare a relation to an active version in this scope")
+    propose = commands.add_parser("propose", help="Save a note as a pending proposal; never searchable until approved")
+    propose.add_argument("--scope", choices=("project", "global"), help="Defaults to project for new notes")
+    propose.add_argument("--key", required=True)
+    propose.add_argument("--file", required=True, type=Path)
     search = commands.add_parser("search", help="Find notes in this project and the global scope")
     search.add_argument("query")
     review = commands.add_parser("review", help="Inspect history or explicitly approve a version")
@@ -125,6 +129,8 @@ def _result(args):
         if args.base_version is not None and args.scope is None:
             raise store.MemoryFailure("E_FORMAT", "Specify --scope when editing a note.")
         return store.remember(root, args.scope or "project", args.key, args.file, args.base_version, args.relate)
+    if args.command == "propose":
+        return store.propose(root, args.scope or "project", args.key, args.file)
     if args.command == "review":
         key = legacy.key(args.key) if args.legacy_path else args.key
         if args.approve is not None:
@@ -144,10 +150,17 @@ def _result(args):
 def _show(command, result):
     if command in ("status", "doctor"):
         print(f"Memory: {result['state']} (revision {result['revision']})")
+        if result.get("pending"):
+            print(f"Pending: {result['pending']} proposal(s) awaiting review.")
+            for entry in result.get("pending_keys", []):
+                print(f"  - {entry['key']} ({entry['scope']})")
+            print("Inspect: review KEY --scope SCOPE")
         if command == "doctor":
             print(f"Check: {result['action']}; SQLite FTS5 available.")
     elif command == "remember":
         print(f"Saved {result['key']} ({result['scope']}).")
+    elif command == "propose":
+        print(f"Proposed {result['key']} ({result['scope']}): pending until approved.")
     elif command == "archive":
         print(f"Archived {result['key']} ({result['scope']}).")
     elif command == "export":

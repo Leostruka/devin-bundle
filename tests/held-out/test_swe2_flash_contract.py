@@ -114,7 +114,7 @@ def test_fast_role_resolution_and_env_override(monkeypatch):
     recipe = {'name': 'x', 'preferred_model_role': 'fast',
               'preferred_model': None}
     resolved = cp.resolve_preferred_model(recipe)
-    assert resolved == 'swe-2-flash-high'
+    assert resolved == 'swe-2-flash-medium'
 
     monkeypatch.setenv('BUNDLE_FAST_MODEL', 'swe-2-flash-max')
     resolved = cp.resolve_preferred_model(recipe)
@@ -127,7 +127,7 @@ def test_fast_role_resolution_and_env_override(monkeypatch):
 
 def test_registry_fast_role_model_points_at_flash():
     registry = load_json('data', 'bundle-models.json')
-    assert registry['fast_role_model'] == 'swe-2-flash-high'
+    assert registry['fast_role_model'] == 'swe-2-flash-medium'
     ids = {m['id'] for m in registry['models']}
     assert registry['fast_role_model'] in ids
     fast_models = [m['id'] for m in registry['models']

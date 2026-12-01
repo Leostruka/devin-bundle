@@ -388,6 +388,40 @@ Classificar o resultado com descrição para definir direção.
 
 ---
 
+## TRIAGEM DE CONVERSÃO EM CHECK (ADR-01, ciclo ig8yt1)
+
+Toda sessão termina com uma **tabela de triagem em batch** no ledger: cada
+refinement logada ou candidato avaliado é classificado em uma de duas rotas.
+
+| Rota | Quando | Destino |
+|---|---|---|
+| `markdown-rule` | Heurística de julgamento, distinção que exige contexto (ex.: comentário why-vs-what), guidance de postura | Permanece prosa em skill/rules; nenhuma ação adicional |
+| `deterministic-check-candidate` | Correção recorrente expressável como invariante objetiva (regex, schema, estado de arquivo, exit code) | Vira issue de implementação de hook/test/lint com VF própria |
+
+Regras da triagem:
+
+- **Nem tudo converte.** Gates determinísticos custam manutenção e geram
+  falsos positivos. Evidência viva: yt7 issue-07 (ADS-gate bloqueando
+  `` `gemma4:26b` `` legítimo). A pergunta não é "dá para checar?" e sim
+  "o invariante é objetivo o bastante para não punir uso legítimo?".
+- **Toda rota é registrada no ledger da sessão** com a justificativa de uma
+  linha. Refinements convertidas mantêm o campo opcional
+  `conversion: deterministic-check-candidate|markdown-rule` na entrada do
+  `refinements.log.jsonl`. Campo adicional, backward-compatible com o
+  schema ADR-011 (não remover nem renomear campos existentes).
+- **Primeiro candidato já identificado**: C148 (timestamps de evidência
+  medidos por comando, nunca inferência narrativa), verificável por lint
+  sobre entradas de ledger.
+- **Kill criterion**: se 2 ciclos consecutivos de sessão classificarem
+  candidatos como convertíveis e nenhum virar check implementado, a etapa
+  é processo-teatro. Removê-la e registrar a remoção.
+
+Fonte: regra 3 de Lauren Tan ("every correction becomes a check", talk
+confirmada yt O_zcc6Xl12g) convergindo com a filosofia de gates do bundle;
+dossier `.devin/specs/ig8yt1-bundle-refinement-idea-dossier.md` (APPROVED).
+
+---
+
 ## ANTI EARLY-STOP REFLECTION (DORA)
 
 A reflexão **não para** na primeira iteração sem melhoria.
@@ -416,6 +450,7 @@ A reflexão **não para** na primeira iteração sem melhoria.
 - [ ] Simulação segura: dry-run/revisão; install só quando autorizado; audit/testes executados.
 - [ ] Classificação atribuída com baseline, pós-estado, delta e unidade.
 - [ ] Todos os IDs de input, fonte e candidato têm disposição final e evidência.
+- [ ] Tabela de triagem de conversão em check (ADR-01) no ledger, cada refinement/candidato classificado `markdown-rule` ou `deterministic-check-candidate` com justificativa.
 - [ ] `git diff --check`, `check-ai-signature.py` e secret scan executados.
 - [ ] Nenhuma regra anti-trapaça ou restrição do usuário violada.
 - [ ] Nenhum push ou commit feito pela skill.

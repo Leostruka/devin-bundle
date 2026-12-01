@@ -81,6 +81,27 @@ Details and limits: `USAGE.md` → "Isolated environments".
 If the venv is missing, run the bundle installer (`install.ps1`/`install.sh`)
 or create it per `USAGE.md`.
 
+## Proof-artifact convention (review the proof, not the diff)
+
+A UI-affecting change is not verified by reading its diff. The proof is the
+rendered result. Convention (ig8yt1 cycle, from Lauren Tan's verified talk:
+agents run the app themselves and produce visual evidence):
+
+1. **Any change that alters what a user sees** produces at least one
+   proof-artifact: a screenshot or contact sheet of the affected surface
+   after the change.
+2. **Reference the artifact in the verification report or PR** by path,
+   with one line on what it proves (state X renders, error Y gone).
+   Static screenshot is the default; recording/contact-sheet only for
+   transient or animated behavior.
+3. **Before/after pairs** when fixing a visual bug: the artifact pair is
+   the evidence the bug existed and is gone.
+4. Keep artifacts disposable per the screenshot rule above unless the user
+   or PR needs them persisted.
+
+These artifacts are natural candidates for future behavior-eval grading of
+state (yt7 issue-06 bridge): proof today, graded replay tomorrow.
+
 ## Playtest pattern (interactive apps/games)
 
 A successful build is not a playtest. To verify an interactive app behaves:

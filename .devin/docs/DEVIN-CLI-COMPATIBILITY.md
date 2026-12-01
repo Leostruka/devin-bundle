@@ -1,8 +1,10 @@
 # Devin CLI compatibility
 
+validated_by: tests/validation/test_cli_3000_15_14_compatibility.py, tests/validation/test_cli_contract_doc.py
+
 ## Validated release
 
-The bundle is validated against Devin CLI `3000.14.30821` (see `data/bundle-identity.json`).
+The bundle is validated against Devin CLI `3000.15.14` (see `data/bundle-identity.json`).
 
 Release notes for the validated version and intermediate CLI versions are tracked in `data/bundle-identity.json` and the Devin CLI changelog.
 
@@ -33,6 +35,28 @@ Capabilities added since 3000.6.x that interact with bundle surfaces, with the b
 | `agent.codex_tools` | not adopted | GPT-specific tool set; irrelevant under the SWE-2 model policy. |
 | `shell.exec_shell` (beta) | not adopted | Bundle hook scripts are `python` invocations, shell-agnostic. |
 | `DEVIN_REFUSAL_FALLBACK` env var | not adopted | Env var, not a `config.json` key; cannot be shipped via the config template. |
+
+## 3000.15.x capabilities (verified 2026-11-30, CLI 3000.15.14)
+
+Delta 3000.14.30821 -> 3000.15.14 is a single minor, mostly UX/rendering
+fixes. Items touching bundle surfaces:
+
+| Capability | Decision | Rationale |
+|---|---|---|
+| Cloud MCP approvals "Allow for this session" | not applicable | `read_config_from.cloud` is `false`; cloud MCP tools are outside the validated surface. |
+| `devin worker start --concurrency N` | not adopted | Outposts/worker surface remains a hidden cloud surface with no bundle consumer (decision carried from 3000.14 validation). |
+| `.deb`/`.rpm` packaging | not applicable | Windows install surface; install.ps1 path unchanged. |
+| Smart-mode PowerShell recursive-delete refusal | adopted (passive) | CLI-side safety net; complementary to the bundle destructive-gate, no conflict observed. |
+| `/<skill>` typed after prompt text invokes skill | adopted (passive) | UX behavior, no config surface. |
+| Claude Code skills with unquoted frontmatter load | adopted (passive) | Broadens skill compat; bundle skills already quote frontmatter. |
+| `.devin/rules` single-quoted globs | adopted (passive) | Compat widening, no action. |
+| Session monitor status labels, rendering fixes | not applicable | UX only, no hook/skill/config surface. |
+
+Empirical compatibility evidence 2026-11-30: hooks verifiably firing on
+the installed 3000.15.14 binary throughout a full working session
+(destructive-gate blocks, em-dash gate, silent-error review, constraint
+pinning); full pytest suite 3693 passed + held-out 1068 passed on this
+install; `python audit.py` 0 errors.
 
 ## `read_config_from` policy
 

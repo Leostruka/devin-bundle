@@ -32,6 +32,85 @@ Edit using `remember --base-version SHA` and an explicit scope.
 Relations are tied to versions. Search cites the source and reason, with
 up to three excerpts, two relation hops, and 1536 UTF-8 bytes of context.
 
+## Proposals: agent-generated candidates never self-activate
+
+`propose` saves a note as a pending version. Pending versions are invisible
+to search and never become active on their own: a human activates one
+explicitly with `review KEY --scope SCOPE --approve SHA`. This is the
+governance surface for agent-generated memory (ADR-02, ig8yt1 cycle):
+agents may distill session knowledge into candidates, but the user keeps
+the activation key.
+
+```text
+python $memory propose --scope project --key session-distilled-x --file candidate.md
+python $memory status          # reports pending count when nonzero
+python $memory review session-distilled-x --scope project
+python $memory review session-distilled-x --scope project --approve SHA
+```
+
+Proposals are new keys only (`E_EXISTS` otherwise); curating an existing
+key stays a deliberate `remember`/`review` flow. The same boundary
+validation as `remember` applies: credential files and private key
+material are refused, bodies cap at 8192 UTF-8 bytes. `status` reports
+the pending count, and the SessionEnd hook surfaces it as a review
+reminder. If approval rates stay low, treat proposals as noise and
+stop proposing (kill criterion in the originating ADR).
+
+## Batch distillation: distill.py
+
+`distill.py` is the mechanical half of session-transcript distillation
+(issue 07, ig8yt1 cycle). It reads the CLI sessions database strictly
+read-only (`immutable=1` URI, never mutates) and prepares condensed
+transcript windows; the LLM extraction step itself is agent-driven
+(`run_subagent` over the window file); `ingest` validates the extraction
+JSON and writes proposals - pending-only, the ADR-02 boundary holds.
+
+```text
+python distill.py sessions [--limit N]          # list sessions by activity
+python distill.py extract --session ID --out DIR [--since TS] [--until TS]
+python distill.py ingest --json EXTRACTION.json --dry-run   # validate only
+python distill.py ingest --json EXTRACTION.json             # propose all valid
+```
+
+Extraction JSON shape: an array of `{lesson, type, evidence_quote,
+confidence}` objects; type in correction/decision/incident-learning/
+convention/pattern/anti-pattern, confidence in high/medium/low. Invalid
+items fail the whole ingest (E_FORMAT) - fix or drop them first. Dedupe
+of consecutive duplicate messages and tool/system noise exclusion happen
+at extract time. Always `--dry-run` before a real ingest.
+
+### Full batch workflow (agent-driven)
+
+```text
+1. python distill.py sessions                          # pick target session
+2. python distill.py extract --session ID --out DIR    # chunked windows
+3. python distill.py context                           # already-encoded list
+4. for each chunk file: dispatch extraction subagent with the prompt below,
+   pasting the context output as the exclusion list
+5. python distill.py ingest --json OUT.json --dry-run  # validate
+6. python distill.py ingest --json OUT.json            # propose (pending-only)
+7. human reviews pending keys per the Proposals section above
+```
+
+Extraction prompt template (the exclusion list is what stops the
+extractor re-proposing lessons that already became checks/rules/ADRs -
+live-fire measured 2/7 noise without it):
+
+```text
+You are a memory-distillation extractor. Read the transcript file at PATH.
+Extract cross-session reusable lessons: corrections with their trigger,
+decisions with rationale, incident learnings, conventions worth persisting.
+REJECT: task-specific details without cross-task value, lessons restating
+documentation the agent already had, one-off facts about repo state.
+ALREADY ENCODED - do not re-propose anything covering the same ground:
+<paste distill.py context output here>
+For each lesson output: lesson (one imperative sentence), type
+(correction|decision|incident-learning|convention|pattern|anti-pattern),
+evidence_quote (verbatim short quote), confidence (high|medium|low).
+Return ONLY a JSON array, no prose. Maximum 8 lessons per chunk; prefer
+fewer high-quality over many weak ones.
+```
+
 ## Transfer and legacy notes
 
 ```text

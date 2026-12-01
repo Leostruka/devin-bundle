@@ -24,7 +24,11 @@ MANIFEST_VERSION = json.loads(
 # (wrapper path, argv that yields a JSON envelope without side effects,
 #  expected answered_by.wrapper)
 PROBES = [
+    ("scripts/check-export-regression.py", [], "check-export-regression"),
+    ("scripts/sync-live.py", ["x", "--dry-run", "--live", "z"], "sync-live"),
     ("extensions/devin-memory/wrapper.py", ["--json", "status"], "devin-memory"),
+    ("extensions/devin-memory/distill.py",
+     ["sessions", "--db", "nonexistent-probe.db"], "devin-memory-distill"),
     ("extensions/agent-reach/wrapper.py", [], "agent-reach"),
     ("extensions/voicebox/wrapper.py", [], "voicebox"),
     ("extensions/hyperframes/wrapper.py", [], "hyperframes"),

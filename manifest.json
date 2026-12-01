@@ -79,7 +79,7 @@
       "name": "ai3d-gen",
       "source": "devin-bundle",
       "purpose": "Use when the user asks for generative 3D assets (text-to-3D, image-to-3D, mesh synthesis) via self-hosted open models. Routes to extensions/comfyui-operator/wrapper.py against a local ComfyUI server, with direct-model fallbacks (TRELLIS, TripoSG, InstantMesh, Hunyuan3D). All free/open weights, no paid SaaS.",
-      "export_hash": "06756af52b95d6b9d087c0564c48c776f8cb55ecdc207c7062ffe2889c0cb058"
+      "export_hash": "33db485e8f74ef06b7ae5812d51e60715ad84ad245a3d52e13dcbcdb54bbd230"
     },
     {
       "name": "animation-direction",
@@ -237,7 +237,7 @@
       "source": "devin-bundle",
       "purpose": "Use when you need to see or control the local screen (screenshots, screen recording with video + contact sheet for catching transient bugs/animations, mouse clicks/movement, typing text and hotkeys) or to read/control terminals (Windows Terminal, conhost, mintty, spawned PTYs). GUI automation for desktop apps and browsers, replicating Devin Cloud Computer Use in the CLI.",
       "original_path": "%APPDATA%\\devin\\skills\\computer-use",
-      "export_hash": "886a115693b104c532691f58791602dd31581ecc8e51eba781156226551d2bce",
+      "export_hash": "1682f4cf9b5c658cd5aaa0b7af8d5a06ea5584e7f2f825dc860d1a2fc03d4095",
       "exported_at": "2026-09-15T23:29:25.416194"
     },
     {
@@ -537,7 +537,7 @@
       "name": "frontend-design",
       "source": "devin-bundle",
       "purpose": "Use when building new UI or reshaping an existing one and the result must look distinctive and intentional, not templated. Guides aesthetic direction, typography, layout, and copy so the page has a specific point of view for this brief.",
-      "export_hash": "d8ceccb44307f2235ae990b81075f0d793db73b345cf56426ee28a1d47159153",
+      "export_hash": "4dfb4f46dca06afbab3a80fbb0100b83924d04efa40e176ef4b747f3c98490db",
       "exported_at": "2026-11-13T08:50:22.026078"
     },
     {
@@ -716,7 +716,7 @@
       "source": "created:v3.18.0 reels-adoption (port of DietrichGebert/ponytail, MIT)",
       "purpose": "Use when writing, fixing, refactoring, or reviewing code, choosing dependencies, or when the user asks for the simplest solution, minimal diff, yagni, or complains about over-engineering or bloat.",
       "original_path": "%APPDATA%\\devin\\skills\\lean-code",
-      "export_hash": "0243d9d26d516e96e299732fb6ab91d0e731ada55e371b964e846e178cf557b3",
+      "export_hash": "af758863cf737689aa983a0ea67d7dca258d0998043fb427734f7b344cd66fd0",
       "exported_at": "2026-11-03T19:51:51.994561"
     },
     {
@@ -803,7 +803,7 @@
       "name": "memory-management",
       "source": "devin-bundle",
       "purpose": "Use when deciding whether to persist knowledge in cross-session agent memory (MEMORY.md, auto-memory), when auto-memory seems stale or preferences leak across tasks, or capturing session outputs worth remembering (answered questions, business rules, conventions, failed approaches). Scope - memory hygiene only - improving skills/rules/hooks belongs to `self-improvement`.",
-      "export_hash": "4d48f3e8b4a6f526f5d7793306ac19c7ce342b3c7968b114f2dbb0296a98e62f"
+      "export_hash": "0b04dabb3f3b3b12b2e65cfc4c7d0130aa867d7e9e6093777255cf8792c4030d"
     },
     {
       "name": "mesh-utils",
@@ -1460,6 +1460,12 @@
       "exported_at": "2026-11-25"
     },
     {
+      "name": "behavioral-eval.py",
+      "purpose": "Behavioral tool-use eval harness - deterministic grading, append-only ledger, same-model baseline compare (never calls models; T3 evals pattern)",
+      "export_hash": "898c7d426532d5d4acdfb4c68ed5e38d1e6d067195daa5869581731ab3b431fb",
+      "exported_at": "2026-11-26"
+    },
+    {
       "name": "behavioral-nudge.py",
       "purpose": "PostToolUse hook — injects behavioral reminders",
       "export_hash": "221d1575f087c8bc5e09f671476ebf04df9c0729689cd0ce1f8ef73493a94e6c",
@@ -1482,6 +1488,11 @@
       "purpose": "PreCommit hook — blocks AI signatures in commits",
       "export_hash": "3a8ff3095ca74290bc4c1786dce343aefb37b8325577976dd02befe087b6c4e7",
       "exported_at": "2026-11-17"
+    },
+    {
+      "name": "check-export-regression.py",
+      "purpose": "Export direction preflight - blocks export when ledger reports Outdated (stale live) or export-target paths are dirty; incident 2026-11-27",
+      "export_hash": "0D2F8755E650B3B25E6FF4185F595DD84623E434CDFB91FA7E5A295654F54FDE"
     },
     {
       "name": "check-push-green.py",
@@ -1549,7 +1560,7 @@
     {
       "name": "destructive-gate.py",
       "purpose": "PreToolUse hook — gates destructive operations",
-      "export_hash": "e2ed6e7cdd88ca2a8e74ad80afe07bccf182f0bfbdf431c62e659653cefb1636",
+      "export_hash": "f492308992cd5cf060b131c4b187a8cf9c1c25890e4de0134d5f5a096662de88",
       "exported_at": "2026-11-17"
     },
     {
@@ -1616,7 +1627,7 @@
     {
       "name": "log-refinement.py",
       "purpose": "append verified refinement records to .devin/refinements.log.jsonl",
-      "export_hash": "fd5ada81b5ac0e1184e03c1a5721911e2363d9ee6d99f5f248fcbaa009eaa846",
+      "export_hash": "bb22ad52018ada972e783c096828d4bb536eb5e978c1c559315ff774581da80a",
       "exported_at": "2026-11-24"
     },
     {
@@ -1640,7 +1651,7 @@
     {
       "name": "memory-stop.py",
       "purpose": "Stop hook — logs .devin/memory/ state and prompts session capture review",
-      "export_hash": "0377ac3412e129872ed9acc3f631d6cade7682b5d7da4b3885f2e7b8281bbac4",
+      "export_hash": "ab00397a8da1d3837261be82d19e551a0195a249f77a0fc8a0cdd7f005b8da90",
       "exported_at": "2026-11-17"
     },
     {
@@ -1695,7 +1706,7 @@
     {
       "name": "pre-write-guard.py",
       "purpose": "PreToolUse write/edit/notebook_edit consolidated guard (arch+tool-args+em-dash[+signature+mermaid])",
-      "export_hash": "EB6979F87C97A765F09DDE35AC7DA64D2B077B9CE9CF8E3933E43DFB6BD890F1",
+      "export_hash": "4a48682dc76542e23ede10fda04fc14290155112aecf8bac256ee12c013cefa0",
       "exported_at": "2026-11-17"
     },
     {
@@ -1838,13 +1849,19 @@
       "exported_at": "2026-11-17"
     },
     {
-      "name": "behavioral-eval.py",
-      "purpose": "Behavioral tool-use eval harness - deterministic grading, append-only ledger, same-model baseline compare (never calls models; T3 evals pattern)",
-      "export_hash": "898c7d426532d5d4acdfb4c68ed5e38d1e6d067195daa5869581731ab3b431fb",
-      "exported_at": "2026-11-26"
+      "name": "ledger-time-claims.py",
+      "purpose": "PreToolUse hook inner module (pre-write-guard) - blocks narrative time-of-day claims carrying claim-words without measurement-method citation in .devin/ledgers/**.md at write time; write scans added lines only so grandfathered content never blocks updates (C148 conversion)",
+      "export_hash": "a2e8014a0898309d8bc74eb18b651186d138442d6454d9d344d96631ab78f9b3",
+      "exported_at": "2026-11-30"
+    },
+    {
+      "name": "sync-live.py",
+      "purpose": "Utility - one-step repo-to-live sync for managed files (copy + install-ledger record + envelope v2); closes the wiring-cascade friction where forgotten sync steps surfaced as egm validation failures",
+      "export_hash": "cf89e0cbaf696432a98813f2a99ca2c518fb664aa28ae35436fb9b460fcfd5ff",
+      "exported_at": "2026-11-30"
     }
   ],
-  "script_count": 65,
+  "script_count": 68,
   "mcp_count": 1,
   "agent_count": 22,
   "tool_count": 28,

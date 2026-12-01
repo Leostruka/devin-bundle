@@ -1,5 +1,5 @@
 {
-  "comment": "Task-adaptive harness recipes. SWE-2 routes by effort level (medium/high/max) plus the Flash fast lane, resolved to model ids via bundle-models.json. preferred_model can be a role (parent, max, medium, fast, subagent) or an explicit model id. Role 'fast' resolves via fast_role_model (default swe-2-flash-high, env BUNDLE_FAST_MODEL). Override per-recipe via env vars BUNDLE_RECIPE_<NAME>_MODEL.",
+  "comment": "Task-adaptive harness recipes. SWE-2 routes by effort level (medium/high/max) plus the Flash fast lane, resolved to model ids via bundle-models.json. preferred_model can be a role (parent, max, medium, fast, subagent) or an explicit model id. Role 'fast' resolves via fast_role_model (default swe-2-flash-medium, env BUNDLE_FAST_MODEL). Override per-recipe via env vars BUNDLE_RECIPE_<NAME>_MODEL.",
   "effort_routing": {
     "medium": "Simple tasks, spot fixes, isolated scripts.",
     "high": "Tasks spanning multiple files; default for general work.",

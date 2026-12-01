@@ -124,9 +124,24 @@ def _revision(db: sqlite3.Connection) -> int:
 def status() -> dict:
     path = _database()
     if not path.is_file():
-        return {"state": "uninitialized", "revision": 0}
+        return {"state": "uninitialized", "revision": 0, "pending": 0, "pending_keys": []}
     with _connect(path) as db:
-        return {"state": "ready", "revision": _revision(db)}
+        result = {"state": "ready", "revision": _revision(db)}
+        try:
+            result["pending"] = db.execute(
+                "SELECT COUNT(*) FROM entries WHERE state = 'pending'"
+            ).fetchone()[0]
+            result["pending_keys"] = [
+                {"scope": scope, "key": key}
+                for scope, key in db.execute(
+                    "SELECT DISTINCT scope, key FROM entries WHERE state = 'pending'"
+                    " ORDER BY scope, key LIMIT 20"
+                ).fetchall()
+            ]
+        except sqlite3.Error:
+            result["pending"] = 0
+            result["pending_keys"] = []
+        return result
 
 
 def _layout(db: sqlite3.Connection) -> int:
@@ -669,3 +684,44 @@ def remember(root: Path, scope: str, key: str, source: Path, base_version: str |
         if changed and current is not None and current["id"] == target["id"]:
             _bump_revision(db)
         return _version_ref(target)
+
+
+def propose(root: Path, scope: str, key: str, source: Path) -> dict:
+    """Save a note as a pending proposal: nothing becomes searchable until approve.
+
+    This is the ADR-02 governance surface (ig8yt1 cycle): agent-generated memory
+    candidates enter as pending versions and never self-activate. Proposals are
+    new keys only; curating an existing key stays a deliberate remember/review flow.
+    """
+    _key(key)
+    body = _note(source)
+    digest = sha256(body.encode("utf-8")).hexdigest()
+    path = _database()
+    with _write(path, create=True) as db:
+        scope_id = _scope_id(db, root, scope)
+        if scope_id is None:
+            scope_id = _register_project(db, root)
+        if db.execute(
+            "SELECT 1 FROM entries WHERE scope = ? AND key = ? LIMIT 1", (scope_id, key)
+        ).fetchone():
+            raise MemoryFailure("E_EXISTS", "That key already exists in this scope.")
+        for scope_to_index in {"global", scope_id}:
+            _ensure_index(db, scope_to_index)
+        db.execute(
+            "INSERT INTO payloads VALUES (?, ?, ?) ON CONFLICT(scope, version) DO NOTHING",
+            (scope_id, digest, body),
+        )
+        db.execute(
+            "INSERT INTO entries (scope, key, version, source, state) "
+            "VALUES (?, ?, ?, ?, 'pending') ON CONFLICT(scope, key, version) DO NOTHING",
+            (scope_id, key, digest, source.name),
+        )
+        target = _version_row(db, scope_id, key, digest)
+        db.execute(
+            "INSERT INTO origins(entry_id, source) VALUES (?, ?) ON CONFLICT DO NOTHING",
+            (target["id"], source.name),
+        )
+        _bump_revision(db)
+        result = dict(_version_ref(target))
+        result["state"] = "pending"
+        return result

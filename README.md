@@ -61,7 +61,7 @@ Depois da instalação, abra o Devin CLI no repositório em que deseja trabalhar
 | Git | Versionamento, branches e worktrees | `git --version` |
 | Windows, Linux, macOS ou WSL | Ambiente suportado | — |
 
-A versão validada do Devin CLI é `3000.14.30821`. Consulte [.devin/docs/DEVIN-CLI-COMPATIBILITY.md](.devin/docs/DEVIN-CLI-COMPATIBILITY.md).
+A versão validada do Devin CLI é `3000.15.14`. Consulte [.devin/docs/DEVIN-CLI-COMPATIBILITY.md](.devin/docs/DEVIN-CLI-COMPATIBILITY.md).
 
 ## Como o ecossistema funciona
 
@@ -214,7 +214,7 @@ Os hooks são controles determinísticos ao redor do modelo. Eles recebem JSON p
 | `SessionEnd` | Salva artefatos e registra o estado da memória |
 | `PermissionRequest` | Evento suportado, atualmente sem handler ativo |
 
-Há 65 scripts Python em `scripts/`: 16 entry points de hooks (6 consolidados que executam módulos de check in-process via `_hookrun`, 10 diretos), mais utilitários (`render-user-hooks.py`, `validate-*`, `spec-consistency.py`, `audit.py` auxiliares) e 1 helper JavaScript para Mermaid.
+Há 68 scripts Python em `scripts/`: 16 entry points de hooks (6 consolidados que executam módulos de check in-process via `_hookrun`, 10 diretos), mais utilitários (`render-user-hooks.py`, `validate-*`, `spec-consistency.py`, `audit.py` auxiliares) e 1 helper JavaScript para Mermaid.
 
 ### 6. Configuração e distribuição
 
@@ -464,6 +464,8 @@ python audit.py
 python -m pytest tests/held-out/ -q
 python scripts/validate-skill-format.py
 ```
+
+Suite completa local: com `pytest-xdist` instalado, `python -m pytest tests/ -q -n auto --dist loadfile` corta o wall-clock de ~12min para ~4min (medido em 16 CPUs, 2026-11-30; `--dist loadfile` preserva a ordem intra-arquivo). CI roda o mesmo modo.
 
 Os hooks não transformam o runtime em sandbox. Código não confiável deve ser executado em ambiente isolado. Credenciais nunca devem ser exibidas ou versionadas.
 

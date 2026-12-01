@@ -52,6 +52,9 @@ def main():
     ap.add_argument('--outcome', default=None,
                     choices=('helped', 'hurt', 'neutral', 'stagnation'))
     ap.add_argument('--cls', dest='cls', default='INV', choices=('INV', 'DOM'))
+    ap.add_argument('--conversion', default=None,
+                    choices=('deterministic-check-candidate', 'markdown-rule'),
+                    help='ADR-01 check-conversion triage route (optional, backward-compatible)')
     ap.add_argument('--session', default='')
     ap.add_argument('--dry-run', action='store_true',
                     help='print the stamped record envelope without writing')
@@ -68,6 +71,8 @@ def main():
            'change': a.change, 'evidence': a.evidence, 'vf': a.vf,
            'session': a.session, 'status': a.status,
            'outcome': a.outcome, 'class': a.cls}
+    if a.conversion:
+        rec['conversion'] = a.conversion
     missing = [k for k in REQUIRED if not rec.get(k)]
     if missing:
         print(_dumps({'ok': False, 'error': 'missing ' + ','.join(missing)}))
