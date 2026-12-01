@@ -1,4 +1,4 @@
-"""scrape.py contract tests — fake Fetcher; browser-gate honesty."""
+"""scrape.py contract tests - fake Fetcher; browser-gate honesty."""
 import json
 import sys
 import types
@@ -40,7 +40,11 @@ class FakeFetcher:
     last_kwargs = None
     last_page = None
 
-    def get(self, url, **kw):
+    def __init__(self):
+        raise AssertionError("Fetcher is class-level in scrapling 0.5")
+
+    @classmethod
+    def get(cls, url, **kw):
         FakeFetcher.last_kwargs = kw
         cfg = kw.get("selector_config") or {}
         FakeFetcher.last_page = FakePage(adaptive_enabled=cfg.get("adaptive", False))
@@ -53,9 +57,7 @@ def fake_scrapling(monkeypatch):
     mod.Fetcher = FakeFetcher
     monkeypatch.setitem(sys.modules, "scrapling", mod)
     FakeFetcher.last_kwargs = None
-    orig_get = FakeFetcher.get
     yield
-    FakeFetcher.get = orig_get
 
 
 @pytest.fixture
@@ -135,7 +137,12 @@ def test_selector_error_exit_1(mods, capsys, monkeypatch):
         def css(self, sel, **kw):
             raise ValueError("bad sel")
 
-    FakeFetcher.get = lambda self, url, **kw: BoomPage()
+    class BoomFetcher(FakeFetcher):
+        @classmethod
+        def get(cls, url, **kw):
+            return BoomPage()
+
+    monkeypatch.setattr(sys.modules["scrapling"], "Fetcher", BoomFetcher)
     code, out = run_main(scrape, ["https://t.test", "--css", "x"], capsys)
     assert code == 1
     assert "selector_error" in out["error"]

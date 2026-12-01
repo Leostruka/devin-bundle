@@ -31,6 +31,7 @@ import time
 import uuid
 
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cu_envelope import _stamp, _dumps
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -137,16 +138,33 @@ def _exec(trace_id, command):
     out = open(os.path.join(tdir, "stdout.log"), "w", encoding="utf-8")
     err = open(os.path.join(tdir, "stderr.log"), "w", encoding="utf-8")
     flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
-    try:
-        proc = subprocess.Popen(
-            command, stdout=out, stderr=err, cwd=ROOT,
-            creationflags=flags)
+    proc = None
+    spawn_error = None
+    for attempt in range(3):
+        try:
+            proc = subprocess.Popen(
+                command, stdout=out, stderr=err, cwd=ROOT,
+                creationflags=flags)
+            break
+        except OSError as exc:
+            # Windows process creation fails transiently under load (CI
+            # xdist contention): pid never recorded, task wrongly reported
+            # failed. Bounded retry absorbs the transient failure.
+            spawn_error = exc
+            err.write(f"spawn attempt {attempt + 1} failed: {exc}\n")
+            err.flush()
+            time.sleep(1 + attempt)
+    if proc is None:
+        rc = 1
+        err.write(f"taskrunner exec failed: {spawn_error}\n")
+    else:
         st["pid"], st["state"] = proc.pid, "running"
         _write_status(trace_id, st)
-        rc = proc.wait()
-    except Exception as exc:
-        rc = 1
-        err.write(f"taskrunner exec failed: {exc}\n")
+        try:
+            rc = proc.wait()
+        except Exception as exc:
+            rc = 1
+            err.write(f"taskrunner wait failed: {exc}\n")
     out.close()
     err.close()
     st = _read_status(trace_id) or st

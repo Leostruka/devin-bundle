@@ -29,7 +29,7 @@ def store(monkeypatch, tmp_path):
     return mod
 
 
-def _wait_terminal(store, tid, timeout=15):
+def _wait_terminal(store, tid, timeout=60):
     deadline = time.time() + timeout
     st = None
     while time.time() < deadline:
@@ -121,3 +121,30 @@ def test_cli_surface(tmp_path):
     p = _cli("list")
     assert p.returncode == 0
     json.loads(p.stdout)
+
+
+def test_exec_retries_transient_spawn_failure(store, monkeypatch):
+    """Windows spawn fails transiently under CI xdist load: one OSError
+    from Popen must not doom the task - bounded retry absorbs it.
+    _exec runs in a spawned subprocess, so drive it in-process here."""
+    import subprocess as sp
+    real_popen = sp.Popen
+    calls = {"n": 0}
+
+    def FlakyPopen(*a, **kw):
+        inner = "_exec" not in (a[0] if a else [])
+        if inner and calls["n"] == 0:
+            calls["n"] += 1
+            raise OSError(1455, "paging file too small (simulated CI contention)")
+        return real_popen(*a, **kw)
+
+    monkeypatch.setattr(sp, "Popen", FlakyPopen)
+    tid = "0123456789ab"
+    os.makedirs(store._trace_dir(tid), exist_ok=True)
+    store._write_status(tid, {
+        "trace_id": tid, "state": "queued", "command": [], "pid": None,
+        "started": time.time(), "ended": None, "returncode": None})
+    store._exec(tid, [sys.executable, "-c", "print('recovered')"])
+    st = store.status(tid)
+    assert st["state"] == "done", st
+    assert calls["n"] == 1, "transient failure was not exercised"

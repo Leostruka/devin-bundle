@@ -49,7 +49,14 @@ def _local_directory(path: Path) -> Path:
         raise MemoryFailure("E_IO", "Choose an existing local directory without path traversal.")
     if os.name == "nt" and any(":" in part or part.endswith((".", " ")) for part in path.parts[1:]):
         raise MemoryFailure("E_IO", "Choose a regular Windows directory.")
-    for parent in reversed((path, *path.parents)):
+    # Resolve before walking: ancestor symlinks (macOS /var -> /private/var,
+    # Windows junctions) are followed by the kernel on open() anyway, so
+    # refusing them only broke legitimate paths - any file under the macOS
+    # temp dir (/var/folders/...) could never be proposed, which left distill
+    # ingest broken on macOS. The source file itself is still opened
+    # O_NOFOLLOW and race-checked in _source_file.
+    resolved = path.resolve()
+    for parent in reversed((resolved, *resolved.parents)):
         if not _regular(parent, stat.S_IFDIR):
             raise MemoryFailure("E_IO", "The selected directory does not exist.")
     return path
