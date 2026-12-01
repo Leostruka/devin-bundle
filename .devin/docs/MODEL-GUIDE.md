@@ -61,7 +61,7 @@ cadeia de confiança. performance-engineer: interpretação de profiling é
 julgamento sobre medição. art-director: output é artefato final sem validação
 por execução - não existe loop auto-corretivo, qualidade é tudo.
 
-**`data-analyst` permanece `swe-2-flash-high`**: SQL-first é auto-corretivo -
+**`data-analyst` re-pinado para `swe-2-flash-medium`** (2026-12-01, decisão do usuário): a janela free do flash-high fecha 2026-12-04; flash-medium é permanentemente free na mesma velocidade (~200 tok/s). SQL-first é auto-corretivo -
 erros de query surfam imediatamente na execução, e o trabalho é iterativo por
 natureza (exploração). Throughput de iteração domina; quando uma análise é
 conclusiva e cara, o parent (2.1-max) revisa.
@@ -76,11 +76,14 @@ mecânico por design.
 
 **Parent/default -> `swe-2-1-max`**: mesmo raciocínio de dominância.
 
-**Fast lane (`fast_role_model`) permanece `swe-2-flash-high`**: a lane existe
-para throughput em trabalho bounded; trocar por 2.1-high eliminaria a única
-opção de velocidade da matriz. Quando a janela free fechar (12/8), revisar:
-se 2.1 pago for a opção do usuário, a lane fast perde sentido de custo e vira
-puramente de latência.
+**Fast lane (`fast_role_model`) re-pinada para `swe-2-flash-medium`** (2026-12-01,
+decisão do usuário): a lane existe para throughput em trabalho bounded e o
+flash-medium é permanentemente free na mesma velocidade do flash-high - a lane
+preserva velocidade E custo zero após o fechamento da janela do flash-high
+(2026-12-04). Trade-off aceito: esforço medium em vez de high na lane; trabalho
+bounded auto-corretivo não depende do tier de esforço. `swe-2-flash-high` e
+`swe-2-flash-max` continuam disponíveis via override `BUNDLE_FAST_MODEL` para
+quem aceitar o custo pós-janela.
 
 **Novos tiers aproveitáveis**: `swe-2-1-xhigh` fica entre high e max - candidato
 futuro para papéis que estão em max por completude mas não por profundidade
@@ -271,7 +274,7 @@ Geração migrada para SWE-2.1 em 2026-11-25 (dominância estrita sobre SWE-2 - 
 | implementer | `swe-2-1-high` | 2.1 High | Bounded coding, spec'd work |
 | debugger | `swe-2-1-high` | 2.1 High | Iteração de hipóteses, root cause |
 | qa-ci | `swe-2-1-high` | 2.1 High | Re-execução mecânica de gates |
-| data-analyst | `swe-2-flash-high` | Fast High | SQL/viz bounded |
+| data-analyst | `swe-2-flash-medium` | Fast Medium | SQL/viz bounded |
 | performance-engineer | `swe-2-1-high` | 2.1 High | Profiling, measured optimization |
 | art-director | `swe-2-1-high` | 2.1 High | Design spec authoring bounded |
 | copywriter | `swe-2-flash-medium` | Fast Medium | Docs/marketing map, volume |

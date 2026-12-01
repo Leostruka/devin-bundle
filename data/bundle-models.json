@@ -4,7 +4,7 @@
   "default_subagent_model": "swe-2-1-max",
   "max_role_model": "swe-2-1-max",
   "medium_role_model": "swe-2-1-medium",
-  "fast_role_model": "swe-2-flash-high",
+  "fast_role_model": "swe-2-flash-medium",
   "effort_levels": {
     "medium": "Simple tasks, spot fixes, isolated scripts.",
     "high": "Tasks spanning multiple files; default for general work.",
