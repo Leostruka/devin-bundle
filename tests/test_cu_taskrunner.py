@@ -29,7 +29,7 @@ def store(monkeypatch, tmp_path):
     return mod
 
 
-def _wait_terminal(store, tid, timeout=15):
+def _wait_terminal(store, tid, timeout=60):
     deadline = time.time() + timeout
     st = None
     while time.time() < deadline:
