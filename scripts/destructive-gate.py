@@ -431,9 +431,12 @@ _BRANCH_VALUE_FLAGS = frozenset({
 # exec-capable keys turn a benign git op into code execution - the
 # command text still reads `git status` while core.hooksPath / alias.* /
 # credential.helper / filter.*.clean / mergetool.*.cmd etc. exec on the
-# op itself or every later git call. Reads/removals (`config key`,
-# `--get`, `--unset`, `--list`, `-e`) stay allowed - only a WRITE of a
-# denied key blocks.
+# op itself or every later git call. safe.directory is the exception in
+# the deny set: not exec-capable at write time, but it disables the
+# ownership trust boundary so foreign-repo hooks/fsmonitor execute on
+# later ordinary operations (council probes 2026-12-01). Reads/removals
+# (`config key`, `--get`, `--unset`, `--list`, `-e`) stay allowed - only
+# a WRITE of a denied key blocks.
 _GIT_SEG = re.compile(
     # `git` must sit at command position - `echo "git config x y"` /
     # `man git-config` are prose, not invocations. Wrappers that exec
@@ -1231,6 +1234,19 @@ def main():
     try:
         bad_key = _git_cfg_danger(scan_command)
         if bad_key:
+            if bad_key.lower() == "safe.directory":
+                # Council-verified 2026-12-01: not exec-capable at write
+                # time, but persistently disables git's ownership trust
+                # boundary - a trusted foreign repo executes repo-controlled
+                # hooks and fsmonitor commands on later ordinary git
+                # operations including `git status` (probe evidence in
+                # .devin/ledgers/council-ads-verb-narrowing.md).
+                block(
+                    "git config key 'safe.directory' disables git's "
+                    "ownership trust boundary. Trusting a foreign repo "
+                    "enables repo-controlled code execution on later "
+                    "ordinary git operations (hooks, fsmonitor) - including "
+                    "a bare `git status`.")
             block(
                 f"git config key '{bad_key}' executes code (hooks, "
                 "alias expansion, credential/pager/filter programs, or "
