@@ -4,8 +4,8 @@ nodes, print JSON. TLS impersonation + SSRF-safe redirects on.
 
 --adaptive fingerprints matches into local SQLite so selectors survive
 markup churn (class renames). --browser tiers are consent-gated: they
-need `python -m scrapling.cli.install` (~300-600MB first-run download)
-which is never run by this tool.
+need `scrapling install` (~300-600MB first-run download) which is never
+run by this tool.
 
 JSON out: {"ok": true, "status": int, "url": final_url, "count": N,
 "nodes": [{tag, text, attrib}], "adaptive": {...} when used}.
@@ -76,7 +76,7 @@ def main():
     ap.add_argument("--browser", choices=["dynamic", "stealthy"],
                     default=None,
                     help="opt-in browser tier; needs prior "
-                         "`python -m scrapling.cli.install`")
+                         "`scrapling install`")
     ap.add_argument("--allow-private", action="store_true",
                     help="permit hosts resolving to loopback/private/"
                          "link-local addresses (SSRF opt-out)")
@@ -89,8 +89,8 @@ def main():
     if args.browser and not st_common.browser_tier_installed():
         st_common.fail(
             "feature_off:browser_tier_not_installed - run "
-            "`python -m scrapling.cli.install` in the extension venv "
-            "first (~300-600MB download, explicit user consent)",
+            "`scrapling install` with the extension venv first "
+            "(~300-600MB download, explicit user consent)",
             code=2)
 
     try:
@@ -99,10 +99,11 @@ def main():
         st_common.fail("missing_dep:scrapling - install requirements.txt "
                        "into the extension .venv", code=2)
 
-    fetcher = Fetcher()
     cfg = st_common.selector_config(args.adaptive)
     try:
-        page = fetcher.get(args.url, impersonate=args.impersonate,
+        # Scrapling 0.5 fetchers are class-level. configure() is global,
+        # so adaptive parser settings stay per-request in selector_config.
+        page = Fetcher.get(args.url, impersonate=args.impersonate,
                            follow_redirects="safe",
                            selector_config=cfg or {})
     except Exception as exc:

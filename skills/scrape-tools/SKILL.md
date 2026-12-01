@@ -14,7 +14,7 @@ Extension: `extensions/scrape-tools/` (installed to `%APPDATA%\devin\extensions\
   SSRF-safe redirects on).
 - Selector rot expected (sites that reshuffle classes) -> `--adaptive`.
 - JS-rendered or bot-walled targets -> `--browser dynamic|stealthy`, but
-  ONLY after the user has run `python -m scrapling.cli.install` themselves.
+  ONLY after the user has run `scrapling install` themselves.
 
 ## When NOT to use
 
@@ -30,7 +30,7 @@ PARSE:  .venv/Scripts/python parse.py <file|-> --css SEL [--first]
 SCRAPE: .venv/Scripts/python scrape.py <url> --css SEL [--impersonate chrome] [--adaptive]
 BROWSER:.venv/Scripts/python scrape.py <url> --css SEL --browser stealthy
         # fails closed with feature_off:browser_tier_not_installed until
-        # user runs: .venv/Scripts/python -m scrapling.cli.install
+        # user runs: .venv/Scripts/scrapling install
 ```
 
 All output is JSON on stdout; exit!=0 with `{"ok":false,"error":...}` on failure.
