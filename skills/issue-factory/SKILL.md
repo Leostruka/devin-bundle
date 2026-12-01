@@ -106,6 +106,25 @@ requeues once, then marks the issue blocked with the reason.
    trivial inline rows use `trivial: true` or `mode=inline`. The board is
    the state; do not rely on memory.
 
+## Fleet checkpoints
+
+At every polling, review, or factory-loop checkpoint, consume
+`python scripts/subagent-trace.py --summary --json` instead of reconstructing
+triage from `--pending` or raw ledger reads. Handle rows in summary order:
+`needs-human`, `blocked`, `stale-running`, `needs-review`, and `unknown`
+before fresh `running` work; `done` rows carry explicit closure evidence.
+Dispatch-only rows are hook evidence of dispatch admission, not lifecycle
+proof: fresh silence is `unknown`, old silence is low-confidence
+`stale-running`, and neither state proves completion or failure. Use each
+row's `provenance`, `confidence`, `age_seconds`, and `reasons` when updating
+the board; do not merge the manual trace `profile` with the dispatch ledger
+subagent `profile`. When a lane is blocked or escalates, update the trace
+payload with explicit structured evidence (`blocked: true` or
+`needs_human: true`); do not bury the signal in free-text notes. After clean
+review, update the manual trace with explicit closure evidence (for example
+`review_status: approved` in the record payload); otherwise `done` correctly
+remains `needs-review`.
+
 ## Stop conditions
 
 - A lane needs `main`/`master` commits or a push without confirmation.

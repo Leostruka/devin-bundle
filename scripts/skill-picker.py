@@ -3,10 +3,12 @@
 
 stdin: hook payload {hook_event_name, prompt, session_id}.
 Matches the prompt against manifest.json skill name/purpose and emits
-at most 3 candidates via hookSpecificOutput.additionalContext. Output
-is a read hint only — skills are never invoked, no laya call, no
-network, stdlib only. Silent exit 0 on missing/malformed manifest,
-non-prompt events, or no lexical match.
+at most 3 candidates via hookSpecificOutput.additionalContext. Optional
+maturity metadata demotes experimental ties, labels declared non-core
+entries, and suppresses deprecated entries. Output is a read hint only —
+skills are never invoked, no laya call, no network, stdlib only. Silent
+exit 0 on missing/malformed manifest, non-prompt events, or no lexical
+match.
 """
 import json
 import os
@@ -23,6 +25,10 @@ STOP = frozenset(
     "the and for are with this that from you your have has was were "
     "will would can could should not all any each into about over "
     "use when then them they its our out but been being".split())
+MATURITY_VALUES = frozenset(
+    ("core", "standard", "experimental", "deprecated"))
+DEFAULT_MATURITY = "standard"
+MATURITY_TIE_RANK = {"core": 0, "standard": 0, "experimental": 1}
 
 
 def _devin_home():
@@ -55,12 +61,34 @@ def _tokens(text):
             if len(t) >= 3 and t not in STOP]
 
 
-def pick_skills(prompt, skills, max_hints=MAX_HINTS):
-    """[(name, score)] by (-score, name); malformed entries skipped.
+def maturity_of(skill):
+    """Effective maturity; absent or invalid metadata means unrated/standard."""
+    if not isinstance(skill, dict):
+        return DEFAULT_MATURITY
+    value = skill.get("maturity")
+    if not isinstance(value, str):
+        return DEFAULT_MATURITY
+    value = value.strip().lower()
+    if value in MATURITY_VALUES:
+        return value
+    return DEFAULT_MATURITY
+
+
+def _declared_maturity(skill):
+    value = skill.get("maturity") if isinstance(skill, dict) else None
+    if not isinstance(value, str):
+        return ""
+    value = value.strip().lower()
+    return value if value in MATURITY_VALUES else ""
+
+
+def pick_skill_details(prompt, skills, max_hints=MAX_HINTS):
+    """Maturity-aware hit dicts; deprecated entries are not suggestions.
 
     Only canonical slug names are eligible — anything else could carry
     injected text into additionalContext. Names deduped; the cap is
-    absolute: callers cannot exceed MAX_HINTS.
+    absolute: callers cannot exceed MAX_HINTS. Experimental entries sort
+    below maintained entries only when their lexical scores are equal.
     """
     try:
         cap = int(max_hints)
@@ -77,6 +105,9 @@ def pick_skills(prompt, skills, max_hints=MAX_HINTS):
     for s in (skills if isinstance(skills, list) else [])[:MAX_SKILLS]:
         if not isinstance(s, dict):
             continue
+        maturity = maturity_of(s)
+        if maturity == "deprecated":
+            continue
         name = s.get("name")
         if not isinstance(name, str) or not SLUG.fullmatch(name) \
                 or name in seen:
@@ -89,9 +120,22 @@ def pick_skills(prompt, skills, max_hints=MAX_HINTS):
         purpose_tokens = set(_tokens(purpose))
         score = 2 * len(ptok & name_tokens) + len(ptok & purpose_tokens)
         if score > 0:
-            scored.append((name, score))
-    scored.sort(key=lambda x: (-x[1], x[0]))
+            scored.append({
+                "name": name,
+                "score": score,
+                "maturity": maturity,
+                "declared_maturity": _declared_maturity(s),
+            })
+    scored.sort(key=lambda x: (-x["score"],
+                               MATURITY_TIE_RANK.get(x["maturity"], 0),
+                               x["name"]))
     return scored[:cap]
+
+
+def pick_skills(prompt, skills, max_hints=MAX_HINTS):
+    """[(name, score)] compatibility wrapper over pick_skill_details."""
+    return [(hit["name"], hit["score"])
+            for hit in pick_skill_details(prompt, skills, max_hints)]
 
 
 def main():
@@ -128,10 +172,17 @@ def main():
     skills = data.get("skills") if isinstance(data, dict) else None
     if not isinstance(skills, list):
         sys.exit(0)
-    hits = pick_skills(prompt, skills)
+    hits = pick_skill_details(prompt, skills)
     if not hits:
         sys.exit(0)
-    names = ", ".join(n for n, _ in hits)
+    labels = []
+    for hit in hits:
+        label = hit["name"]
+        declared = hit.get("declared_maturity", "")
+        if declared in ("standard", "experimental"):
+            label += " [" + declared + "]"
+        labels.append(label)
+    names = ", ".join(labels)
     print(json.dumps({"hookSpecificOutput": {
         "hookEventName": "UserPromptSubmit",
         "additionalContext":

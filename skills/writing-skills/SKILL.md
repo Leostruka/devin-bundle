@@ -66,6 +66,29 @@ verify by artifact, not only by tests. Declare before building:
 Prior art: `stageshow` in benjitaylor/skills (external install via
 `npx skills add`; unvendored - no license). Issue #428.
 
+## Maturity lifecycle
+
+Manifest maturity vocabulary: `core`, `standard`, `experimental`,
+`deprecated`. Missing metadata means unrated; consumers treat it as
+`standard` until the controller seeds a classification.
+
+Promotion is evidence-gated, never vibes:
+
+- `experimental` → `standard`: cite reproducible tests or validation
+  evidence covering the trigger contract and main path; name either a
+  maintenance owner or an inspection cadence in the promotion record.
+- `standard` → `core`: cite sustained cross-project use plus regression
+  or held-out evidence that the skill improves outcomes; the maintenance
+  owner or inspection cadence remains mandatory.
+- Demotion uses the same evidence standard. Contradicting validation
+  evidence, an absent owner, or a missed inspection cadence blocks
+  promotion and is grounds for demotion.
+
+Deprecation semantics: `deprecated` means not for new use. Discovery may
+suppress it, but explicit user invocation is never blocked. A deprecated
+entry should name its successor or removal condition in the skill doc or
+tracking issue. Deprecation is a discovery state, not deletion.
+
 ## Quality checklist (before commit)
 
 - `name`/`description` per spec; discovery keywords in description.

@@ -25,6 +25,23 @@ from bundle_envelope import bind
 
 _stamp, _dumps = bind("sync-manifest")
 
+SKILL_MATURITIES = {"core", "standard", "experimental", "deprecated"}
+
+
+def skill_entries(manifest, problems):
+    entries = {}
+    for entry in manifest.get("skills", []):
+        if not isinstance(entry, dict) or not isinstance(entry.get("name"), str):
+            problems.append("malformed skill entry in manifest")
+            continue
+        maturity = entry.get("maturity")
+        if not isinstance(maturity, str) or maturity not in SKILL_MATURITIES:
+            problems.append(
+                "invalid skill maturity for " + entry["name"] + ": "
+                + repr(maturity))
+        entries[entry["name"]] = entry
+    return entries
+
 
 def sha(path):
     with open(path, "rb") as fh:
@@ -61,7 +78,7 @@ def collect():
 
 def diff_state(manifest, skills, agents, scripts):
     changes, problems = [], []
-    entries = {s["name"]: s for s in manifest.get("skills", [])}
+    entries = skill_entries(manifest, problems)
     for name in skills:
         entry = entries.get(name)
         if entry is None:
@@ -136,7 +153,15 @@ def main():
             "items": [{"type": c, "name": n} for c, n, _ in changes],
             "problems": problems}))
         return 0 if ok else 1
-    entries = {s["name"]: s for s in manifest.get("skills", [])}
+    schema_problems = [
+        p for p in problems
+        if p.startswith(("invalid skill maturity", "malformed skill entry"))]
+    if schema_problems:
+        print(_dumps({"ok": False,
+                      "error": "skill maturity schema invalid",
+                      "problems": schema_problems}))
+        return 2
+    entries = skill_entries(manifest, [])
     agent_entries = {a["name"]: a for a in manifest.get("agents", [])}
     script_entries = {s["name"]: s for s in manifest.get("scripts", [])}
     applied = []

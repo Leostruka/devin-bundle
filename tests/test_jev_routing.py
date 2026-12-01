@@ -151,7 +151,8 @@ def _hint_names(out):
     if not out.strip():
         return []
     ctx = json.loads(out)["hookSpecificOutput"]["additionalContext"]
-    return [n.strip() for n in ctx.split(":", 1)[1].split(",")]
+    return [n.strip().split(" [", 1)[0]
+            for n in ctx.split(":", 1)[1].split(",")]
 
 
 def test_picker_max_three_hints(tmp_path, monkeypatch):

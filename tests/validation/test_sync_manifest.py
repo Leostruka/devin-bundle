@@ -10,6 +10,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "sync-manifest.py"
 
@@ -28,7 +30,8 @@ def _fixture(tmp_path, hash_fn=None):
     h = hash_fn or (lambda b: hashlib.sha256(b).hexdigest())
     manifest = {
         "name": "fixture", "version": "0.0.1",
-        "skills": [{"name": "alpha", "export_hash": h(skill_bytes)}],
+        "skills": [{"name": "alpha", "export_hash": h(skill_bytes),
+                    "maturity": "standard"}],
         "skill_count": 1,
         "agents": [{"name": "beta", "export_hash": h(agent_bytes)}],
         "agent_count": 1,
@@ -107,3 +110,40 @@ def test_envelope_failure_exit_nonzero(tmp_path):
     proc = _run(tmp_path, "--check")
     assert proc.returncode != 0
     assert json.loads(proc.stdout)["ok"] is False
+
+
+def test_missing_maturity_is_schema_problem(tmp_path):
+    manifest = _fixture(tmp_path)
+    del manifest["skills"][0]["maturity"]
+    (tmp_path / "manifest.json").write_text(
+        json.dumps(manifest), encoding="utf-8")
+    proc = _run(tmp_path, "--check")
+    payload = json.loads(proc.stdout)
+    assert any("invalid skill maturity" in p for p in payload["problems"])
+    assert proc.returncode == 1
+    proc = _run(tmp_path)
+    assert proc.returncode == 2
+    assert json.loads(proc.stdout)["ok"] is False
+
+
+def test_unknown_maturity_value_rejected(tmp_path):
+    manifest = _fixture(tmp_path)
+    manifest["skills"][0]["maturity"] = "blessed"
+    (tmp_path / "manifest.json").write_text(
+        json.dumps(manifest), encoding="utf-8")
+    proc = _run(tmp_path, "--check")
+    payload = json.loads(proc.stdout)
+    assert any("blessed" in p for p in payload["problems"])
+
+
+@pytest.mark.parametrize(
+    "level", ["core", "standard", "experimental", "deprecated"])
+def test_valid_maturity_vocabulary_accepted(tmp_path, level):
+    manifest = _fixture(tmp_path)
+    manifest["skills"][0]["maturity"] = level
+    (tmp_path / "manifest.json").write_text(
+        json.dumps(manifest), encoding="utf-8")
+    proc = _run(tmp_path, "--check")
+    payload = json.loads(proc.stdout)
+    assert not any("invalid skill maturity" in p
+                   for p in payload["problems"]), level

@@ -102,6 +102,24 @@ Fix loops, re-reviews and the 5-round breaker come from
 `dispatching-parallel-agents`; per-task gates and independent `qa-ci`
 verification come from `executing-plans` / `gates`.
 
+## Fleet checkpoints
+
+When delegations run in parallel, consume
+`python scripts/subagent-trace.py --summary --json` at every polling or gate
+checkpoint instead of treating `--pending` or raw trace reads as triage. The
+summary is attention-ordered: reconcile `needs-human`, `blocked`,
+`stale-running`, `needs-review`, and `unknown` before fresh `running` rows.
+Respect row `confidence` and `provenance`: manual trace completion is
+self-reported, while dispatch-ledger rows prove only hook-observed dispatch
+admission. Fresh dispatch-only silence is `unknown`; old dispatch-only
+silence is low-confidence `stale-running`, never proof of completion or
+failure. Keep the manual trace `profile` separate from the dispatch ledger
+subagent `profile` in ledger notes. Record structured attention evidence
+(`blocked: true`, `needs_human: true`) instead of burying it in notes. After
+clean review, record explicit closure evidence such as
+`review_status: approved`; without it a self-reported `done` remains
+`needs-review`.
+
 ## Research protocol
 
 Before any technology or architecture decision, dispatch `researcher`
