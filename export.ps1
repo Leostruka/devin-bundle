@@ -49,7 +49,8 @@ param(
   [switch]$DryRun,
   [switch]$Commit,
   [switch]$Push,
-  [switch]$NoMask
+  [switch]$NoMask,
+  [switch]$Force
 )
 
 $ErrorActionPreference = "Stop"
@@ -362,6 +363,30 @@ if ($Push -and $NoMask -and -not $DryRun) {
   Write-Err "       This is a security risk. Aborting."
   Write-Err "       If you must back up unmasked credentials, use -NoMask -Commit (no push) and review the diff manually."
   exit 1
+}
+
+# --- Regression preflight: never export a stale live over newer repo work ---
+# Incident 2026-11-27: live->bundle copy silently regressed committed skill
+# edits because live had not been refreshed. scripts/check-export-regression.py
+# fails closed on ledger-Outdated entries or dirty export-target paths.
+$guardScript = Join-Path $bundleRoot "scripts\check-export-regression.py"
+if (-not $Force -and -not (Test-Path $guardScript)) {
+  Write-Warn "regression preflight unavailable (checker script missing) - proceeding unguarded"
+} elseif (-not $Force) {
+  # the guard audits the repo tree - without an explicit root it uses cwd,
+  # which is wrong when the exporter runs from anywhere else (review 2026-11-30)
+  $env:DEVIN_PROJECT_DIR = $bundleRoot
+  $guardOut = python $guardScript 2>&1 | Out-String
+  Remove-Item Env:DEVIN_PROJECT_DIR -ErrorAction SilentlyContinue
+  if ($LASTEXITCODE -ne 0) {
+    Write-Host $guardOut -ForegroundColor DarkGray
+    if ($DryRun) {
+      Write-Warn "regression hazard detected (see above) - DryRun continues, real export requires resolution or -Force"
+    } else {
+      Write-Err "FATAL: export would regress or destroy repo work. Resolve the hazards above or pass -Force to override."
+      exit 1
+    }
+  }
 }
 
 # --- 1. AGENTS.md (managed block) ---

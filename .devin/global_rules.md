@@ -24,6 +24,8 @@ This is a single-context repository. See `.devin/agents/domain.md`.
 
 Run `python audit.py` and `python -m pytest` before committing.
 
+Docs created after 2026-12-01 must carry a `validated_by:` header line after the H1 naming the test file(s) covering their claims, or explicitly `validated_by: none (prose-only)`. Existing docs are grandfathered.
+
 Run the platform exporter in dry-run mode when changing exported bundle resources.
 
 ## Security and project hygiene

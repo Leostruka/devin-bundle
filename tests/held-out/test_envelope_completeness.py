@@ -55,6 +55,7 @@ UNSTAMPED = {
     "scripts/file-size-guard.py", "scripts/gh-pr-assignee.py",
     "scripts/git-diff-stat.py", "scripts/hook-drift.py",
     "scripts/laya-guard.py",
+    "scripts/ledger-time-claims.py",
     "scripts/memory-post-edit.py", "scripts/memory-post-exec.py",
     "scripts/memory-retrieval.py",
     "scripts/no-em-dash.py", "scripts/permission-gate.py",

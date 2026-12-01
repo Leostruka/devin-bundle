@@ -1,5 +1,7 @@
 # Memory pipeline
 
+validated_by: tests/validation/test_devin_memory.py, tests/validation/test_devin_memory_legacy.py, tests/validation/test_devin_memory_curation.py, tests/test_distill.py
+
 Deterministic, cue-anchored project memory. Notes live in
 `.devin/memory/` as Markdown with YAML frontmatter; hooks inject the
 top-scoring notes as `additionalContext`. Design evidence: retrieval
@@ -9,6 +11,10 @@ context small (arXiv:2608.15008).
 The local `devin-memory` CLI (`extensions/devin-memory/README.md`) is a
 separate, manual store with global and project scopes. Installing it does
 not replace these hooks, migrate any notes, or inject its SQLite data.
+Store location is physically global per-user (`%LOCALAPPDATA%\devin\memory-v1`
+on Windows, `$XDG_STATE_HOME` elsewhere) but logically scope-partitioned:
+retrieval filters `WHERE n.scope = ?` per project scope (`project:<hash>`),
+so notes never leak across projects (verified in recall.py 2026-11-30).
 
 ## Storage
 

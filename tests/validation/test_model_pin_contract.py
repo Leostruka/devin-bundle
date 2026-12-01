@@ -37,7 +37,7 @@ EXPECTED_PINS = {
     'repo-reviewer': 'swe-2-1-max',
     # bounded technical execution -> Flash High
     'art-director': 'swe-2-1-high',
-    'data-analyst': 'swe-2-flash-high',
+    'data-analyst': 'swe-2-flash-medium',
     'debugger': 'swe-2-1-high',
     'implementer': 'swe-2-1-high',
     'performance-engineer': 'swe-2-1-high',
