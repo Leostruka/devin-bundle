@@ -108,8 +108,21 @@ def test_suggest_invalid_reply_leaves_span_unlabelled(span):
 
 def test_no_persistence_no_writes(tmp_path, span):
     """attach/suggest write nothing: no files appear, span unchanged."""
-    before = set(Path(ROOT).rglob("*"))
+
+    def tree():
+        # Exclude interpreter/runner infrastructure: under xdist, sibling
+        # workers keep importing cold modules and pytest writes its cache,
+        # so __pycache__/.pytest_cache entries can appear in the repo tree
+        # DURING this measurement without attach/suggest writing anything
+        # (windows-latest CI flake 2026-11-30). They can never be knowledge
+        # writes, so filtering them costs no coverage.
+        return {p for p in Path(ROOT).rglob("*")
+                if "__pycache__" not in p.parts
+                and ".pytest_cache" not in p.parts
+                and p.suffix != ".pyc"}
+
+    before = tree()
     kl.attach(span, "concept")
     kl.suggest(FakeClient(), span)
-    assert set(Path(ROOT).rglob("*")) == before
+    assert tree() == before
     assert "annotation" not in span
