@@ -1082,7 +1082,7 @@
       "source": "devin-bundle",
       "purpose": "Use when a task needs structured data extracted from web pages or HTML files - CSS/XPath selection, TLS-impersonated fetching, adaptive selectors that survive markup churn. Routes to extensions/scrape-tools.",
       "original_path": "%APPDATA%\\devin\\skills\\scrape-tools",
-      "export_hash": "d41dea519c78530037af2ac362cb27a95688e6a2a3877f957ccee9add6f79b57"
+      "export_hash": "df733eff94d3718d3d82b42156d369a564094181c2cf0239c3530e88f1f88fff"
     },
     {
       "name": "secure-defaults-check",
@@ -1492,7 +1492,7 @@
     {
       "name": "check-export-regression.py",
       "purpose": "Export direction preflight - blocks export when ledger reports Outdated (stale live) or export-target paths are dirty; incident 2026-11-27",
-      "export_hash": "0D2F8755E650B3B25E6FF4185F595DD84623E434CDFB91FA7E5A295654F54FDE"
+      "export_hash": "32f458f4f54276ad02259423669bbdeac31ff0712be9e6c019cdc305a2ee5dca"
     },
     {
       "name": "check-push-green.py",
@@ -1560,7 +1560,7 @@
     {
       "name": "destructive-gate.py",
       "purpose": "PreToolUse hook — gates destructive operations",
-      "export_hash": "f492308992cd5cf060b131c4b187a8cf9c1c25890e4de0134d5f5a096662de88",
+      "export_hash": "f0149aaf37f31a9a374b334764ec51e26ce4749afd03744c5020e82ccdab8146",
       "exported_at": "2026-11-17"
     },
     {
@@ -1851,13 +1851,13 @@
     {
       "name": "ledger-time-claims.py",
       "purpose": "PreToolUse hook inner module (pre-write-guard) - blocks narrative time-of-day claims carrying claim-words without measurement-method citation in .devin/ledgers/**.md at write time; write scans added lines only so grandfathered content never blocks updates (C148 conversion)",
-      "export_hash": "a2e8014a0898309d8bc74eb18b651186d138442d6454d9d344d96631ab78f9b3",
+      "export_hash": "1fda119d3042c32675b7c0a6a2351dff21f58df468bd04537b0cda46fa0455bb",
       "exported_at": "2026-11-30"
     },
     {
       "name": "sync-live.py",
       "purpose": "Utility - one-step repo-to-live sync for managed files (copy + install-ledger record + envelope v2); closes the wiring-cascade friction where forgotten sync steps surfaced as egm validation failures",
-      "export_hash": "cf89e0cbaf696432a98813f2a99ca2c518fb664aa28ae35436fb9b460fcfd5ff",
+      "export_hash": "85e82ebc1ebc7b3e0e076afa9c08778f1ce56ff9e7e4848793ddbd565eeae594",
       "exported_at": "2026-11-30"
     }
   ],
@@ -1904,7 +1904,7 @@
       "name": "data-analyst",
       "source": "devin-bundle",
       "original_path": "%APPDATA%\\devin\\agents\\data-analyst.md",
-      "export_hash": "F413759135E3A67FF7CAA0789D0EAA68D970C8B7FAFB6673AD9033E3F181BE3B",
+      "export_hash": "db6ab3ebd298dddef9c718f0e95e53ac91c04109ace0679b502df8b65059cda0",
       "exported_at": "2026-11-07T15:10:32.216367"
     },
     {
