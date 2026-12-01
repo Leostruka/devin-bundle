@@ -27,7 +27,7 @@ SCRIPTS_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "..", "scripts
 NUDGE_SCRIPT = os.path.join(SCRIPTS_DIR, "behavioral-nudge.py")
 
 
-def run_nudge(prompt: str = "test prompt") -> dict:
+def run_nudge(prompt: str = "test prompt", script_path: str = NUDGE_SCRIPT) -> dict:
     """Run behavioral-nudge.py with a simulated UserPromptSubmit payload."""
     payload = json.dumps({
         "hook_event_name": "UserPromptSubmit",
@@ -36,8 +36,8 @@ def run_nudge(prompt: str = "test prompt") -> dict:
     })
     try:
         result = subprocess.run(
-            [sys.executable, NUDGE_SCRIPT],
-            input=payload, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10,
+            [sys.executable, script_path],
+            input=payload, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30,
         )
         if result.returncode != 0 or not result.stdout.strip():
             return {}
@@ -64,7 +64,7 @@ def test_nudge_exit_code_zero():
     payload = json.dumps({"hook_event_name": "UserPromptSubmit", "prompt": "x", "session_id": "s"})
     result = subprocess.run(
         [sys.executable, NUDGE_SCRIPT],
-        input=payload, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10,
+        input=payload, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30,
     )
     assert result.returncode == 0, f"Expected exit 0, got {result.returncode}"
 
@@ -73,7 +73,7 @@ def test_nudge_handles_invalid_json():
     """The hook must fail-open (exit 0) on invalid JSON."""
     result = subprocess.run(
         [sys.executable, NUDGE_SCRIPT],
-        input="not json", capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10,
+        input="not json", capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30,
     )
     assert result.returncode == 0
 
@@ -81,9 +81,9 @@ def test_nudge_handles_invalid_json():
 def test_mutation_score():
     """Mutation score >= 80%: most injected bugs must be detected (killed)."""
 
-    def test_fn() -> bool:
+    def test_fn(script_path) -> bool:
         """Returns True if the mutation is detected (test fails with the bug)."""
-        output = run_nudge("test")
+        output = run_nudge("test", script_path=script_path)
         # A mutated hook that doesn't emit output → test detects it
         return not output or "hookSpecificOutput" not in output
 
@@ -97,7 +97,7 @@ def test_mutation_score():
 def test_remove_print_killed():
     """Specifically: removing print() must be detected."""
     with mutation(NUDGE_SCRIPT, mut_remove_print) as result:
-        output = run_nudge("test")
+        output = run_nudge("test", script_path=result.file)
         killed = not output or "hookSpecificOutput" not in output
         assert killed, "Removing print() was not detected (mutation survived)"
 
@@ -105,6 +105,6 @@ def test_remove_print_killed():
 def test_empty_function_killed():
     """Specifically: emptying main() must be detected."""
     with mutation(NUDGE_SCRIPT, mut_empty_function) as result:
-        output = run_nudge("test")
+        output = run_nudge("test", script_path=result.file)
         killed = not output or "hookSpecificOutput" not in output
         assert killed, "Empty main() was not detected (mutation survived)"

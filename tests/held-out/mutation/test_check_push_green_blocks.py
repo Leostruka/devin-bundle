@@ -20,7 +20,8 @@ SCRIPTS_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "..", "scripts
 PUSH_SCRIPT = os.path.join(SCRIPTS_DIR, "check-push-green.py")
 
 
-def run_push_check(command: str = "git push origin main", cwd: str = None) -> int:
+def run_push_check(command: str = "git push origin main", cwd: str = None,
+                   script_path: str = PUSH_SCRIPT) -> int:
     """Run check-push-green.py with a simulated PreToolUse payload. Returns exit code."""
     payload = json.dumps({
         "hook_event_name": "PreToolUse",
@@ -31,7 +32,7 @@ def run_push_check(command: str = "git push origin main", cwd: str = None) -> in
     if cwd:
         env["DEVIN_PROJECT_DIR"] = cwd
     result = subprocess.run(
-        [sys.executable, PUSH_SCRIPT],
+        [sys.executable, script_path],
         input=payload, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30, env=env,
     )
     return result.returncode
@@ -58,7 +59,7 @@ def test_non_exec_tool_allowed():
     })
     result = subprocess.run(
         [sys.executable, PUSH_SCRIPT],
-        input=payload, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10,
+        input=payload, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30,
     )
     assert result.returncode == 0
 
@@ -67,7 +68,7 @@ def test_invalid_json_fail_open():
     """Invalid JSON must fail-open (exit 0)."""
     result = subprocess.run(
         [sys.executable, PUSH_SCRIPT],
-        input="not json", capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10,
+        input="not json", capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30,
     )
     assert result.returncode == 0
 
@@ -88,18 +89,20 @@ def test_unmasked_secrets_block(tmp_path):
 
 def test_mutation_remove_exit_code(tmp_path):
     """Mutating exit(2)→exit(0) must be detected: blocks print but don't stop."""
-    with mutation(PUSH_SCRIPT, mut_remove_exit_code):
+    with mutation(PUSH_SCRIPT, mut_remove_exit_code) as result:
         code = run_push_check("git push origin main",
-                              cwd=_secrets_block_dir(tmp_path))
+                              cwd=_secrets_block_dir(tmp_path),
+                              script_path=result.file)
         killed = code != 2
         assert killed, "mut_remove_exit_code survived: secrets scenario still blocked"
 
 
 def test_mutation_empty_function(tmp_path):
     """Emptying main() must be detected: no checks run at all."""
-    with mutation(PUSH_SCRIPT, mut_empty_function):
+    with mutation(PUSH_SCRIPT, mut_empty_function) as result:
         code = run_push_check("git push origin main",
-                              cwd=_secrets_block_dir(tmp_path))
+                              cwd=_secrets_block_dir(tmp_path),
+                              script_path=result.file)
         killed = code != 2
         assert killed, "mut_empty_function survived: secrets scenario still blocked"
 

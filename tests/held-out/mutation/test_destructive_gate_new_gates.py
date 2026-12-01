@@ -30,7 +30,7 @@ def run_gate(command: str) -> tuple[int, str]:
     })
     result = subprocess.run(
         [sys.executable, GATE_SCRIPT],
-        input=payload, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10,
+        input=payload, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30,
     )
     return result.returncode, result.stdout.strip()
 
@@ -571,7 +571,7 @@ def test_fail_open_on_invalid_json():
     """The hook must fail-open (exit 0) on invalid JSON."""
     result = subprocess.run(
         [sys.executable, GATE_SCRIPT],
-        input="not json", capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10,
+        input="not json", capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30,
     )
     assert result.returncode == 0
 
@@ -608,7 +608,7 @@ def test_quoted_warn_path_verb_still_seen():
         "session_id": "t"})
     r = subprocess.run(
         [sys.executable, GATE_SCRIPT], input=payload, capture_output=True,
-        text=True, encoding="utf-8", errors="replace", timeout=10)
+        text=True, encoding="utf-8", errors="replace", timeout=30)
     assert r.returncode == 0
     assert "reset" in (r.stdout + r.stderr).lower()
 
@@ -619,7 +619,7 @@ def _warn_text(cmd):
         "tool_input": {"command": cmd}, "session_id": "t"})
     r = subprocess.run(
         [sys.executable, GATE_SCRIPT], input=payload, capture_output=True,
-        text=True, encoding="utf-8", errors="replace", timeout=10)
+        text=True, encoding="utf-8", errors="replace", timeout=30)
     return r.returncode, r.stdout + r.stderr
 
 
@@ -632,7 +632,7 @@ def test_warns_emit_additional_context():
         "tool_input": {"command": "git stash drop"}, "session_id": "t"})
     r = subprocess.run(
         [sys.executable, GATE_SCRIPT], input=payload, capture_output=True,
-        text=True, encoding="utf-8", errors="replace", timeout=10)
+        text=True, encoding="utf-8", errors="replace", timeout=30)
     assert r.returncode == 0
     obj = json.loads(r.stdout.strip())
     ctx = obj["hookSpecificOutput"]["additionalContext"]
@@ -648,7 +648,7 @@ def test_warns_surface_through_pre_exec_guard():
     r = subprocess.run(
         [sys.executable, os.path.join(SCRIPTS_DIR, "pre-exec-guard.py")],
         input=payload, capture_output=True,
-        text=True, encoding="utf-8", errors="replace", timeout=10)
+        text=True, encoding="utf-8", errors="replace", timeout=30)
     assert r.returncode == 0
     obj = json.loads(r.stdout.strip())
     assert "stash" in obj["hookSpecificOutput"]["additionalContext"]

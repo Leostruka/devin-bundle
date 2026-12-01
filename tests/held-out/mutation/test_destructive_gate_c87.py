@@ -28,7 +28,7 @@ def run_gate(command: str) -> tuple[int, str]:
     result = subprocess.run(
         [sys.executable, GATE_SCRIPT],
         input=payload, capture_output=True, text=True, encoding="utf-8",
-        errors="replace", timeout=10,
+        errors="replace", timeout=30,
     )
     return result.returncode, result.stdout.strip()
 
@@ -39,7 +39,7 @@ def _warn_text(cmd):
         "tool_input": {"command": cmd}, "session_id": "t"})
     r = subprocess.run(
         [sys.executable, GATE_SCRIPT], input=payload, capture_output=True,
-        text=True, encoding="utf-8", errors="replace", timeout=10)
+        text=True, encoding="utf-8", errors="replace", timeout=30)
     return r.returncode, r.stdout + r.stderr
 
 

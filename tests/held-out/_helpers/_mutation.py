@@ -49,26 +49,37 @@ class MutationRegistry:
 @contextmanager
 def mutation(file_path: str, mutator: Callable[[str], str],
              name: str = ""):
-    """Context manager: apply a mutation to a file, yield, restore on exit.
+    """Copy the target into a tempdir, mutate the COPY, yield the result.
 
-    `mutator` receives the file content and returns the mutated content.
-    The original file is restored in the finally block, even on exception.
+    Never writes to the real file: xdist workers mutating the same script
+    concurrently collided on the shared .mutation-backup path - the second
+    finisher found the backup already removed and the real file stayed
+    mutated (behavioral-nudge.py reduced to a stub in the working tree,
+    2026-12-01). Crash mid-mutation corrupted the tree the same way.
+    `.file` on the yielded result is the mutant copy path; test_fn must
+    exercise THAT path.
     """
     abs_path = os.path.abspath(file_path)
-    backup = abs_path + ".mutation-backup"
     label = name or mutator.__name__
-    try:
-        shutil.copy2(abs_path, backup)
-        with open(abs_path, "r", encoding="utf-8") as f:
+    with tempfile.TemporaryDirectory() as td:
+        copy_path = os.path.join(td, os.path.basename(abs_path))
+        shutil.copy2(abs_path, copy_path)
+        # Mutated scripts run from the tempdir. Copy sibling modules so
+        # `sys.path.insert(0, dirname(__file__))` imports (e.g. `_hookrun`)
+        # resolve exactly as they do for the real script.
+        source_dir = os.path.dirname(abs_path)
+        for sibling in os.listdir(source_dir):
+            sibling_path = os.path.join(source_dir, sibling)
+            if sibling.endswith(".py") and os.path.isfile(sibling_path):
+                sibling_copy = os.path.join(td, sibling)
+                if os.path.abspath(sibling_path) != abs_path:
+                    shutil.copy2(sibling_path, sibling_copy)
+        with open(copy_path, "r", encoding="utf-8") as f:
             original = f.read()
         mutated = mutator(original)
-        with open(abs_path, "w", encoding="utf-8") as f:
+        with open(copy_path, "w", encoding="utf-8") as f:
             f.write(mutated)
-        yield MutationResult(name=label, file=abs_path)
-    finally:
-        if os.path.exists(backup):
-            shutil.copy2(backup, abs_path)
-            os.remove(backup)
+        yield MutationResult(name=label, file=copy_path)
 
 
 # --- Common mutators ---
@@ -121,14 +132,15 @@ def run_mutation_suite(file_path: str, test_fn: Callable[[], bool],
                        mutators: Optional[List[Callable]] = None) -> MutationRegistry:
     """Run all mutators against a file and record which are killed by test_fn.
 
-    `test_fn` should return True if the test PASSES (mutation detected/killed).
-    Returns a registry with mutation score.
+    `test_fn(mutant_path)` should return True if the mutation is detected
+    (killed). It MUST exercise the mutant copy at the given path, never the
+    real file. Returns a registry with mutation score.
     """
     registry = MutationRegistry()
     for mutator in (mutators or MUTATORS):
         try:
             with mutation(file_path, mutator) as result:
-                result.killed = bool(test_fn())
+                result.killed = bool(test_fn(result.file))
                 registry.add(result)
         except Exception as e:
             registry.add(MutationResult(

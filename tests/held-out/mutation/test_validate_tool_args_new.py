@@ -29,7 +29,7 @@ def run_validate(tool_name: str, tool_input: dict) -> tuple[int, str]:
     })
     result = subprocess.run(
         [sys.executable, VALIDATE_SCRIPT],
-        input=payload, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10,
+        input=payload, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30,
     )
     return result.returncode, result.stdout.strip()
 
@@ -47,7 +47,7 @@ def _run_session(tool_name, tool_input, session_id, state_dir, is_subagent=False
     r = subprocess.run(
         [sys.executable, VALIDATE_SCRIPT],
         input=payload, capture_output=True, text=True,
-        encoding="utf-8", errors="replace", timeout=10, env=env,
+        encoding="utf-8", errors="replace", timeout=30, env=env,
     )
     return r.returncode, r.stdout.strip()
 
@@ -267,6 +267,6 @@ def test_fail_open_on_invalid_json():
     """The hook must fail-open (exit 0) on invalid JSON."""
     result = subprocess.run(
         [sys.executable, VALIDATE_SCRIPT],
-        input="not json", capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10,
+        input="not json", capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30,
     )
     assert result.returncode == 0

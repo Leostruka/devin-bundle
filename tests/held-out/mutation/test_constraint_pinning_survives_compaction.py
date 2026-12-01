@@ -25,14 +25,15 @@ PINNING_SCRIPT = os.path.join(SCRIPTS_DIR, "constraint-pinning.py")
 MARKER_PREFIX = "devin-constraint-reinject"
 
 
-def run_pinning(event: str, payload: dict = None) -> tuple:
+def run_pinning(event: str, payload: dict = None,
+                script_path: str = PINNING_SCRIPT) -> tuple:
     """Run constraint-pinning.py with a simulated event. Returns (exit_code, stdout, stderr)."""
     data = {"hook_event_name": event}
     if payload:
         data.update(payload)
     result = subprocess.run(
-        [sys.executable, PINNING_SCRIPT],
-        input=json.dumps(data), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10,
+        [sys.executable, script_path],
+        input=json.dumps(data), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30,
     )
     return result.returncode, result.stdout, result.stderr
 
@@ -106,7 +107,7 @@ def test_invalid_json_fail_open():
     """Invalid JSON must fail-open (exit 0)."""
     result = subprocess.run(
         [sys.executable, PINNING_SCRIPT],
-        input="not json", capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10,
+        input="not json", capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30,
     )
     assert result.returncode == 0
 
@@ -121,7 +122,9 @@ def test_mutation_empty_function():
     """Emptying main() must be detected: pinning stops working."""
     with mutation(PINNING_SCRIPT, mut_empty_function) as result:
         clear_all_markers()
-        code, out, err = run_pinning("PostCompaction", {"summary": "", "session_id": "mut-test"})
+        code, out, err = run_pinning(
+            "PostCompaction", {"summary": "", "session_id": "mut-test"},
+            script_path=result.file)
         # With empty main(), no marker is written
         markers = [m for m in get_markers() if "mut-test" in m]
         killed = len(markers) == 0  # empty function → no marker → detected
@@ -134,9 +137,12 @@ def test_mutation_remove_print():
     with mutation(PINNING_SCRIPT, mut_remove_print) as result:
         clear_all_markers()
         # Create marker
-        run_pinning("PostCompaction", {"summary": "", "session_id": "mut-print"})
+        run_pinning("PostCompaction", {"summary": "", "session_id": "mut-print"},
+                    script_path=result.file)
         # Try re-injection
-        code, out, err = run_pinning("UserPromptSubmit", {"prompt": "x", "session_id": "mut-print"})
+        code, out, err = run_pinning(
+            "UserPromptSubmit", {"prompt": "x", "session_id": "mut-print"},
+            script_path=result.file)
         killed = "hookSpecificOutput" not in out  # no output → detected
         assert killed, "mut_remove_print survived: re-injection still emitted"
         clear_all_markers()

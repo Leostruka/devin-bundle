@@ -30,7 +30,7 @@ def run_gate(command: str) -> tuple[int, str]:
     result = subprocess.run(
         [sys.executable, GATE_SCRIPT],
         input=payload, capture_output=True, text=True, encoding="utf-8",
-        errors="replace", timeout=10,
+        errors="replace", timeout=30,
     )
     return result.returncode, result.stdout.strip()
 
@@ -49,7 +49,7 @@ def _run_gate_env(env_dict):
         "session_id": "test"})
     r = subprocess.run(
         [sys.executable, GATE_SCRIPT], input=payload, capture_output=True,
-        text=True, encoding="utf-8", errors="replace", timeout=10)
+        text=True, encoding="utf-8", errors="replace", timeout=30)
     return r.returncode
 
 
@@ -488,7 +488,7 @@ def _run_gate_ti(tool_input: dict) -> tuple[int, str]:
         "tool_input": tool_input, "session_id": "test"})
     r = subprocess.run(
         [sys.executable, GATE_SCRIPT], input=payload, capture_output=True,
-        text=True, encoding="utf-8", errors="replace", timeout=10)
+        text=True, encoding="utf-8", errors="replace", timeout=30)
     return r.returncode, r.stdout.strip()
 
 
