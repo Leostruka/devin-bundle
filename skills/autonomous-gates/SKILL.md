@@ -50,6 +50,29 @@ declared complete. Gates are:
 
 ## Workflow
 
+### Step 0: Isolation preflight for unattended execution
+
+For unattended or high-risk long-horizon execution, run the isolation preflight
+before the first unattended dispatch. Choose exactly one boundary: native
+`devin --sandbox --permission-mode autonomous` (WSL 2 required on Windows), an
+existing container/devcontainer, or host execution only with explicit user
+approval. Record it with:
+
+`python scripts/autonomy-preflight.py --mode <sandbox|container|host> --write-root <workspace-or-worktree> --network-posture <none|restricted|full|unknown> --credential-posture <none|nonprod-only|production|unknown> --database-boundary <none|isolated-test|nonprod|production|unknown> --launcher "<exact launch command>" --ledger .devin/ledgers/<task>-autonomy-preflight.jsonl --json`
+
+Add `--approve-host --host-override-reason "<reason>"` only for explicit
+user-approved host execution. Stop on non-zero output. Copy or link the JSON in
+`.devin/ledgers/<task>.md` before the first unattended dispatch; it must name
+write roots, network posture, credential posture, database boundary, and any
+host override reason. High-risk runs must attest: no production credentials,
+no production database, no unscoped home-directory write access. Sandbox state
+is not reliably detectable inside a session, so this is explicit attestation
+plus launch-command documentation, not enforcement. If the exact launch command
+is unknown, do not infer sandbox mode: restart under a documented boundary or
+treat the run as host execution and obtain the explicit override. Permission
+rules and hooks are not a security boundary. Low-risk supervised inline work is
+exempt.
+
 ### Step 1: Define gates at planning time
 
 When creating the todo list, add a gate to each task that has verifiable

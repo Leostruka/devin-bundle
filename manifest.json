@@ -32,7 +32,7 @@
       "source": "devin-bundle",
       "purpose": "Use when you want the agent to work unattended through local Markdown implementation issues, picking the next ready task from a DAG of blocking relationships.",
       "original_path": "%APPDATA%\\devin\\skills\\afk-loop",
-      "export_hash": "26ff37b43267b1eba311344a68635289d753cebeca7a55f6d93c8aef8b67f592",
+      "export_hash": "65b9b5cdb4ab14bb4ad2840ce5fb1c443cf06423cd98dee836913428815fae4f",
       "exported_at": "2026-11-02T20:52:47.097911"
     },
     {
@@ -148,7 +148,7 @@
       "source": "devin-bundle",
       "purpose": "Use when running long-horizon or multi-step tasks where quality must be verified before proceeding, when the user asks for \"autonomous mode\" or \"run unattended\", or when a task has explicit acceptance criteria that must pass before declaring done.",
       "original_path": "%APPDATA%\\devin\\skills\\autonomous-gates",
-      "export_hash": "f8665a671e1297e4b313e8a460c3896c3642c598f2e6ae61fc8763613ae939db",
+      "export_hash": "a4829267f99217357b4032b2ea69d1dd65a4f426b66e05fbb1ce30fd8b267d03",
       "exported_at": "2026-11-02T20:52:47.097911"
     },
     {
@@ -689,7 +689,7 @@
       "name": "issue-factory",
       "source": "devin-bundle",
       "purpose": "Use when running a batch of ready implementation issues through one \"factory\" pipeline - intake and risk tiering, parallel implementer subagents in per-issue worktrees, graded gates, risk-tiered review, one PR per issue - instead of working issues one at a time. Composes afk-loop, dispatching-parallel-agents, git-workflows, and pr-review; for the sequential unattended variant use afk-loop.",
-      "export_hash": "bade8e39bab9568364e5707506b502649117189fc331cfaec1a9dfba975bee8b"
+      "export_hash": "7f7425b648ca502c4bf49af4a4b23faf11feacfafc26a9b3868339f003134f99"
     },
     {
       "name": "jira",
@@ -1460,6 +1460,12 @@
       "exported_at": "2026-11-25"
     },
     {
+      "name": "autonomy-preflight.py",
+      "purpose": "Autonomy isolation preflight - attested boundary checklist for unattended runs (sandbox/container/host)",
+      "export_hash": "50c7762ba92c67bcf80fe43e2176de8b97abf6231fe272a98e5b4f7cc74063ea",
+      "exported_at": "2026-12-01"
+    },
+    {
       "name": "behavioral-eval.py",
       "purpose": "Behavioral tool-use eval harness - deterministic grading, append-only ledger, same-model baseline compare (never calls models; T3 evals pattern)",
       "export_hash": "898c7d426532d5d4acdfb4c68ed5e38d1e6d067195daa5869581731ab3b431fb",
@@ -1722,6 +1728,12 @@
       "exported_at": "2026-11-17"
     },
     {
+      "name": "ratchet-gate.py",
+      "purpose": "Opt-in ratchet gate for legacy violations - monotonic improvement budgets, worsening fails",
+      "export_hash": "412466a776ab8498b89f6be0c545d8eea748b3e2af243cfb781e18426e2690c1",
+      "exported_at": "2026-12-01"
+    },
+    {
       "name": "refine-review-prompt.py",
       "purpose": "Refine mode — generates review prompts for self-improvement",
       "export_hash": "d925bf9f84435fd2dae9823927db48c1ee1dbacaf27cd919f067d064027dfd0b",
@@ -1874,7 +1886,7 @@
       "exported_at": "2026-11-30"
     }
   ],
-  "script_count": 70,
+  "script_count": 72,
   "mcp_count": 1,
   "agent_count": 22,
   "tool_count": 28,

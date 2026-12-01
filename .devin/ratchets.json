@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "metrics": [
+    {
+      "name": "file-size-guard-lines",
+      "collector": "file-lines",
+      "path": "scripts/file-size-guard.py",
+      "baseline": 99,
+      "direction": "decrease",
+      "owner": "bundle-maintainer"
+    },
+    {
+      "name": "file-size-guard-todo-count",
+      "collector": "command",
+      "command": [
+        "python",
+        "-c",
+        "from pathlib import Path; print(sum(line.count('TODO') for line in Path('scripts/file-size-guard.py').read_text(encoding='utf-8').splitlines()))"
+      ],
+      "baseline": 0,
+      "direction": "decrease",
+      "owner": "bundle-maintainer",
+      "timeout_seconds": 30
+    }
+  ]
+}

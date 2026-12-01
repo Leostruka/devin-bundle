@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "metrics": [
+    {
+      "name": "fixture-legacy-lines",
+      "collector": "file-lines",
+      "path": "tests/fixtures/ratchet-legacy.txt",
+      "baseline": 3,
+      "direction": "decrease",
+      "owner": "bundle-tests"
+    }
+  ]
+}

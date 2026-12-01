@@ -23,13 +23,31 @@ worktree, grading, and review machinery.
 
 ## Pre-flight
 
-1. Baseline green: `python audit.py` + `python -m pytest tests/held-out/ -q`.
+1. Isolation preflight before the first lane dispatch. Choose exactly one
+   boundary for the factory run: native `devin --sandbox --permission-mode autonomous`
+   (WSL 2 required on Windows), an existing container/devcontainer, or host
+   execution only with explicit user approval. Run:
+
+   `python scripts/autonomy-preflight.py --mode <sandbox|container|host> --write-root <worktree-root> --network-posture <none|restricted|full|unknown> --credential-posture <none|nonprod-only|production|unknown> --database-boundary <none|isolated-test|nonprod|production|unknown> --launcher "<exact launch command>" --ledger .devin/ledgers/<feature>-factory-autonomy.jsonl --json`
+
+   Add `--approve-host --host-override-reason "<reason>"` only for explicit
+   user-approved host execution. Stop on non-zero output. Link or copy the
+   JSON into `.devin/ledgers/<feature>-factory.md` before the first lane dispatch;
+   the entry must name write roots, network posture, credential posture,
+   database boundary, and any host override reason. High-risk runs must attest:
+   no production credentials, no production database, no unscoped home-directory
+   write access. Sandbox state is not reliably detectable inside a session, so
+   the entry is explicit attestation plus launch-command documentation, not
+   enforcement. If the exact launch command is unknown, do not infer sandbox
+   mode: restart under a documented boundary or treat the run as host execution
+   and obtain the explicit override. Permission rules and hooks are not a security boundary.
+2. Baseline green: `python audit.py` + `python -m pytest tests/held-out/ -q`.
    Stop on red.
-2. Issue inventory: `glob .devin/scratch/<feature>/issues/*.md` or
+3. Issue inventory: `glob .devin/scratch/<feature>/issues/*.md` or
    `gh issue list`. Parse `Status:` and `Blocked by:` lines into the DAG.
-3. Worktree root ignored: `git check-ignore -q <worktree-root>`; add to
+4. Worktree root ignored: `git check-ignore -q <worktree-root>`; add to
    `.gitignore` and commit if not.
-4. Open the board: `.devin/ledgers/<feature>-factory.md` with one row per
+5. Open the board: `.devin/ledgers/<feature>-factory.md` with one row per
    issue: `| issue | lane | risk | status | pr | sha | provenance | notes |`.
    The `provenance` cell carries the key-value payload from
    `.devin/docs/REVIEW-PROVENANCE.md` when the row becomes terminal.

@@ -27,6 +27,11 @@ Run an unattended implementation loop over local Markdown issues.
 
 Before the loop starts:
 
+- Run the isolation preflight before the first unattended dispatch. Choose exactly one boundary: native `devin --sandbox --permission-mode autonomous` (WSL 2 required on Windows), an existing container/devcontainer, or host execution only when the user explicitly approves it. Record the choice with:
+
+  `python scripts/autonomy-preflight.py --mode <sandbox|container|host> --write-root <worktree> --network-posture <none|restricted|full|unknown> --credential-posture <none|nonprod-only|production|unknown> --database-boundary <none|isolated-test|nonprod|production|unknown> --launcher "<exact launch command>" --ledger .devin/ledgers/<feature>-autonomy-preflight.jsonl --json`
+
+  Add `--approve-host --host-override-reason "<reason>"` only for explicit user-approved host execution. Stop on non-zero output. Copy or link the JSON in the run ledger before the first unattended dispatch; it must name write roots, network posture, credential posture, database boundary, and the host override reason when present. High-risk runs must attest: no production credentials, no production database, no unscoped home-directory write access. Sandbox state is not reliably detectable inside a session, so this is explicit attestation plus launch-command documentation, not enforcement. If the exact launch command is unknown, do not infer sandbox mode: restart under a documented boundary or treat the run as host execution and obtain the explicit override. Permission rules and hooks are not a security boundary. Low-risk supervised inline work is exempt.
 - Check isolation: `git rev-parse --git-dir` and `git rev-parse --git-common-dir`. If they are the same, you are not in a worktree. Use `/using-git-worktrees` to create one or ask for consent to work in place.
 - Verify the worktree path is ignored with `git check-ignore -q <path>`. If not, add it to `.gitignore` and commit first.
 - Run the project baseline checks. For this bundle that is `python audit.py` and `python -m pytest tests/held-out/ -q`. Stop if not green.
@@ -93,7 +98,7 @@ Stop and report immediately if:
 - The selected issue requires a human decision.
 - The work would commit or push to `main` or `master`. Ask for explicit confirmation first.
 - A baseline check fails.
-- The issue references Docker or a container requirement. Use the installed runtime instead; do not install Docker just to continue.
+- The issue requires a container runtime and none is already available, while native `devin --sandbox` and explicit user-approved host execution are also unavailable. Do not install Docker just to continue; first choose one of the three preflight isolation boundaries when one is available.
 
 ## Safety rules
 
@@ -101,6 +106,7 @@ Stop and report immediately if:
 - Do not `git push` without explicit human confirmation.
 - Do not create untracked artifacts inside the main checkout that are not in `.gitignore`.
 - Worktree directories must be ignored before creation.
+- Docker or container references do not authorize installing Docker. Isolation follows the preflight decision: native sandbox, an already-available container runtime, or explicit user-approved host execution.
 - The agent may commit inside the worktree only to preserve progress on a feature branch, not `main`.
 
 ## Verification
