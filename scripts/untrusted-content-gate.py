@@ -31,6 +31,7 @@ import re
 import shlex
 import sys
 import time
+import types
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -611,6 +612,17 @@ def _run_hook(args):
 
 
 def main(argv=None):
+    if argv is None:
+        argv = sys.argv[1:]
+    if not argv:
+        # Hook fast path (C165): empty argv means stdin hook invocation -
+        # the consolidated _hookrun path sets argv to just the script name.
+        # argparse construction measured ~28ms per cold invocation; with
+        # every exec call paying it through PostToolUse, skipping the parser
+        # is the dominant quick-exit optimization. Defaults are the hook
+        # contract.
+        return _run_hook(types.SimpleNamespace(
+            state_file=None, cooldown_seconds=DEFAULT_COOLDOWN_SECONDS))
     args = _parse_args(argv)
     if args.cooldown_seconds <= 0:
         _emit(_error("cooldown-seconds must be positive",
