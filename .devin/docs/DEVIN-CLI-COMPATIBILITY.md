@@ -1,14 +1,14 @@
 # Devin CLI compatibility
 
-validated_by: tests/validation/test_cli_3000_15_14_compatibility.py, tests/validation/test_cli_contract_doc.py
+validated_by: tests/validation/test_cli_3000_16_11_compatibility.py, tests/validation/test_cli_contract_doc.py
 
-## Validated release
+## Validated release (verified 2026-12-02, CLI 3000.16.11)
 
-The bundle is validated against Devin CLI `3000.15.14` (see `data/bundle-identity.json`).
+The bundle is validated against Devin CLI `3000.16.11` (see `data/bundle-identity.json`).
 
-Release notes for the validated version and intermediate CLI versions are tracked in `data/bundle-identity.json` and the Devin CLI changelog.
+`data/bundle-identity.json` carries only the validated version; release notes for that version and intermediate CLI versions come from the Devin CLI changelog, with binary probes used when the packaged changelog lags.
 
-## Verification cadence
+## Verification cadence (verified 2026-12-02, CLI 3000.16.11)
 
 This doc tracks `validated_cli_version` in `data/bundle-identity.json`.
 Every section header is stamped with the CLI version it was checked
@@ -36,6 +36,36 @@ Capabilities added since 3000.6.x that interact with bundle surfaces, with the b
 | `shell.exec_shell` (beta) | not adopted | Bundle hook scripts are `python` invocations, shell-agnostic. |
 | `DEVIN_REFUSAL_FALLBACK` env var | not adopted | Env var, not a `config.json` key; cannot be shipped via the config template. |
 
+## 3000.16.11 capabilities (verified 2026-12-02, CLI 3000.16.11)
+
+Capabilities and runtime contracts verified in `3000.16.11` (`75828d707425`) since `3000.15.14`. The live stable changelog lists `v3000.16.11` immediately above `v3000.15.14`, so there are no intermediate stable release sections to cover. The packaged changelog inside the installed `3000.16.11` distribution still stops at `3000.15.14`; the feature list below therefore comes from the live stable changelog, while contract statements are grounded in binary diffs and local probes.
+
+| Capability | Decision | Rationale |
+|---|---|---|
+| `devin completion <shell>` | documented | Verified in `devin completion --help`: bash, zsh, fish, and PowerShell completion scripts. No bundle config surface. |
+| Approval to add folders outside the workspace (`/add-dir` flow) | documented | Relevant to git-worktree and multi-root workflows. Approval remains user-controlled; no hook or config migration. |
+| `/fork` and `/revert` step pickers; `/model` retirement dates; family-aware `/fast`; `/mode <mode> <prompt>` fix | adopted (passive) | UX and model-picker behavior. Compatible with the free-primary model policy; no config surface. |
+| OTEL `skill_activated` events plus subagent IDs and metadata | documented | Telemetry-only. The bundle still ships no collector or `otel` block, so there is nothing to adopt. |
+| System-level skills, rules, and `hooks.json` prefer the `Devin` system directory over legacy `Windsurf` | adopted (passive) | System-config hardening. The bundle installs user-level resources, so no migration is needed. |
+| Windows Claude Code hooks with `"shell": "powershell"` now receive stdin JSON and preserve exit codes | documented | Foreign hook format only. Bundle hooks are native command hooks; the local probe below reconfirmed stdin JSON and exit behavior. |
+| `devin -p` reads piped stdin when no prompt argument is given and prints direct error text | adopted (passive) | Verified empirically: a piped prompt reached `UserPromptSubmit` and the non-interactive session completed with exit 0. Benefits `behavioral-eval.py` and Devin-as-callee integrations. |
+| `devin mcp add` input validation and MCP server error propagation | adopted (passive) | MCP surface remains compatible; `devin mcp list --json` returned `[]` with exit 0. |
+| Worker state cleanup and cloud/outpost fixes | not applicable | The hidden cloud worker surface has no bundle consumer. |
+| Sorted `skills list`/`rules list` tables, `built-in` skill labels, and pipe-clean exits | adopted (passive) | Verified `devin skills list` (200 available) and `devin rules list` (9 available), both exit 0. These tables are human surfaces; machine consumption in the bundle uses `devin ls --format json`, which still returns the documented object shape. |
+| Interrupted foreground subagents render as interrupted; tool rows preserve model call order | adopted (passive) | Display and lifecycle correctness only. The bundled subagent docs are byte-identical between `3000.15.14` and `3000.16.11`; the `run_subagent`/`read_subagent` contract shows no drift. |
+| Remaining editor, rendering, image conversion, multi-question, export, tmux, and Vim fixes | adopted (passive) | UX or reliability fixes with no bundle config, hook, skill, or migration surface. |
+
+Empirical compatibility evidence 2026-12-02 on the installed `3000.16.11` binary:
+
+- Hook stdin probe: a capture hook registered for `SessionStart`, `UserPromptSubmit`, `PermissionRequest`, `PreToolUse`, `PostToolUse`, `Stop`, and `SessionEnd` in an isolated `.devin/hooks.v1.json` wrote `.devin/scratch/cli-3000-16-11-probe/captures.jsonl`. Captured current fields were: `SessionStart` = `hook_event_name`, `source`, `session_id` (no `prompt_id`); `UserPromptSubmit` = `hook_event_name`, `prompt`, `source`, `session_id`, `prompt_id`; `PreToolUse` and `PermissionRequest` = `hook_event_name`, `tool_name`, `tool_input`, `tool_use_id`, `session_id`, `prompt_id`; `PostToolUse` = the `PreToolUse` fields plus `tool_response` containing `success`, `output`, and `error`; `Stop` = `hook_event_name`, `stop_hook_active`, `last_assistant_message`, `session_id`, `prompt_id`; `SessionEnd` = `hook_event_name`, `reason`, `session_id`, `prompt_id`. In the smart-mode run the probed `exec` succeeded; in normal mode `PermissionRequest` fired before the expected non-interactive rejection.
+- Bundled docs diff: comparing the packaged docs trees for `3000.15.14` and `3000.16.11` showed differences only in `changelog/stable.mdx`, `enterprise/system-config.mdx`, and `enterprise/team-settings.mdx`. Hook overview/lifecycle, sandbox, subagent, permissions, configuration, plugin, and command reference docs were byte-identical.
+- CLI surface probes: `devin doctor` passed 3/3 (27 custom subagent profiles); `devin models list` exited 0 and still lists free `swe-2-1-medium`, `swe-2-1`, `swe-2-1-low`, `swe-2-1-high`, `swe-2-1-xhigh`, `swe-2-1-max`, `swe-2-flash-medium`, `swe-2-flash-high`, and `swe-2-flash-max`; `devin ls --format json` still returns objects with `id`, `working_directory`, `last_activity_at`, `title`, and `state`.
+- Permission and sandbox probes: `devin --permission-mode auto version` is still accepted even though `--help` now lists `normal` as the canonical value; `--permission-mode autonomous` without `--sandbox` exits 1 before session start with `Error: --permission-mode autonomous requires --sandbox` (direct probe output: `.devin/scratch/cli-3000-16-11-probe/autonomous-no-sandbox-check.txt`); `--sandbox` on native Windows exits 1 with the WSL 2 requirement; `devin sandbox setup` exits 0 while printing the same WSL 2 prerequisite.
+- Live hook evidence from this working session: `.devin/ledgers/metrics.jsonl` recorded repeated `PreToolUse` and `PostToolUse` consolidated hook runs with exit 0 while this validation was performed, including the silent-error reviewer firing on tool output.
+- Validation after the alignment edit: `python -m pytest tests/validation/test_cli_3000_15_14_compatibility.py tests/validation/test_cli_3000_16_11_compatibility.py tests/validation/test_cli_contract_doc.py -q` passed 15/15; `python audit.py` completed with 0 errors and 7 pre-existing drift/policy warnings; `export.ps1 -DryRun` exited 0 while reporting the expected repo/live regression hazard for the dirty compatibility files.
+
+Prior adoption decisions were re-reviewed against the byte-identical hook, sandbox, permissions, configuration, plugin, and subagent packaged docs plus the probes above. No carried decision required reversal in this alignment.
+
 ## 3000.15.x capabilities (verified 2026-11-30, CLI 3000.15.14)
 
 Delta 3000.14.30821 -> 3000.15.14 is a single minor, mostly UX/rendering
@@ -58,7 +88,7 @@ the installed 3000.15.14 binary throughout a full working session
 pinning); full pytest suite 3693 passed + held-out 1068 passed on this
 install; `python audit.py` 0 errors.
 
-## `read_config_from` policy
+## `read_config_from` policy (verified 2026-12-02, CLI 3000.16.11)
 
 `config.json` imports no foreign tool config (`cursor`, `windsurf`, `claude`, `copilot`, `opencode`, `zed` are all `false`): imported skills, hooks, and MCP servers from other agents are not part of the bundle's validated surface. Since `3000.11.228` `cloud` is also `false`: Devin Cloud MCP servers and personal plugins stay out of the CLI's validated surface; organization-required plugins still load per the CLI contract.
 
@@ -223,9 +253,9 @@ Capabilities and runtime contracts verified in `3000.14.30821` (`a09cd7f323ee`),
 | kitty/Ghostty prompt image thumbnails | documented | Terminal UX; no config. |
 | `devin doctor` 3/3, `devin rules list` + `devin skills list` resolve bundle surface, compat tests 6/6 | adopted (passive) | Re-verified on `3000.14.30821` against the live bundle. |
 
-## Model policy
+## Model policy (verified 2026-12-02, CLI 3000.16.11)
 
-`config.json` reads the primary model from `BUNDLE_DEFAULT_MODEL` (with `data/bundle-models.json` as the canonical registry). `devin models list` for the validated CLI reports the current free and paid models; the bundle's free-primary policy is enforced by choosing a `cost_tier: free` entry as the parent and matching subagent models from `data/bundle-models.json`.
+`config.json` reads the primary model from `BUNDLE_DEFAULT_MODEL` (with `data/bundle-models.json` as the canonical registry). `devin models list` for the validated CLI reports the current free and paid models; the bundle's free-primary policy is enforced by choosing a `cost_tier: free` entry as the parent and matching subagent models from `data/bundle-models.json`. On `3000.16.11`, `devin models list` exited 0 and still marked the SWE-2.1 and SWE-2 Flash non-lightning entries used by the bundle as `Free`.
 
 The bundle default parent model is `swe-2-1-max` and the default subagent model is `swe-2-1-max` (migrated 2026-11-25 to the SWE-2.1 generation - strictly dominant over SWE-2 at equal speed/cost; comparison in MODEL-GUIDE.md), with `swe-2-1-medium` as the lighter alternative. Short aliases that resolve to paid entries (see `data/bundle-models.json` aliases) are avoided.
 
@@ -239,16 +269,16 @@ Alternatives evaluated:
 
 Custom subagents are pinned to `swe-2-1-max` / `swe-2-1-high` / flash lanes (see `data/bundle-models.json` and MODEL-GUIDE.md per-role rationale). Since `3000.11.92`, `agent.subagent_model` in `config.json` pins the fallback model for `subagent_explore` and any custom agent without its own `model:`; the template ships `swe-2-1-max`, matching `default_subagent_model`. The `tools` frontmatter key is accepted as an alias for `allowed-tools` in recent CLI versions, but this bundle keeps `allowed-tools` as its canonical spelling.
 
-## Lifecycle hooks
+## Lifecycle hooks (verified 2026-12-02, CLI 3000.16.11)
 
 The global installer merges hooks from `config.json` into the user-level configuration. `hooks.v1.json` remains the project-level template.
 
 The ten supported events are:
 
-- `PreToolUse`: `tool_name`, `tool_input`.
-- `PostToolUse`: `tool_name`, `tool_input`, `tool_response`.
-- `PermissionRequest`: `tool_name`, `tool_input`.
-- `UserPromptSubmit`: `prompt`.
+- `PreToolUse`: `tool_name`, `tool_input`, `tool_use_id`.
+- `PostToolUse`: `tool_name`, `tool_input`, `tool_use_id`, `tool_response`.
+- `PermissionRequest`: `tool_name`, `tool_input`, `tool_use_id`.
+- `UserPromptSubmit`: `prompt`, `source`.
 - `Stop`: `stop_hook_active`, plus `last_assistant_message` in recent CLI versions.
 - `PostCompaction`: `summary`.
 - `SessionStart`: `source`.
@@ -256,13 +286,15 @@ The ten supported events are:
 - `PreCompact` (since 3000.11.92): fires before compaction; `manual`/`auto` trigger matchers; failures do not block compaction. Not yet on the lifecycle-hooks docs page.
 - `PostCompact` (since 3000.11.92): fires after compaction; same matchers and non-blocking semantics. Distinct from `PostCompaction`, which remains supported.
 
+The `tool_use_id` and `UserPromptSubmit.source` entries are current-field confirmations from the `3000.16.11` probe, not claimed as new in that release; the bundled hook docs do not provide per-version field introduction history.
+
 Blocking `PreToolUse` hooks return exit code 2 and a top-level JSON decision containing `decision: block` and a reason. Since recent CLI releases, a blocked call reports its reason while the turn and sibling calls continue.
 
 Since `3000.11.205`, a hook entry can set `fail_closed: true` to block the guarded action when the hook itself fails to run; the bundle ships it on the two `PreToolUse` guard matchers only (verified empirically). `stop: "<reason>"` in hook output ends the turn from any event, `PreToolUse` `hookSpecificOutput.updatedInput` merges rewritten arguments before execution, and `PostToolUse` `hookSpecificOutput.updatedToolOutput` rewrites the tool result before the model reads it. Every hook stdin payload also includes `session_id` (session-stable) and `prompt_id` (rotated per user prompt; absent on `SessionStart`).
 
 `memory-stop.py` accepts both `Stop` and `SessionEnd`; it consumes `SessionEnd.reason` without blocking. Stop handlers tolerate `last_assistant_message` without parsing transcripts.
 
-## Plugins
+## Plugins (verified 2026-12-02, CLI 3000.16.11)
 
 Native plugins and Agent Plugins 1.0.0 are supported in recent CLI versions. Native plugin manifests use `.devin-plugin/plugin.json`; Agent Plugins use `plugin.json` at the plugin root.
 
@@ -275,9 +307,11 @@ The bundle does **not** ship as a plugin — `install.ps1`/`install.sh` remain t
 
 The isolated fixture at `tests/fixtures/devin-plugin-prototype/.devin-plugin/plugin.json` contains no skills or MCP servers. It was accepted by `devin plugins install --local` under earlier validated CLI versions, and a first invocation without `--local` correctly refused to sync a local path to Devin Cloud; the local registration was removed after verification. The plugin interface has no changelog entries between documented releases, so the fixture remains valid under the current CLI.
 
-## Sandbox and permissions
+## Sandbox and permissions (verified 2026-12-02, CLI 3000.16.11)
 
 `devin --sandbox` (Research Preview) gives OS-level isolation for `exec` — writable roots, network filtering — and pairs with `--permission-mode autonomous`. It is the recommended way to run the bundle unattended on managed projects. Platform constraint: on Windows the sandbox requires Devin running inside WSL 2; sessions that pass `--sandbox` refuse to start outside WSL.
+
+In `3000.16.11`, `--help` lists `normal` as the canonical default mode and `autonomous` as a sandbox-only mode. The legacy `auto` spelling is still accepted as an alias (verified with `devin --permission-mode auto version`). `--permission-mode autonomous` without `--sandbox` exits 1 before session start, and `--sandbox` on native Windows exits 1 with the WSL 2 requirement. The bundle template does not pin `permission_mode`, so the CLI default remains the validated surface.
 
 Since `3000.11.92`, sandbox permission prompts can offer `sandbox.excluded.allow` (run a command outside the sandbox permanently), and `Write(...)` allow rules auto-approve matching file edits in autonomous mode.
 
@@ -291,13 +325,13 @@ The user-level `config.json` template ships native deny rules that cover the des
 
 Command-pattern analysis (`rm -rf`, force-push, pipe-to-shell) stays in the Python destructive gate — `permissions` rules match tool/path scopes, not command content.
 
-## Installer verification
+## Installer verification (verified 2026-12-02, CLI 3000.16.11)
 
 Run installers only against redirected temporary homes during automated compatibility checks. A valid simulation installs all skills and leaves the real user configuration untouched.
 
 Windows uses a process-local temporary `APPDATA`. Unix uses a process-local temporary `XDG_CONFIG_HOME` or `HOME`, according to the installer contract.
 
-## Primary sources
+## Primary sources (verified 2026-12-02, CLI 3000.16.11)
 
 - Devin CLI stable changelog: https://docs.devin.ai/cli/changelog/stable
 - Plugins: https://docs.devin.ai/cli/extensibility/plugins
