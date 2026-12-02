@@ -63,7 +63,11 @@ def test_stop_running_task(store):
     # quickly if stop() or the test itself fails (no minute-long stray).
     tid = store.start([sys.executable, "-c", "import time; time.sleep(20)"])
     try:
-        deadline = time.time() + 15
+        # 45s not 15s: CI runners under full xdist load have starved the
+        # runner thread past the window (observed windows-py3.14, pid never
+        # assigned). The test asserts stop() semantics, not spawn latency,
+        # so a wider observation window weakens nothing.
+        deadline = time.time() + 45
         st = None
         while time.time() < deadline:
             st = store.status(tid)

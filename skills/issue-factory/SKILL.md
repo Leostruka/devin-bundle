@@ -100,8 +100,15 @@ requeues once, then marks the issue blocked with the reason.
    `not_done` -> requeue once with the signals; twice -> escalate tier or
    mark the issue blocked with the reason.
 4. On `done`: risk-tiered review. low -> `reviewer` subagent on the diff;
-   high -> `reviewer` plus a `code-review` pass. Findings route back as a
-   fix round (dispatching-parallel-agents fix-round rules, R<=5).
+   high -> `reviewer` plus a `code-review` pass. Every review finding is
+   dispositioned in the issue's review notes as a ```` ```review-finding ````
+   fenced block (id, severity, disposition, judgment_actor, rationale,
+   diff_ref, fix_commit, revalidation_evidence) and validated with
+   `python scripts/review-findings.py <notes-file>` before the round
+   closes: `accepted`/`deferred` are explicit unresolved judgments,
+   `rejected` needs a rationale, `fixed` needs the hex fix commit plus
+   revalidation evidence. Undispositioned findings route back as a fix
+   round (dispatching-parallel-agents fix-round rules, R<=5).
 5. Clean review -> `/finishing-a-development-branch`: merge to the
    integration branch and open one PR per issue
    (`gh pr create`, `Closes #<n>`) unless the user wants local-only.

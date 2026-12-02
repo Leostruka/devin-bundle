@@ -34,6 +34,7 @@ if __name__ == '__main__':
         checks.append('dep-audit-gate.py')
     if tool in ('exec', 'mcp_call_tool'):
         checks.append('post-exec.py')
-    if tool in ('exec', 'mcp_call_tool'):
+    if tool in ('exec', 'mcp_call_tool', 'mcp_read_resource',
+                'write_to_process'):
         checks.append('untrusted-content-gate.py')
     sys.exit(_hookrun.run(checks, payload, event='PostToolUse'))

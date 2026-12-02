@@ -84,6 +84,14 @@ def test_skill_candidate_non_slug_rejected_no_traceback(tmp_path):
         assert "slug" in json.loads(proc.stdout)["error"]["message"]
 
 
+def test_skill_candidate_newline_suffixed_slug_rejected(tmp_path):
+    bad = _candidate("aa\n")
+    proc = _run(["ingest", "--json", _write(tmp_path, [bad]), "--dry-run"],
+                cwd=tmp_path)
+    assert proc.returncode != 0
+    assert "slug" in json.loads(proc.stdout)["error"]["message"]
+
+
 def test_skill_candidate_nonstring_fields_rejected(tmp_path):
     bad = _candidate("wf-alpha")
     bad["evidence_quote"] = 42
@@ -204,6 +212,17 @@ def test_same_batch_duplicate_slug_proposes_once(tmp_path):
     result = json.loads(proc.stdout)["result"]
     assert result["skill_proposals"] == ["wf-twice"]
     assert "wf-twice" in result["skill_duplicates"]
+
+
+def test_same_batch_duplicate_slug_dry_run_reports_real_write_dedupe(tmp_path):
+    src = _write(tmp_path, [_candidate("wf-twice"), _candidate("wf-twice")])
+    proc = _run(["ingest", "--json", src, "--proposals-dir",
+                 str(tmp_path / "props"), "--dry-run"], cwd=tmp_path)
+    assert proc.returncode == 0, proc.stderr
+    result = json.loads(proc.stdout)["result"]
+    assert result["would_propose_skill_candidates"] == 1
+    assert result["skill_candidates"] == ["wf-twice"]
+    assert result["skill_duplicates"] == ["wf-twice"]
 
 
 # --- sessions density column -------------------------------------------

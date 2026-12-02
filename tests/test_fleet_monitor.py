@@ -41,6 +41,11 @@ def stale_record(**overrides):
         "confidence": "low",
         "age_seconds": 3600,
         "manual_status": "running",
+        "correlation": {
+            "status": "matched",
+            "method": "title+agent+time",
+            "confidence": "medium",
+        },
         "reasons": ["running evidence is older than the staleness threshold"],
     }
     record.update(overrides)
@@ -73,6 +78,16 @@ def journal_rows(tmp_path):
 def write_devin_ls(tmp_path, sessions):
     path = tmp_path / "devin-ls.json"
     path.write_text(json.dumps(sessions), encoding="utf-8")
+    return path
+
+
+def write_dispatch_manifest(tmp_path):
+    path = tmp_path / "dispatch-manifest.json"
+    path.write_text(json.dumps({
+        "dispatches": [
+            {"id": "s1", "lane": "manual:s1", "session_id": "sess-live"},
+        ],
+    }), encoding="utf-8")
     return path
 
 
@@ -193,11 +208,32 @@ def test_auto_abort_without_exact_live_session_is_skipped(tmp_path):
     assert not (tmp_path / ".devin" / "subagent-abort" / "s1").exists()
 
 
-def test_auto_abort_with_exact_live_session_creates_flag_once(tmp_path):
+def test_heuristic_session_match_with_policy_never_creates_abort(tmp_path):
     summary = write_summary(tmp_path, [stale_record()])
     sessions = write_devin_ls(tmp_path, [live_session()])
     args = base_args(tmp_path, summary, no_devin=False) + [
         "--devin-ls-file", str(sessions), "--auto-abort", "--apply"]
+
+    result = run(args)
+    out = json.loads(result.stdout)
+    assert result.returncode == 0, result.stderr + result.stdout
+    assert [row["action"] for row in out["actions"]] == ["resume_nudge"]
+    live = out["actions"][0]["live_correlation"]
+    assert live["status"] == "heuristic-session-id-match"
+    assert live["confidence"] in ("low", "medium")
+    assert live["authoritative"] is False
+    assert any(row["action"] == "abort_flag" for row in out["skipped"])
+    assert not (tmp_path / ".devin" / "subagent-abort" / "s1").exists()
+
+
+def test_auto_abort_with_authoritative_live_session_creates_flag_once(tmp_path):
+    summary = write_summary(tmp_path, [stale_record()])
+    sessions = write_devin_ls(tmp_path, [live_session()])
+    manifest = write_dispatch_manifest(tmp_path)
+    args = base_args(tmp_path, summary, no_devin=False) + [
+        "--devin-ls-file", str(sessions),
+        "--dispatch-manifest", str(manifest),
+        "--auto-abort", "--apply"]
 
     first = run(args)
     first_out = json.loads(first.stdout)
@@ -232,8 +268,10 @@ def test_human_approved_lane_policy_allows_abort(tmp_path):
             },
         },
     }), encoding="utf-8")
+    manifest = write_dispatch_manifest(tmp_path)
     args = base_args(tmp_path, summary, no_devin=False) + [
         "--devin-ls-file", str(sessions),
+        "--dispatch-manifest", str(manifest),
         "--policy-file", str(policy),
         "--apply",
     ]
@@ -255,6 +293,22 @@ def test_apply_refuses_unreadable_cooldown_journal(tmp_path):
     assert result.returncode == 2
     assert out["ok"] is False
     assert "cooldown state" in out["error"]
+
+
+def test_apply_refuses_malformed_cooldown_journal(tmp_path):
+    summary = write_summary(tmp_path, [stale_record()])
+    path = journal_path(tmp_path)
+    path.parent.mkdir(parents=True)
+    path.write_text("{malformed\n", encoding="utf-8")
+
+    result = run(base_args(tmp_path, summary) + ["--apply"])
+    out = json.loads(result.stdout)
+
+    assert result.returncode == 2
+    assert out["ok"] is False
+    assert "malformed_lines=1" in out["error"]
+    assert any("refusing apply" in row for row in out["write_errors"])
+    assert path.read_text(encoding="utf-8") == "{malformed\n"
 
 
 def test_invalid_summary_is_ok_false_and_nonzero(tmp_path):

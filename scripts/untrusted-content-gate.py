@@ -53,14 +53,21 @@ TRUST_ANNOTATION = "trust=untrusted"
 # operators, in quotes, or in PowerShell subexpressions. This is deliberately
 # conservative pattern matching, not semantic shell execution.
 _BOUNDARY = r"(?:^|[\s;&|(\"'`])"
-_PATH_PREFIX = r"(?:[A-Za-z]:)?(?:[\w.~-]+[\\/])*"
+# Absolute POSIX paths (/usr/bin/curl), drive-rooted Windows paths
+# (C:/tools/curl.exe), drive-relative paths (C:tools/curl), and quoted
+# directories containing spaces ("C:/Program Files/curl/curl.exe") all end
+# in the same executable token. Spaces are only allowed inside path
+# segments that terminate in a slash, never in the executable name itself.
+_PATH_PREFIX = r"(?:(?:[A-Za-z]:)?[\\/]|[A-Za-z]:)?(?:[\w.~ -]+[\\/])*"
 
 
 def _exec_regex(body):
     # The lookahead avoids matching assignments/arguments such as curl=x;
-    # retrieval invocations are followed by whitespace or end of command.
+    # retrieval invocations are followed by whitespace, a shell separator,
+    # end of command, or a closing quote before one of those.
     return re.compile(
-        _BOUNDARY + r"(?P<invoke>" + body + r")(?=\s|$)", re.IGNORECASE)
+        _BOUNDARY + r"(?P<invoke>" + body + r")(?=(?:[\"'])?(?:\s|$|[;&|]))",
+        re.IGNORECASE)
 
 
 def _build_exec_patterns():
@@ -169,6 +176,28 @@ def _split_tokens(command):
         return command.split()
 
 
+def _shell_segment(command, start, end):
+    """Return the invocation slice up to its shell-command boundary.
+
+    This is intentionally delimiter-conservative rather than a shell parser:
+    a quoted separator also ends extraction. Under-attributing a target is
+    safer than borrowing a URL or endpoint from a later command in the line.
+    Single ``&``/``|`` characters cover their doubled forms.
+    """
+    for pos in range(start, end):
+        if command[pos] in ";&|\r\n":
+            return command[start:pos]
+    return command[start:end]
+
+
+def _gh_api_endpoint_display(endpoint):
+    # gh api endpoints are not necessarily URLs, so urlsplit() cannot be
+    # relied on here. Strip credentials-bearing query strings and fragments
+    # textually before the endpoint is echoed or used in a rate-limit key.
+    clean = endpoint.lstrip("/").split("?", 1)[0].split("#", 1)[0]
+    return _clean_display("gh-api:" + clean)
+
+
 def _token_base(token):
     token = token.strip().strip("\"'")
     token = re.split(r"[/\\]", token)[-1]
@@ -267,7 +296,7 @@ def _extract_gh_target(command, pattern):
                 return _clean_display("github-pr:" + positional)
             return "github-pr:unknown"
         if positional:
-            return _clean_display("gh-api:" + positional.lstrip("/"))
+            return _gh_api_endpoint_display(positional)
         return "gh-api:unknown"
     return ""
 
@@ -326,17 +355,36 @@ def _detect_exec(command, tool):
     lowered = command.lower()
     if not any(hint in lowered for hint in _EXEC_HINTS):
         return []
-    detections = []
+    selected = []
+    invocation_starts = []
     for pattern, regex, matcher in _exec_patterns():
+        first = None
         for match in regex.finditer(command):
-            if not _prefix_allows_invocation(command, match.start("invoke")):
+            start = match.start("invoke")
+            if not _prefix_allows_invocation(command, start):
                 continue
-            invocation = command[match.start("invoke"):]
-            target = _extract_exec_target(invocation, pattern)
-            detections.append(_detection(
-                "exec-retrieval", pattern, tool, target, matcher,
-                target_key=target.lower()))
-            break
+            invocation_starts.append(start)
+            if first is None:
+                first = (start, pattern, matcher)
+        if first is not None:
+            selected.append(first)
+
+    detections = []
+    for start, pattern, matcher in selected:
+        # Extraction must not borrow targets across a shell separator or from
+        # the next retrieval invocation. Keeping every valid start - including
+        # repeat invocations of a pattern emitted only once - makes the hard
+        # boundary independent of the one-warning-per-pattern policy.
+        following = [pos for pos in invocation_starts if pos > start]
+        hard_end = min(following) if following else len(command)
+        extract_start = start
+        if start > 0 and command[start - 1] in "\"'":
+            extract_start -= 1  # keep quoted executable paths shlex-parseable
+        invocation = _shell_segment(command, extract_start, hard_end)
+        target = _extract_exec_target(invocation, pattern)
+        detections.append(_detection(
+            "exec-retrieval", pattern, tool, target, matcher,
+            target_key=target.lower()))
     return detections
 
 
@@ -369,7 +417,13 @@ def detect_payload(payload):
         return [_detection("mcp", "mcp", tool, target, "mcp",
                            target_key=normalized)]
     if tool in ("exec", "write_to_process"):
+        # exec payloads carry `command`; write_to_process carries the typed
+        # text in `text_input` (bytes_input is control characters, never a
+        # retrieval invocation). A retrieval command typed into an
+        # interactive shell is the same untrusted-content surface.
         command = tool_input.get("command")
+        if not isinstance(command, str) or not command.strip():
+            command = tool_input.get("text_input")
         if not isinstance(command, str) or not command.strip():
             return []
         return _detect_exec(command, tool)

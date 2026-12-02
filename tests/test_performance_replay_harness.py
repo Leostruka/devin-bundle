@@ -2,6 +2,7 @@
 import json
 import subprocess
 import sys
+import threading
 from pathlib import Path
 
 import pytest
@@ -126,6 +127,62 @@ def test_report_write_refuses_overwrite(tmp_path):
         harness.write_report(path, {"format": harness.REPORT_FORMAT})
 
 
+def test_report_write_exclusive_creation_survives_overwrite_race(
+        tmp_path, monkeypatch):
+    path = tmp_path / "race-report.json"
+    barrier = threading.Barrier(2)
+    real_exists = Path.exists
+
+    def synchronized_exists(self):
+        if self == path:
+            barrier.wait(timeout=5)
+        return real_exists(self)
+
+    # The old check-then-write implementation used Path.exists(); synchronizing
+    # that check makes both writers pass it before either writes. The O_EXCL
+    # implementation does not depend on that check at all.
+    monkeypatch.setattr(Path, "exists", synchronized_exists)
+    outcomes = []
+
+    def writer():
+        try:
+            harness.write_report(path, {"format": harness.REPORT_FORMAT})
+            outcomes.append("written")
+        except harness.ReplayError as exc:
+            assert "already exists" in str(exc)
+            outcomes.append("refused")
+
+    threads = [threading.Thread(target=writer) for _ in range(2)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=10)
+
+    assert not any(thread.is_alive() for thread in threads)
+    assert sorted(outcomes) == ["refused", "written"]
+    assert json.loads(path.read_text(encoding="utf-8"))["format"] == \
+        harness.REPORT_FORMAT
+
+
+def test_timing_regression_assessment_uses_fixed_margin_when_noise_is_zero():
+    timing = {
+        "case": 1,
+        "rounds": [
+            {"control_ms": 100.0, "candidate_ms": 104.0, "residual_ms": 4.0},
+            {"control_ms": 100.0, "candidate_ms": 104.0, "residual_ms": 4.0},
+            {"control_ms": 100.0, "candidate_ms": 104.0, "residual_ms": 4.0},
+        ],
+    }
+    assert harness._assess_timing_regressions([timing])["status"] == "pass"
+    for row in timing["rounds"]:
+        row["candidate_ms"] = 106.0
+        row["residual_ms"] = 6.0
+    assessment = harness._assess_timing_regressions([timing])
+    assert assessment["status"] == "fail"
+    assert assessment["regressions"][0]["case"] == 1
+    assert "noise_estimator" in assessment["criterion"]
+
+
 def test_cli_record_replay_and_report_artifact(tmp_path):
     module = tmp_path / "demo_mod.py"
     module.write_text(
@@ -168,3 +225,45 @@ def test_cli_record_replay_and_report_artifact(tmp_path):
         capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert bad_replay.returncode == 1
     assert "1 mismatch(es)" in bad_replay.stdout
+
+
+def test_cli_replay_rejects_candidate_slower_beyond_noise(tmp_path):
+    module = tmp_path / "timed_mod.py"
+    module.write_text(
+        "import time\n"
+        "def spin(seconds):\n"
+        "    end = time.perf_counter() + seconds\n"
+        "    while time.perf_counter() < end:\n"
+        "        pass\n"
+        "def baseline(values):\n"
+        "    spin(0.001)\n"
+        "    return {'total': sum(values)}\n"
+        "def candidate(values):\n"
+        "    spin(0.008)\n"
+        "    return {'total': sum(values)}\n",
+        encoding="utf-8")
+    log = tmp_path / "calls.jsonl"
+    report_path = tmp_path / "slow-report.json"
+    script = ROOT / "skills" / "performance" / "reference" / "replay_harness.py"
+
+    record = subprocess.run(
+        [sys.executable, str(script), "record", f"{module}:baseline", str(log),
+         "--case", '{"args": [[1, 2]], "kwargs": {}}'],
+        capture_output=True, text=True, encoding="utf-8", errors="replace")
+    assert record.returncode == 0, record.stderr
+
+    replay = subprocess.run(
+        [sys.executable, str(script), "replay", f"{module}:candidate", str(log),
+         "--control", f"{module}:baseline", "--runs", "5", "--warmup", "0",
+         "--report", str(report_path)],
+        capture_output=True, text=True, encoding="utf-8", errors="replace")
+
+    assert replay.returncode == 1, replay.stderr + replay.stdout
+    assert "slower candidate" in replay.stdout
+    payload = json.loads(report_path.read_text(encoding="utf-8"))
+    assert payload["summary"]["mismatches"] == 0
+    assert payload["summary"]["timing_regressions"] == 1
+    check = payload["timing"]["regression_check"]
+    assert check["status"] == "fail"
+    assert check["criterion"]["ratio_margin"] == 1.05
+    assert check["regressions"][0]["mean_ratio"] > 1.05

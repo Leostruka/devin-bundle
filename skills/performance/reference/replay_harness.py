@@ -34,6 +34,7 @@ import importlib.util
 import json
 import math
 import operator
+import os
 import statistics
 import sys
 import tempfile
@@ -42,6 +43,8 @@ from pathlib import Path
 
 FORMAT = "replay-harness-v1"
 REPORT_FORMAT = "replay-harness-report-v1"
+SLOWER_RATIO_MARGIN = 1.05
+SLOWER_NOISE_MULTIPLIER = 2.0
 
 
 class ReplayError(ValueError):
@@ -224,6 +227,72 @@ def time_interleaved(control, candidate, args, kwargs, *, runs=5, warmup=1,
     }
 
 
+def _assess_timing_regressions(timings):
+    """Assess per-case candidate slowdowns against paired residual noise.
+
+    The noise estimator is the scaled mean absolute deviation of paired
+    residuals within a case. Unlike median absolute deviation, it remains
+    nonzero when clock quantization makes most paired residuals exactly zero.
+    A zero estimate means the noise floor was not measurable from the paired
+    samples; the fixed five-percent margin then remains as the conservative
+    rejection floor.
+    """
+    regressions = []
+    evaluated_cases = 0
+    for timing in timings:
+        rounds = timing.get("rounds")
+        if not isinstance(rounds, list) or not rounds:
+            continue
+        control = [float(row["control_ms"]) for row in rounds]
+        candidate = [float(row["candidate_ms"]) for row in rounds]
+        residuals = [float(row["residual_ms"]) for row in rounds]
+        if not control or not candidate or not residuals:
+            continue
+        evaluated_cases += 1
+
+        control_mean = statistics.fmean(control)
+        candidate_mean = statistics.fmean(candidate)
+        center = statistics.median(residuals)
+        mean_deviation = statistics.fmean(
+            abs(value - center) for value in residuals)
+        noise_estimate = 1.2533 * mean_deviation
+        excess = candidate_mean - control_mean
+        ratio = (candidate_mean / control_mean) if control_mean > 0 else None
+        slower = bool(
+            control_mean > 0
+            and candidate_mean > control_mean * SLOWER_RATIO_MARGIN
+            and excess > noise_estimate * SLOWER_NOISE_MULTIPLIER)
+        if slower:
+            regressions.append({
+                "case": timing.get("case"),
+                "control_mean_ms": control_mean,
+                "candidate_mean_ms": candidate_mean,
+                "mean_ratio": ratio,
+                "excess_ms": excess,
+                "noise_estimate_ms": noise_estimate,
+                "noise_threshold_ms": noise_estimate * SLOWER_NOISE_MULTIPLIER,
+                "ratio_threshold_ms": control_mean * SLOWER_RATIO_MARGIN,
+            })
+
+    return {
+        "status": "fail" if regressions else "pass",
+        "evaluated_cases": evaluated_cases,
+        "regressions": regressions,
+        "criterion": {
+            "description": (
+                "reject as slower when candidate_mean_ms exceeds "
+                "control_mean_ms * 1.05 and the excess is greater than twice "
+                "the per-round paired-residual noise estimate; unmeasurable "
+                "zero noise leaves the fixed 5% margin as the floor"),
+            "ratio_margin": SLOWER_RATIO_MARGIN,
+            "noise_multiplier": SLOWER_NOISE_MULTIPLIER,
+            "noise_estimator": (
+                "1.2533 * mean absolute deviation of paired per-round "
+                "residuals within each case"),
+        },
+    }
+
+
 def evaluate_records(candidate, records, *, control=None, runs=5, warmup=1,
                      clock=None):
     """Replay records and return a JSON-serializable report dict."""
@@ -287,10 +356,13 @@ def evaluate_records(candidate, records, *, control=None, runs=5, warmup=1,
         "residuals_ms": residuals,
     }
     if control is not None:
+        regression_check = _assess_timing_regressions(timings)
+        summary["timing_regressions"] = len(regression_check["regressions"])
         timing_summary = {
             "runs": runs,
             "warmup": warmup,
             "per_case": timings,
+            "regression_check": regression_check,
         }
         if residuals:
             timing_summary["median_residual_ms"] = statistics.median(residuals)
@@ -301,14 +373,23 @@ def evaluate_records(candidate, records, *, control=None, runs=5, warmup=1,
 
 
 def write_report(path, report):
-    """Write a report artifact, refusing to overwrite an existing file."""
+    """Write a report artifact, atomically refusing to overwrite existing files."""
     target = Path(path)
-    if target.exists():
-        raise ReplayError(f"report path already exists: {target}")
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(report, ensure_ascii=False, indent=2,
-                                 sort_keys=True, allow_nan=False) + "\n",
-                      encoding="utf-8")
+    try:
+        fd = os.open(str(target), os.O_WRONLY | os.O_CREAT | os.O_EXCL)
+    except FileExistsError as exc:
+        raise ReplayError(f"report path already exists: {target}") from exc
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(json.dumps(report, ensure_ascii=False, indent=2,
+                                    sort_keys=True, allow_nan=False) + "\n")
+    except Exception:
+        try:
+            target.unlink()
+        except OSError:
+            pass
+        raise
 
 
 def parse_case(text):
@@ -401,9 +482,13 @@ def cmd_replay(args):
             report["timing"]["median_residual_ms"], speedup_text))
     if summary["timing_errors"]:
         print("timing errors: {}".format(summary["timing_errors"]))
+    if summary.get("timing_regressions"):
+        print("slower candidate case(s): {}".format(
+            summary["timing_regressions"]))
     if args.report:
         print(f"report artifact: {args.report}")
-    return 1 if summary["mismatches"] or summary["timing_errors"] else 0
+    return 1 if (summary["mismatches"] or summary["timing_errors"]
+                 or summary.get("timing_regressions")) else 0
 
 
 def _demo_scores(values):

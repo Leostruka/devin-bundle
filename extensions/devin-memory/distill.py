@@ -26,7 +26,7 @@ REQUIRED_FIELDS = ("lesson", "type", "evidence_quote", "confidence")
 SKILL_REQUIRED_FIELDS = ("skill_candidate", "trigger_description",
                          "evidence_quote", "confidence", "suggested_target")
 # slugs become filenames, so the charset is a path-safety boundary, not taste
-SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,62}$")
+SLUG_RE = re.compile(r"[a-z0-9][a-z0-9-]{1,62}")
 
 _BUNDLE_VERSION = None
 
@@ -282,6 +282,86 @@ def _load_window(con, session_id, since=None, until=None):
     return [(ts, cm) for ts, cm, nid in rows if nid in chain]
 
 
+_REDACTED = "[redacted]"
+_SECRET_KEY_WORDS = (
+    "token", "secret", "password", "passwd", "apikey", "authorization",
+    "cookie", "credential", "privatekey", "accesskey",
+)
+_SECRET_KEY_EXACT = {"key", "auth", "credentials", "pwd"}
+_SECRET_NAMES = (
+    r"proxy-authorization|authorization|x-api-key|api[_-]?key|"
+    r"access[_-]?token|auth[_-]?token|refresh[_-]?token|client[_-]?secret|"
+    r"token|secret|password|passwd|set-cookie|cookie"
+)
+_AUTH_HEADER_RE = re.compile(
+    r"(?i)\b((?:proxy-)?authorization|x-api-key)(\s*[:=]\s*)"
+    r"([^\r\n\"']+)")
+_BEARER_RE = re.compile(r"(?i)\b(bearer\s+)[A-Za-z0-9._~+/-]+={0,2}")
+_COOKIE_OPTION_RE = re.compile(
+    r"(?i)(--cookie\b(?:\s+|=))([\"']?)([^\s\"']+)([\"']?)")
+_COOKIE_HEADER_RE = re.compile(
+    r"(?i)\b(cookie|set-cookie)(\s*:\s*)([^\"'\r\n]*)")
+_COOKIE_PAIR_RE = re.compile(r"([A-Za-z0-9_.-]+\s*=\s*)[^;\s]+")
+_QUOTED_SECRET_RE = re.compile(
+    r"(?i)(\b(?:" + _SECRET_NAMES + r")\b[\"']?\s*[:=]\s*[\"'])"
+    r"([^\"']+)([\"'])")
+_UNQUOTED_SECRET_RE = re.compile(
+    r"(?i)(\b(?:" + _SECRET_NAMES + r")\b[\"']?\s*[:=]\s*)"
+    r"([^\s,;\"']+)")
+_LONG_TOKEN_RE = re.compile(
+    r"(?<![A-Za-z0-9+/_=-])[A-Za-z0-9+/_=-]{32,}"
+    r"(?![A-Za-z0-9+/_=-])")
+
+
+def _is_sensitive_key(key):
+    normalized = re.sub(r"[-_.\s]", "", str(key).lower())
+    if normalized in _SECRET_KEY_EXACT:
+        return True
+    return any(word in normalized for word in _SECRET_KEY_WORDS)
+
+
+def _redact_cookie_header(match):
+    body = match.group(3)
+    redacted, count = _COOKIE_PAIR_RE.subn(r"\1" + _REDACTED, body)
+    if not count and body.strip():
+        redacted = _REDACTED
+    return match.group(1) + match.group(2) + redacted
+
+
+def _redact_secret_text(text):
+    """Conservatively remove common credential shapes from argument text."""
+    text = _AUTH_HEADER_RE.sub(
+        lambda m: m.group(1) + m.group(2) + _REDACTED, text)
+    text = _BEARER_RE.sub(r"\1" + _REDACTED, text)
+    text = _COOKIE_OPTION_RE.sub(
+        lambda m: m.group(1) + m.group(2) + _REDACTED + m.group(4), text)
+    text = _COOKIE_HEADER_RE.sub(_redact_cookie_header, text)
+    text = _QUOTED_SECRET_RE.sub(
+        lambda m: m.group(1) + _REDACTED + m.group(3), text)
+    text = _UNQUOTED_SECRET_RE.sub(
+        lambda m: m.group(1) + _REDACTED, text)
+    return _LONG_TOKEN_RE.sub(_REDACTED, text)
+
+
+def _redact_sensitive_data(value):
+    """Recursively redact credentials in JSON-shaped tool arguments."""
+    if isinstance(value, dict):
+        out = {}
+        for key, item in value.items():
+            if _is_sensitive_key(key):
+                out[key] = _REDACTED
+            else:
+                out[key] = _redact_sensitive_data(item)
+        return out
+    if isinstance(value, list):
+        return [_redact_sensitive_data(item) for item in value]
+    if isinstance(value, tuple):
+        return tuple(_redact_sensitive_data(item) for item in value)
+    if isinstance(value, str):
+        return _redact_secret_text(value)
+    return value
+
+
 def _render_tool_calls(tool_calls, cap=20, arg_chars=120):
     """Compact one-line-per-call rendering for extraction windows.
 
@@ -304,7 +384,7 @@ def _render_tool_calls(tool_calls, cap=20, arg_chars=120):
         args = tc.get("arguments")
         if args:
             try:
-                args_s = json.dumps(args, ensure_ascii=False)
+                args_s = json.dumps(_redact_sensitive_data(args), ensure_ascii=False)
             except (TypeError, ValueError):
                 args_s = ""
             if args_s:
@@ -506,7 +586,7 @@ def _validate_skill_item(i, item, errors):
     if bad_type:
         errors.append(f"item {i}: {bad_type} must be a non-empty string")
         return False
-    if not SLUG_RE.match(item["skill_candidate"]):
+    if not SLUG_RE.fullmatch(item["skill_candidate"]):
         errors.append(f"item {i}: skill_candidate must be a lowercase slug "
                       "(a-z0-9 and hyphens) - it becomes a filename")
         return False
@@ -625,10 +705,20 @@ def cmd_ingest(args):
 
     proposals_dir = Path(args.proposals_dir)
     existing_skills = _existing_skill_names()
-    skill_dupes = [c["skill_candidate"] for c in valid_skills
-                   if c["skill_candidate"] in existing_skills
-                   or (proposals_dir / f"{c['skill_candidate']}.md").is_file()]
-    fresh_skills = [c for c in valid_skills if c["skill_candidate"] not in skill_dupes]
+    external_dupe_slugs = {
+        c["skill_candidate"] for c in valid_skills
+        if c["skill_candidate"] in existing_skills
+        or (proposals_dir / f"{c['skill_candidate']}.md").is_file()}
+    skill_dupes = []
+    fresh_skills = []
+    seen_fresh_slugs = set()
+    for cand in valid_skills:
+        slug = cand["skill_candidate"]
+        if slug in external_dupe_slugs or slug in seen_fresh_slugs:
+            skill_dupes.append(slug)
+            continue
+        seen_fresh_slugs.add(slug)
+        fresh_skills.append(cand)
 
     if args.dry_run:
         result = {"would_propose": len(valid), "dry_run": True,

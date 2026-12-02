@@ -222,6 +222,31 @@ def test_duplicate_ids_fail_strict(tmp_path):
     assert "duplicate_id" in problem_kinds(payload(proc))
 
 
+def test_finding_inside_outer_markdown_fence_is_literal_example(tmp_path):
+    nested = "````markdown\n" + finding_block(DEFAULT_FIELDS) + "````\n"
+    path = write_ledger(tmp_path, nested)
+
+    proc = run_validator(path, "--strict", "--json")
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    out = payload(proc)
+    assert out["summary"]["findings"] == 0
+    assert out["problems"] == []
+
+
+def test_longer_closing_fence_validly_closes_finding(tmp_path):
+    block = finding_block(DEFAULT_FIELDS)
+    assert block.endswith("```\n")
+    block = block[:-4] + "````\n"
+    path = write_ledger(tmp_path, block)
+
+    proc = run_validator(path, "--strict", "--json")
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    out = payload(proc)
+    assert out["summary"]["findings"] == 1
+    assert out["summary"]["valid"] == 1
+    assert out["problems"] == []
+
+
 def test_missing_input_exits_2_with_stamped_json(tmp_path):
     proc = run_validator(tmp_path / "missing.md", "--json")
     assert proc.returncode == 2

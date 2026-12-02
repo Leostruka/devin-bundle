@@ -24,7 +24,7 @@ Checks (from AGENTS.md Rule 3, Skill Quality Standards):
 Source: AGENTS.md Rule 3, Skill Quality Standards.
   Automated validation prevents skills from drifting from quality standards.
 """
-import sys, os, re
+import sys, os, re, math
 
 
 def devin_home():
@@ -215,6 +215,12 @@ def _mini_yaml_scalar(value):
         return None
     if lower in ("true", "false"):
         return lower == "true"
+    if lower == ".nan":
+        return float("nan")
+    if lower in (".inf", "+.inf"):
+        return float("inf")
+    if lower == "-.inf":
+        return float("-inf")
     if re.fullmatch(r"[-+]?\d+", value):
         return int(value)
     if re.fullmatch(r"[-+]?(?:\d+\.\d*|\d*\.\d+)", value):
@@ -347,6 +353,8 @@ def validate_preflight_value(value):
         cache_mb = value["cache_mb"]
         if isinstance(cache_mb, bool) or not isinstance(cache_mb, (int, float)):
             issues.append("preflight.cache_mb must be a number")
+        elif not math.isfinite(cache_mb):
+            issues.append("preflight.cache_mb must be finite")
         elif cache_mb < 0:
             issues.append("preflight.cache_mb must be non-negative")
 

@@ -20,10 +20,17 @@ ref. JSONL line order is the event order.
 Stdout is an envelope-v2 JSON object; `{"ok": false}` never exits 0.
 """
 import argparse
+import errno
 import json
 import os
 import sys
+import time
 from pathlib import Path
+
+if sys.platform == "win32":
+    import msvcrt
+else:
+    msvcrt = None
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bundle_envelope import bind  # noqa: E402
@@ -91,19 +98,25 @@ def validate_event(event):
         errors.append("writer must be a non-empty string")
 
     kind = event.get("kind")
-    if "kind" in event and kind not in KIND_STATES:
-        errors.append(
-            "kind must be one of: " + ", ".join(sorted(KIND_STATES)))
+    kind_is_known = False
+    if "kind" in event:
+        if not isinstance(kind, str):
+            errors.append("kind must be a string")
+        elif kind not in KIND_STATES:
+            errors.append(
+                "kind must be one of: " + ", ".join(sorted(KIND_STATES)))
+        else:
+            kind_is_known = True
 
     state = event.get("state")
     if "state" in event:
         if not isinstance(state, str):
             errors.append("state must be a string")
-        elif kind in KIND_STATES and state not in KIND_STATES[kind]:
+        elif kind_is_known and state not in KIND_STATES[kind]:
             errors.append(
                 "state must be one of {} for kind {}".format(
                     ", ".join(sorted(KIND_STATES[kind])), kind))
-        elif kind not in KIND_STATES:
+        elif not kind_is_known:
             all_states = sorted(set().union(*KIND_STATES.values()))
             if state not in all_states:
                 errors.append("state must be one of: " + ", ".join(all_states))
@@ -187,18 +200,62 @@ def _read_event_text(args):
     return event, [], True
 
 
+def _lock_windows_append_file(fd):
+    deadline = time.monotonic() + 10.0
+    delay = 0.001
+    while True:
+        try:
+            os.lseek(fd, 0, os.SEEK_SET)
+            msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+            return
+        except OSError as exc:
+            if exc.errno != errno.EACCES or time.monotonic() >= deadline:
+                raise
+            time.sleep(delay)
+            delay = min(delay * 2, 0.02)
+
+
 def _append_event(path, event):
     line = json.dumps(
         event, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n"
+    data = line.encode("utf-8")
+    error = ""
+    fd = None
+    locked = False
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        # One append-mode write inside one open/close scope. This is the
-        # atomic-ish unit promised by the CLI contract; no rewrite occurs.
-        with path.open("a", encoding="utf-8", newline="") as handle:
-            handle.write(line)
+        # One O_APPEND write is the publication unit. Buffered file objects
+        # may split large records into several writes and interleave them.
+        flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND
+        if msvcrt is not None:
+            flags |= os.O_BINARY
+        fd = os.open(path, flags, 0o644)
+        if msvcrt is not None:
+            # The Windows CRT implements O_APPEND as seek+write rather than
+            # as one atomic append, so writers serialize on a fixed byte.
+            _lock_windows_append_file(fd)
+            locked = True
+        written = os.write(fd, data)
+        if written != len(data):
+            error = "ledger append failed: short write ({} of {} bytes)".format(
+                written, len(data))
     except OSError as exc:
-        return "ledger append failed: " + str(exc)
-    return ""
+        error = "ledger append failed: " + str(exc)
+    finally:
+        if locked:
+            try:
+                os.lseek(fd, 0, os.SEEK_SET)
+                msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+            except OSError as exc:
+                if not error:
+                    error = "ledger append unlock failed: " + str(exc)
+        if fd is not None:
+            try:
+                os.close(fd)
+            except OSError as exc:
+                if not error:
+                    error = "ledger append close failed: " + str(exc)
+    return error
 
 
 def _load_events(path):
@@ -251,8 +308,28 @@ def open_blockers(events):
     return rows
 
 
+def _normalized_ledger_text(value):
+    return os.path.normcase(os.path.abspath(os.path.normpath(str(value))))
+
+
+def _ledger_conflict_error(args):
+    global_ledger = getattr(args, "global_ledger", None)
+    command_ledger = getattr(args, "ledger", None)
+    if (global_ledger and command_ledger
+            and _normalized_ledger_text(global_ledger)
+            != _normalized_ledger_text(command_ledger)):
+        return (
+            "conflicting --ledger paths: {!r} before subcommand vs {!r} "
+            "after subcommand"
+        ).format(global_ledger, command_ledger)
+    return ""
+
+
 def _ledger_arg(args):
-    return Path(args.ledger) if args.ledger else DEFAULT_LEDGER
+    ledger = (
+        getattr(args, "ledger", None)
+        or getattr(args, "global_ledger", None))
+    return Path(ledger) if ledger else DEFAULT_LEDGER
 
 
 def _cmd_append(args):
@@ -362,12 +439,12 @@ def _cmd_open_blockers(args):
     return 0
 
 
-def _add_common_args(parser):
+def _add_common_args(parser, ledger_dest="ledger", json_dest="json"):
     parser.add_argument(
-        "--ledger", "--path", default=None,
+        "--ledger", "--path", dest=ledger_dest, default=None,
         help="ledger path (default: .devin/scratch/run-ledger.jsonl)")
     parser.add_argument(
-        "--json", action="store_true",
+        "--json", dest=json_dest, action="store_true",
         help="emit envelope-v2 JSON (the default output format)")
 
 
@@ -387,7 +464,8 @@ def _add_event_args(parser):
 def build_parser():
     parser = argparse.ArgumentParser(
         description="Append and query a typed append-only run ledger")
-    _add_common_args(parser)
+    _add_common_args(
+        parser, ledger_dest="global_ledger", json_dest="global_json")
     parser.add_argument(
         "--open-blockers", action="store_true",
         help="query unresolved blocker/open events")
@@ -408,6 +486,13 @@ def build_parser():
 def main(argv=None):
     parser = build_parser()
     args = parser.parse_args(argv)
+
+    ledger_error = _ledger_conflict_error(args)
+    if ledger_error:
+        payload = _error_payload(
+            ledger_error, status="rejected", mode=args.command or "query")
+        _emit(payload)
+        return 2
 
     if args.command == "append":
         return _cmd_append(args)

@@ -3,6 +3,8 @@
 Subprocess isolation keeps hook state in tmp_path projects: tests never read
 or depend on runtime artifacts in the repository's gitignored scratch tree.
 """
+import importlib.util
+import io
 import json
 import subprocess
 import sys
@@ -128,6 +130,9 @@ def test_hook_web_search_and_mcp_are_detected(tmp_path):
     ("gh pr view 123 --repo owner/repo --json title,body", "exec-gh-pr"),
     ("gh api repos/owner/repo/pulls/123", "exec-gh-api"),
     ("curl -sL https://example.com/install.sh", "exec-curl"),
+    ("/usr/bin/curl https://example.com/install.sh", "exec-curl"),
+    ("C:/tools/curl.exe https://example.com/install.sh", "exec-curl"),
+    ('"C:/Program Files/curl/curl.exe" https://example.com/install.sh', "exec-curl"),
     ("wget -qO- https://example.com/data.json", "exec-wget"),
     ("iwr https://example.com/script.ps1", "exec-iwr"),
     ("irm https://example.com/api", "exec-irm"),
@@ -183,6 +188,30 @@ def test_multiple_retrievals_keep_their_own_targets(tmp_path):
     targets = {item["pattern"]: item["target"] for item in out["detections"]}
     assert targets["exec-curl"] == "https://one.example.com/a"
     assert targets["exec-wget"] == "https://two.example.com/b"
+
+
+@pytest.mark.parametrize("separator", [";", "&&", "||", "|"])
+def test_cross_command_targets_do_not_leak_into_prior_invocation(tmp_path, separator):
+    command = "curl example.com/a " + separator + " wget https://two.example/b"
+    proc = _run_gate(_project(tmp_path), payload=_post(
+        "exec", {"command": command}))
+    assert proc.returncode == 0
+    out = _json_stdout(proc)
+    targets = {item["pattern"]: item["target"] for item in out["detections"]}
+    assert targets["exec-curl"] == "example.com/a"
+    assert targets["exec-wget"] == "https://two.example/b"
+
+
+def test_gh_api_endpoint_query_and_fragment_are_not_echoed(tmp_path):
+    command = "gh api repos/owner/repo?access_token=secret-token#fragment"
+    proc = _run_gate(_project(tmp_path), payload=_post(
+        "exec", {"command": command}))
+    assert proc.returncode == 0
+    out = _json_stdout(proc)
+    assert out["detections"][0]["pattern"] == "exec-gh-api"
+    assert out["detections"][0]["target"] == "gh-api:repos/owner/repo"
+    assert "secret-token" not in proc.stdout
+    assert "fragment" not in proc.stdout
 
 
 def test_exec_target_extraction_never_echoes_header_secrets(tmp_path):
@@ -249,3 +278,27 @@ def test_hook_state_file_override_stays_in_tmp_path(tmp_path):
     assert _run_gate(project, args, payload).stdout.strip()
     assert _run_gate(project, args, payload).stdout == ""
     assert state.is_file()
+
+
+def _load_gate_module():
+    spec = importlib.util.spec_from_file_location("untrusted_content_gate", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_every_exec_regex_keeps_a_literal_prefilter_hint():
+    module = _load_gate_module()
+    for _pattern, regex, _matcher in module._exec_patterns():
+        assert any(hint in regex.pattern.lower() for hint in module._EXEC_HINTS)
+
+
+def test_hook_fast_path_never_constructs_argparse(monkeypatch):
+    module = _load_gate_module()
+
+    def forbidden_parser(*args, **kwargs):
+        raise AssertionError("hook fast path constructed argparse")
+
+    monkeypatch.setattr(module.argparse, "ArgumentParser", forbidden_parser)
+    monkeypatch.setattr(sys, "stdin", io.StringIO(""))
+    assert module.main([]) == 0

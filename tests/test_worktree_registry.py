@@ -1,13 +1,27 @@
+import importlib.util
 import json
 import os
 import subprocess
 import sys
+import threading
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "worktree-registry.py"
+
+
+def _load_registry_module():
+    spec = importlib.util.spec_from_file_location(
+        "worktree_registry_under_test", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+registry_module = _load_registry_module()
 
 
 def run_cli(args, cwd=None):
@@ -322,3 +336,65 @@ def test_record_rejects_blank_branch(repo, lane):
         "--json"])
     assert proc.returncode != 0
     assert payload(proc)["ok"] is False
+
+
+def test_porcelain_z_parser_preserves_newline_paths_without_git():
+    raw = (
+        "worktree /repo/main\0"
+        "HEAD 1111111111111111111111111111111111111111\0"
+        "branch refs/heads/main\0"
+        "\0"
+        "worktree /repo/lane\nwith-newline\0"
+        "HEAD 2222222222222222222222222222222222222222\0"
+        "branch refs/heads/lane-two\0"
+        "locked reason line one\nreason line two\0"
+        "\0"
+    ).encode("utf-8")
+
+    entries = registry_module._parse_worktree_porcelain_z(raw)
+
+    assert len(entries) == 2
+    assert entries[1]["path"] == os.path.normpath("/repo/lane\nwith-newline")
+    assert entries[1]["branch"] == "lane-two"
+    assert entries[1]["locked"] is True
+    assert entries[1]["locked_reason"] == "reason line one\nreason line two"
+
+
+def _record_args(root, registry, lane_path, branch):
+    return SimpleNamespace(
+        root=str(root), registry=str(registry), path=str(lane_path),
+        branch=branch, base="main", owner="test", contract="contract",
+        status="in-progress", handoff="", cleanup_protection=True,
+        dirty=False, restore_ref="", actor="orchestrator", event="",
+        note="", json=False)
+
+
+def test_concurrent_record_updates_both_survive(tmp_path):
+    registry = tmp_path / "registry.json"
+    errors = []
+
+    def worker(lane_name, branch):
+        try:
+            code = registry_module._cmd_record(_record_args(
+                tmp_path, registry, tmp_path / lane_name, branch))
+            if code != 0:
+                errors.append("{} exited {}".format(lane_name, code))
+        except Exception as exc:
+            errors.append("{} raised {!r}".format(lane_name, exc))
+
+    threads = [
+        threading.Thread(target=worker, args=("lane-a", "branch-a")),
+        threading.Thread(target=worker, args=("lane-b", "branch-b")),
+    ]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=10)
+
+    assert errors == []
+    assert not any(thread.is_alive() for thread in threads)
+    data = json.loads(registry.read_text(encoding="utf-8"))
+    assert sorted(lane["branch"] for lane in data["lanes"]) == [
+        "branch-a", "branch-b"]
+    assert sorted(lane["path"] for lane in data["lanes"]) == [
+        str(tmp_path / "lane-a"), str(tmp_path / "lane-b")]

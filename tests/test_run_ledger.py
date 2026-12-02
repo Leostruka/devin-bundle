@@ -1,7 +1,9 @@
 """Subprocess contract tests for scripts/run-ledger.py."""
+import importlib.util
 import json
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -25,6 +27,13 @@ def _run_cli(cwd, *args):
 def _payload(proc):
     assert proc.stdout, proc.stderr
     return json.loads(proc.stdout)
+
+
+def _load_run_ledger_module():
+    spec = importlib.util.spec_from_file_location("run_ledger_script", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def _blocker(ref="issue-06"):
@@ -129,6 +138,7 @@ def test_append_writes_one_utf8_jsonl_record(tmp_path):
     assert len(raw.splitlines()) == 1
     assert json.loads(raw) == event
     assert "coordination nécessaire" in raw
+    assert b"\r" not in ledger.read_bytes()
 
 
 def test_malformed_event_json_is_rejected_without_append(tmp_path):
@@ -270,3 +280,77 @@ def test_default_storage_path_stays_under_cwd(tmp_path):
     query = _run_cli(tmp_path, "--open-blockers", "--json")
     assert query.returncode == 0, query.stderr
     assert _payload(query)["blockers"] == [event]
+
+
+def test_concurrent_large_appends_do_not_interleave(tmp_path):
+    module = _load_run_ledger_module()
+    ledger = tmp_path / "concurrent.jsonl"
+    events = []
+    for index in range(24):
+        event = _blocker("issue-{:02d}".format(index))
+        event["writer"] = "worker-{:02d}".format(index)
+        event["detail"] = "detail-{:02d}-".format(index) + ("x" * 8192)
+        events.append(event)
+
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        errors = list(pool.map(
+            lambda event: module._append_event(ledger, event), events))
+
+    assert errors == [""] * len(events)
+    lines = ledger.read_bytes().splitlines()
+    assert len(lines) == len(events)
+    assert all(len(line) > 8192 for line in lines)
+    parsed = [json.loads(line.decode("utf-8")) for line in lines]
+    assert sorted(event["refs"][0] for event in parsed) == sorted(
+        event["refs"][0] for event in events)
+
+
+@pytest.mark.parametrize("position", ["before", "after"])
+def test_ledger_option_position_is_honored(tmp_path, position):
+    ledger = tmp_path / "positioned.jsonl"
+    event = _blocker()
+    event_json = json.dumps(event, ensure_ascii=False)
+    if position == "before":
+        args = ("--ledger", ledger, "append", "--event", event_json)
+    else:
+        args = ("append", "--ledger", ledger, "--event", event_json)
+
+    proc = _run_cli(tmp_path, *args)
+
+    assert proc.returncode == 0, proc.stderr
+    assert json.loads(ledger.read_text(encoding="utf-8")) == event
+
+
+def test_conflicting_ledger_options_are_rejected(tmp_path):
+    first = tmp_path / "first.jsonl"
+    second = tmp_path / "second.jsonl"
+
+    proc = _run_cli(
+        tmp_path, "--ledger", first, "append", "--ledger", second,
+        "--event", json.dumps(_blocker()))
+
+    assert proc.returncode != 0
+    assert "Traceback" not in proc.stderr
+    obj = _payload(proc)
+    assert obj["ok"] is False
+    assert "conflicting" in obj["error"]
+    assert not first.exists()
+    assert not second.exists()
+
+
+@pytest.mark.parametrize("field,value", [
+    ("kind", []),
+    ("state", {}),
+])
+def test_unhashable_schema_values_are_envelope_errors(tmp_path, field, value):
+    event = _blocker()
+    event[field] = value
+
+    proc = _run_cli(tmp_path, "validate", "--event", json.dumps(event))
+
+    assert proc.returncode != 0
+    assert "Traceback" not in proc.stderr
+    obj = _payload(proc)
+    assert obj["ok"] is False
+    assert obj["valid"] is False
+    assert any(field in error for error in obj["errors"])

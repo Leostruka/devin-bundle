@@ -182,9 +182,17 @@ def _read_state(path):
 
 def _structured_reason(active, cap):
     excess = active - cap
+    if active == cap:
+        message = (
+            "dispatch would exceed fan-out cap: "
+            "{} active + 1 dispatch > cap {}"
+        ).format(active, cap)
+    else:
+        message = (
+            "active lanes exceed fan-out cap: {} > {}").format(active, cap)
     return {
         "code": "over_cap",
-        "message": "active lanes exceed fan-out cap: {} > {}".format(active, cap),
+        "message": message,
         "active": active,
         "cap": cap,
         "excess": excess,
@@ -302,10 +310,12 @@ def main(argv=None):
 
     assessment = _assessment(active, args.cap)
     over_cap = assessment == "over_cap"
+    would_exceed_cap = active >= args.cap
     payload.update({
         "active": active,
         "assessment": assessment,
         "over_cap": over_cap,
+        "would_exceed_cap": would_exceed_cap,
         "input": {
             "source": source,
             "state_file": str(state_path) if state_path is not None else None,
@@ -319,12 +329,12 @@ def main(argv=None):
 
     if report:
         payload["decision"] = "report"
-        if over_cap:
+        if would_exceed_cap:
             payload["reason"] = _structured_reason(active, args.cap)
         _emit(payload)
         return 0
 
-    if not over_cap:
+    if not would_exceed_cap:
         payload["decision"] = "allow"
         if override_reason:
             payload["override"]["reason"] = override_reason

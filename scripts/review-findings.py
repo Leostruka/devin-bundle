@@ -87,9 +87,24 @@ DISPOSITIONS = frozenset(("accepted", "rejected", "fixed", "deferred"))
 ABSENT_VALUES = frozenset(("", "none", "n/a", "na", "null", "-"))
 COMMIT_RE = re.compile(r"[0-9a-fA-F]{7,40}")
 KEY_VALUE_RE = re.compile(r"^([A-Za-z][A-Za-z0-9_-]*)\s*:\s*(.*)$")
-EXACT_OPEN_RE = re.compile(r"^ {0,3}```review-finding[ \t]*$")
-FENCE_OPEN_RE = re.compile(r"^ {0,3}```([^`]+?)[ \t]*$")
-CLOSE_RE = re.compile(r"^ {0,3}```[ \t]*$")
+FENCE_OPEN_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
+
+
+def _opening_fence(line):
+    match = FENCE_OPEN_RE.match(line)
+    if not match:
+        return None
+    marker = match.group(1)
+    info = match.group(2).strip()
+    # CommonMark forbids backticks in the info string of a backtick fence.
+    if marker.startswith("`") and "`" in info:
+        return None
+    return marker[0], len(marker), info
+
+
+def _closing_fence(line, marker_char, marker_len):
+    match = re.match(r"^ {0,3}(" + re.escape(marker_char) + r"+)[ \t]*$", line)
+    return bool(match and len(match.group(1)) >= marker_len)
 
 
 def _problem(kind, detail):
@@ -107,41 +122,58 @@ def _unquote(value):
 
 
 def extract_blocks(text):
-    """Extract review-finding fences as (line, content-lines, fence-problems)."""
+    """Extract top-level review-finding fences as Markdown-aware blocks.
+
+    Markdown fences do not nest. While any non-finding fence is open, apparent
+    inner ``review-finding`` openings are literal content and are ignored. A
+    closing fence must use the same marker character and be at least as long
+    as the opening fence.
+    """
     blocks = []
     in_block = False
+    outer_fence = None
+    block_fence = None
     start_line = 0
     content = []
     fence_problems = []
 
     for line_no, line in enumerate(text.splitlines(), 1):
-        if not in_block:
-            exact = bool(EXACT_OPEN_RE.match(line))
-            opening = FENCE_OPEN_RE.match(line)
-            if not opening:
-                continue
-            info = opening.group(1).strip()
-            if not info.lower().startswith("review-finding"):
-                continue
+        if in_block:
+            marker_char, marker_len = block_fence
+            if _closing_fence(line, marker_char, marker_len):
+                blocks.append((start_line, content, fence_problems))
+                in_block = False
+                block_fence = None
+                start_line = 0
+                content = []
+                fence_problems = []
+            else:
+                content.append((line_no, line))
+            continue
+
+        if outer_fence is not None:
+            marker_char, marker_len = outer_fence
+            if _closing_fence(line, marker_char, marker_len):
+                outer_fence = None
+            continue
+
+        opened = _opening_fence(line)
+        if opened is None:
+            continue
+        marker_char, marker_len, info = opened
+        if marker_char == "`" and info.lower().startswith("review-finding"):
             in_block = True
+            block_fence = (marker_char, marker_len)
             start_line = line_no
             content = []
             fence_problems = []
-            if not exact:
+            if marker_len != 3 or info != "review-finding":
                 fence_problems.append(_problem(
                     "malformed_fence",
-                    "opening fence must be exactly ```review-finding; got ```"
-                    + info))
-            continue
-
-        if CLOSE_RE.match(line):
-            blocks.append((start_line, content, fence_problems))
-            in_block = False
-            start_line = 0
-            content = []
-            fence_problems = []
+                    "opening fence must be exactly ```review-finding; got "
+                    + "`" * marker_len + info))
         else:
-            content.append((line_no, line))
+            outer_fence = (marker_char, marker_len)
 
     if in_block:
         fence_problems.append(_problem(

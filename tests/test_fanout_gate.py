@@ -55,16 +55,32 @@ def test_over_cap_without_override_exits_nonzero_with_structured_reason(tmp_path
     assert _journal_entries(tmp_path) == []
 
 
-def test_at_cap_exits_zero(tmp_path):
-    proc = _run_gate(tmp_path, "--active", "3")
+def test_at_cap_rejects_dispatch_without_override(tmp_path):
+    proc = _run_gate(tmp_path, "--active", "3", "--cap", "3")
+
+    assert proc.returncode == 1, proc.stderr
+    obj = _payload(proc)
+    assert obj["ok"] is False
+    assert obj["status"] == "rejected"
+    assert obj["decision"] == "block"
+    assert obj["assessment"] == "at_cap"
+    assert obj["active"] == 3
+    assert obj["cap"] == 3
+    assert obj["reason"]["code"] == "over_cap"
+    assert "dispatch would exceed" in obj["reason"]["message"]
+    assert _journal_entries(tmp_path) == []
+
+
+def test_below_cap_allows_dispatch(tmp_path):
+    proc = _run_gate(tmp_path, "--active", "2", "--cap", "3")
 
     assert proc.returncode == 0, proc.stderr
     obj = _payload(proc)
     assert obj["ok"] is True
     assert obj["status"] == "ok"
     assert obj["decision"] == "allow"
-    assert obj["assessment"] == "at_cap"
-    assert obj["active"] == 3
+    assert obj["assessment"] == "within_cap"
+    assert obj["active"] == 2
     assert obj["cap"] == 3
 
 
@@ -88,6 +104,24 @@ def test_override_is_recorded_and_exits_zero(tmp_path):
     assert entries[0]["excess"] == 1
     assert entries[0]["reason"] == "review batch already committed"
     assert isinstance(entries[0]["t"], int)
+
+
+def test_at_cap_override_is_recorded_and_exits_zero(tmp_path):
+    proc = _run_gate(
+        tmp_path, "--active", "3", "--cap", "3",
+        "--override-reason", "three disjoint lanes already committed")
+
+    assert proc.returncode == 0, proc.stderr
+    obj = _payload(proc)
+    assert obj["ok"] is True
+    assert obj["decision"] == "override"
+    assert obj["assessment"] == "at_cap"
+    assert obj["override"]["recorded"] is True
+
+    entries = _journal_entries(tmp_path)
+    assert len(entries) == 1
+    assert entries[0]["active"] == 3
+    assert entries[0]["cap"] == 3
 
 
 def test_report_mode_never_fails_and_does_not_write(tmp_path):
@@ -116,11 +150,11 @@ def test_configurable_cap_and_state_file_count(tmp_path):
     state.write_text(json.dumps({"active": 4}), encoding="utf-8")
 
     proc = _run_gate(
-        tmp_path, "--state-file", "lanes.json", "--cap", "4")
+        tmp_path, "--state-file", "lanes.json", "--cap", "5")
 
     assert proc.returncode == 0, proc.stderr
     obj = _payload(proc)
-    assert obj["assessment"] == "at_cap"
+    assert obj["assessment"] == "within_cap"
     assert obj["input"]["source"] == "state-file"
     assert obj["input"]["state"]["shape"] == "count-field"
 
@@ -137,12 +171,12 @@ def test_trace_state_file_counts_latest_running_lanes(tmp_path):
         encoding="utf-8")
 
     proc = _run_gate(
-        tmp_path, "--state-file", ".devin/subagent-trace.jsonl", "--cap", "1")
+        tmp_path, "--state-file", ".devin/subagent-trace.jsonl", "--cap", "2")
 
     assert proc.returncode == 0, proc.stderr
     obj = _payload(proc)
     assert obj["active"] == 1
-    assert obj["assessment"] == "at_cap"
+    assert obj["assessment"] == "within_cap"
     assert obj["input"]["source"] == "state-file"
     assert obj["input"]["state"]["shape"] == "jsonl"
 

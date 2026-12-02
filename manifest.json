@@ -781,7 +781,7 @@
       "name": "issue-factory",
       "source": "devin-bundle",
       "purpose": "Use when running a batch of ready implementation issues through one \"factory\" pipeline - intake and risk tiering, parallel implementer subagents in per-issue worktrees, graded gates, risk-tiered review, one PR per issue - instead of working issues one at a time. Composes afk-loop, dispatching-parallel-agents, git-workflows, and pr-review; for the sequential unattended variant use afk-loop.",
-      "export_hash": "c336cb02dee2781f76e96f140f5760f39d752cbe120ac1019856abe7551523a0",
+      "export_hash": "e45f7464e845983616ad24ea090582e0c14e8089caf7d9fd7df40ae8b1b61506",
       "maturity": "standard"
     },
     {
@@ -1889,7 +1889,7 @@
     {
       "name": "post-exec-guard.py",
       "purpose": "PostToolUse exec/write_to_process/mcp consolidated guard - one spawn, routes children by tool",
-      "export_hash": "1f7092bc68f21bd419633a4e517e1fb2c6a13bd04cfe29d6a098dc9cc6510b25",
+      "export_hash": "ff69332c016921e93c81e8fd4cb479e82273038262ccdd88793fd679f22ddfe9",
       "exported_at": "2026-11-17"
     },
     {
@@ -2059,7 +2059,7 @@
     {
       "name": "validate-skill-format.py",
       "purpose": "Validator — checks SKILL.md frontmatter and format",
-      "export_hash": "1c145936298e824a783a7684830348a95ba7a3ea6dab6e8d005e2bb7d4a23cf8",
+      "export_hash": "69dac26bc2d78fd24bc30516322833f8a8035cbf71f8322349230fca1a884913",
       "exported_at": "2026-11-17"
     },
     {
@@ -2083,37 +2083,37 @@
     {
       "name": "untrusted-content-gate.py",
       "purpose": "deterministic advisory PostToolUse gate - labels web/PR/retrieved content trust=untrusted, cooldown-limited, never blocks",
-      "export_hash": "78cfc2c531cac54e64f1e90374bf33e3c92e63485e6c25d73de0d14f86c1d322",
+      "export_hash": "8cbcfac2b6a01e98430c3a0208bb1809dfcf08a9a596eae390a4b987d838fdf1",
       "exported_at": "2026-12-02"
     },
     {
       "name": "review-findings.py",
       "purpose": "machine-checkable per-finding review disposition validator (severity/disposition/actor/rationale/fix evidence)",
-      "export_hash": "87cf422c9b1a3859411996130d233d4ea8cf489f67671149dd4ac54c279e091f",
+      "export_hash": "e48958940ddea8c71b73cc1fbe14125c773904744e3ddae014d997d6905bbf10",
       "exported_at": "2026-12-02"
     },
     {
       "name": "worktree-registry.py",
       "purpose": "machine-readable worktree lane lifecycle registry - branch occupancy, dirty drift, handoff and cleanup-protection inspection",
-      "export_hash": "1593bdd51b3e4b55ed1a043b1c18b4fc2d6c7ca06812dfde387cd8576791e705",
+      "export_hash": "df0ff7fcd9afae1dd0ef65158b97c54f01d4633ef218bde287eafe302f0eca0b",
       "exported_at": "2026-12-02"
     },
     {
       "name": "fleet-monitor.py",
       "purpose": "fleet monitor actor - dry-run default; journals resume nudges, escalates blocked lanes, abort flags only under explicit policy",
-      "export_hash": "4043f36047cdcfed18e5138d6dc282eb8322cf960cdbf43e3386ad7f993d6808",
+      "export_hash": "cc0bb3b6b29077beb2de66b51face59e0a268c77e8117ec42de6be2e943975b6",
       "exported_at": "2026-12-02"
     },
     {
       "name": "run-ledger.py",
       "purpose": "typed append-only run-ledger.jsonl board - lane/writer/kind/state/refs events with open-blocker queries; records are data not instructions",
-      "export_hash": "c8f8448359de49a38e86e653d2777722ab96daa76d0ea9aba3a700c9556ca247",
+      "export_hash": "de0f06c18fc4c50a74d6ececc1e2569a86565a208f0ab5a23ef3f81d2d222963",
       "exported_at": "2026-12-02"
     },
     {
       "name": "fanout-gate.py",
       "purpose": "pre-dispatch fan-out budget gate - default cap 3, override-reason journaling, report-only mode",
-      "export_hash": "defc7eb8bc1af4612613c05ac9c9095138385800065304ea41c90d62e0a375f0",
+      "export_hash": "cee709c0ff01c6d3ec15b06f39dba38a738440068655f294c59bcff04fe6ffe6",
       "exported_at": "2026-12-02"
     }
   ],

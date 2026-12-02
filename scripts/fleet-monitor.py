@@ -10,8 +10,8 @@ process and never emulates wake-on-mention.
 Input is a fleet summary produced by ``scripts/subagent-trace.py --summary``,
 either invoked directly (default) or supplied with ``--summary-file PATH``
 (``-`` reads stdin). When available, ``devin ls --format json`` is consulted
-for exact session-id evidence only. Title/path correlation is deliberately not
-used for destructive control decisions.
+for live session evidence. Title/path and title+agent+time correlations are
+heuristic and are never sufficient for destructive control decisions.
 
 Abort policy is fail-closed. ``--auto-abort`` or a policy file containing
 ``{"auto_abort": true}`` enables the global policy. A lane policy file may
@@ -25,8 +25,16 @@ instead contain::
     }
 
 Lane keys may be the fleet ``ref`` (for example ``manual:s1``) or the manual
-dispatch id (``s1``). Even with policy approval, abort flags require exact
-live-session correlation from ``devin ls``; without it the action is skipped.
+dispatch id (``s1``). Even with policy approval, abort flags require an
+authoritative controller-written dispatch manifest whose session id is live in
+``devin ls``. The default optional manifest path is
+``.devin/subagent-dispatch-manifest.json``; ``--dispatch-manifest`` overrides
+it. Accepted forms are::
+
+    {"dispatches": [{"id": "s1", "session_id": "sess-live"}]}
+    {"lanes": {"manual:s1": {"session_id": "sess-live"}}}
+
+Without that authoritative exact-session binding the abort action is skipped.
 
 JSON stdout is envelope v2. Any emitted ``{"ok": false}`` exits non-zero.
 """
@@ -55,6 +63,7 @@ DEFAULT_COOLDOWN_SECONDS = 900.0
 DEFAULT_STALE_MINUTES = 30.0
 DEVIN_LS_TIMEOUT_SECONDS = 8.0
 STATE_RELATIVE = Path(".devin") / "scratch" / "fleet-monitor"
+DISPATCH_MANIFEST_RELATIVE = Path(".devin") / "subagent-dispatch-manifest.json"
 JOURNAL_NAME = "actions.jsonl"
 ABORT_ID_RE = re.compile(r"[A-Za-z0-9._-]+\Z")
 ACTION_RESUME_NUDGE = "resume_nudge"
@@ -233,6 +242,91 @@ def _load_devin_ls(args, root):
     return sessions, info
 
 
+def _canonical_authoritative_key(key):
+    key = str(key or "").strip()
+    if key.startswith("manual:") and key[len("manual:"):]:
+        return key[len("manual:"):]
+    return key
+
+
+def _put_authoritative_session(mapping, key, session_id, source, errors):
+    key = _canonical_authoritative_key(key)
+    session_id = str(session_id or "").strip()
+    if not key or not session_id:
+        errors.append("authoritative dispatch rows require a lane/id and session_id")
+        return
+    existing = mapping.get(key)
+    if existing and existing["session_id"] != session_id:
+        errors.append(
+            "conflicting authoritative session ids for {}: {} vs {}".format(
+                key, existing["session_id"], session_id))
+        return
+    mapping[key] = {"session_id": session_id, "source": source}
+
+
+def _load_dispatch_manifest(path):
+    """Load controller-written exact lane/session bindings.
+
+    The file itself is the authority boundary: it is not inferred from titles,
+    timestamps, or ledger proximity. Invalid or conflicting content fails
+    closed because auto-abort depends on it.
+    """
+    mapping = {}
+    errors = []
+    data, error = _read_json_file(path)
+    if error:
+        return mapping, [error]
+    if not isinstance(data, dict):
+        return mapping, ["dispatch manifest root must be a JSON object"]
+
+    saw_shape = False
+    lanes = data.get("lanes")
+    if isinstance(lanes, dict):
+        saw_shape = True
+        for lane, cfg in lanes.items():
+            if isinstance(cfg, str):
+                session_id = cfg
+            elif isinstance(cfg, dict):
+                session_id = cfg.get("session_id") or cfg.get("live_session_id")
+            else:
+                errors.append("dispatch manifest lanes.{} must be a string or object".format(lane))
+                continue
+            _put_authoritative_session(
+                mapping, lane, session_id, "dispatch-manifest", errors)
+    elif lanes is not None:
+        errors.append("dispatch manifest lanes must be an object")
+
+    rows = data.get("dispatches", data.get("records"))
+    if rows is not None:
+        saw_shape = True
+        if not isinstance(rows, list):
+            errors.append("dispatch manifest dispatches/records must be a list")
+        else:
+            for index, row in enumerate(rows):
+                if not isinstance(row, dict):
+                    errors.append("dispatch manifest row {} must be an object".format(index))
+                    continue
+                session_id = row.get("session_id") or row.get("live_session_id")
+                keys = []
+                lane = row.get("lane") or row.get("ref")
+                dispatch_id = row.get("id") or row.get("dispatch_id")
+                if lane:
+                    keys.append(lane)
+                if dispatch_id:
+                    keys.append(dispatch_id)
+                if not keys:
+                    errors.append(
+                        "dispatch manifest row {} requires id, dispatch_id, lane, or ref".format(index))
+                    continue
+                for key in keys:
+                    _put_authoritative_session(
+                        mapping, key, session_id, "dispatch-manifest", errors)
+
+    if not saw_shape:
+        errors.append("dispatch manifest requires a lanes object or dispatches/records list")
+    return mapping, errors
+
+
 def _load_policy(path, cli_auto_abort):
     policy = {
         "global_auto_abort": bool(cli_auto_abort),
@@ -343,23 +437,73 @@ def _public_live_session(session):
     }
 
 
-def _live_correlation(record, live_by_id):
+def _heuristic_correlation_confidence(record):
+    correlation = record.get("correlation")
+    confidence = ""
+    if isinstance(correlation, dict):
+        confidence = str(correlation.get("confidence") or "").strip().lower()
+    if confidence in ("medium", "high"):
+        return "medium"
+    return "low"
+
+
+def _authoritative_binding(authoritative_sessions, lane, manual_id):
+    for key in (lane, manual_id):
+        key = _canonical_authoritative_key(key)
+        if key and key in authoritative_sessions:
+            return key, authoritative_sessions[key]
+    return "", None
+
+
+def _live_correlation(record, live_by_id, authoritative_sessions=None,
+                      lane="", manual_id=""):
     session_id = str(record.get("session_id") or "")
+    authoritative_sessions = authoritative_sessions or {}
+    binding_key, binding = _authoritative_binding(
+        authoritative_sessions, lane, manual_id)
+
+    if binding is not None:
+        authoritative_id = binding.get("session_id", "")
+        if authoritative_id in live_by_id:
+            return {
+                "status": "authoritative-exact-session-id",
+                "confidence": "high",
+                "authoritative": True,
+                "session_id": authoritative_id,
+                "binding_key": binding_key,
+                "source": binding.get("source", "dispatch-manifest"),
+                "scope": (
+                    "controller-written dispatch manifest exact session id; "
+                    "not a heuristic lane correlation"),
+                "session": _public_live_session(live_by_id[authoritative_id]),
+            }
+        return {
+            "status": "authoritative-session-not-live",
+            "confidence": "none",
+            "authoritative": False,
+            "session_id": authoritative_id,
+            "binding_key": binding_key,
+            "source": binding.get("source", "dispatch-manifest"),
+            "note": "authoritative binding exists but the session is not live",
+        }
+
     if session_id and session_id in live_by_id:
         return {
-            "status": "exact-session-id",
-            "confidence": "high",
+            "status": "heuristic-session-id-match",
+            "confidence": _heuristic_correlation_confidence(record),
+            "authoritative": False,
             "session_id": session_id,
             "scope": (
-                "exact session id only; not independent proof of "
-                "subprocess lifecycle"),
+                "heuristic title+agent+time correlation capped at medium; "
+                "insufficient for auto-abort"),
             "session": _public_live_session(live_by_id[session_id]),
         }
     return {
         "status": "no-exact-session-match",
         "confidence": "none",
+        "authoritative": False,
         "session_id": session_id,
-        "note": "title/path correlation is not trusted for control actions",
+        "note": "heuristic correlation is not trusted for control actions",
     }
 
 
@@ -426,17 +570,20 @@ def _abort_action(record, lane, live, manual_id, policy_source, root):
     return action
 
 
-def _plan_actions(records, live_by_id, policy, root):
+def _plan_actions(records, live_by_id, policy, root, authoritative_sessions=None):
     planned = []
     skipped = []
     invalid_records = 0
+    authoritative_sessions = authoritative_sessions or {}
     for index, record in enumerate(records):
         if not isinstance(record, dict):
             invalid_records += 1
             continue
         state = str(record.get("state") or "")
         lane = _lane_ref(record, index)
-        live = _live_correlation(record, live_by_id)
+        manual_id = _manual_dispatch_id(record)
+        live = _live_correlation(
+            record, live_by_id, authoritative_sessions, lane, manual_id)
         if state == "blocked":
             planned.append(_escalation(record, lane, live))
             continue
@@ -444,7 +591,6 @@ def _plan_actions(records, live_by_id, policy, root):
             continue
 
         planned.append(_resume_nudge(record, lane, live))
-        manual_id = _manual_dispatch_id(record)
         allowed, policy_source = _policy_allows(policy, lane, manual_id)
         if not allowed:
             continue
@@ -455,12 +601,13 @@ def _plan_actions(records, live_by_id, policy, root):
                 "reason": "no valid manual dispatch id for the abort-flag contract",
             })
             continue
-        if live.get("status") != "exact-session-id":
+        if live.get("authoritative") is not True:
             skipped.append({
                 "action": ACTION_ABORT_FLAG,
                 "lane": lane,
-                "reason": ("exact live-session correlation unavailable; "
-                           "auto-abort remains disabled for this lane"),
+                "reason": ("authoritative exact live-session correlation "
+                           "unavailable; heuristic correlation cannot enable "
+                           "auto-abort for this lane"),
             })
             continue
         planned.append(_abort_action(
@@ -628,12 +775,14 @@ def _build_parser():
     parser.add_argument("--devin-ls-file", "--devin-ls-json", dest="devin_ls_file",
                         default=None,
                         help="JSON captured from devin ls --format json")
+    parser.add_argument("--dispatch-manifest", default=None,
+                        help="controller-written authoritative lane/session manifest")
     parser.add_argument("--no-devin-ls", action="store_true",
                         help="do not invoke or read live devin session data")
     parser.add_argument("--policy-file", default=None,
                         help="explicit abort policy JSON path")
     parser.add_argument("--auto-abort", action="store_true",
-                        help="explicit global auto-abort policy; still requires exact live-session correlation")
+                        help="explicit global auto-abort policy; still requires authoritative exact live-session correlation")
     parser.add_argument("--apply", action="store_true",
                         help="write journal entries and approved abort flags (default: dry-run)")
     parser.add_argument("--state-dir", default=str(STATE_RELATIVE),
@@ -668,6 +817,11 @@ def main(argv=None):
     state_dir = _resolve_path(root, args.state_dir)
     journal_path = state_dir / JOURNAL_NAME
     policy_path = _resolve_path(root, args.policy_file) if args.policy_file else None
+    if args.dispatch_manifest:
+        dispatch_manifest_path = _resolve_path(root, args.dispatch_manifest)
+    else:
+        default_manifest = root / DISPATCH_MANIFEST_RELATIVE
+        dispatch_manifest_path = default_manifest if default_manifest.exists() else None
 
     summary, summary_error, summary_source = _load_summary(args, root)
     if summary_error:
@@ -682,6 +836,22 @@ def main(argv=None):
                              policy_file=str(policy_path) if policy_path else ""))
         return 2
 
+    authoritative_sessions = {}
+    dispatch_manifest_info = {
+        "source": str(dispatch_manifest_path) if dispatch_manifest_path else "absent",
+        "entries": 0,
+    }
+    if dispatch_manifest_path is not None:
+        authoritative_sessions, manifest_errors = _load_dispatch_manifest(
+            dispatch_manifest_path)
+        if manifest_errors:
+            _emit(_error_payload(
+                "invalid authoritative dispatch manifest",
+                errors=manifest_errors,
+                dispatch_manifest=str(dispatch_manifest_path)))
+            return 2
+        dispatch_manifest_info["entries"] = len(authoritative_sessions)
+
     now = time.time()
     journal_entries, malformed_journal, unreadable_journal = _load_journal(journal_path)
     live_by_id = {}
@@ -692,7 +862,7 @@ def main(argv=None):
 
     records = summary.get("records", [])
     planned, skipped, invalid_records = _plan_actions(
-        records, live_by_id, policy, root)
+        records, live_by_id, policy, root, authoritative_sessions)
     last = _last_action_times(journal_entries)
     fresh, suppressed = _select_fresh_actions(
         planned, last, now, args.cooldown_seconds)
@@ -703,10 +873,15 @@ def main(argv=None):
         "abort_flags_created": 0,
         "abort_flags_present": 0,
     }
-    if args.apply and unreadable_journal:
-        writes["errors"].append(
-            "journal unreadable; refusing apply because cooldown state "
-            "is unavailable")
+    if args.apply and (unreadable_journal or malformed_journal):
+        if unreadable_journal:
+            writes["errors"].append(
+                "journal unreadable; refusing apply because cooldown state "
+                "is unavailable")
+        if malformed_journal:
+            writes["errors"].append(
+                "journal malformed_lines={}; refusing apply because cooldown "
+                "state is untrustworthy".format(malformed_journal))
     elif args.apply and fresh:
         writes = _apply_actions(fresh, journal_path, root, now,
                                 args.cooldown_seconds)
@@ -741,6 +916,7 @@ def main(argv=None):
             "summary_records": len(records),
             "summary_counts": summary.get("counts", {}),
             "devin_ls": devin_info,
+            "dispatch_manifest": dispatch_manifest_info,
         },
         "policy": {
             "global_auto_abort": policy.get("global_auto_abort") is True,
@@ -753,7 +929,8 @@ def main(argv=None):
             "process_kill": "not performed; abort flag contract only",
             "wake_on_mention": "not emulated",
             "abort_control": ("requires --apply, explicit policy, valid manual "
-                              "dispatch id, and exact live-session correlation"),
+                              "dispatch id, and authoritative exact live-session "
+                              "correlation from a controller-written dispatch manifest"),
         },
         "counts": {
             "planned": len(planned),

@@ -36,7 +36,7 @@
  ],
  "PostToolUse": [
   {
-   "matcher": "^(exec|write_to_process|mcp_call_tool)$",
+   "matcher": "^(exec|write_to_process|mcp_call_tool|mcp_read_resource)$",
    "hooks": [
     {
      "type": "command",

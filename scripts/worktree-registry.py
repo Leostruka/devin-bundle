@@ -23,6 +23,7 @@ non-zero. Inspection is report-only; this tool never removes a worktree or
 branch and never performs automatic cleanup.
 """
 import argparse
+import contextlib
 import json
 import os
 import subprocess
@@ -181,29 +182,142 @@ def _load_registry(path):
 
 
 def _write_registry(path, data):
+    temp = None
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        temp = path.with_name(path.name + ".tmp")
+        temp = path.with_name("{}.{}.{}.tmp".format(
+            path.name, os.getpid(), time.time_ns()))
         temp.write_text(
             json.dumps(data, indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8")
         temp.replace(path)
     except OSError as exc:
+        if temp is not None:
+            try:
+                temp.unlink()
+            except OSError:
+                pass
         return "registry write failed: " + str(exc)
     return ""
+
+
+LOCK_STALE_SECONDS = 30.0
+LOCK_POLL_SECONDS = 0.02
+
+
+def _registry_lock_path(path):
+    return path.with_name(path.name + ".lock")
+
+
+class _RegistryLock:
+    """Small cross-platform advisory lock using atomic lockfile creation."""
+
+    def __init__(self, registry_path):
+        self.registry_path = Path(registry_path)
+        self.lock_path = _registry_lock_path(registry_path)
+        self.token = "{}-{}".format(os.getpid(), time.time_ns())
+        self.fd = None
+
+    def _lock_matches(self):
+        try:
+            return self.lock_path.read_text(
+                encoding="utf-8", errors="replace").strip() == self.token
+        except OSError:
+            return False
+
+    def _remove_stale_lock(self):
+        try:
+            before = self.lock_path.stat()
+        except FileNotFoundError:
+            return True
+        except OSError:
+            return False
+        age = time.time() - before.st_mtime
+        if age < LOCK_STALE_SECONDS:
+            return False
+        try:
+            after = self.lock_path.stat()
+            if (after.st_mtime_ns, after.st_size) != (
+                    before.st_mtime_ns, before.st_size):
+                return False
+            self.lock_path.unlink()
+            return True
+        except FileNotFoundError:
+            return True
+        except OSError:
+            return False
+
+    def acquire(self):
+        self.registry_path.parent.mkdir(parents=True, exist_ok=True)
+        while True:
+            try:
+                self.fd = os.open(
+                    str(self.lock_path),
+                    os.O_WRONLY | os.O_CREAT | os.O_EXCL)
+            except FileExistsError:
+                self._remove_stale_lock()
+                time.sleep(LOCK_POLL_SECONDS)
+                continue
+            try:
+                os.write(self.fd, self.token.encode("utf-8"))
+            except OSError:
+                os.close(self.fd)
+                self.fd = None
+                try:
+                    self.lock_path.unlink()
+                except OSError:
+                    pass
+                raise
+            return self
+
+    def release(self):
+        if self.fd is not None:
+            os.close(self.fd)
+            self.fd = None
+        if self._lock_matches():
+            try:
+                self.lock_path.unlink()
+            except FileNotFoundError:
+                pass
+
+    def __enter__(self):
+        return self.acquire()
+
+    def __exit__(self, exc_type, exc, tb):
+        self.release()
+        return False
+
+
+@contextlib.contextmanager
+def _registry_lock(registry_path):
+    lock = _RegistryLock(registry_path)
+    lock.acquire()
+    try:
+        yield lock
+    finally:
+        lock.release()
 
 
 # ---------------------------------------------------------------------------
 # Git inspection
 
 
-def _parse_worktree_porcelain(text):
+def _parse_worktree_lines(lines):
     entries = []
     current = None
-    for line in text.splitlines():
+
+    def finish():
+        nonlocal current
+        if current is not None:
+            entries.append(current)
+            current = None
+
+    for line in lines:
+        if line == "":
+            finish()
+            continue
         if line.startswith("worktree "):
-            if current is not None:
-                entries.append(current)
+            finish()
             current = {
                 "path": os.path.normpath(line[len("worktree "):]),
                 "head": "",
@@ -231,9 +345,22 @@ def _parse_worktree_porcelain(text):
             current["prunable"] = True
             if len(line) > len("prunable"):
                 current["prunable_reason"] = line[len("prunable"):].strip()
-    if current is not None:
-        entries.append(current)
+    finish()
     return entries
+
+
+def _parse_worktree_porcelain_z(data):
+    """Parse NUL-terminated `git worktree list --porcelain -z` output."""
+    if isinstance(data, bytes):
+        text = data.decode("utf-8", errors="surrogateescape")
+    else:
+        text = str(data)
+    return _parse_worktree_lines(text.split("\0"))
+
+
+def _parse_worktree_porcelain(text):
+    """Parse newline porcelain retained for compatibility with captured data."""
+    return _parse_worktree_lines(str(text).splitlines())
 
 
 def _dirty_state(path):
@@ -247,10 +374,10 @@ def _dirty_state(path):
 
 
 def _discover_worktrees(root):
-    stdout, error = _run_git(root, ["worktree", "list", "--porcelain"])
+    stdout, error = _run_git(root, ["worktree", "list", "--porcelain", "-z"])
     if error:
         return None, error
-    entries = _parse_worktree_porcelain(stdout)
+    entries = _parse_worktree_porcelain_z(stdout)
     root_key = _real_key(root)
     for index, entry in enumerate(entries):
         dirty, dirty_error = _dirty_state(entry["path"])
@@ -787,10 +914,6 @@ def _cmd_record(args):
         _emit_error("root is not a directory: " + str(root), root=str(root))
         return 2
     registry_path = _registry_path(root, args.registry)
-    registry, error = _load_registry(registry_path)
-    if error:
-        _emit_error(error, root=str(root), registry=str(registry_path))
-        return 2
 
     if not args.path or not args.path.strip():
         _emit_error("record requires --path")
@@ -804,91 +927,105 @@ def _cmd_record(args):
         _emit_error("actor must be factory or orchestrator", actor=args.actor)
         return 2
 
-    lanes = registry["lanes"]
-    index, existing = _find_record(root, lanes, args.path)
-    if existing is None:
-        existing = {}
-    if not args.branch and not existing.get("branch"):
-        _emit_error("record requires --branch when creating a lane")
-        return 2
-    branch = _short_branch(args.branch or existing.get("branch", ""))
-    if not branch:
-        _emit_error("record branch must be non-empty", path=args.path)
-        return 2
+    try:
+        with _registry_lock(registry_path):
+            registry, error = _load_registry(registry_path)
+            if error:
+                _emit_error(error, root=str(root), registry=str(registry_path))
+                return 2
 
-    status = args.status or existing.get("status") or "registered"
-    if status not in STATUSES:
-        _emit_error(
-            "existing registry lane has invalid status: " + str(status),
-            path=args.path)
-        return 2
+            lanes = registry["lanes"]
+            index, existing = _find_record(root, lanes, args.path)
+            if existing is None:
+                existing = {}
+            if not args.branch and not existing.get("branch"):
+                _emit_error("record requires --branch when creating a lane")
+                return 2
+            branch = _short_branch(args.branch or existing.get("branch", ""))
+            if not branch:
+                _emit_error("record branch must be non-empty", path=args.path)
+                return 2
 
-    if args.cleanup_protection is None:
-        if isinstance(existing.get("cleanup_protection"), bool):
-            cleanup = existing["cleanup_protection"]
-        else:
-            cleanup = status in PROTECTED_STATUSES
-    else:
-        cleanup = args.cleanup_protection
+            status = args.status or existing.get("status") or "registered"
+            if status not in STATUSES:
+                _emit_error(
+                    "existing registry lane has invalid status: " + str(status),
+                    path=args.path)
+                return 2
 
-    if args.dirty is not None:
-        dirty = args.dirty
-    else:
-        observed, observe_error = _observed_dirty(root, args.path)
-        lane_path = _resolve_lane_path(root, args.path)
-        if observed is not None:
-            dirty = observed
-        elif (lane_path / ".git").exists():
-            _emit_error(
-                "dirty observation failed: " + observe_error,
-                path=args.path)
-            return 2
-        elif isinstance(existing.get("dirty"), bool) or existing.get("dirty") is None:
-            dirty = existing.get("dirty")
-        else:
-            dirty = None
+            if args.cleanup_protection is None:
+                if isinstance(existing.get("cleanup_protection"), bool):
+                    cleanup = existing["cleanup_protection"]
+                else:
+                    cleanup = status in PROTECTED_STATUSES
+            else:
+                cleanup = args.cleanup_protection
 
-    now = int(time.time())
-    lane = {
-        "path": args.path,
-        "branch": branch,
-        "base": _optional_text(args.base if args.base is not None
-                               else existing.get("base", "")),
-        "owner": _optional_text(args.owner if args.owner is not None
-                                else existing.get("owner", "")),
-        "contract": _optional_text(args.contract if args.contract is not None
-                                   else existing.get("contract", "")),
-        "status": status,
-        "dirty": dirty,
-        "handoff": _optional_text(args.handoff if args.handoff is not None
-                                  else existing.get("handoff", "")),
-        "cleanup_protection": cleanup,
-        "restore_ref": _optional_text(
-            args.restore_ref if args.restore_ref is not None
-            else existing.get("restore_ref", "")),
-        "created_at": existing.get("created_at", now),
-        "updated_at": now,
-    }
-    events = list(existing.get("events") or []) \
-        if isinstance(existing.get("events"), list) else []
-    event = {
-        "ts": now,
-        "actor": args.actor,
-        "event": args.event or "status:" + status,
-        "status": status,
-    }
-    if args.note:
-        event["note"] = args.note
-    events.append(event)
-    lane["events"] = events
+            if args.dirty is not None:
+                dirty = args.dirty
+            else:
+                observed, observe_error = _observed_dirty(root, args.path)
+                lane_path = _resolve_lane_path(root, args.path)
+                if observed is not None:
+                    dirty = observed
+                elif (lane_path / ".git").exists():
+                    _emit_error(
+                        "dirty observation failed: " + observe_error,
+                        path=args.path)
+                    return 2
+                elif isinstance(existing.get("dirty"), bool) \
+                        or existing.get("dirty") is None:
+                    dirty = existing.get("dirty")
+                else:
+                    dirty = None
 
-    if index is None:
-        lanes.append(lane)
-    else:
-        lanes[index] = lane
-    error = _write_registry(registry_path, registry)
-    if error:
-        _emit_error(error, registry=str(registry_path))
+            now = int(time.time())
+            lane = {
+                "path": args.path,
+                "branch": branch,
+                "base": _optional_text(args.base if args.base is not None
+                                       else existing.get("base", "")),
+                "owner": _optional_text(args.owner if args.owner is not None
+                                        else existing.get("owner", "")),
+                "contract": _optional_text(
+                    args.contract if args.contract is not None
+                    else existing.get("contract", "")),
+                "status": status,
+                "dirty": dirty,
+                "handoff": _optional_text(
+                    args.handoff if args.handoff is not None
+                    else existing.get("handoff", "")),
+                "cleanup_protection": cleanup,
+                "restore_ref": _optional_text(
+                    args.restore_ref if args.restore_ref is not None
+                    else existing.get("restore_ref", "")),
+                "created_at": existing.get("created_at", now),
+                "updated_at": now,
+            }
+            events = list(existing.get("events") or []) \
+                if isinstance(existing.get("events"), list) else []
+            event = {
+                "ts": now,
+                "actor": args.actor,
+                "event": args.event or "status:" + status,
+                "status": status,
+            }
+            if args.note:
+                event["note"] = args.note
+            events.append(event)
+            lane["events"] = events
+
+            if index is None:
+                lanes.append(lane)
+            else:
+                lanes[index] = lane
+            error = _write_registry(registry_path, registry)
+            if error:
+                _emit_error(error, registry=str(registry_path))
+                return 2
+    except OSError as exc:
+        _emit_error("registry lock failed: " + str(exc),
+                    registry=str(registry_path))
         return 2
 
     payload = {
