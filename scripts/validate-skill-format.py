@@ -239,6 +239,10 @@ def _mini_yaml_load(text):
         return None
     if len(rows) == 1 and rows[0][1].startswith(("[", "{")):
         return _mini_yaml_scalar(rows[0][1])
+    if len(rows) == 1 and ":" not in rows[0][1]             and not rows[0][1].startswith("-"):
+        # A bare single-line document is a scalar in YAML (e.g. `true`),
+        # not a malformed mapping - PyYAML parity.
+        return _mini_yaml_scalar(rows[0][1])
 
     def parse(pos, indent):
         if rows[pos][0] != indent:

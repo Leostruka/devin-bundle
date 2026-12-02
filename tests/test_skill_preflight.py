@@ -244,3 +244,28 @@ def test_skillpicker_hint_omits_tags_without_preflight(tmp_path, monkeypatch):
     assert "media-probe" in context
     assert "[heavy-cache]" not in context
     assert "[platform-restricted]" not in context
+
+def test_fallback_parser_parity_without_pyyaml(tmp_path, monkeypatch):
+    """CI runs without PyYAML: the zero-dependency fallback parser must reach
+    the same verdicts as the PyYAML path for malformed and valid blocks."""
+    import sys as _sys
+    monkeypatch.setitem(_sys.modules, "yaml", None)
+    nl = chr(10)
+    cases = [
+        ("preflight: true" + nl, "preflight must be a mapping"),
+        ("preflight:" + nl + "  network: sometimes" + nl, "preflight.network"),
+        ("preflight:" + nl + "  cache_mb: large" + nl, "preflight.cache_mb"),
+        ("preflight:" + nl + "  surprise: value" + nl,
+         "not a supported preflight field"),
+    ]
+    for idx, (block, expected) in enumerate(cases):
+        path = _write_skill(tmp_path, "fb-" + str(idx), block)
+        score, issues = validator.validate_skill(str(path))
+        assert any(expected in issue for issue in issues), (block, issues)
+    good = _write_skill(tmp_path, "fb-valid",
+                        "preflight:" + nl + "  network: none" + nl
+                        + "  cache_mb: 100" + nl)
+    score, issues = validator.validate_skill(str(good))
+    assert not any("preflight" in issue and "warning" not in issue
+                   for issue in issues), issues
+
