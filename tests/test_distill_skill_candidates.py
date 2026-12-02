@@ -160,6 +160,21 @@ def test_dedupe_against_existing_skill(tmp_path):
     assert result["skill_candidates"] == ["wf-novel"]
 
 
+def test_dedupe_against_bare_skills_root(tmp_path):
+    # first real-run finding 3: the bundle repo keeps 195 skills in a bare
+    # `skills/` root, not `.devin/skills` - without scanning it, every repo
+    # skill was invisible to dedupe
+    skills = tmp_path / "skills" / "wf-repo-skill"
+    skills.mkdir(parents=True)
+    (skills / "SKILL.md").write_text(
+        "---\nname: wf-repo-skill\n---\n", encoding="utf-8")
+    src = _write(tmp_path, [_candidate("wf-repo-skill")])
+    proc = _run(["ingest", "--json", src, "--dry-run"], cwd=tmp_path)
+    result = json.loads(proc.stdout)["result"]
+    assert result["skill_duplicates"] == ["wf-repo-skill"]
+    assert result["would_propose_skill_candidates"] == 0
+
+
 def test_dedupe_by_skill_md_name_field(tmp_path):
     # dir name differs from the published skill name; the name: field
     # inside SKILL.md must also dedupe

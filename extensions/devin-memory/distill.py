@@ -517,11 +517,14 @@ def _validate_skill_item(i, item, errors):
 
 
 def _existing_skill_names():
-    """Names of already-published skills: bundle `.devin/skills` under cwd
-    plus the user-level skills dir. Dedupe target for skill candidates -
-    re-proposing an existing skill is pure review noise."""
+    """Names of already-published skills: bundle `.devin/skills` and `skills/`
+    under cwd plus the user-level skills dir. Dedupe target for skill
+    candidates - re-proposing an existing skill is pure review noise. The
+    bare `skills/` root is the bundle-repo layout (195 skills); absent in
+    other projects it is skipped harmlessly (first real-run finding 3:
+    without it, dedupe missed every repo skill)."""
     names = set()
-    roots = [Path.cwd() / ".devin" / "skills"]
+    roots = [Path.cwd() / ".devin" / "skills", Path.cwd() / "skills"]
     if sys.platform == "win32":
         roots.append(Path.home() / "AppData" / "Roaming" / "devin" / "skills")
     else:
