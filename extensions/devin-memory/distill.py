@@ -27,6 +27,7 @@ SKILL_REQUIRED_FIELDS = ("skill_candidate", "trigger_description",
                          "evidence_quote", "confidence", "suggested_target")
 # slugs become filenames, so the charset is a path-safety boundary, not taste
 SLUG_RE = re.compile(r"[a-z0-9][a-z0-9-]{1,62}")
+SESSION_ROOT_MARKER = "# session_project_root:"
 
 _BUNDLE_VERSION = None
 
@@ -88,6 +89,68 @@ def _fail(code, message):
     print(_dumps({"ok": False, "status": "error",
                   "error": {"code": code, "message": message}}))
     return 1
+
+
+def _verified_project_root(value):
+    """Resolve the ingest target; writes and memory scope must not drift with cwd."""
+    try:
+        root = Path(value).expanduser().resolve()
+    except (OSError, RuntimeError) as exc:
+        raise ValueError(f"invalid project root {value!r}: {exc}") from None
+    if not root.is_dir():
+        raise ValueError(f"project root is not an existing directory: {root}")
+    return root
+
+
+def _path_identity(path):
+    try:
+        resolved = path.resolve()
+    except (OSError, RuntimeError):
+        resolved = path.absolute()
+    return os.path.normcase(os.path.normpath(str(resolved)))
+
+
+def _recorded_path_identity(value):
+    """Normalize recorded roots fail-closed: non-absolute metadata cannot verify."""
+    text = str(value).strip()
+    path = Path(text).expanduser()
+    if not path.is_absolute():
+        return "unresolved:" + os.path.normcase(os.path.normpath(text))
+    return _path_identity(path)
+
+
+def _stamped_project_roots(extraction_path):
+    """Read extract-time project stamps from transcript windows beside the JSON.
+
+    Legacy unstamped extraction directories return empty metadata and keep the
+    pre-existing ingest behavior. Any present stamp is verified by the caller.
+    """
+    roots = []
+    try:
+        transcripts = sorted(extraction_path.parent.glob("*.md"))
+    except OSError:
+        return roots
+    for transcript in transcripts:
+        try:
+            with open(transcript, "r", encoding="utf-8", errors="replace") as fh:
+                head = [line.rstrip("\n") for _, line in zip(range(12), fh)]
+        except OSError:
+            continue
+        for line in head:
+            if not line.startswith(SESSION_ROOT_MARKER):
+                continue
+            raw = line[len(SESSION_ROOT_MARKER):].strip()
+            if not raw:
+                continue
+            try:
+                decoded = json.loads(raw)
+                recorded = decoded if isinstance(decoded, str) else raw
+            except ValueError:
+                recorded = raw  # hand-written unquoted stamp: compare as text
+            if recorded.strip():
+                roots.append((recorded.strip(), str(transcript)))
+            break
+    return roots
 
 
 def _ts(value):
@@ -458,10 +521,14 @@ def cmd_extract(args):
         session_exists = bool(con.execute(
             "SELECT 1 FROM message_nodes WHERE session_id = ? LIMIT 1",
             (args.session,)).fetchone())
+        session_row = con.execute(
+            "SELECT working_directory FROM sessions WHERE id = ?",
+            (args.session,)).fetchone()
     except sqlite3.Error as exc:
         con.close()
         return _fail("E_SCHEMA", f"message query failed: {exc}")
     con.close()
+    working_directory = session_row[0] if session_row and session_row[0] else None
 
     condensed = _condense(rows)
     if not condensed:
@@ -495,6 +562,9 @@ def cmd_extract(args):
     for path, chunk in planned:
         lines = [f"# Session {args.session} window {chunk[0][0]}-{chunk[-1][0]}",
                  f"# messages: {len(chunk)}", ""]
+        if working_directory:
+            stamped = json.dumps(str(working_directory), ensure_ascii=False)
+            lines.insert(2, f"{SESSION_ROOT_MARKER} {stamped}")
         if overlap and prev_text:
             tail = prev_text[-overlap:]
             nl = tail.find("\n")
@@ -596,15 +666,15 @@ def _validate_skill_item(i, item, errors):
     return True
 
 
-def _existing_skill_names():
-    """Names of already-published skills: bundle `.devin/skills` and `skills/`
-    under cwd plus the user-level skills dir. Dedupe target for skill
-    candidates - re-proposing an existing skill is pure review noise. The
-    bare `skills/` root is the bundle-repo layout (195 skills); absent in
-    other projects it is skipped harmlessly (first real-run finding 3:
-    without it, dedupe missed every repo skill)."""
+def _existing_skill_names(project_root):
+    """Names of already-published skills in the target project plus user skills.
+
+    The project-local `.devin/skills` and bare `skills/` roots must follow the
+    verified ingest target, not the caller's cwd. The bare `skills/` root is
+    the bundle-repo layout (195 skills); absent in other projects it is
+    skipped harmlessly (first real-run finding 3)."""
     names = set()
-    roots = [Path.cwd() / ".devin" / "skills", Path.cwd() / "skills"]
+    roots = [project_root / ".devin" / "skills", project_root / "skills"]
     if sys.platform == "win32":
         roots.append(Path.home() / "AppData" / "Roaming" / "devin" / "skills")
     else:
@@ -676,10 +746,64 @@ def _skill_proposal_text(item):
             f"```\n")
 
 
+def _memory_parts(item):
+    """Build the exact lesson body and deterministic key used by real ingest."""
+    lesson = _sanitize(item["lesson"], cap=500)
+    evidence = _sanitize(item["evidence_quote"])
+    content = (f"{lesson}\n\ntype: {item['type']}\n"
+               f"confidence: {item['confidence']}\n"
+               f"evidence: {evidence}\n"
+               f"provenance: distilled from session transcript via distill.py")
+    key = "distilled-" + hashlib.sha256(lesson.encode("utf-8")).hexdigest()[:8]
+    return lesson, content, key
+
+
+def _memory_key_exists(project_root, key):
+    """Read-only duplicate probe through the same wrapper/scope path as ingest.
+
+    Returns (exists, error). E_NOT_FOUND means either no store, no registered
+    project scope, or no such key - all are genuinely fresh for a proposal.
+    Other wrapper failures make prediction unreliable and are reported.
+    """
+    wrapper = Path(__file__).with_name("wrapper.py")
+    try:
+        proc = subprocess.run(
+            [sys.executable, str(wrapper), "--json", "review", key,
+             "--scope", "project"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=30, cwd=str(project_root))
+    except (OSError, subprocess.SubprocessError) as exc:
+        return None, f"memory duplicate probe failed for {key}: {exc}"
+    if proc.returncode == 0:
+        return True, None
+    code = None
+    message = proc.stderr.strip() or proc.stdout.strip() or f"exit {proc.returncode}"
+    try:
+        payload = json.loads(proc.stdout)
+    except ValueError:
+        payload = None
+    if isinstance(payload, dict):
+        code = payload.get("code")
+        error = payload.get("error")
+        if isinstance(error, dict):
+            code = code or error.get("code")
+            message = error.get("message") or message
+        elif isinstance(error, str):
+            message = error
+    if code == "E_NOT_FOUND":
+        return False, None
+    return None, f"memory duplicate probe failed for {key}: {message}"
+
+
 def cmd_ingest(args):
-    src = Path(args.json)
+    try:
+        project_root = _verified_project_root(args.project_root)
+    except ValueError as exc:
+        return _fail("E_IO", str(exc))
+    src = Path(args.json).expanduser()
     if not src.is_file():
         return _fail("E_IO", f"extraction json not found: {args.json}")
+    src = src.resolve()
     try:
         data = json.loads(src.read_text(encoding="utf-8"))
     except ValueError as exc:
@@ -703,8 +827,38 @@ def cmd_ingest(args):
     if errors:
         return _fail("E_FORMAT", "validation failed: " + "; ".join(errors))
 
-    proposals_dir = Path(args.proposals_dir)
-    existing_skills = _existing_skill_names()
+    stamped_roots = _stamped_project_roots(src)
+    target_identity = _path_identity(project_root)
+    foreign = []
+    seen_stamped_identities = set()
+    for recorded, transcript in stamped_roots:
+        identity = _recorded_path_identity(recorded)
+        if identity in seen_stamped_identities:
+            continue
+        seen_stamped_identities.add(identity)
+        if identity != target_identity:
+            foreign.append((recorded, transcript))
+    if foreign and not args.allow_cross_project:
+        details = "; ".join(f"{root} (stamped in {Path(path).name})"
+                            for root, path in foreign[:3])
+        return _fail(
+            "E_CROSS_PROJECT",
+            f"stamped transcript project root differs from target {project_root}: "
+            f"{details}; pass --allow-cross-project to ingest foreign-project "
+            "material intentionally")
+
+    if args.proposals_dir:
+        configured = Path(args.proposals_dir).expanduser()
+        proposals_dir = (configured if configured.is_absolute()
+                         else project_root / configured)
+    else:
+        proposals_dir = project_root / ".devin" / "scratch" / "skill-proposals"
+    try:
+        proposals_dir = proposals_dir.resolve()
+    except (OSError, RuntimeError) as exc:
+        return _fail("E_IO", f"invalid proposals directory: {exc}")
+
+    existing_skills = _existing_skill_names(project_root)
     external_dupe_slugs = {
         c["skill_candidate"] for c in valid_skills
         if c["skill_candidate"] in existing_skills
@@ -721,8 +875,27 @@ def cmd_ingest(args):
         fresh_skills.append(cand)
 
     if args.dry_run:
-        result = {"would_propose": len(valid), "dry_run": True,
-                  "lessons": [_sanitize(v["lesson"], cap=500)[:80] for v in valid],
+        fresh_memory = []
+        memory_dupes = []
+        seen_memory_keys = set()
+        for item in valid:
+            lesson, _content, key = _memory_parts(item)
+            preview = lesson[:80]
+            if key in seen_memory_keys:
+                memory_dupes.append(preview)  # the real first write would own the key
+                continue
+            seen_memory_keys.add(key)
+            exists, error = _memory_key_exists(project_root, key)
+            if error:
+                return _fail("E_STORE", error)
+            if exists:
+                memory_dupes.append(preview)
+            else:
+                fresh_memory.append(preview)
+        result = {"would_propose": len(fresh_memory), "dry_run": True,
+                  "lessons": fresh_memory,
+                  "duplicates": len(memory_dupes),
+                  "duplicate_lessons": memory_dupes,
                   "would_propose_skill_candidates": len(fresh_skills),
                   "skill_candidates": [c["skill_candidate"] for c in fresh_skills],
                   "skill_duplicates": sorted(set(skill_dupes)),
@@ -735,14 +908,7 @@ def cmd_ingest(args):
     failed = []
     duplicates = []
     for item in valid:
-        lesson = _sanitize(item["lesson"], cap=500)
-        evidence = _sanitize(item["evidence_quote"])
-        content = (f"{lesson}\n\ntype: {item['type']}\n"
-                   f"confidence: {item['confidence']}\n"
-                   f"evidence: {evidence}\n"
-                   f"provenance: distilled from session transcript via distill.py")
-        key = "distilled-" + hashlib.sha256(
-            lesson.encode("utf-8")).hexdigest()[:8]
+        lesson, content, key = _memory_parts(item)
         tmp = None
         try:
             fd, tmp = tempfile.mkstemp(suffix=".md", prefix="distill-")
@@ -752,7 +918,7 @@ def cmd_ingest(args):
                 [sys.executable, str(wrapper), "propose", "--key", key,
                  "--file", tmp, "--scope", "project"],
                 capture_output=True, text=True, encoding="utf-8", errors="replace",
-                timeout=30)
+                timeout=30, cwd=str(project_root))
         finally:
             if tmp:
                 try:
@@ -760,11 +926,11 @@ def cmd_ingest(args):
                 except OSError:
                     pass
         if proc.returncode == 0:
-            proposed.append(item["lesson"][:80])
+            proposed.append(lesson[:80])
         elif "E_EXISTS" in proc.stdout + proc.stderr:
-            duplicates.append(item["lesson"][:80])
+            duplicates.append(lesson[:80])
         else:
-            failed.append(item["lesson"][:80])
+            failed.append(lesson[:80])
     # skill-candidate lane (issue 08): candidates route to proposal files
     # under .devin/scratch/skill-proposals/, NEVER to the memory store and
     # NEVER to a skills directory - pending-only, a human publishes (ADR-02)
@@ -836,13 +1002,32 @@ def main(argv=None):
     p_context.add_argument("--refinements",
                            default=str(Path(".devin") / "refinements.log.jsonl"))
 
-    p_ingest = sub.add_parser("ingest")
+    p_ingest = sub.add_parser(
+        "ingest",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "project-scope safety:\n"
+            "  extract stamps transcript windows with '# session_project_root:'. "
+            "When the extraction JSON is beside those windows, ingest verifies "
+            "every recorded root against --project-root. A mismatch is refused "
+            "with E_CROSS_PROJECT unless --allow-cross-project is passed.\n"
+            "  Relative --proposals-dir values resolve under --project-root."
+        ))
     p_ingest.add_argument("--json", required=True)
     p_ingest.add_argument("--dry-run", action="store_true")
-    p_ingest.add_argument("--proposals-dir",
-                          default=str(Path(".devin") / "scratch" / "skill-proposals"),
-                          help="where skill-candidate proposal files land "
-                               "(never the memory store, never a skills dir)")
+    p_ingest.add_argument(
+        "--project-root", default=".",
+        help="target project root for memory scope, project skill dedupe, and "
+             "the default proposal directory (default: caller cwd); must exist")
+    p_ingest.add_argument(
+        "--allow-cross-project", action="store_true",
+        help="explicitly permit ingestion of transcripts stamped with a "
+             "different project root (otherwise refused with E_CROSS_PROJECT)")
+    p_ingest.add_argument(
+        "--proposals-dir", default=None,
+        help="where skill-candidate proposal files land (never the memory "
+             "store, never a skills dir); default: PROJECT_ROOT/.devin/scratch/"
+             "skill-proposals; relative paths resolve under PROJECT_ROOT")
 
     args = parser.parse_args(argv)
     if args.command == "sessions":

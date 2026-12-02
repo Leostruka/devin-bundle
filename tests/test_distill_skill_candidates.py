@@ -42,6 +42,11 @@ def _write(tmp_path, items):
     return str(f)
 
 
+def _memory_item(lesson="dry-run duplicate regression lesson"):
+    return {"lesson": lesson, "type": "pattern",
+            "evidence_quote": "repeat ingest evidence", "confidence": "medium"}
+
+
 # --- schema validation -------------------------------------------------
 
 def test_skill_candidate_valid_accepted_in_dry_run(tmp_path):
@@ -227,7 +232,7 @@ def test_same_batch_duplicate_slug_dry_run_reports_real_write_dedupe(tmp_path):
 
 # --- sessions density column -------------------------------------------
 
-def _make_tool_db(tmp_path, assistant_specs):
+def _make_tool_db(tmp_path, assistant_specs, working_directory="/x"):
     """assistant_specs: list of tool_calls lists (or None) per assistant msg."""
     db = tmp_path / "sessions.db"
     con = sqlite3.connect(str(db))
@@ -238,7 +243,8 @@ def _make_tool_db(tmp_path, assistant_specs):
     con.execute("CREATE TABLE message_nodes (row_id INTEGER PRIMARY KEY, session_id TEXT, "
                 "node_id INTEGER, parent_node_id INTEGER, chat_message TEXT, "
                 "created_at INTEGER, metadata TEXT)")
-    con.execute("INSERT INTO sessions VALUES ('s1','/x','b','m','a',1000,2000,'t','c',0)")
+    con.execute("INSERT INTO sessions VALUES ('s1',?,'b','m','a',1000,2000,'t','c',0)",
+                (working_directory,))
     row = 1
     for i, tcs in enumerate(assistant_specs):
         msg = {"role": "assistant", "content": f"reply {i}"}
@@ -315,3 +321,110 @@ def test_extract_keeps_empty_text_tool_only_assistant_messages(tmp_path):
     text = list(out.glob("*.md"))[0].read_text(encoding="utf-8")
     assert "[tool] exec" in text
     assert "git status" in text  # arguments visible, truncated if huge
+
+
+# --- project-root safety and memory dry-run parity ----------------------
+
+def _extract_stamped_window(tmp_path, project_root):
+    db = _make_tool_db(tmp_path, [["exec"]], working_directory=str(project_root))
+    out = tmp_path / "transcripts"
+    proc = _run(["extract", "--db", db, "--session", "s1", "--out", str(out)])
+    assert proc.returncode == 0, proc.stderr
+    return out
+
+
+def test_foreign_stamped_transcript_refused_without_explicit_allow(tmp_path):
+    foreign = tmp_path / "foreign-project"
+    target = tmp_path / "target-project"
+    foreign.mkdir()
+    target.mkdir()
+    out = _extract_stamped_window(tmp_path, foreign)
+    stamped = next(out.glob("*.md")).read_text(encoding="utf-8")
+    assert "# session_project_root:" in stamped
+    src = out / "extraction.json"
+    src.write_text(json.dumps([_memory_item()]), encoding="utf-8")
+    state = str(tmp_path / "memstate")
+    env = {"LOCALAPPDATA": state, "XDG_STATE_HOME": state}
+
+    proc = _run(["ingest", "--json", str(src), "--project-root", str(target),
+                 "--dry-run"], cwd=target, env_extra=env)
+    assert proc.returncode != 0
+    payload = json.loads(proc.stdout)
+    assert payload["error"]["code"] == "E_CROSS_PROJECT"
+    assert "allow-cross-project" in payload["error"]["message"]
+
+    real = _run(["ingest", "--json", str(src), "--project-root", str(target)],
+                cwd=target, env_extra=env)
+    assert real.returncode != 0
+    assert json.loads(real.stdout)["error"]["code"] == "E_CROSS_PROJECT"
+    assert not (target / ".devin").exists()
+
+    allowed = _run(["ingest", "--json", str(src), "--project-root", str(target),
+                    "--allow-cross-project", "--dry-run"], cwd=target, env_extra=env)
+    assert allowed.returncode == 0, allowed.stderr + allowed.stdout
+
+
+def test_same_project_stamped_transcript_ingest_unaffected(tmp_path):
+    target = tmp_path / "target-project"
+    target.mkdir()
+    out = _extract_stamped_window(tmp_path, target)
+    src = out / "extraction.json"
+    src.write_text(json.dumps([_memory_item("same project lesson remains fresh")]),
+                   encoding="utf-8")
+    state = str(tmp_path / "memstate")
+    proc = _run(["ingest", "--json", str(src), "--project-root", str(target),
+                 "--dry-run"], cwd=target,
+                env_extra={"LOCALAPPDATA": state, "XDG_STATE_HOME": state})
+    assert proc.returncode == 0, proc.stderr + proc.stdout
+    result = json.loads(proc.stdout)["result"]
+    assert result["would_propose"] == 1
+    assert result["duplicates"] == 0
+
+
+def test_project_root_controls_skill_dedupe_and_default_proposals(tmp_path):
+    target = tmp_path / "target-project"
+    elsewhere = tmp_path / "elsewhere"
+    (target / "skills" / "wf-existing").mkdir(parents=True)
+    elsewhere.mkdir()
+    src = _write(elsewhere, [_candidate("wf-existing"), _candidate("wf-novel")])
+    state = str(tmp_path / "memstate")
+    proc = _run(["ingest", "--json", src, "--project-root", str(target)],
+                cwd=elsewhere,
+                env_extra={"LOCALAPPDATA": state, "XDG_STATE_HOME": state})
+    assert proc.returncode == 0, proc.stderr + proc.stdout
+    result = json.loads(proc.stdout)["result"]
+    assert result["skill_duplicates"] == ["wf-existing"]
+    assert result["skill_proposals"] == ["wf-novel"]
+    assert (target / ".devin" / "scratch" / "skill-proposals" / "wf-novel.md").is_file()
+    assert not (elsewhere / ".devin").exists()
+
+
+def test_dry_run_reports_existing_memory_lesson_as_duplicate(tmp_path):
+    lesson = "dry-run memory duplicate regression lesson"
+    src = _write(tmp_path, [_memory_item(lesson)])
+    state = str(tmp_path / "memstate")
+    env = {"LOCALAPPDATA": state, "XDG_STATE_HOME": state}
+    first = _run(["ingest", "--json", src], cwd=tmp_path, env_extra=env)
+    assert first.returncode == 0, first.stderr + first.stdout
+    assert json.loads(first.stdout)["result"]["proposed"] == 1
+
+    wrapper = os.path.join(os.path.dirname(SCRIPT), "wrapper.py")
+    status_before = subprocess.run(
+        [sys.executable, wrapper, "--json", "status"], capture_output=True,
+        text=True, encoding="utf-8", errors="replace",
+        env=dict(os.environ, **env), timeout=30)
+    revision_before = json.loads(status_before.stdout)["result"]["revision"]
+
+    dry = _run(["ingest", "--json", src, "--dry-run"], cwd=tmp_path, env_extra=env)
+    assert dry.returncode == 0, dry.stderr + dry.stdout
+    result = json.loads(dry.stdout)["result"]
+    assert result["would_propose"] == 0
+    assert result["lessons"] == []
+    assert result["duplicates"] == 1
+    assert result["duplicate_lessons"] == [lesson]
+
+    status_after = subprocess.run(
+        [sys.executable, wrapper, "--json", "status"], capture_output=True,
+        text=True, encoding="utf-8", errors="replace",
+        env=dict(os.environ, **env), timeout=30)
+    assert json.loads(status_after.stdout)["result"]["revision"] == revision_before
