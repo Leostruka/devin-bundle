@@ -236,8 +236,11 @@ PROBES = [
     ("scripts/log-refinement.py",
      ["--type", "hook", "--target", "probe", "--change", "c",
       "--evidence", "e", "--dry-run"], "log-refinement"),
+    # fixture-mini project: scan cost is O(.devin size); the repo tree grew
+    # contention-flaky under xdist (C157 class, 90s timeout). Contract under
+    # test is the envelope stamp, not scan performance on big trees.
     ("skills/devin-config/scripts/devin-manager.py",
-     ["scan", "."], "devin-config"),
+     ["scan", "tests/fixtures/devin-scan-mini"], "devin-config"),
     ("skills/structured-knowledge-extraction/scripts/extract.py",
      ["search", "x", "nonexistent-proj"],
      "structured-knowledge-extraction"),
