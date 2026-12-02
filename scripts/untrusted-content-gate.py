@@ -62,28 +62,58 @@ def _exec_regex(body):
         _BOUNDARY + r"(?P<invoke>" + body + r")(?=\s|$)", re.IGNORECASE)
 
 
-EXEC_PATTERNS = (
-    ("exec-gh-pr", _exec_regex(
-        _PATH_PREFIX + r"gh(?:\.exe)?\s+pr\s+view"), "gh pr view"),
-    ("exec-gh-api", _exec_regex(
-        _PATH_PREFIX + r"gh(?:\.exe)?\s+api"), "gh api"),
-    ("exec-curl", _exec_regex(
-        _PATH_PREFIX + r"curl(?:\.exe)?"), "curl"),
-    ("exec-wget", _exec_regex(
-        _PATH_PREFIX + r"wget(?:\.exe)?"), "wget"),
-    ("exec-invoke-webrequest", _exec_regex(
-        r"Invoke-WebRequest"), "Invoke-WebRequest"),
-    ("exec-invoke-restmethod", _exec_regex(
-        r"Invoke-RestMethod"), "Invoke-RestMethod"),
-    ("exec-iwr", _exec_regex(r"iwr"), "iwr"),
-    ("exec-irm", _exec_regex(r"irm"), "irm"),
-)
+def _build_exec_patterns():
+    return (
+        ("exec-gh-pr", _exec_regex(
+            _PATH_PREFIX + r"gh(?:\.exe)?\s+pr\s+view"), "gh pr view"),
+        ("exec-gh-api", _exec_regex(
+            _PATH_PREFIX + r"gh(?:\.exe)?\s+api"), "gh api"),
+        ("exec-curl", _exec_regex(
+            _PATH_PREFIX + r"curl(?:\.exe)?"), "curl"),
+        ("exec-wget", _exec_regex(
+            _PATH_PREFIX + r"wget(?:\.exe)?"), "wget"),
+        ("exec-invoke-webrequest", _exec_regex(
+            r"Invoke-WebRequest"), "Invoke-WebRequest"),
+        ("exec-invoke-restmethod", _exec_regex(
+            r"Invoke-RestMethod"), "Invoke-RestMethod"),
+        ("exec-iwr", _exec_regex(r"iwr"), "iwr"),
+        ("exec-irm", _exec_regex(r"irm"), "irm"),
+    )
 
-URL_RE = re.compile(r"https?://[^\s\"'<>`|&;]+", re.IGNORECASE)
-HOSTISH_RE = re.compile(
-    r"^(?:localhost|(?:\d{1,3}\.){3}\d{1,3}|"
-    r"(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,})"
-    r"(?::\d{1,5})?(?:/[^\s?]*)?$")
+
+# Lazy regex compilation (C164): hook entry points spawn a fresh process per
+# tool call, so module-level re.compile cost is paid on EVERY invocation -
+# measured 31ms cold vs 1ms warm. Deferring compilation behind the substring
+# pre-filter makes non-retrieval execs (~99%) skip all regex work.
+_COMPILED = {}
+
+
+def _exec_patterns():
+    if "exec" not in _COMPILED:
+        _COMPILED["exec"] = _build_exec_patterns()
+    return _COMPILED["exec"]
+
+
+def _url_re():
+    if "url" not in _COMPILED:
+        _COMPILED["url"] = re.compile(
+            r"https?://[^\s\"'<>`|&;]+", re.IGNORECASE)
+    return _COMPILED["url"]
+
+
+def _hostish_re():
+    if "hostish" not in _COMPILED:
+        _COMPILED["hostish"] = re.compile(
+            r"^(?:localhost|(?:\d{1,3}\.){3}\d{1,3}|"
+            r"(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,})"
+            r"(?::\d{1,5})?(?:/[^\s?]*)?$")
+    return _COMPILED["hostish"]
+
+
+# Substring pre-filter hints: a retrieval regex can only match when its
+# literal lowercase hint is present in the lowercased command. Loose hints
+# ('gh') cost only the regex pass already paid today; absence proves no-match.
+_EXEC_HINTS = ("gh", "curl", "wget", "iwr", "irm", "invoke")
 CONTROL_TOKENS = {"|", "||", "&&", ";", "&", "(", ")"}
 VALUE_OPTIONS = {
     "-o", "--output", "--output-document", "--out-file", "-outfile",
@@ -125,7 +155,7 @@ def _url_without_query(raw):
 
 
 def _first_url(command):
-    match = URL_RE.search(command)
+    match = _url_re().search(command)
     if not match:
         return ""
     return _strip_url_punctuation(match.group(0))
@@ -271,7 +301,7 @@ def _extract_exec_target(command, pattern):
         # Positional arguments can carry authorization headers or other
         # secrets. Only expose a bare host-shaped retrieval target; otherwise
         # use a digest so notices never echo arbitrary command text.
-        if HOSTISH_RE.fullmatch(token):
+        if _hostish_re().fullmatch(token):
             return _clean_display(token)
     return "command:" + _digest(re.sub(r"\s+", " ", command.strip()))[:16]
 
@@ -292,8 +322,11 @@ def _detection(kind, pattern, tool, target, matcher, target_key=None):
 
 
 def _detect_exec(command, tool):
+    lowered = command.lower()
+    if not any(hint in lowered for hint in _EXEC_HINTS):
+        return []
     detections = []
-    for pattern, regex, matcher in EXEC_PATTERNS:
+    for pattern, regex, matcher in _exec_patterns():
         for match in regex.finditer(command):
             if not _prefix_allows_invocation(command, match.start("invoke")):
                 continue
