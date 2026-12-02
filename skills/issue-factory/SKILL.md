@@ -80,7 +80,13 @@ requeues once, then marks the issue blocked with the reason.
 ## Factory loop
 
 1. Recompute the frontier (afk-loop rules: open + unblocked + unclaimed).
-2. Dispatch one `implementer` subagent per ready issue, all in one
+2. Check the fan-out budget before dispatching:
+   `python scripts/fanout-gate.py --active <running-lanes> ` exits non-zero
+   when the batch would exceed the cap (default 3; practitioner evidence,
+   confidence-discounted - treat as a speedometer, not a wall). Over-cap is
+   legitimate when lanes are truly disjoint; pass `--override-reason` so the
+   decision is journaled instead of silent. Then dispatch one `implementer`
+   subagent per ready issue, all in one
    response so they run in parallel. Each prompt carries: the issue file
    path, spec pointer, an exclusive worktree path
    (`/using-git-worktrees`, one lane per issue, `git-workflows` lane

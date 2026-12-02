@@ -120,6 +120,14 @@ clean review, record explicit closure evidence such as
 `review_status: approved`; without it a self-reported `done` remains
 `needs-review`.
 
+Classification is detection, not action. When rows need intervention, consume
+`python scripts/fleet-monitor.py` (dry-run default) as the action layer:
+it journals cooldown-controlled resume nudges for `stale-running` lanes and
+structured escalations for `blocked` lanes instead of the controller
+re-deciding every poll. `--apply` performs the journal writes; abort flags
+additionally require an explicit policy file and live-session correlation -
+recommendations alone are the safe default.
+
 ## Research protocol
 
 Before any technology or architecture decision, dispatch `researcher`

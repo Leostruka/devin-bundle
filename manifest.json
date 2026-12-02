@@ -482,7 +482,7 @@
       "source": "devin-bundle",
       "purpose": "Use when facing two or more independent tasks with no shared state or ordering, OR when executing a multi-task plan by dispatching a fresh subagent per task.",
       "original_path": "%APPDATA%\\devin\\skills\\dispatching-parallel-agents",
-      "export_hash": "21090367331904e0da94e7846a7fff933a3be32cd8cb9b10421f9c81d0d327e5",
+      "export_hash": "e5fd009233ba557a831ae3b27af78c3936ad9e6a49b612560f140c59bf87a0e4",
       "exported_at": "2026-09-08T21:39:22.437929",
       "maturity": "core"
     },
@@ -781,7 +781,7 @@
       "name": "issue-factory",
       "source": "devin-bundle",
       "purpose": "Use when running a batch of ready implementation issues through one \"factory\" pipeline - intake and risk tiering, parallel implementer subagents in per-issue worktrees, graded gates, risk-tiered review, one PR per issue - instead of working issues one at a time. Composes afk-loop, dispatching-parallel-agents, git-workflows, and pr-review; for the sequential unattended variant use afk-loop.",
-      "export_hash": "c76f15d3bd33caff5fd77f5714378d53b12b97a7fc440e8770d1d0b35e1b5b2c",
+      "export_hash": "c336cb02dee2781f76e96f140f5760f39d752cbe120ac1019856abe7551523a0",
       "maturity": "standard"
     },
     {
@@ -1098,7 +1098,7 @@
       "name": "project-orchestrator",
       "source": "devin-bundle",
       "purpose": "Use when driving a project from an empty folder or a fuzzy idea to a delivered product with CI/CD, coordinating specialist subagents under delegation contracts, producing the methodology documentation that fits the scope (RUP / Scrum / hybrid), with verified research before technology decisions and an excellence gate that reviews screen recordings of the real user path.",
-      "export_hash": "07750691adeb4bc4c19b336fffb94315bb0c292069ade5f48c2004cb0d4c4dc3",
+      "export_hash": "a97b10a6897ce66e252c5569b7da2301bef2adc2474ffafb9fda30643eeb4a54",
       "maturity": "standard"
     },
     {
