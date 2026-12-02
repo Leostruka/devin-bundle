@@ -1,0 +1,22 @@
+[
+  {
+    "lesson": "measure timestamps at write time, not at review time",
+    "type": "correction",
+    "evidence_quote": "measure timestamps instead",
+    "confidence": "high"
+  },
+  {
+    "skill_candidate": "sqlite-immutable-ro-inspection",
+    "trigger_description": "whenever inspecting the CLI sessions database or any sqlite db that must not mutate, open it via immutable=1 URI and scan read-only",
+    "evidence_quote": "sqlite3.connect(uri, uri=True) opened the sessions db read-only for the third time in this window",
+    "confidence": "medium",
+    "suggested_target": ".devin/skills/sqlite-immutable-ro-inspection/SKILL.md"
+  },
+  {
+    "skill_candidate": "jsonl-refinement-log-triage",
+    "trigger_description": "when triaging the refinements log, parse each line as JSON independently and skip malformed lines rather than aborting the batch",
+    "evidence_quote": "same three-step parse-skip-count workflow repeated for the second time in this session window",
+    "confidence": "low",
+    "suggested_target": ".devin/skills/jsonl-refinement-log-triage/SKILL.md"
+  }
+]

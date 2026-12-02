@@ -15,6 +15,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import sqlite3
 import subprocess
 import sys
@@ -22,6 +23,10 @@ import tempfile
 
 WRAPPER = "devin-memory-distill"
 REQUIRED_FIELDS = ("lesson", "type", "evidence_quote", "confidence")
+SKILL_REQUIRED_FIELDS = ("skill_candidate", "trigger_description",
+                         "evidence_quote", "confidence", "suggested_target")
+# slugs become filenames, so the charset is a path-safety boundary, not taste
+SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,62}$")
 
 _BUNDLE_VERSION = None
 
@@ -125,6 +130,58 @@ def _default_db():
     return str(base / "devin" / "cli" / "sessions.db")
 
 
+def _tool_density(con, session_id):
+    """Tool-call density for one session - the honest analog of the Hermes
+    >10-tool-calls extraction trigger (issue 08).
+
+    Schema verification against the live db (2026-12-03, 91377 rows): the
+    premise of non-text content blocks is FALSE - chat_message content is
+    never a list (0/91377 rows). Tool calls live in a separate `tool_calls`
+    key on assistant messages: [{id, name, arguments, index, kind}].
+    Density therefore counts assistant messages carrying a non-empty
+    tool_calls array, plus total tool calls. Returns None when nothing
+    countable exists."""
+    try:
+        row = con.execute(
+            "SELECT COUNT(*),"
+            " SUM(CASE WHEN json_array_length("
+            "     json_extract(chat_message, '$.tool_calls')) > 0 THEN 1 ELSE 0 END),"
+            " SUM(COALESCE(json_array_length("
+            "     json_extract(chat_message, '$.tool_calls')), 0))"
+            " FROM message_nodes WHERE session_id = ?"
+            " AND json_extract(chat_message, '$.role') = 'assistant'",
+            (session_id,)).fetchone()
+        assistant, tool_msgs, tool_calls = row[0], row[1] or 0, row[2] or 0
+    except sqlite3.Error:
+        # fallback: python-side scan (no JSON1, or malformed JSON rows abort
+        # the aggregate query) - skip unparseable rows, count the same keys
+        assistant = tool_msgs = tool_calls = 0
+        try:
+            rows = con.execute(
+                "SELECT chat_message FROM message_nodes WHERE session_id = ?",
+                (session_id,)).fetchall()
+        except sqlite3.Error:
+            return None
+        for (raw,) in rows:
+            try:
+                msg = json.loads(raw)
+            except (TypeError, ValueError):
+                continue
+            if msg.get("role") != "assistant":
+                continue
+            assistant += 1
+            tcs = msg.get("tool_calls")
+            if isinstance(tcs, list) and tcs:
+                tool_msgs += 1
+                tool_calls += len(tcs)
+    if not assistant:
+        return None
+    return {"assistant_messages": assistant,
+            "tool_messages": tool_msgs,
+            "tool_calls": tool_calls,
+            "tool_density": round(tool_calls / assistant, 2)}
+
+
 def cmd_sessions(args):
     try:
         con = _open_ro(args.db)
@@ -136,15 +193,23 @@ def cmd_sessions(args):
             " (SELECT COUNT(*) FROM message_nodes m WHERE m.session_id = s.id)"
             " FROM sessions s ORDER BY last_activity_at DESC LIMIT ?",
             (args.limit,)).fetchall()
+        densities = {r[0]: _tool_density(con, r[0]) for r in rows}
     except sqlite3.Error as exc:
         con.close()
         return _fail("E_SCHEMA", f"sessions query failed: {exc}")
     con.close()
-    sessions = [
-        {"id": r[0], "title": r[1], "working_directory": r[2],
-         "created_at": r[3], "last_activity_at": r[4], "node_count": r[5]}
-        for r in rows
-    ]
+    sessions = []
+    for r in rows:
+        entry = {"id": r[0], "title": r[1], "working_directory": r[2],
+                 "created_at": r[3], "last_activity_at": r[4], "node_count": r[5]}
+        density = densities.get(r[0])
+        if density:
+            entry.update(density)
+        else:
+            # column always present: nulls mean no countable assistant rows
+            entry.update({"assistant_messages": 0, "tool_messages": 0,
+                          "tool_calls": 0, "tool_density": 0.0})
+        sessions.append(entry)
     print(_dumps({"ok": True, "status": "ok", "result": {"sessions": sessions}}))
     return 0
 
@@ -217,8 +282,43 @@ def _load_window(con, session_id, since=None, until=None):
     return [(ts, cm) for ts, cm, nid in rows if nid in chain]
 
 
+def _render_tool_calls(tool_calls, cap=20, arg_chars=120):
+    """Compact one-line-per-call rendering for extraction windows.
+
+    Issue 08: skill-candidate extraction needs tool workflows visible in
+    the window - the extractor cannot detect a recurring multi-step tool
+    sequence it cannot see. Live-schema verification (2026-12-03): tool
+    calls are stored in the `tool_calls` key of assistant messages, never
+    in content blocks. Arguments are truncated: enough to recognize a
+    repeated command, capped so tool-heavy sessions stay chunkable."""
+    lines = []
+    shown = 0
+    for tc in tool_calls:
+        if not isinstance(tc, dict) or not tc.get("name"):
+            continue
+        if shown >= cap:
+            lines.append(f"[tool] ... {len(tool_calls) - cap} more calls")
+            break
+        shown += 1
+        line = f"[tool] {tc['name']}"
+        args = tc.get("arguments")
+        if args:
+            try:
+                args_s = json.dumps(args, ensure_ascii=False)
+            except (TypeError, ValueError):
+                args_s = ""
+            if args_s:
+                line += f": {args_s[:arg_chars]}"
+        lines.append(line)
+    return lines
+
+
 def _condense(rows):
-    """Extract user/assistant text, dedupe consecutive identical content."""
+    """Extract user/assistant text, dedupe consecutive identical content.
+
+    Assistant tool_calls are rendered as compact `[tool]` lines (issue 08)
+    so recurring multi-step tool workflows are visible to the extractor;
+    an assistant message with empty text but tool calls is kept."""
     out = []
     prev_content = None
     for ts, raw in rows:
@@ -236,7 +336,15 @@ def _condense(rows):
                 if isinstance(block, dict) and block.get("type") == "text":
                     parts.append(str(block.get("text") or ""))
             content = "\n".join(p for p in parts if p)
-        if not isinstance(content, str) or not content.strip():
+        if not isinstance(content, str):
+            content = ""
+        if role == "assistant":
+            tcs = msg.get("tool_calls")
+            if isinstance(tcs, list) and tcs:
+                rendered = "\n".join(_render_tool_calls(tcs))
+                if rendered:
+                    content = (content + "\n" if content.strip() else "") + rendered
+        if not content.strip():
             continue
         if content == prev_content:
             continue
@@ -362,6 +470,129 @@ def cmd_context(args):
     return 0
 
 
+def _validate_memory_item(i, item, errors):
+    missing = [f for f in REQUIRED_FIELDS if not item.get(f)]
+    if missing:
+        errors.append(f"item {i}: missing {','.join(missing)}")
+        return False
+    # strict types - LLM-produced input: truthy non-strings passed the
+    # presence check then crashed on .encode with a raw traceback
+    # (adversarial review 2026-11-30)
+    bad_type = next((tf for tf in ("lesson", "evidence_quote")
+                     if not isinstance(item[tf], str) or not item[tf].strip()), None)
+    if bad_type:
+        errors.append(f"item {i}: {bad_type} must be a non-empty string")
+        return False
+    if item["type"] not in ("correction", "decision", "incident-learning",
+                            "convention", "pattern", "anti-pattern"):
+        errors.append(f"item {i}: unknown type {item['type']!r}")
+        return False
+    if item["confidence"] not in ("high", "medium", "low"):
+        errors.append(f"item {i}: unknown confidence {item['confidence']!r}")
+        return False
+    return True
+
+
+def _validate_skill_item(i, item, errors):
+    """Skill-candidate schema (issue 08): recurring multi-step tool workflows
+    are compressed toward skills, not memory notes. The slug becomes a
+    filename, so the charset check is a path-safety boundary."""
+    missing = [f for f in SKILL_REQUIRED_FIELDS if not item.get(f)]
+    if missing:
+        errors.append(f"item {i}: missing {','.join(missing)}")
+        return False
+    bad_type = next((tf for tf in SKILL_REQUIRED_FIELDS
+                     if not isinstance(item[tf], str) or not item[tf].strip()), None)
+    if bad_type:
+        errors.append(f"item {i}: {bad_type} must be a non-empty string")
+        return False
+    if not SLUG_RE.match(item["skill_candidate"]):
+        errors.append(f"item {i}: skill_candidate must be a lowercase slug "
+                      "(a-z0-9 and hyphens) - it becomes a filename")
+        return False
+    if item["confidence"] not in ("high", "medium", "low"):
+        errors.append(f"item {i}: unknown confidence {item['confidence']!r}")
+        return False
+    return True
+
+
+def _existing_skill_names():
+    """Names of already-published skills: bundle `.devin/skills` under cwd
+    plus the user-level skills dir. Dedupe target for skill candidates -
+    re-proposing an existing skill is pure review noise."""
+    names = set()
+    roots = [Path.cwd() / ".devin" / "skills"]
+    if sys.platform == "win32":
+        roots.append(Path.home() / "AppData" / "Roaming" / "devin" / "skills")
+    else:
+        roots.append(Path.home() / ".config" / "devin" / "skills")
+    for root in roots:
+        try:
+            children = list(root.iterdir()) if root.is_dir() else []
+        except OSError:
+            continue
+        for child in children:
+            if not child.is_dir():
+                continue
+            names.add(child.name)
+            skill_md = child / "SKILL.md"
+            if skill_md.is_file():
+                try:
+                    head = skill_md.read_text(
+                        encoding="utf-8", errors="replace").splitlines()[:30]
+                except OSError:
+                    continue
+                for line in head:
+                    if line.startswith("name:"):
+                        names.add(line.split(":", 1)[1].strip())
+                        break
+    return names
+
+
+def _skill_proposal_text(item):
+    """Draft SKILL.md skeleton + evidence + provenance. Proposal files only
+    (ADR-02): a human publishes the skill - nothing here writes to a skills
+    directory, and no hook automates any step of the lane."""
+    slug = item["skill_candidate"]
+    trigger = _sanitize(item["trigger_description"], cap=500)
+    evidence = _sanitize(item["evidence_quote"])
+    target = _sanitize(item["suggested_target"], cap=200)
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return (f"# Skill proposal: {slug}\n"
+            f"\n"
+            f"status: pending-human-approval\n"
+            f"suggested_target: {target}\n"
+            f"confidence: {item['confidence']}\n"
+            f"provenance: distilled from session transcripts via distill.py"
+            f" (agent-driven batch, issue 08)\n"
+            f"generated: {now}\n"
+            f"\n"
+            f"## Trigger\n"
+            f"\n"
+            f"{trigger}\n"
+            f"\n"
+            f"## Evidence\n"
+            f"\n"
+            f"> {evidence}\n"
+            f"\n"
+            f"## Draft SKILL.md skeleton\n"
+            f"\n"
+            f"```markdown\n"
+            f"---\n"
+            f"name: {slug}\n"
+            f"description: TODO - one-line discovery description\n"
+            f"---\n"
+            f"\n"
+            f"# {slug}\n"
+            f"\n"
+            f"Use when: {trigger}\n"
+            f"\n"
+            f"## Steps\n"
+            f"\n"
+            f"1. TODO - human author derives the procedure from the evidence\n"
+            f"```\n")
+
+
 def cmd_ingest(args):
     src = Path(args.json)
     if not src.is_file():
@@ -375,37 +606,34 @@ def cmd_ingest(args):
 
     errors = []
     valid = []
+    valid_skills = []
     for i, item in enumerate(data):
         if not isinstance(item, dict):
             errors.append(f"item {i}: not an object")
             continue
-        missing = [f for f in REQUIRED_FIELDS if not item.get(f)]
-        if missing:
-            errors.append(f"item {i}: missing {','.join(missing)}")
-            continue
-        # strict types - LLM-produced input: truthy non-strings passed the
-        # presence check then crashed on .encode with a raw traceback
-        # (adversarial review 2026-11-30)
-        bad_type = next((tf for tf in ("lesson", "evidence_quote")
-                         if not isinstance(item[tf], str) or not item[tf].strip()), None)
-        if bad_type:
-            errors.append(f"item {i}: {bad_type} must be a non-empty string")
-            continue
-        if item["type"] not in ("correction", "decision", "incident-learning",
-                                "convention", "pattern", "anti-pattern"):
-            errors.append(f"item {i}: unknown type {item['type']!r}")
-            continue
-        if item["confidence"] not in ("high", "medium", "low"):
-            errors.append(f"item {i}: unknown confidence {item['confidence']!r}")
-            continue
-        valid.append(item)
+        if "skill_candidate" in item:
+            if _validate_skill_item(i, item, errors):
+                valid_skills.append(item)
+        elif _validate_memory_item(i, item, errors):
+            valid.append(item)
 
     if errors:
         return _fail("E_FORMAT", "validation failed: " + "; ".join(errors))
 
+    proposals_dir = Path(args.proposals_dir)
+    existing_skills = _existing_skill_names()
+    skill_dupes = [c["skill_candidate"] for c in valid_skills
+                   if c["skill_candidate"] in existing_skills
+                   or (proposals_dir / f"{c['skill_candidate']}.md").is_file()]
+    fresh_skills = [c for c in valid_skills if c["skill_candidate"] not in skill_dupes]
+
     if args.dry_run:
         result = {"would_propose": len(valid), "dry_run": True,
-                  "lessons": [_sanitize(v["lesson"], cap=500)[:80] for v in valid]}
+                  "lessons": [_sanitize(v["lesson"], cap=500)[:80] for v in valid],
+                  "would_propose_skill_candidates": len(fresh_skills),
+                  "skill_candidates": [c["skill_candidate"] for c in fresh_skills],
+                  "skill_duplicates": sorted(set(skill_dupes)),
+                  "skill_proposals_dir": str(proposals_dir)}
         print(_dumps({"ok": True, "status": "ok", "result": result}))
         return 0
 
@@ -444,13 +672,44 @@ def cmd_ingest(args):
             duplicates.append(item["lesson"][:80])
         else:
             failed.append(item["lesson"][:80])
+    # skill-candidate lane (issue 08): candidates route to proposal files
+    # under .devin/scratch/skill-proposals/, NEVER to the memory store and
+    # NEVER to a skills directory - pending-only, a human publishes (ADR-02)
+    skill_written = []
+    skill_failed = []
+    skill_dupes_final = sorted(set(skill_dupes))
+    if fresh_skills:
+        proposals_dir.mkdir(parents=True, exist_ok=True)
+    written_slugs = set()
+    for cand in fresh_skills:
+        slug = cand["skill_candidate"]
+        if slug in written_slugs:
+            skill_dupes_final.append(slug)  # same batch, same slug
+            continue
+        path = proposals_dir / f"{slug}.md"
+        try:
+            # exclusive create: the CLI contract refuses to overwrite -
+            # a re-ingested candidate is a duplicate, not a rewrite
+            with open(path, "x", encoding="utf-8") as fh:
+                fh.write(_skill_proposal_text(cand))
+            written_slugs.add(slug)
+            skill_written.append(slug)
+        except FileExistsError:
+            skill_dupes_final.append(slug)
+        except OSError:
+            skill_failed.append(slug)
     result = {"proposed": len(proposed), "failed": len(failed),
               "duplicates": len(duplicates),
               "proposed_lessons": proposed, "failed_lessons": failed,
-              "duplicate_lessons": duplicates}
-    print(_dumps({"ok": not failed, "status": "ok" if not failed else "error",
+              "duplicate_lessons": duplicates,
+              "skill_proposals": skill_written,
+              "skill_proposals_failed": skill_failed,
+              "skill_duplicates": sorted(set(skill_dupes_final)),
+              "skill_proposals_dir": str(proposals_dir)}
+    bad = failed or skill_failed
+    print(_dumps({"ok": not bad, "status": "ok" if not bad else "error",
                   "result": result}))
-    return 0 if not failed else 1
+    return 0 if not bad else 1
 
 
 class Parser(argparse.ArgumentParser):
@@ -487,6 +746,10 @@ def main(argv=None):
     p_ingest = sub.add_parser("ingest")
     p_ingest.add_argument("--json", required=True)
     p_ingest.add_argument("--dry-run", action="store_true")
+    p_ingest.add_argument("--proposals-dir",
+                          default=str(Path(".devin") / "scratch" / "skill-proposals"),
+                          help="where skill-candidate proposal files land "
+                               "(never the memory store, never a skills dir)")
 
     args = parser.parse_args(argv)
     if args.command == "sessions":

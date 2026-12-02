@@ -29,7 +29,7 @@ Examples: `reference/examples/`.
 - Frontmatter: `name` + `description` written as discovery triggers
   ("Use when…"), not workflow summaries. Optional: `allowed-tools`,
   `subagent`, `agent`, `model` (free variants only), `permissions`,
-  `triggers`.
+  `triggers`, `preflight` (operational cost/disclosure block).
 - Keep SKILL.md small (~<10KB); push detail behind pointers
   (`reference/*.md`) — progressive disclosure protects the hierarchy.
 
@@ -92,6 +92,9 @@ tracking issue. Deprecation is a discovery state, not deletion.
 ## Quality checklist (before commit)
 
 - `name`/`description` per spec; discovery keywords in description.
+- Operational `preflight` disclosed when any platform, dependency, cache,
+  network, token-cost, or scope constraint applies; omit only for zero-cost
+  pure-prompt skills (`reference/SKILL-MECHANICS.md`).
 - Devin-native tools and paths only; no non-Devin platform leakage.
 - Subagent profiles per Rule 20 (`researcher`, never `subagent_explore`).
 - Python for cross-platform helper scripts.

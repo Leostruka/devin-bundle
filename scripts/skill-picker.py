@@ -5,10 +5,12 @@ stdin: hook payload {hook_event_name, prompt, session_id}.
 Matches the prompt against manifest.json skill name/purpose and emits
 at most 3 candidates via hookSpecificOutput.additionalContext. Optional
 maturity metadata demotes experimental ties, labels declared non-core
-entries, and suppresses deprecated entries. Output is a read hint only —
-skills are never invoked, no laya call, no network, stdlib only. Silent
-exit 0 on missing/malformed manifest, non-prompt events, or no lexical
-match.
+entries, and suppresses deprecated entries. When the matching on-disk
+SKILL.md declares operational preflight metadata, heavy cache/token cost
+or platform restrictions are surfaced as short tags. Output is a read
+hint only — skills are never invoked, no laya call, no network, stdlib
+only. Silent exit 0 on missing/malformed manifest, non-prompt events,
+or no lexical match.
 """
 import json
 import os
@@ -80,6 +82,191 @@ def _declared_maturity(skill):
         return ""
     value = value.strip().lower()
     return value if value in MATURITY_VALUES else ""
+
+
+FRONTMATTER = re.compile(r"^---\s*\n(.*?)\n---\s*\n", re.DOTALL)
+HEAVY_CACHE_MB = 100
+PLATFORM_ONLY_TAGS = {
+    "windows": "[win-only]",
+    "linux": "[linux-only]",
+    "macos": "[macos-only]",
+}
+ALL_PLATFORMS = frozenset(PLATFORM_ONLY_TAGS)
+MAX_SKILL_FRONTMATTER_BYTES = 65536
+
+
+def _clean_preflight_scalar(value):
+    value = value.strip()
+    if " #" in value:
+        value = value.split(" #", 1)[0].rstrip()
+    if len(value) >= 2 and value[0] == value[-1] \
+            and value[0] in ("'", '"'):
+        value = value[1:-1]
+    return value.strip()
+
+
+def _dedent_preflight(lines):
+    indents = [len(line) - len(line.lstrip(" "))
+               for line in lines if line.strip()]
+    if not indents:
+        return []
+    base = min(indents)
+    return [line[base:] if line.strip() else line for line in lines]
+
+
+def _split_flow_items(inner):
+    parts, buf, quote, depth = [], [], None, 0
+    for ch in inner:
+        if quote:
+            buf.append(ch)
+            if ch == quote:
+                quote = None
+        elif ch in ("'", '"'):
+            quote = ch
+            buf.append(ch)
+        elif ch in "[{":
+            depth += 1
+            buf.append(ch)
+        elif ch in "]}":
+            depth -= 1
+            buf.append(ch)
+        elif ch == "," and depth == 0:
+            parts.append("".join(buf).strip())
+            buf = []
+        else:
+            buf.append(ch)
+    parts.append("".join(buf).strip())
+    return parts
+
+
+def _extract_preflight_block(frontmatter):
+    lines = frontmatter.splitlines()
+    for idx, line in enumerate(lines):
+        if not line.strip() or line[0].isspace():
+            continue
+        match = re.match(r"^preflight:\s*(.*)$", line)
+        if not match:
+            continue
+        inline = _clean_preflight_scalar(match.group(1))
+        if inline:
+            if inline.startswith("{") and inline.endswith("}"):
+                return _split_flow_items(inline[1:-1])
+            return [inline]
+        block = []
+        for child in lines[idx + 1:]:
+            if child.strip() and not child[0].isspace():
+                break
+            block.append(child)
+        return _dedent_preflight(block)
+    return []
+
+
+def _flow_list(value):
+    value = _clean_preflight_scalar(value)
+    if not (value.startswith("[") and value.endswith("]")):
+        return []
+    inner = value[1:-1].strip()
+    if not inner:
+        return []
+    return [_clean_preflight_scalar(part) for part in inner.split(",")]
+
+
+def preflight_tags_from_frontmatter(frontmatter):
+    """Best-effort tags for conforming preflight metadata; fail-open.
+
+    The picker is stdlib-only, so this is a small reader for the documented
+    preflight subset rather than a YAML validator. Malformed or unusual YAML
+    simply produces no tag; validate-skill-format.py owns correctness.
+    """
+    lines = _extract_preflight_block(frontmatter)
+    if not lines:
+        return []
+    keys = {}
+    current = None
+    for line in lines:
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if line.strip().startswith("-") and current is not None:
+            keys[current]["children"].append(line.strip())
+        elif not line[0].isspace():
+            match = re.match(r"^([A-Za-z][A-Za-z0-9_-]*):\s*(.*)$", line)
+            if match:
+                current = match.group(1)
+                keys[current] = {"value": match.group(2), "children": []}
+            else:
+                current = None
+        elif current is not None:
+            keys[current]["children"].append(line.strip())
+
+    tags = []
+    platforms = []
+    platform_data = keys.get("platforms")
+    if platform_data:
+        platforms = _flow_list(platform_data["value"])
+        if not platforms:
+            platforms = [
+                _clean_preflight_scalar(child[1:])
+                for child in platform_data["children"]
+                if child.startswith("-")
+            ]
+    platforms = [p for p in platforms if p]
+    if platforms:
+        platform_set = set(platforms)
+        if len(platform_set) == 1:
+            only = next(iter(platform_set))
+            if only in PLATFORM_ONLY_TAGS:
+                tags.append(PLATFORM_ONLY_TAGS[only])
+            else:
+                tags.append("[platform-restricted]")
+        elif not ALL_PLATFORMS.issubset(platform_set):
+            tags.append("[platform-restricted]")
+
+    cache_data = keys.get("cache_mb")
+    if cache_data:
+        try:
+            cache_mb = float(_clean_preflight_scalar(cache_data["value"]))
+            if cache_mb >= HEAVY_CACHE_MB:
+                tags.append("[heavy-cache]")
+        except (TypeError, ValueError):
+            pass
+
+    token_data = keys.get("token_cost")
+    if token_data:
+        value = _clean_preflight_scalar(token_data["value"])
+        child_text = "\n".join(token_data["children"])
+        heavy_level = r"level\s*:\s*['\"]?heavy['\"]?"
+        if value == "heavy" or re.search(r"(?:^|\s)" + heavy_level + r"(?:\s|$)",
+                                         child_text) \
+                or re.search(r"(?:^|[{,]\s*)" + heavy_level + r"(?:\s|,|}|$)",
+                             value):
+            tags.append("[heavy-tokens]")
+    return tags
+
+
+def preflight_tags_from_skill_text(text):
+    match = FRONTMATTER.match(text if isinstance(text, str) else "")
+    if not match:
+        return []
+    return preflight_tags_from_frontmatter(match.group(1))
+
+
+def _skill_preflight_tags(name, manifest_path):
+    roots = []
+    if manifest_path:
+        roots.append(os.path.join(os.path.dirname(manifest_path), "skills"))
+    roots.append(os.path.join(os.getcwd(), "skills"))
+    for root in roots:
+        path = os.path.join(root, name, "SKILL.md")
+        if not os.path.isfile(path):
+            continue
+        try:
+            with open(path, "rb") as fh:
+                text = fh.read(MAX_SKILL_FRONTMATTER_BYTES).decode(
+                    "utf-8", errors="replace")
+        except (OSError, UnicodeError):
+            return []
+        return preflight_tags_from_skill_text(text)
+    return []
 
 
 def pick_skill_details(prompt, skills, max_hints=MAX_HINTS):
@@ -178,6 +365,8 @@ def main():
     labels = []
     for hit in hits:
         label = hit["name"]
+        for tag in _skill_preflight_tags(hit["name"], path):
+            label += " " + tag
         declared = hit.get("declared_maturity", "")
         if declared in ("standard", "experimental"):
             label += " [" + declared + "]"

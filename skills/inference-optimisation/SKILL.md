@@ -1,6 +1,15 @@
 ---
 name: inference-optimisation
 description: Use when optimizing, tuning, benchmarking, or hill-climbing a local LLM server (vLLM, SGLang, llama.cpp, ExLlama/TabbyAPI, MLX, TensorRT-LLM) on any hardware or quantization - decode/prefill tok/s, speculative decoding, KV cache, TTFT, startup time, under a memory cap with full-context stability. Computes the theoretical ceiling first, runs noise-controlled A/B experiments, keeps a failure-inclusive ledger, and qualifies the winner before publishing.
+preflight:
+  runtime_deps:
+    - local model server or inference engine (vLLM, SGLang, llama.cpp, ExLlama/TabbyAPI, MLX, or TensorRT-LLM)
+    - local model weights and machine-appropriate measurement tools
+  network: none
+  scope_limits:
+    - one GPU job at a time under a serialized lock
+    - memory cap must be enforced with a watchdog
+    - offline or local publication claims must disclose weights size, memory overhead, download size, cache growth, and measurement method
 triggers: [user, model]
 ---
 

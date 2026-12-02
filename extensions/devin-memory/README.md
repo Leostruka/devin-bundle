@@ -72,12 +72,33 @@ python distill.py ingest --json EXTRACTION.json --dry-run   # validate only
 python distill.py ingest --json EXTRACTION.json             # propose all valid
 ```
 
-Extraction JSON shape: an array of `{lesson, type, evidence_quote,
-confidence}` objects; type in correction/decision/incident-learning/
-convention/pattern/anti-pattern, confidence in high/medium/low. Invalid
-items fail the whole ingest (E_FORMAT) - fix or drop them first. Dedupe
-of consecutive duplicate messages and tool/system noise exclusion happen
-at extract time. Always `--dry-run` before a real ingest.
+Extraction JSON shape: an array mixing two output classes. Memory
+lessons: `{lesson, type, evidence_quote, confidence}` with type in
+correction/decision/incident-learning/convention/pattern/anti-pattern.
+Skill candidates (issue 08): `{skill_candidate, trigger_description,
+evidence_quote, confidence, suggested_target}` where skill_candidate is
+a lowercase slug. Confidence in high/medium/low for both. Invalid items
+fail the whole ingest (E_FORMAT) - fix or drop them first. Dedupe of
+consecutive duplicate messages and tool/system noise exclusion happen
+at extract time. Assistant `tool_calls` are rendered as compact `[tool]`
+lines in the window (live schema verified 2026-12-03: tool calls are
+stored in the `tool_calls` key of assistant messages, never in content
+blocks - a tool-only assistant turn would otherwise be invisible).
+Always `--dry-run` before a real ingest.
+
+Skill candidates never enter the memory store: ingest routes them to
+proposal files under `.devin/scratch/skill-proposals/` (draft SKILL.md
+skeleton + evidence + provenance, `status: pending-human-approval`).
+A human reviews the proposal and publishes the skill by hand - nothing
+writes to any skills directory, no hook automates any step (ADR-02).
+Candidates matching an existing skill (`.devin/skills` or the user
+skills dir, by directory name or `name:` field) or an existing proposal
+file are reported as duplicates, never overwritten.
+`python distill.py sessions` reports a tool-call density column per
+session (`assistant_messages`, `tool_messages`, `tool_calls`,
+`tool_density` = calls per assistant message) - the honest analog of the
+Hermes >10-tool-calls trigger: high-density sessions are the
+skill-candidate extraction targets.
 
 ### Full batch workflow (agent-driven)
 
@@ -107,6 +128,18 @@ ALREADY ENCODED - do not re-propose anything covering the same ground:
 For each lesson output: lesson (one imperative sentence), type
 (correction|decision|incident-learning|convention|pattern|anti-pattern),
 evidence_quote (verbatim short quote), confidence (high|medium|low).
+
+Additionally extract SKILL CANDIDATES: recurring multi-step tool
+workflows visible in the `[tool]` lines - the same tool sequence, the
+same manual workaround, or the same multi-step inspection pattern
+appearing 2+ times in the window. These compress toward skills, not
+memory notes; do NOT also emit them as lessons. For each output:
+skill_candidate (lowercase slug, a-z0-9 and hyphens), trigger_description
+(when to use the workflow), evidence_quote (verbatim short quote),
+confidence (high|medium|low), suggested_target (e.g.
+.devin/skills/<slug>/SKILL.md). Zero candidates is a normal result -
+most windows contain no repeated workflow.
+
 Return ONLY a JSON array, no prose. Maximum 8 lessons per chunk; prefer
 fewer high-quality over many weak ones.
 ```

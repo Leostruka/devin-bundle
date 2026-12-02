@@ -1,6 +1,19 @@
 ---
 name: agent-reach
 description: Use when researching trends or public sources across credential-free channels (YouTube transcripts/metadata, RSS/Atom feeds). Routes to extensions/agent-reach/wrapper.py, a whitelist passthrough to the agent-reach CLI (`get` grammar)
+preflight:
+  runtime_deps:
+    - agent-reach CLI on PATH or uv tool run agent-reach
+    - yt-dlp backend for youtube channel
+    - feedparser backend for rss channel
+  network: API-key-free
+  token_cost:
+    level: moderate
+    why: transcript and feed results can be large bounded text payloads that later feed research synthesis
+  scope_limits:
+    - credential-free whitelisted channels limited to youtube and rss
+    - no flags forwarded; positional arguments only
+    - output bounded at 1 MiB per stream with 120s timeout
 triggers: [user, model]
 ---
 

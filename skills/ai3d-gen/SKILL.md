@@ -1,6 +1,16 @@
 ---
 name: ai3d-gen
 description: Use when the user asks for generative 3D assets (text-to-3D, image-to-3D, mesh synthesis) via self-hosted open models. Routes to extensions/comfyui-operator/wrapper.py against a local ComfyUI server, with direct-model fallbacks (TRELLIS, TripoSG, InstantMesh, Hunyuan3D). All free/open weights, no paid SaaS.
+preflight:
+  runtime_deps:
+    - local ComfyUI server (primary path)
+    - ComfyUI-3D-Pack with NVIDIA GPU and CUDA toolkit (full 3D graph path)
+    - Python model repositories (direct-model fallback)
+  network: none
+  scope_limits:
+    - self-hosted open-weight generation only; hosted APIs require explicit user request
+    - ComfyUI-3D-Pack fails on CPU-only machines; use direct-model fallback there
+    - PERF-GS photo-to-splat path is Windows/macOS upstream, optional, and unmeasured locally
 ---
 
 # AI 3D Generation (self-hosted)

@@ -18,6 +18,8 @@ Checks (from AGENTS.md Rule 3, Skill Quality Standards):
   4. Devin-native paths: uses .devin/ or ~/.config/devin/
   5. No AI signatures in skills
   6. No platform leakage
+  7. Optional preflight operational metadata is well-formed when present;
+     absence is warning-level only (zero-cost pure-prompt assumption).
 
 Source: AGENTS.md Rule 3, Skill Quality Standards.
   Automated validation prevents skills from drifting from quality standards.
@@ -139,6 +141,258 @@ def frontmatter_yaml_issues(frontmatter_text):
     return issues
 
 
+PREFLIGHT_KEYS = frozenset(
+    ("platforms", "runtime_deps", "cache_mb", "network", "token_cost",
+     "scope_limits"))
+PREFLIGHT_PLATFORM_VALUES = frozenset(("windows", "linux", "macos"))
+PREFLIGHT_NETWORK_VALUES = frozenset(("none", "API-key-free", "required"))
+PREFLIGHT_TOKEN_LEVELS = frozenset(("negligible", "moderate", "heavy"))
+
+
+def _strip_yaml_comment(value):
+    quote = None
+    for idx, ch in enumerate(value):
+        if quote:
+            if ch == quote:
+                quote = None
+        elif ch in ("'", '"'):
+            quote = ch
+        elif ch == "#" and (idx == 0 or value[idx - 1].isspace()):
+            return value[:idx].rstrip()
+    return value.strip()
+
+
+def _flow_parts(inner):
+    parts, buf, quote = [], [], None
+    for ch in inner:
+        if quote:
+            buf.append(ch)
+            if ch == quote:
+                quote = None
+        elif ch in ("'", '"'):
+            quote = ch
+            buf.append(ch)
+        elif ch == ",":
+            parts.append("".join(buf).strip())
+            buf = []
+        else:
+            buf.append(ch)
+    if quote:
+        raise ValueError("unterminated quote")
+    parts.append("".join(buf).strip())
+    return parts
+
+
+def _mini_yaml_scalar(value):
+    """Small YAML scalar/flow subset used only when PyYAML is unavailable."""
+    value = _strip_yaml_comment(value)
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
+        return value[1:-1]
+    if value.startswith("["):
+        if not value.endswith("]"):
+            raise ValueError("unterminated flow list")
+        inner = value[1:-1].strip()
+        return [] if not inner else [_mini_yaml_scalar(part)
+                                     for part in _flow_parts(inner)]
+    if value.startswith("{"):
+        if not value.endswith("}"):
+            raise ValueError("unterminated flow mapping")
+        inner = value[1:-1].strip()
+        result = {}
+        for part in ([] if not inner else _flow_parts(inner)):
+            if ":" not in part:
+                raise ValueError("malformed flow mapping")
+            key, item = part.split(":", 1)
+            key = key.strip().strip("'\"")
+            if not key or key in result:
+                raise ValueError("malformed flow mapping key")
+            result[key] = _mini_yaml_scalar(item)
+        return result
+    if re.search(r":\s", value):
+        raise ValueError("unquoted colon-space in scalar")
+    lower = value.lower()
+    if lower in ("null", "~"):
+        return None
+    if lower in ("true", "false"):
+        return lower == "true"
+    if re.fullmatch(r"[-+]?\d+", value):
+        return int(value)
+    if re.fullmatch(r"[-+]?(?:\d+\.\d*|\d*\.\d+)", value):
+        return float(value)
+    return value
+
+
+def _mini_yaml_load(text):
+    """Parse nested indentation YAML subset: mappings, lists, and scalars.
+
+    This is not a general YAML parser. It keeps the validator useful on a
+    zero-dependency Python install; PyYAML remains the primary parser when
+    available. Unsupported structure raises ValueError and is malformed.
+    """
+    rows = []
+    for raw in text.splitlines():
+        if not raw.strip() or raw.lstrip().startswith("#"):
+            continue
+        indent = len(raw) - len(raw.lstrip(" "))
+        rows.append((indent, raw.strip()))
+    if not rows:
+        return None
+    if len(rows) == 1 and rows[0][1].startswith(("[", "{")):
+        return _mini_yaml_scalar(rows[0][1])
+
+    def parse(pos, indent):
+        if rows[pos][0] != indent:
+            raise ValueError("bad indentation")
+        if rows[pos][1].startswith("-"):
+            result = []
+            while pos < len(rows) and rows[pos][0] == indent \
+                    and rows[pos][1].startswith("-"):
+                item = rows[pos][1][1:].strip()
+                pos += 1
+                if item:
+                    result.append(_mini_yaml_scalar(item))
+                elif pos < len(rows) and rows[pos][0] > indent:
+                    child, pos = parse(pos, rows[pos][0])
+                    result.append(child)
+                else:
+                    result.append(None)
+            return result, pos
+
+        result = {}
+        while pos < len(rows) and rows[pos][0] == indent \
+                and not rows[pos][1].startswith("-"):
+            line = rows[pos][1]
+            if ":" not in line:
+                raise ValueError("expected key/value pair")
+            key, value = line.split(":", 1)
+            key = key.strip()
+            if not key or key in result:
+                raise ValueError("missing or duplicate key")
+            pos += 1
+            value = value.strip()
+            if value:
+                result[key] = _mini_yaml_scalar(value)
+            elif pos < len(rows) and rows[pos][0] > indent:
+                child, pos = parse(pos, rows[pos][0])
+                result[key] = child
+            elif pos < len(rows) and rows[pos][0] == indent \
+                    and rows[pos][1].startswith("-"):
+                child, pos = parse(pos, indent)
+                result[key] = child
+            else:
+                result[key] = None
+        return result, pos
+
+    value, pos = parse(0, rows[0][0])
+    if pos != len(rows):
+        raise ValueError("bad indentation")
+    return value
+
+
+def _preflight_yaml_text(frontmatter_text):
+    lines = frontmatter_text.splitlines()
+    for idx, line in enumerate(lines):
+        if not line.strip() or line[0].isspace():
+            continue
+        match = re.match(r"^preflight:\s*(.*)$", line)
+        if not match:
+            continue
+        inline = _strip_yaml_comment(match.group(1))
+        if inline:
+            return inline
+        block = []
+        for child in lines[idx + 1:]:
+            if child.strip() and not child[0].isspace():
+                break
+            block.append(child)
+        return "\n".join(block)
+    return None
+
+
+def _string_list_errors(value, key):
+    if not isinstance(value, list):
+        return [f"preflight.{key} must be a list of strings"]
+    if any(not isinstance(item, str) or not item.strip() for item in value):
+        return [f"preflight.{key} entries must be non-empty strings"]
+    return []
+
+
+def validate_preflight_value(value):
+    """Return schema errors for a parsed optional preflight block."""
+    if not isinstance(value, dict):
+        return ["preflight must be a mapping"]
+    issues = []
+    for key in sorted(set(value) - PREFLIGHT_KEYS):
+        issues.append(f"preflight.{key} is not a supported preflight field")
+
+    if "platforms" in value:
+        platforms = value["platforms"]
+        issues.extend(_string_list_errors(platforms, "platforms"))
+        if isinstance(platforms, list):
+            invalid = [item for item in platforms if isinstance(item, str)
+                       and item not in PREFLIGHT_PLATFORM_VALUES]
+            if invalid:
+                issues.append("preflight.platforms entries must be one of "
+                              "windows/linux/macos: " + ", ".join(invalid))
+    if "runtime_deps" in value:
+        issues.extend(_string_list_errors(value["runtime_deps"], "runtime_deps"))
+    if "scope_limits" in value:
+        issues.extend(_string_list_errors(value["scope_limits"], "scope_limits"))
+
+    if "cache_mb" in value:
+        cache_mb = value["cache_mb"]
+        if isinstance(cache_mb, bool) or not isinstance(cache_mb, (int, float)):
+            issues.append("preflight.cache_mb must be a number")
+        elif cache_mb < 0:
+            issues.append("preflight.cache_mb must be non-negative")
+
+    if "network" in value and value["network"] not in PREFLIGHT_NETWORK_VALUES:
+        issues.append("preflight.network must be one of none/API-key-free/required")
+
+    if "token_cost" in value:
+        token_cost = value["token_cost"]
+        if not isinstance(token_cost, dict):
+            issues.append("preflight.token_cost must be a mapping with level and why")
+        else:
+            extra = sorted(set(token_cost) - {"level", "why"})
+            if extra:
+                issues.append("preflight.token_cost has unsupported fields: "
+                              + ", ".join(extra))
+            if token_cost.get("level") not in PREFLIGHT_TOKEN_LEVELS:
+                issues.append("preflight.token_cost.level must be one of "
+                              "negligible/moderate/heavy")
+            if not isinstance(token_cost.get("why"), str) \
+                    or not token_cost["why"].strip():
+                issues.append("preflight.token_cost.why must be a non-empty string")
+    return issues
+
+
+def preflight_metadata_issues(frontmatter_text):
+    """Return (present, malformed issues) for optional preflight metadata."""
+    try:
+        import yaml
+    except ImportError:
+        yaml = None
+
+    if yaml is not None:
+        try:
+            parsed = yaml.safe_load(frontmatter_text)
+        except Exception:
+            return True, ["preflight cannot be checked because frontmatter is not valid YAML"]
+        if not isinstance(parsed, dict) or "preflight" not in parsed:
+            return False, []
+        return True, validate_preflight_value(parsed.get("preflight"))
+
+    preflight_text = _preflight_yaml_text(frontmatter_text)
+    if preflight_text is None:
+        return False, []
+    try:
+        value = _mini_yaml_load(preflight_text)
+    except (ValueError, IndexError) as exc:
+        return True, ["preflight malformed: " + str(exc)]
+    return True, validate_preflight_value(value)
+
+
 def parse_frontmatter(content):
     """Extract a frontmatter dict from SKILL.md, joining folded multi-line values.
 
@@ -241,6 +495,16 @@ def validate_skill(skill_path):
                 f"A string value silently breaks skill loading."
             )
             score -= 45
+
+    # Check 3d: optional operational preflight metadata. Absence is a
+    # warning-level zero-cost pure-prompt assumption; malformed blocks fail.
+    preflight_present, preflight_issues = preflight_metadata_issues(fm_match.group(1))
+    if not preflight_present:
+        issues.append("warning: no optional 'preflight' block; assuming zero-cost pure-prompt skill")
+        score -= 1
+    elif preflight_issues:
+        issues.extend(preflight_issues)
+        score -= 45
 
     # Check 4: No non-Devin tool names
     if NON_DEVIN_TOOLS.search(content):

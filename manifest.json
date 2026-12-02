@@ -58,7 +58,7 @@
       "name": "agent-reach",
       "source": "devin-bundle",
       "purpose": "Use when researching trends or public sources across credential-free channels (YouTube transcripts/metadata, RSS/Atom feeds). Routes to extensions/agent-reach/wrapper.py, a whitelist passthrough to the agent-reach CLI (`get` grammar)",
-      "export_hash": "d4f470f3c7b5596e3337953b8682ed9f1d01b723c781dd830a47d839ab3afbc4",
+      "export_hash": "33cd3d8d2da2190b3bc5ca2ba42217d89374b9a8da9feef63038c2725f27a788",
       "maturity": "standard"
     },
     {
@@ -88,7 +88,7 @@
       "name": "ai3d-gen",
       "source": "devin-bundle",
       "purpose": "Use when the user asks for generative 3D assets (text-to-3D, image-to-3D, mesh synthesis) via self-hosted open models. Routes to extensions/comfyui-operator/wrapper.py against a local ComfyUI server, with direct-model fallbacks (TRELLIS, TripoSG, InstantMesh, Hunyuan3D). All free/open weights, no paid SaaS.",
-      "export_hash": "33db485e8f74ef06b7ae5812d51e60715ad84ad245a3d52e13dcbcdb54bbd230",
+      "export_hash": "13f243d0c76c1fcf35c4497ec9a4316e5d01e8fb3cadefb0deaf4e984b4d2cd1",
       "maturity": "standard"
     },
     {
@@ -268,7 +268,7 @@
       "source": "devin-bundle",
       "purpose": "Use when you need to see or control the local screen (screenshots, screen recording with video + contact sheet for catching transient bugs/animations, mouse clicks/movement, typing text and hotkeys) or to read/control terminals (Windows Terminal, conhost, mintty, spawned PTYs). GUI automation for desktop apps and browsers, replicating Devin Cloud Computer Use in the CLI.",
       "original_path": "%APPDATA%\\devin\\skills\\computer-use",
-      "export_hash": "1682f4cf9b5c658cd5aaa0b7af8d5a06ea5584e7f2f825dc860d1a2fc03d4095",
+      "export_hash": "a1352ad9b6a5faea9dbcbdcf6ce95a41c665d33e97fb9ca008b184335cccc3d7",
       "exported_at": "2026-09-15T23:29:25.416194",
       "maturity": "standard"
     },
@@ -757,7 +757,7 @@
       "source": "vendored:sybil-solutions/inference-optimisation-skill (MIT), adapted",
       "purpose": "Use when optimizing, tuning, benchmarking, or hill-climbing a local LLM server (vLLM, SGLang, llama.cpp, ExLlama/TabbyAPI, MLX, TensorRT-LLM) on any hardware or quantization - decode/prefill tok/s, speculative decoding, KV cache, TTFT, startup time, under a memory cap with full-context stability. Computes the theoretical ceiling first, runs noise-controlled A/B experiments, keeps a failure-inclusive ledger, and qualifies the winner before publishing.",
       "original_path": "%APPDATA%\\devin\\skills\\inference-optimisation",
-      "export_hash": "d1870465295eef1e4fbc1a6c17028d6d0917cf15f972f14a4ff6b7244175852f",
+      "export_hash": "be482137b37e3b43daa7b4e85cafc0565399477fc10ac93e4e1d3177ab597779",
       "exported_at": "2026-11-26T10:49:46.330675+00:00",
       "maturity": "standard"
     },
@@ -888,7 +888,7 @@
       "name": "media-osint",
       "source": "devin-bundle",
       "purpose": "Use when running OSINT or multimodal evidence extraction over media sources - YouTube videos, Instagram/TikTok reels, podcasts, or mixed URL lists - needing a captions digest, ffmpeg contact sheets, local ASR transcripts, per-source evidence cards, and a final verification table; also for deep media research feeding idea refinement, competitor teardown, or devin-bundle analysis.",
-      "export_hash": "4b7cdbdd31f7ad7fba08a690aa7348d8ea3d9fcefd25a3db148629ccf1718bf5",
+      "export_hash": "01894b8736ab1c8d62dc294138cb5c78896d6e721c141888c30ba5966f2bbddf",
       "maturity": "standard"
     },
     {
@@ -1007,7 +1007,7 @@
       "source": "created:v2.8.0 skill-coverage",
       "purpose": "Use when the user wants to profile, optimize, load-test, or measure the performance of code, queries, or infrastructure.",
       "original_path": "%APPDATA%\\devin\\skills\\performance",
-      "export_hash": "318db3ecd18088464b85444eb91988d8b7ae5882d254ce08d6fa5700e9cdded2",
+      "export_hash": "cc92e4138fa06b967d177273720959ef89210b1b2d5b4eb33a880bc979132532",
       "exported_at": "2026-09-08T21:39:22.459109",
       "maturity": "standard"
     },
@@ -1611,7 +1611,7 @@
       "source": "devin-bundle",
       "purpose": "Use when creating new skills, editing existing skills, verifying skills work before deployment, or when creating/editing any document an agent must read (`.devin/global_rules.md`, `.devin/rules/*.md`, docs reached by pointer).",
       "original_path": "%APPDATA%\\devin\\skills\\writing-skills",
-      "export_hash": "0524e256213ef48cd5e559887226e2c6e38f35be0e7263e24e3d63c45835c606",
+      "export_hash": "f2115d5dee4a1a2542558266e788500f2037f932fd77826c787cb54bff7a891d",
       "exported_at": "2026-09-08T21:39:22.452693",
       "maturity": "core"
     },
@@ -1993,7 +1993,7 @@
     {
       "name": "skill-picker.py",
       "purpose": "UserPromptSubmit child (JEV-2) — lexical manifest skill hints, max 3 read-hints, stdlib-only, no network, never auto-invokes",
-      "export_hash": "960934a86b6bf2c190a484381323d963b142c8357f243604025dddfbcceec917",
+      "export_hash": "ebeb6ea3ab9f60c5e8035b11c65f8e69924f694c96a56646cdcf97bc83f2319a",
       "exported_at": "2026-11-17"
     },
     {
@@ -2059,7 +2059,7 @@
     {
       "name": "validate-skill-format.py",
       "purpose": "Validator — checks SKILL.md frontmatter and format",
-      "export_hash": "B8CDD61525D7DA0CE7A78B619C15DCA4FFE1755AF563B5FDB3C0C8D5D6DA1BF0",
+      "export_hash": "1c145936298e824a783a7684830348a95ba7a3ea6dab6e8d005e2bb7d4a23cf8",
       "exported_at": "2026-11-17"
     },
     {

@@ -1,6 +1,6 @@
 # Memory distillation policy (defined 2026-12-01 per user delegation)
 
-validated_by: none (prose-only - decisional document; pipeline mechanics covered by tests/test_distill.py)
+validated_by: none (prose-only - decisional document; pipeline mechanics covered by tests/test_distill.py and tests/test_distill_skill_candidates.py)
 
 Evidence base: spike precision 18/18, batch recall 11/12 measured against
 ground truth, dedupe noise 2/7 -> 0/6, 50 raw candidates per 3.5h window
@@ -35,6 +35,32 @@ real but belong in user/global scope, which needs a deliberate promotion
 step - manual promotion by the reviewer when a lesson is clearly
 project-independent. Expansion to all projects in sessions.db requires
 evidence that cross-project extraction does not import foreign noise.
+
+## Skill-candidate lane (issue 08, added 2026-12-03)
+
+Memory notes are the wrong compression target for tool-call-heavy
+workflows; skills are. The extraction prompt therefore carries a second
+output class: `{skill_candidate, trigger_description, evidence_quote,
+confidence, suggested_target}` for recurring multi-step tool workflows
+(the same tool sequence or workaround 2+ times in the window).
+
+Boundaries specific to this lane:
+
+- Candidates route to proposal files under `.devin/scratch/skill-proposals/`
+  (draft SKILL.md skeleton + evidence + provenance), NEVER to the memory
+  store and NEVER to any skills directory. A human reviews and publishes
+  by hand; there is no automatic SKILL.md write and no SessionEnd
+  automation of any step - the agent-driven batch shape is mandatory.
+- Extraction windows render assistant `tool_calls` as compact `[tool]`
+  lines; live-schema verification 2026-12-03 (91377 rows) found tool
+  calls in the `tool_calls` key of assistant messages, never in content
+  blocks, so a tool-only assistant turn would otherwise be invisible.
+- Target selection: `distill.py sessions` reports a tool-call density
+  column (calls per assistant message) - the honest analog of the Hermes
+  >10-tool-calls trigger; high-density sessions are the extraction targets.
+- KILL CRITERION for this lane: if fewer than 30% of proposals are
+  accepted across the first 15 reviews, stop extracting skill candidates
+  and revert to memory-only (per the originating issue).
 
 ## Boundaries (unchanged)
 

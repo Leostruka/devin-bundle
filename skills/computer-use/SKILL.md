@@ -1,6 +1,20 @@
 ---
 name: computer-use
 description: Use when you need to see or control the local screen (screenshots, screen recording with video + contact sheet for catching transient bugs/animations, mouse clicks/movement, typing text and hotkeys) or to read/control terminals (Windows Terminal, conhost, mintty, spawned PTYs). GUI automation for desktop apps and browsers, replicating Devin Cloud Computer Use in the CLI.
+preflight:
+  runtime_deps:
+    - computer-use extension isolated Python venv
+    - ffmpeg (optional for mp4/webm recording; Pillow fallback exists)
+    - adb (optional for Android environments)
+    - QEMU or container runtime (optional for isolated guests)
+  network: none
+  token_cost:
+    level: moderate
+    why: screenshots, contact sheets, UI trees, and terminal output are image/text artifacts that can consume substantial vision and context tokens
+  scope_limits:
+    - controls the local user screen unless an approved isolated environment is selected
+    - isolated guest lifecycle requires TTY consent
+    - screenshots are disposable unless the user asks to keep them
 triggers: [user, model]
 ---
 

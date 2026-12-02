@@ -21,8 +21,47 @@ Measure, profile, and optimize speed, throughput, and resource usage.
 2. **Measure baseline.** Use built-in timers, APM, or ad-hoc benchmarks.
 3. **Profile.** Find hot paths with profilers, query plans, or flame graphs.
 4. **Hypothesize and fix.** Target the biggest bottleneck first.
-5. **Re-measure.** Confirm improvement with the same workload.
-6. **Set guardrails.** Add budgets, alerts, or regression tests.
+5. **Verify behavior preservation.** Run the gate below before accepting the change.
+6. **Re-measure.** Confirm improvement with the same workload.
+7. **Set guardrails.** Add budgets, alerts, or regression tests.
+
+## Behavior preservation gate
+
+Use this gate when optimizing deterministic plain-data functions. Stateful,
+random, time-dependent, or otherwise nondeterministic behavior is outside the
+proof scope; isolate or inject those dependencies before applying this gate.
+
+1. **Record before optimizing.** Capture up to 500 real input/output pairs
+   from the unmodified implementation with `reference/replay_harness.py`
+   (`@capture(...)` in the caller, or the `record` CLI for direct invocation).
+   Fewer pairs are acceptable only when the real input space is smaller.
+2. **Hide a held-out subset.** Reserve every fifth recorded call as held-out
+   data, hidden from the authoring agent. Do not inspect it or tune against
+   it while authoring the optimization; run it only in the final verification.
+3. **Add derived edge cases.** Record derived cases for empty inputs,
+   boundaries, duplicate values, ordering variation, and domain-specific
+   extremes. Derived cases supplement real traffic; they do not replace it.
+4. **Replay exact plus derived cases.** Run the candidate through
+   `reference/replay_harness.py replay`. Outputs must be exactly equal after
+   JSON-canonical serialization. Where byte-equality is impossible (for
+   example a documented floating-point representation change), enumerate each
+   semantic divergence class in the report and use an explicit comparator;
+   an unenumerated divergence is a failure. The stock harness comparator is
+   exact-only; specialize it only after the divergence classes are written down.
+5. **Measure with a control.** Compare median-of-runs latency with control
+   and candidate interleaved. Reject behavior mismatches, slower candidates,
+   and speedups lost inside run-to-run or A/A noise; measured speedup plus
+   behavior equality is the acceptance criterion, never the rewrite itself.
+6. **Keep reversal trivial.** Retain the control implementation, feature
+   flag, or exact revert patch until the gate is green. If validation fails,
+   restore the control path without redesign work.
+7. **Produce the report artifact.** Write the harness JSON report and cite
+   its path. It must include case counts, mismatch details, per-round paired
+   residuals, median residual/speedup where timed, and every accepted
+   semantic divergence. Report residual units and noise interpretation.
+
+For Rust crate PRs, [ADR-003 item 6](../../.devin/adr/003-hybrid-rust-python-extensions.md#review-gate-for-crate-prs-checklist)
+is the crate-review specialization of this gate.
 
 ## Load-test + DB tuning playbook
 
