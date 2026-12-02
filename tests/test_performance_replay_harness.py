@@ -185,11 +185,23 @@ def test_timing_regression_assessment_uses_fixed_margin_when_noise_is_zero():
 
 def test_cli_record_replay_and_report_artifact(tmp_path):
     module = tmp_path / "demo_mod.py"
+    # Measurable-work functions (busy-spin), not bare sum(): nanosecond-scale
+    # bodies make clock quantization dominate the paired residuals, the noise
+    # floor becomes unmeasurable, and the fixed-margin floor then flips on pure
+    # scheduling jitter (windows-latest CI flake 2026-12-02). Interleaved
+    # pairing cancels load noise only when the work itself is resolvable.
     module.write_text(
+        "import time\n"
+        "def _spin():\n"
+        "    end = time.perf_counter() + 0.0005\n"
+        "    while time.perf_counter() < end:\n"
+        "        pass\n"
         "def baseline(values):\n"
+        "    _spin()\n"
         "    return {'total': sum(values)}\n"
         "\n"
         "def candidate(values):\n"
+        "    _spin()\n"
         "    return {'total': sum(values)}\n",
         encoding="utf-8")
     log = tmp_path / "calls.jsonl"
