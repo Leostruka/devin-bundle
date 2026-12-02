@@ -195,6 +195,10 @@ def test_fleet_summary_counts_shape_is_accepted(tmp_path):
 
     assert proc.returncode == 1, proc.stderr
     obj = _payload(proc)
-    assert obj["active"] == 3
-    assert obj["assessment"] == "over_cap"
+    # stale-running excluded by design: zombie-dominated in real trace
+    # ledgers (1488 stale vs 12 running measured in production 2026-12-02);
+    # counting it makes the gate reject every dispatch forever. active is
+    # running-only here, and 2 active + 1 dispatch still exceeds cap 2.
+    assert obj["active"] == 2
+    assert obj["assessment"] == "at_cap"
     assert obj["input"]["state"]["shape"] == "fleet-counts"

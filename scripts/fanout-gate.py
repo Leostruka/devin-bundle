@@ -31,9 +31,17 @@ if hasattr(sys.stdout, "reconfigure"):
 
 DEFAULT_CAP = 3
 DEFAULT_JOURNAL = Path(".devin") / "scratch" / "fanout-gate-overrides.jsonl"
+# stale-running is deliberately absent: in real subagent-trace ledgers it is
+# zombie-dominated (lanes whose sessions ended without closure accumulate
+# forever - measured 1488 stale vs 12 genuinely running on 2026-12-02), so
+# counting it makes the gate reject every dispatch permanently. Zombies
+# consume no compute, which is what the cap limits. Live-but-quiet workers
+# surface through fleet-monitor attention paths instead. blocked stays: a
+# blocked lane still holds its worktree/branch namespace and unresolved
+# blocked work is exactly when adding fresh parallelism is wrong.
 ACTIVE_STATES = {
     "active", "running", "in_progress", "in-progress", "dispatched",
-    "started", "stale-running", "blocked",
+    "started", "blocked",
 }
 INACTIVE_STATES = {
     "done", "complete", "completed", "closed", "stopped", "failed",
