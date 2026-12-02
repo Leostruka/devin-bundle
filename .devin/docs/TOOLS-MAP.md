@@ -116,7 +116,8 @@ renderizada para `config.json.hooks` no install (ver
 |---|---|---|---|---|
 | PreToolUse | `^exec$` | `pre-exec-guard.py` (300s) | destructive-gate, architecture-gate, check-ai-signature, check-push-green, validate-tool-args, no-em-dash, laya-guard | sim |
 | PreToolUse | `^(write\|edit\|notebook_edit)$` | `pre-write-guard.py` (90s) | always: architecture-gate, validate-tool-args, no-em-dash, ledger-time-claims; + check-ai-signature, validate-mermaid apenas em `write`/`edit` | sim |
-| PostToolUse | `^(exec\|write_to_process\|mcp_call_tool)$` | `post-exec-guard.py` (40s) | roteamento por tool: dep-audit-gate + post-exec (nested: silent-error-review, context-pressure, compact-gate, memory-post-exec, gh-pr-assignee, stuck-detect, git-diff-stat) | não |
+| PostToolUse | `^(exec\|write_to_process\|mcp_call_tool)$` | `post-exec-guard.py` (40s) | roteamento por tool: dep-audit-gate + post-exec (nested: silent-error-review, context-pressure, compact-gate, memory-post-exec, gh-pr-assignee, stuck-detect, git-diff-stat) + untrusted-content-gate (exec/mcp) | não |
+| PostToolUse | `^(webfetch\|web_search)$` | `untrusted-content-gate.py` (15s) | direto; advisory trust=untrusted cooldown-limitado, nunca bloqueia | não |
 | PostToolUse | `^exec$` | `dep-audit-gate.py` (35s) | dep-audit install pre-filter + scanner check; [DEP-AUDIT] additionalContext em findings; fail-open | não |
 | PostToolUse | `^(write\|edit)$` | `post-write-guard.py` (30s) | memory-post-edit, compact-gate, file-size-guard, design-lint-gate | não |
 | PostCompaction | (nenhum) | `constraint-pinning.py` (5s) + `context-pressure.py` + `compact-gate.py` | diretos; pinning + reset do marcador de pressao/estado do gate pos-compaction | não |
