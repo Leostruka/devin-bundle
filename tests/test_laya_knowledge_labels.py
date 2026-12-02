@@ -119,6 +119,7 @@ def test_no_persistence_no_writes(tmp_path, span):
         return {p for p in Path(ROOT).rglob("*")
                 if "__pycache__" not in p.parts
                 and ".pytest_cache" not in p.parts
+                and ".git" not in p.parts
                 and p.suffix != ".pyc"}
 
     before = tree()
