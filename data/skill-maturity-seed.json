@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "issue": "media2-bundle-refinement/07-skill-maturity-aware-discovery",
+  "seed_policy": {
+    "unseeded_existing_skills": "standard",
+    "meaning": "Compatibility seed only: unrated skills are treated as maintained standard entries, not as a quality judgment.",
+    "mass_classification": false
+  },
+  "controller_manifest_change": {
+    "file": "manifest.json",
+    "apply_to": "every skills[] entry",
+    "required_property_addition": "maturity",
+    "property_schema": {
+      "type": "string",
+      "enum": ["core", "standard", "experimental", "deprecated"]
+    },
+    "example_entry_patch_for_writing-skills": {
+      "maturity": "core"
+    },
+    "invalid_when": [
+      "maturity is absent",
+      "maturity is not a string",
+      "maturity is not exactly one of core, standard, experimental, deprecated"
+    ]
+  },
+  "controller_sync_manifest_change": {
+    "file": "scripts/sync-manifest.py",
+    "insert_constant_near_top": "SKILL_MATURITIES = {\"core\", \"standard\", \"experimental\", \"deprecated\"}",
+    "helper_lines": [
+      "def skill_entries(manifest, problems):",
+      "    entries = {}",
+      "    for entry in manifest.get(\"skills\", []):",
+      "        if not isinstance(entry, dict) or not isinstance(entry.get(\"name\"), str):",
+      "            problems.append(\"malformed skill entry in manifest\")",
+      "            continue",
+      "        maturity = entry.get(\"maturity\")",
+      "        if not isinstance(maturity, str) or maturity not in SKILL_MATURITIES:",
+      "            problems.append(",
+      "                \"invalid skill maturity for \" + entry[\"name\"] + \": \"",
+      "                + repr(maturity))",
+      "        entries[entry[\"name\"]] = entry",
+      "    return entries"
+    ],
+    "diff_state_replacement": "entries = skill_entries(manifest, problems)",
+    "apply_path_replacement": "entries = skill_entries(manifest, [])",
+    "apply_guard_lines": [
+      "    schema_problems = [",
+      "        p for p in problems",
+      "        if p.startswith((\"invalid skill maturity\", \"malformed skill entry\"))]",
+      "    if schema_problems:",
+      "        print(_dumps({\"ok\": False,",
+      "                      \"error\": \"skill maturity schema invalid\",",
+      "                      \"problems\": schema_problems}))",
+      "        return 2"
+    ],
+    "apply_path_note": "Insert apply_guard_lines after the --check branch and before hash repair/write. Validation never auto-fills maturity.",
+    "expected_check_behavior": "python scripts/sync-manifest.py --check exits 1 with ok:false when any skill maturity is missing or outside the enum; apply mode must not invent or overwrite classifications.",
+    "test_fixture_note": "tests/validation/test_sync_manifest.py fixture skills need maturity values once validation is enabled, plus negative fixtures for missing and invalid values."
+  },
+  "seeds": {
+    "writing-skills": {
+      "maturity": "core",
+      "rationale": "Defines how bundle skills and agent-facing docs are created, pressure-tested, and now maturity-promoted."
+    },
+    "debugging": {
+      "maturity": "core",
+      "rationale": "Canonical failure-diagnosis workflow required by global rules for CI and unclear failures."
+    },
+    "testing": {
+      "maturity": "core",
+      "rationale": "Canonical red-green-refactor discipline for feature and bugfix implementation."
+    },
+    "gates": {
+      "maturity": "core",
+      "rationale": "Completion evidence discipline used before any done claim or autonomous long-running work."
+    },
+    "skill-discovery": {
+      "maturity": "core",
+      "rationale": "Entry point for finding the correct skill before non-trivial work; maturity metadata exists to improve this path."
+    },
+    "execution": {
+      "maturity": "core",
+      "rationale": "Primary structured implementation workflow for spec-driven and checkpointed work."
+    },
+    "planning": {
+      "maturity": "core",
+      "rationale": "Primary specification, ticket, questionnaire, and wayfinder planning workflow."
+    },
+    "dispatching-parallel-agents": {
+      "maturity": "core",
+      "rationale": "Standard delegation contract for bounded parallel implementation and coordination."
+    },
+    "context-hygiene": {
+      "maturity": "core",
+      "rationale": "Core context-window preservation workflow referenced by the global operating rules."
+    }
+  }
+}

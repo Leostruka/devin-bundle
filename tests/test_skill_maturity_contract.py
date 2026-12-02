@@ -165,8 +165,7 @@ def test_writing_skills_defines_maturity_promotion_rules():
 
 
 def test_seed_proposal_is_machine_readable_and_conservative():
-    path = os.path.join(ROOT, ".devin", "scratch",
-                        "skill-maturity-seed.json")
+    path = os.path.join(ROOT, "data", "skill-maturity-seed.json")
     with open(path, encoding="utf-8") as fh:
         seed = json.load(fh)
     assert seed["controller_manifest_change"]["property_schema"]["enum"] == [
