@@ -114,6 +114,10 @@ Dois padrões da comunidade que o bundle já suporta:
 - **"Ultrathink" (escalonamento de um turno):** para uma decisão pontual de alta exigência (arquitetura crítica, bug que resistiu a 2+ hipóteses), suba para `swe-2-1-max` naquele turno via `Alt+T` e volte ao nível normal em seguida. Não rode a sessão inteira em Max - é desperdício no resto do trabalho.
 - **Advisor (consulta escalonada):** trabalho corrente em High/Medium; subagents rotineiros na fast lane (`swe-2-flash-high` execução bounded / `swe-2-flash-medium` volume); e quando aparece decisão difícil (arquitetura, bug estranho, julgamento irreversível), consulte o papel `advisor` (`advisor_role_model: swe-2-1-max` em `data/bundle-models.json`) - na prática, dispare um subagent `architect`/`reviewer` (Max, gratuito) como segunda opinião em vez de mudar o modelo do parent. O parent continua conversando e implementando; o advisor só decide.
 
+### Cache affinity (evidência: routing de produção, 2026-11)
+
+Roteadores de produção pinam modelo **por tarefa**, não por chamada: prompt cache é específico do modelo e input repetido custa ~90% menos, então trocar de modelo no meio de uma lane joga fora a cache quente - um modelo caro cache-quente pode sair mais barato que um barato cache-frio. O pinning do bundle por dispatch já é alinhado por construção (cada subagent é uma tarefa). Diretriz operacional: **mantenha o mesmo modelo nas rodadas de `resume` de uma lane** (fix rounds R1-R3 em dispatching-parallel-agents); troque de modelo só quando a lane está falhando por qualidade de modelo (R≥4, fresh implementer mais capaz), nunca por conveniência de throughput. Fonte: `research/articles-20261202/rag-memorag-routing-chawla.md`.
+
 ## Primary model (parent)
 
 O modelo primário (parent) é definido por `BUNDLE_DEFAULT_MODEL` (ou `data/bundle-models.json.default_parent_model`). Default do bundle: **`swe-2-1-max`** (Max effort, 262K, free até 2026-12-08).
