@@ -34,7 +34,7 @@
       "source": "devin-bundle",
       "purpose": "Use when you want the agent to work unattended through local Markdown implementation issues, picking the next ready task from a DAG of blocking relationships.",
       "original_path": "%APPDATA%\\devin\\skills\\afk-loop",
-      "export_hash": "65b9b5cdb4ab14bb4ad2840ce5fb1c443cf06423cd98dee836913428815fae4f",
+      "export_hash": "8520ec6f7438b54e1e4eb397c13a5cf7430f212b24e88fe8c7eec5d4fc3ebf51",
       "exported_at": "2026-11-02T20:52:47.097911",
       "maturity": "standard"
     },
@@ -1889,7 +1889,7 @@
     {
       "name": "post-exec-guard.py",
       "purpose": "PostToolUse exec/write_to_process/mcp consolidated guard - one spawn, routes children by tool",
-      "export_hash": "52E618C2348D7F54A4CAFF1D7EAA42D06026287C57AFC7FA2A50097D0DC9B2E2",
+      "export_hash": "1f7092bc68f21bd419633a4e517e1fb2c6a13bd04cfe29d6a098dc9cc6510b25",
       "exported_at": "2026-11-17"
     },
     {
@@ -2079,9 +2079,45 @@
       "purpose": "Utility - one-step repo-to-live sync for managed files (copy + install-ledger record + envelope v2); closes the wiring-cascade friction where forgotten sync steps surfaced as egm validation failures",
       "export_hash": "85e82ebc1ebc7b3e0e076afa9c08778f1ce56ff9e7e4848793ddbd565eeae594",
       "exported_at": "2026-11-30"
+    },
+    {
+      "name": "untrusted-content-gate.py",
+      "purpose": "deterministic advisory PostToolUse gate - labels web/PR/retrieved content trust=untrusted, cooldown-limited, never blocks",
+      "export_hash": "05ea7e3f65826cac537d908137cbf6252d3a3bdaf020da86b21bf8870a19d49e",
+      "exported_at": "2026-12-02"
+    },
+    {
+      "name": "review-findings.py",
+      "purpose": "machine-checkable per-finding review disposition validator (severity/disposition/actor/rationale/fix evidence)",
+      "export_hash": "87cf422c9b1a3859411996130d233d4ea8cf489f67671149dd4ac54c279e091f",
+      "exported_at": "2026-12-02"
+    },
+    {
+      "name": "worktree-registry.py",
+      "purpose": "machine-readable worktree lane lifecycle registry - branch occupancy, dirty drift, handoff and cleanup-protection inspection",
+      "export_hash": "1593bdd51b3e4b55ed1a043b1c18b4fc2d6c7ca06812dfde387cd8576791e705",
+      "exported_at": "2026-12-02"
+    },
+    {
+      "name": "fleet-monitor.py",
+      "purpose": "fleet monitor actor - dry-run default; journals resume nudges, escalates blocked lanes, abort flags only under explicit policy",
+      "export_hash": "4043f36047cdcfed18e5138d6dc282eb8322cf960cdbf43e3386ad7f993d6808",
+      "exported_at": "2026-12-02"
+    },
+    {
+      "name": "run-ledger.py",
+      "purpose": "typed append-only run-ledger.jsonl board - lane/writer/kind/state/refs events with open-blocker queries; records are data not instructions",
+      "export_hash": "c8f8448359de49a38e86e653d2777722ab96daa76d0ea9aba3a700c9556ca247",
+      "exported_at": "2026-12-02"
+    },
+    {
+      "name": "fanout-gate.py",
+      "purpose": "pre-dispatch fan-out budget gate - default cap 3, override-reason journaling, report-only mode",
+      "export_hash": "defc7eb8bc1af4612613c05ac9c9095138385800065304ea41c90d62e0a375f0",
+      "exported_at": "2026-12-02"
     }
   ],
-  "script_count": 72,
+  "script_count": 78,
   "mcp_count": 1,
   "agent_count": 22,
   "tool_count": 28,

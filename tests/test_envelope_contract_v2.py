@@ -35,6 +35,21 @@ PROBES = [
     ("scripts/ratchet-gate.py",
      ["--config", "nonexistent-ratchets.json", "--check"],
      "ratchet-gate"),
+    # missing root is the offline deterministic stamped error path
+    ("scripts/worktree-registry.py",
+     ["inspect", "--root", "nonexistent", "--json"],
+     "worktree-registry"),
+    ("scripts/untrusted-content-gate.py",
+     ["--probe", "webfetch", "--json"],
+     "untrusted-content-gate"),
+    # missing summary file is the offline deterministic stamped error path
+    ("scripts/fleet-monitor.py",
+     ["--no-devin-ls", "--summary-file", "nonexistent-probe.json",
+      "--state-dir", "probe-state"], "fleet-monitor"),
+    ("scripts/run-ledger.py",
+     ["--ledger", "nonexistent-probe.jsonl", "--open-blockers", "--json"],
+     "run-ledger"),
+    ("scripts/fanout-gate.py", ["--active", "0", "--report"], "fanout-gate"),
     ("extensions/devin-memory/wrapper.py", ["--json", "status"], "devin-memory"),
     ("extensions/devin-memory/distill.py",
      ["sessions", "--db", "nonexistent-probe.db"], "devin-memory-distill"),
@@ -174,6 +189,8 @@ PROBES = [
     ("scripts/dep-audit.py", [], "dep-audit"),
     ("scripts/spec-consistency.py", ["nonexistent"], "spec-consistency"),
     ("scripts/review-provenance.py", ["nonexistent"], "review-provenance"),
+    ("scripts/review-findings.py",
+     ["tests/fixtures/review-ledger.md", "--json"], "review-findings"),
     ("scripts/subagent-trace.py", [], "subagent-trace"),
     # issue-612 adaptive git/github engine: offline-safe battery; --timeout
     # bounds each git/gh probe so the subprocess run stays fast without

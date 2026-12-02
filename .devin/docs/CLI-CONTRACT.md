@@ -143,12 +143,20 @@ false}` on unreadable input), `fold_store.py save`,
 `devin-manager`/`devin-config` `devin-manager.py scan` (also fixed a
 crash on JSON-array artifacts),
 `youtube-fetcher/fetch.py`, `structured-knowledge-extraction/extract.py`,
-`knowledge-modeling/search.py`, `grilling/scripts/stop-server.py`, and
-`scripts/review-provenance.py`.
+`knowledge-modeling/search.py`, `grilling/scripts/stop-server.py`,
+`scripts/review-provenance.py`, and `scripts/review-findings.py`.
 `grilling/start-server.py` relays the spawned server's first line
 verbatim (passthrough, deliberately unstamped); `gcal/oauth_setup.py`
 carries the stamp machinery but is excluded from PROBES (interactive
-OAuth flow, no offline argv). `tests/held-out/test_envelope_completeness.py`
+OAuth flow, no offline argv). `scripts/untrusted-content-gate.py` is a
+hybrid hook/probe surface: hook output remains hook-protocol JSON, while
+its offline `--probe webfetch --json` self-test is the stamped PROBES
+contract row. `scripts/worktree-registry.py` is probed through its
+missing-root stamped error path. `scripts/fleet-monitor.py` is probed
+through its missing-summary-file stamped error path;
+`scripts/run-ledger.py` through `--open-blockers` on a missing ledger;
+`scripts/fanout-gate.py` through `--active 0 --report`.
+`tests/held-out/test_envelope_completeness.py`
 now scans every CLI in extensions/scripts/skills: stamped files must be
 in PROBES or explicitly excluded; unmarked JSON emitters must be
 documented in UNSTAMPED; stale entries fail.

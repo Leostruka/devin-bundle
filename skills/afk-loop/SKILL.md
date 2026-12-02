@@ -130,9 +130,13 @@ The worker never gets the last word on its own DONE claim. Before setting
      separate cheap-tier model (swe-2-1-medium) - a grader that is not the
      writer. Accept `{"done": true}` only with no `missing` items.
    - `done`: proceed to mark resolved.
-3. `uncertain` verdicts that the grader resolves to not-done are appended
-   to `.devin/decisions.jsonl` via `scripts/decision-queue.py --add` only
-   when a human decision is genuinely required.
+3. `uncertain` verdicts that the grader resolves to not-done surface in
+   `.devin/decisions.jsonl` through the Stop-hook path of
+   `scripts/decision-queue.py` (records are auto-appended when a stop
+   carries decision/blocker markers; the script has no `--add` mode -
+   only `--pending` and `--resolve`). Stop with the decision stated in
+   plain language so the hook captures it, and only when a human
+   decision is genuinely required.
 
 ## Cross-skills
 
