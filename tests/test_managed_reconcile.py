@@ -165,3 +165,46 @@ def test_missing_live_root_fails_nonzero(tmp_path):
     assert proc.returncode != 0
     payload = json.loads(proc.stdout)
     assert payload["ok"] is False
+
+
+def test_ambiguous_anchor_is_not_rewritten(tmp_path):
+    # defect found in self-review 2026-12-03: re.subn replaces ALL matches,
+    # so an anchor matching twice corrupts prose in both places instead of
+    # being refused as ambiguous. Ambiguity must be a no-op plus report.
+    repo = _make_repo(tmp_path)
+    live = _make_live(tmp_path)
+    readme = repo / "README.md"
+    text = readme.read_text(encoding="utf-8")
+    # introduce a second "As N skills" anchor occurrence (prose duplication)
+    readme.write_text(text + "\nAs 194 skills mencionadas de novo\n",
+                      encoding="utf-8")
+    proc = _run(["--repo", str(repo), "--live", str(live), "--no-audit"])
+    payload = json.loads(proc.stdout)
+    counts = [s for s in payload["result"]["stages"] if s["name"] == "counts"][0]
+    unmatched = counts.get("unmatched_anchors") or []
+    assert any("ambiguous" in u for u in unmatched), \
+        "ambiguous anchor not reported: " + str(counts)
+    # neither occurrence may be rewritten while the anchor is ambiguous
+    after = readme.read_text(encoding="utf-8")
+    assert "As 194 skills" in after and "As 1 skills" not in after
+
+
+def test_subprocess_timeout_emits_envelope_not_traceback(tmp_path):
+    # defect found in self-review 2026-12-03: subprocess.TimeoutExpired from
+    # the audit stage (or any stage subprocess) propagated uncaught, crashing
+    # the CLI with a traceback instead of the envelope contract output.
+    repo = _make_repo(tmp_path)
+    live = _make_live(tmp_path)
+    # fixture audit that hangs, forcing the real timeout path
+    (repo / "audit.py").write_text("import time\ntime.sleep(60)\n",
+                                   encoding="utf-8")
+    proc = _run(["--repo", str(repo), "--live", str(live),
+                 "--audit-timeout", "1"])
+    assert proc.stdout.strip().startswith("{"), \
+        "non-envelope output: " + (proc.stdout + proc.stderr)[-300:]
+    assert "Traceback" not in proc.stderr
+    payload = json.loads(proc.stdout)
+    assert payload["ok"] is False
+    assert payload["failed_stage"] == "audit"
+    audit = [s for s in payload["result"]["stages"] if s["name"] == "audit"][0]
+    assert audit.get("detail") == "TimeoutExpired"

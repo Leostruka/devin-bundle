@@ -206,7 +206,11 @@ def sync_counts(repo, dry_run):
             if n == 0:
                 unmatched.append(rel + ": anchor absent: " + pattern)
             elif n > 1:
+                # ambiguous: refuse the rewrite entirely - replacing every
+                # match would corrupt prose in places the anchor was never
+                # meant to touch (self-review defect, 2026-12-03)
                 unmatched.append(rel + ": anchor ambiguous: " + pattern)
+                continue
             elif newer != new:
                 file_edits.append(pattern)
             new = newer
@@ -334,16 +338,24 @@ def main(argv=None):
     # ---- stage 6: audit ----------------------------------------------
     audit_errors = None
     if not args.no_audit and not args.dry_run and not failed:
-        proc = subprocess.run(
-            [sys.executable, "audit.py"], capture_output=True, text=True,
-            encoding="utf-8", errors="replace",
-            timeout=args.audit_timeout, cwd=str(repo))
-        m = re.search(r"^Errors:\s+(\d+)", proc.stdout, re.M)
-        audit_errors = int(m.group(1)) if m else -1
-        stages.append({"name": "audit", "returncode": proc.returncode,
-                       "errors": audit_errors})
-        if proc.returncode != 0 or audit_errors != 0:
+        try:
+            proc = subprocess.run(
+                [sys.executable, "audit.py"], capture_output=True, text=True,
+                encoding="utf-8", errors="replace",
+                timeout=args.audit_timeout, cwd=str(repo))
+        except (subprocess.TimeoutExpired, OSError) as exc:
+            # envelope contract: a hung/missing audit is data, never an
+            # uncaught traceback (self-review defect, 2026-12-03)
+            stages.append({"name": "audit", "status": "error",
+                           "detail": type(exc).__name__})
             failed = failed or "audit"
+        else:
+            m = re.search(r"^Errors:\s+(\d+)", proc.stdout, re.M)
+            audit_errors = int(m.group(1)) if m else -1
+            stages.append({"name": "audit", "returncode": proc.returncode,
+                           "errors": audit_errors})
+            if proc.returncode != 0 or audit_errors != 0:
+                failed = failed or "audit"
     else:
         stages.append({"name": "audit", "status": "skipped"})
 

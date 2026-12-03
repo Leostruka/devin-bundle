@@ -2135,7 +2135,7 @@
     {
       "name": "managed-reconcile.py",
       "purpose": "deterministic one-command reconcile cascade - sync-live drift selection (audit-16b trees + ledger Outdated/Removed) -> sync-manifest repair -> anchored count rewrites -> settle fixed point -> verify -> audit; envelope v2",
-      "export_hash": "78765dfaa99d39b752bad81a641067ce25bd24c0a36f5930b9bd5680a07602d6",
+      "export_hash": "87e77701dfc58e1ae945fd64c25e3f6bc544d6ff1510870db184f380c235274a",
       "exported_at": "2026-12-03"
     }
   ],
