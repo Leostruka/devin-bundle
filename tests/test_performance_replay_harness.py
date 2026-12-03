@@ -250,10 +250,16 @@ def test_cli_record_replay_and_report_artifact(tmp_path):
     # floor becomes unmeasurable, and the fixed-margin floor then flips on pure
     # scheduling jitter (windows-latest CI flake 2026-12-02). Interleaved
     # pairing cancels load noise only when the work itself is resolvable.
+    # 20ms not 0.5ms: the material margin is 5% of the work quantum, so a
+    # 0.5ms spin demands resolving 25us effects - impossible on loaded shared
+    # CI runners, where preemption noise is hundreds of us and the resulting
+    # inconclusive verdict correctly exits 3 (macos-latest py3.11 failure,
+    # run 47098245714). 20ms yields a 1ms margin resolvable under xdist load;
+    # added wall time is a few hundred ms.
     module.write_text(
         "import time\n"
         "def _spin():\n"
-        "    end = time.perf_counter() + 0.0005\n"
+        "    end = time.perf_counter() + 0.02\n"
         "    while time.perf_counter() < end:\n"
         "        pass\n"
         "def baseline(values):\n"
