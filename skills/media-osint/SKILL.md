@@ -178,6 +178,22 @@ python extensions/asr/transcribe.py "media/<id>.<ext>" --model small --lang auto
   ("(speaking in foreign language)" x N) means the audio or detection
   failed, even when `ok:true`. Spot-check the first transcript lines before
   trusting the batch.
+- Wrong-language detection is a second failure mode, worse because the
+  output looks coherent: `--lang auto` on PT-BR Instagram audio can detect
+  `en` and render translation-flavored English ("the 4 kills of the cloud
+  seem illegal" for "as 4 skills do Claude parecem ilegais" - measured on
+  11/16 reels in the 2026-12-03 batch). Detection signature: English text
+  that reads like a translation of the PT-BR description, with loanword
+  corruption (skills->kills, Claude->cloud, Rust->rush). Protocol: when the
+  creator or description language is non-English, probe ONE file with
+  `--lang <expected>` and compare against the description; if the forced
+  pass is verbatim-coherent and the auto pass is translation-flavored,
+  re-run the whole language group with `--lang <expected>` into
+  `transcripts/<id>.<lang>.json`. Cards then mark pt-primary/en-primary per
+  source and NEVER quote the wrong-language pass as verbatim. Genuine
+  English audio from non-English creators exists (2 cases in the same
+  batch); decide per transcript-description coherence, not per creator
+  nationality.
 - `ok:false` is data, not a crash: record `asr: <error>` on the source and
   continue. A silent-audio file returns `ok:true` with empty `text`; mark
   `asr: no-speech`.
