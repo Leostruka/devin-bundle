@@ -290,12 +290,18 @@ def _assess_timing_regressions(timings, *, clock_resolution_ms=0.0):
         elif control_mean <= 0:
             verdict = "inconclusive"
             reason = "control-mean-zero"
+        elif excess > material_threshold and excess > measurement_floor:
+            # slower is evaluated before the floor guard: a large excess
+            # resolvable above noise is a genuine slowdown even when the
+            # five percent margin itself is below the measurement floor
+            # (CI run 47100048969: 700% excess reported inconclusive because
+            # the guard fired first - the criterion defines slower exactly
+            # by these two conditions, and noise adds variance, not bias)
+            verdict = "slower"
+            reason = "material-slowdown-above-noise"
         elif material_threshold <= measurement_floor:
             verdict = "inconclusive"
             reason = "material-effect-below-measurement-floor"
-        elif excess > material_threshold and excess > measurement_floor:
-            verdict = "slower"
-            reason = "material-slowdown-above-noise"
         elif excess + measurement_floor >= material_threshold:
             verdict = "inconclusive"
             reason = "noise-or-resolution-overlaps-material-margin"

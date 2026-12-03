@@ -225,6 +225,22 @@ def test_timing_regression_inconclusive_when_noise_hides_margin():
         "material-effect-below-measurement-floor"
 
 
+def test_timing_regression_slower_despite_unresolvable_margin():
+    # Pins the verdict ordering fixed after CI run 47100048969: a 700%
+    # excess resolvable above the noise floor IS a slowdown even when the
+    # five percent material margin itself is below the measurement floor.
+    # Previously the floor guard fired first and reported inconclusive.
+    timing = {"case": 1, "rounds": _constant_rounds(1.0, 8.0)}
+    assessment = harness._assess_timing_regressions(
+        [timing], clock_resolution_ms=1.0)
+    # resolution floor 2ms makes the 50us material margin unresolvable,
+    # but the constant 7ms excess clears every floor: slower, not inconclusive
+    assert assessment["status"] == "fail"
+    assert assessment["regressions"][0]["reason"] == \
+        "material-slowdown-above-noise"
+    assert not assessment["inconclusive"]
+
+
 def test_timing_regression_inconclusive_when_control_mean_zero():
     timing = {"case": 1, "rounds": _constant_rounds(0.0, 0.001)}
     assessment = harness._assess_timing_regressions(
@@ -250,16 +266,19 @@ def test_cli_record_replay_and_report_artifact(tmp_path):
     # floor becomes unmeasurable, and the fixed-margin floor then flips on pure
     # scheduling jitter (windows-latest CI flake 2026-12-02). Interleaved
     # pairing cancels load noise only when the work itself is resolvable.
-    # 20ms not 0.5ms: the material margin is 5% of the work quantum, so a
+    # 100ms not 0.5ms: the material margin is 5% of the work quantum, so a
     # 0.5ms spin demands resolving 25us effects - impossible on loaded shared
     # CI runners, where preemption noise is hundreds of us and the resulting
     # inconclusive verdict correctly exits 3 (macos-latest py3.11 failure,
-    # run 47098245714). 20ms yields a 1ms margin resolvable under xdist load;
-    # added wall time is a few hundred ms.
+    # run 47098245714). 20ms (1ms margin) still flaked on windows-latest
+    # py3.14 (run 47100048969), whose noise floor exceeded 1ms under xdist
+    # oversubscription. 100ms yields a 5ms margin; the pass path requires
+    # floor < margin by design, so the margin must beat realistic CI noise,
+    # not local noise. Cost is ~1.5s wall for this one end-to-end test.
     module.write_text(
         "import time\n"
         "def _spin():\n"
-        "    end = time.perf_counter() + 0.02\n"
+        "    end = time.perf_counter() + 0.1\n"
         "    while time.perf_counter() < end:\n"
         "        pass\n"
         "def baseline(values):\n"
