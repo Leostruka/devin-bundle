@@ -164,23 +164,83 @@ def test_report_write_exclusive_creation_survives_overwrite_race(
         harness.REPORT_FORMAT
 
 
+def _constant_rounds(control_ms, candidate_ms, count=5):
+    return [
+        {"control_ms": control_ms, "candidate_ms": candidate_ms,
+         "residual_ms": candidate_ms - control_ms}
+        for _ in range(count)
+    ]
+
+
 def test_timing_regression_assessment_uses_fixed_margin_when_noise_is_zero():
-    timing = {
-        "case": 1,
-        "rounds": [
-            {"control_ms": 100.0, "candidate_ms": 104.0, "residual_ms": 4.0},
-            {"control_ms": 100.0, "candidate_ms": 104.0, "residual_ms": 4.0},
-            {"control_ms": 100.0, "candidate_ms": 104.0, "residual_ms": 4.0},
-        ],
-    }
-    assert harness._assess_timing_regressions([timing])["status"] == "pass"
-    for row in timing["rounds"]:
-        row["candidate_ms"] = 106.0
-        row["residual_ms"] = 6.0
-    assessment = harness._assess_timing_regressions([timing])
+    timing = {"case": 1, "rounds": _constant_rounds(100.0, 104.0)}
+    assessment = harness._assess_timing_regressions(
+        [timing], clock_resolution_ms=0.0001)
+    assert assessment["status"] == "pass"
+    timing["rounds"] = _constant_rounds(100.0, 106.0)
+    assessment = harness._assess_timing_regressions(
+        [timing], clock_resolution_ms=0.0001)
     assert assessment["status"] == "fail"
     assert assessment["regressions"][0]["case"] == 1
     assert "noise_estimator" in assessment["criterion"]
+
+
+def test_timing_regression_inconclusive_when_too_few_rounds():
+    timing = {"case": 1, "rounds": _constant_rounds(100.0, 106.0, count=3)}
+    assessment = harness._assess_timing_regressions(
+        [timing], clock_resolution_ms=0.0001)
+    assert assessment["status"] == "inconclusive"
+    assert not assessment["regressions"]
+    assert assessment["inconclusive"][0]["reason"] == "insufficient-runs"
+
+
+def test_timing_regression_inconclusive_below_timer_resolution():
+    # CI flake shape from 2026-12-02: identical bare-sum functions differed
+    # by exactly one Windows QueryPerformanceCounter quantum (0.0001 ms).
+    timing = {"case": 1, "rounds": _constant_rounds(0.0004, 0.0005)}
+    assessment = harness._assess_timing_regressions(
+        [timing], clock_resolution_ms=0.0001)
+    assert assessment["status"] == "inconclusive"
+    assert not assessment["regressions"]
+    assert assessment["inconclusive"][0]["reason"] == \
+        "material-effect-below-measurement-floor"
+
+
+def test_timing_regression_inconclusive_when_noise_hides_margin():
+    timing = {
+        "case": 1,
+        "rounds": [
+            {"control_ms": 100.0, "candidate_ms": 96.0, "residual_ms": -4.0},
+            {"control_ms": 100.0, "candidate_ms": 114.0, "residual_ms": 14.0},
+            {"control_ms": 100.0, "candidate_ms": 96.0, "residual_ms": -4.0},
+            {"control_ms": 100.0, "candidate_ms": 114.0, "residual_ms": 14.0},
+            {"control_ms": 100.0, "candidate_ms": 105.0, "residual_ms": 5.0},
+        ],
+    }
+    assessment = harness._assess_timing_regressions(
+        [timing], clock_resolution_ms=0.0001)
+    assert assessment["status"] == "inconclusive"
+    assert not assessment["regressions"]
+    assert assessment["inconclusive"][0]["reason"] == \
+        "material-effect-below-measurement-floor"
+
+
+def test_timing_regression_inconclusive_when_control_mean_zero():
+    timing = {"case": 1, "rounds": _constant_rounds(0.0, 0.001)}
+    assessment = harness._assess_timing_regressions(
+        [timing], clock_resolution_ms=0.0001)
+    assert assessment["status"] == "inconclusive"
+    assert assessment["inconclusive"][0]["reason"] == "control-mean-zero"
+
+
+def test_timing_regression_fail_dominates_inconclusive_across_cases():
+    inconclusive = {"case": 1, "rounds": _constant_rounds(0.0004, 0.0005)}
+    slower = {"case": 2, "rounds": _constant_rounds(100.0, 106.0)}
+    assessment = harness._assess_timing_regressions(
+        [inconclusive, slower], clock_resolution_ms=0.0001)
+    assert assessment["status"] == "fail"
+    assert len(assessment["inconclusive"]) == 1
+    assert len(assessment["regressions"]) == 1
 
 
 def test_cli_record_replay_and_report_artifact(tmp_path):
@@ -217,7 +277,7 @@ def test_cli_record_replay_and_report_artifact(tmp_path):
 
     replay = subprocess.run(
         [sys.executable, str(script), "replay", f"{module}:candidate", str(log),
-         "--control", f"{module}:baseline", "--runs", "3",
+         "--control", f"{module}:baseline", "--runs", "5",
          "--report", str(report_path)],
         capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert replay.returncode == 0, replay.stderr + replay.stdout
@@ -237,6 +297,39 @@ def test_cli_record_replay_and_report_artifact(tmp_path):
         capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert bad_replay.returncode == 1
     assert "1 mismatch(es)" in bad_replay.stdout
+
+
+def test_cli_identical_nanosecond_functions_exit_inconclusive(tmp_path):
+    module = tmp_path / "bare_mod.py"
+    module.write_text(
+        "def baseline(values):\n"
+        "    return {'total': sum(values)}\n"
+        "def candidate(values):\n"
+        "    return {'total': sum(values)}\n",
+        encoding="utf-8")
+    log = tmp_path / "calls.jsonl"
+    report_path = tmp_path / "bare-report.json"
+    script = ROOT / "skills" / "performance" / "reference" / "replay_harness.py"
+
+    record = subprocess.run(
+        [sys.executable, str(script), "record", f"{module}:baseline", str(log),
+         "--case", '{"args": [[1, 2]], "kwargs": {}}'],
+        capture_output=True, text=True, encoding="utf-8", errors="replace")
+    assert record.returncode == 0, record.stderr
+
+    replay = subprocess.run(
+        [sys.executable, str(script), "replay", f"{module}:candidate", str(log),
+         "--control", f"{module}:baseline", "--runs", "3", "--warmup", "0",
+         "--report", str(report_path)],
+        capture_output=True, text=True, encoding="utf-8", errors="replace")
+
+    assert replay.returncode == 3, replay.stderr + replay.stdout
+    assert "inconclusive timing case(s): 1" in replay.stdout
+    payload = json.loads(report_path.read_text(encoding="utf-8"))
+    assert payload["summary"]["mismatches"] == 0
+    assert payload["summary"]["timing_regressions"] == 0
+    assert payload["summary"]["timing_inconclusive"] == 1
+    assert payload["timing"]["regression_check"]["status"] == "inconclusive"
 
 
 def test_cli_replay_rejects_candidate_slower_beyond_noise(tmp_path):

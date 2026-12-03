@@ -52,6 +52,12 @@ proof scope; isolate or inject those dependencies before applying this gate.
    and candidate interleaved. Reject behavior mismatches, slower candidates,
    and speedups lost inside run-to-run or A/A noise; measured speedup plus
    behavior equality is the acceptance criterion, never the rewrite itself.
+   Timing verdicts are three-valued: `slower` fails the replay (exit 1),
+   `inconclusive` exits 3 when too few rounds, clock resolution, or noise
+   cannot resolve the material effect, and only a measurement sensitive
+   enough to detect that effect may pass. Treat inconclusive as not accepted:
+   use measurable work, more rounds, or a quieter benchmark before claiming
+   the gate.
 6. **Keep reversal trivial.** Retain the control implementation, feature
    flag, or exact revert patch until the gate is green. If validation fails,
    restore the control path without redesign work.

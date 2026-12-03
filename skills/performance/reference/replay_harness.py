@@ -23,6 +23,10 @@ CLI use:
         --case '{"args": [[1, 2]], "kwargs": {}}'
     python replay_harness.py replay mymod:candidate calls.jsonl \
         --control mymod:baseline --runs 7 --report replay-report.json
+
+Replay exits 0 when behavior matches and timing evidence is sensitive enough
+to exclude the material slowdown margin, 1 for behavior mismatches, timing
+errors, or genuine slowdowns, and 3 when timing evidence is inconclusive.
 """
 
 import argparse
@@ -45,6 +49,8 @@ FORMAT = "replay-harness-v1"
 REPORT_FORMAT = "replay-harness-report-v1"
 SLOWER_RATIO_MARGIN = 1.05
 SLOWER_NOISE_MULTIPLIER = 2.0
+MIN_NOISE_RUNS = 5
+TIMER_RESOLUTION_MULTIPLIER = 2.0
 
 
 class ReplayError(ValueError):
@@ -227,18 +233,20 @@ def time_interleaved(control, candidate, args, kwargs, *, runs=5, warmup=1,
     }
 
 
-def _assess_timing_regressions(timings):
-    """Assess per-case candidate slowdowns against paired residual noise.
+def _assess_timing_regressions(timings, *, clock_resolution_ms=0.0):
+    """Classify per-case timing evidence as pass, slower, or inconclusive.
 
-    The noise estimator is the scaled mean absolute deviation of paired
-    residuals within a case. Unlike median absolute deviation, it remains
-    nonzero when clock quantization makes most paired residuals exactly zero.
-    A zero estimate means the noise floor was not measurable from the paired
-    samples; the fixed five-percent margin then remains as the conservative
-    rejection floor.
+    A slowdown verdict requires a material excess (five percent) that is also
+    resolvable above paired-residual noise and the timer floor. A measurement
+    unable to resolve that material effect is inconclusive rather than pass:
+    nanosecond-scale functions otherwise turn clock quantization into false
+    slowdown verdicts.
     """
     regressions = []
+    inconclusive = []
     evaluated_cases = 0
+    resolution_floor = max(0.0, float(clock_resolution_ms or 0.0)) \
+        * TIMER_RESOLUTION_MULTIPLIER
     for timing in timings:
         rounds = timing.get("rounds")
         if not isinstance(rounds, list) or not rounds:
@@ -256,36 +264,69 @@ def _assess_timing_regressions(timings):
         mean_deviation = statistics.fmean(
             abs(value - center) for value in residuals)
         noise_estimate = 1.2533 * mean_deviation
+        noise_threshold = noise_estimate * SLOWER_NOISE_MULTIPLIER
+        measurement_floor = max(noise_threshold, resolution_floor)
+        material_threshold = control_mean * (SLOWER_RATIO_MARGIN - 1.0)
         excess = candidate_mean - control_mean
         ratio = (candidate_mean / control_mean) if control_mean > 0 else None
-        slower = bool(
-            control_mean > 0
-            and candidate_mean > control_mean * SLOWER_RATIO_MARGIN
-            and excess > noise_estimate * SLOWER_NOISE_MULTIPLIER)
-        if slower:
-            regressions.append({
-                "case": timing.get("case"),
-                "control_mean_ms": control_mean,
-                "candidate_mean_ms": candidate_mean,
-                "mean_ratio": ratio,
-                "excess_ms": excess,
-                "noise_estimate_ms": noise_estimate,
-                "noise_threshold_ms": noise_estimate * SLOWER_NOISE_MULTIPLIER,
-                "ratio_threshold_ms": control_mean * SLOWER_RATIO_MARGIN,
-            })
+        detail = {
+            "case": timing.get("case"),
+            "control_mean_ms": control_mean,
+            "candidate_mean_ms": candidate_mean,
+            "mean_ratio": ratio,
+            "excess_ms": excess,
+            "noise_estimate_ms": noise_estimate,
+            "noise_threshold_ms": noise_threshold,
+            "measurement_floor_ms": measurement_floor,
+            "material_threshold_ms": material_threshold,
+            "ratio_threshold_ms": control_mean * SLOWER_RATIO_MARGIN,
+        }
 
+        verdict = "pass"
+        reason = "no-material-slowdown-detected"
+        if len(residuals) < MIN_NOISE_RUNS:
+            verdict = "inconclusive"
+            reason = "insufficient-runs"
+        elif control_mean <= 0:
+            verdict = "inconclusive"
+            reason = "control-mean-zero"
+        elif material_threshold <= measurement_floor:
+            verdict = "inconclusive"
+            reason = "material-effect-below-measurement-floor"
+        elif excess > material_threshold and excess > measurement_floor:
+            verdict = "slower"
+            reason = "material-slowdown-above-noise"
+        elif excess + measurement_floor >= material_threshold:
+            verdict = "inconclusive"
+            reason = "noise-or-resolution-overlaps-material-margin"
+
+        if verdict == "slower":
+            regressions.append(dict(detail, reason=reason))
+        elif verdict == "inconclusive":
+            inconclusive.append(dict(detail, reason=reason))
+
+    if regressions:
+        status = "fail"
+    elif inconclusive:
+        status = "inconclusive"
+    else:
+        status = "pass"
     return {
-        "status": "fail" if regressions else "pass",
+        "status": status,
         "evaluated_cases": evaluated_cases,
         "regressions": regressions,
+        "inconclusive": inconclusive,
         "criterion": {
             "description": (
-                "reject as slower when candidate_mean_ms exceeds "
-                "control_mean_ms * 1.05 and the excess is greater than twice "
-                "the per-round paired-residual noise estimate; unmeasurable "
-                "zero noise leaves the fixed 5% margin as the floor"),
+                "slower only when the candidate excess is material (5%) and "
+                "above both twice the paired-residual noise estimate and "
+                "twice the timer resolution; timing evidence is inconclusive "
+                "when too few rounds, a zero/unusable control scale, or noise/"
+                "resolution prevents resolving that material effect"),
             "ratio_margin": SLOWER_RATIO_MARGIN,
             "noise_multiplier": SLOWER_NOISE_MULTIPLIER,
+            "min_noise_runs": MIN_NOISE_RUNS,
+            "timer_resolution_multiplier": TIMER_RESOLUTION_MULTIPLIER,
             "noise_estimator": (
                 "1.2533 * mean absolute deviation of paired per-round "
                 "residuals within each case"),
@@ -294,8 +335,12 @@ def _assess_timing_regressions(timings):
 
 
 def evaluate_records(candidate, records, *, control=None, runs=5, warmup=1,
-                     clock=None):
+                     clock=None, clock_resolution_ms=None):
     """Replay records and return a JSON-serializable report dict."""
+    if clock_resolution_ms is None:
+        clock_resolution_ms = (
+            time.get_clock_info("perf_counter").resolution * 1000.0
+            if clock is None else 0.0)
     mismatches = []
     matched = 0
     timings = []
@@ -356,11 +401,14 @@ def evaluate_records(candidate, records, *, control=None, runs=5, warmup=1,
         "residuals_ms": residuals,
     }
     if control is not None:
-        regression_check = _assess_timing_regressions(timings)
+        regression_check = _assess_timing_regressions(
+            timings, clock_resolution_ms=clock_resolution_ms)
         summary["timing_regressions"] = len(regression_check["regressions"])
+        summary["timing_inconclusive"] = len(regression_check["inconclusive"])
         timing_summary = {
             "runs": runs,
             "warmup": warmup,
+            "clock_resolution_ms": clock_resolution_ms,
             "per_case": timings,
             "regression_check": regression_check,
         }
@@ -485,10 +533,17 @@ def cmd_replay(args):
     if summary.get("timing_regressions"):
         print("slower candidate case(s): {}".format(
             summary["timing_regressions"]))
+    if summary.get("timing_inconclusive"):
+        print("inconclusive timing case(s): {}".format(
+            summary["timing_inconclusive"]))
     if args.report:
         print(f"report artifact: {args.report}")
-    return 1 if (summary["mismatches"] or summary["timing_errors"]
-                 or summary.get("timing_regressions")) else 0
+    if (summary["mismatches"] or summary["timing_errors"]
+            or summary.get("timing_regressions")):
+        return 1
+    if summary.get("timing_inconclusive"):
+        return 3
+    return 0
 
 
 def _demo_scores(values):
