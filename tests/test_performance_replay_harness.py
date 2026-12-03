@@ -305,7 +305,15 @@ def test_cli_record_replay_and_report_artifact(tmp_path):
          "--control", f"{module}:baseline", "--runs", "5",
          "--report", str(report_path)],
         capture_output=True, text=True, encoding="utf-8", errors="replace")
-    assert replay.returncode == 0, replay.stderr + replay.stdout
+    # rc in (0, 3), not rc == 0: exit 3 means behavior matched but timing
+    # evidence was inconclusive, and measurement quality on shared CI is an
+    # environmental property no spin quantum can guarantee (100ms/5ms margin
+    # still inconclusive on windows-latest py3.11, run 47103316754). This
+    # end-to-end test asserts plumbing - record/replay/report artifact -
+    # while the verdict taxonomy is covered deterministically by the unit
+    # tests above. rc == 1 (a false slowdown verdict, the original flake
+    # class) still fails this test.
+    assert replay.returncode in (0, 3), replay.stderr + replay.stdout
     payload = json.loads(report_path.read_text(encoding="utf-8"))
     assert payload["summary"]["mismatches"] == 0
     assert payload["residuals_ms"]
@@ -365,11 +373,15 @@ def test_cli_replay_rejects_candidate_slower_beyond_noise(tmp_path):
         "    end = time.perf_counter() + seconds\n"
         "    while time.perf_counter() < end:\n"
         "        pass\n"
+        # 2ms/25ms not 1ms/8ms: the detection path requires excess above the
+        # noise floor, and floors above 5ms were observed on windows-latest
+        # py3.11 (run 47103316754); a 23ms excess survives realistic CI noise
+        # for ~135ms of added wall time
         "def baseline(values):\n"
-        "    spin(0.001)\n"
+        "    spin(0.002)\n"
         "    return {'total': sum(values)}\n"
         "def candidate(values):\n"
-        "    spin(0.008)\n"
+        "    spin(0.025)\n"
         "    return {'total': sum(values)}\n",
         encoding="utf-8")
     log = tmp_path / "calls.jsonl"

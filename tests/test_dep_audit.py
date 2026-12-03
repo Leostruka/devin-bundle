@@ -258,7 +258,11 @@ def test_dep_audit_max_seconds_skips_exhausted(tmp_path, monkeypatch):
 
 def test_deadline_caps_scanner_timeout():
     dl = audit._Deadline(5)
-    assert dl.cap(300) <= 5
+    # tolerance: end is (monotonic() + 5) at magnitudes of hundreds of
+    # seconds, so a same-tick cap() call computes (m0+5)-m0 whose float
+    # rounding can exceed 5 by ~1 ulp (5.000000000000057 observed on
+    # windows-latest py3.11, run 47103316754) - meaningless for timeouts
+    assert dl.cap(300) <= 5 + 1e-9
     assert audit._Deadline(None).cap(300) == 300
 
 
