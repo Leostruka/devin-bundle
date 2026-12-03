@@ -1647,9 +1647,17 @@
       "export_hash": "7fd58ec868313eb68402643b5285cd6fb2ff3a9f6fd3fdbf4f8ce37918ddd6f9",
       "exported_at": "2026-12-03",
       "maturity": "standard"
+    },
+    {
+      "name": "pre-publish-abuse-review",
+      "source": "created:v3.24.x self-improvement",
+      "purpose": "Use when preparing to publish apps built with AI-generated code or vibecoded web apps and the owner wants dynamic abuse-path verification on their own local or staging deployment. Covers route probing, IDOR, cart/coupon/payment tampering, exposed keys/backends, prompt-shaped inputs, and self-hosted server exposure.",
+      "exported_at": "2026-12-03",
+      "maturity": "standard",
+      "export_hash": "2ad117f70a541dd9ce69d75a799886c94cfb316099a6f4f4ba62b3d0959f4dc3"
     }
   ],
-  "skill_count": 197,
+  "skill_count": 198,
   "rule_count": 21,
   "scripts": [
     {
