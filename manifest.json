@@ -888,7 +888,7 @@
       "name": "media-osint",
       "source": "devin-bundle",
       "purpose": "Use when running OSINT or multimodal evidence extraction over media sources - YouTube videos, Instagram/TikTok reels, podcasts, or mixed URL lists - needing a captions digest, ffmpeg contact sheets, local ASR transcripts, per-source evidence cards, and a final verification table; also for deep media research feeding idea refinement, competitor teardown, or devin-bundle analysis.",
-      "export_hash": "01894b8736ab1c8d62dc294138cb5c78896d6e721c141888c30ba5966f2bbddf",
+      "export_hash": "bb6adefc2b99e766867304dbc7530feda0d8a42db609eb5815154037b0971e52",
       "maturity": "standard"
     },
     {
@@ -1007,7 +1007,7 @@
       "source": "created:v2.8.0 skill-coverage",
       "purpose": "Use when the user wants to profile, optimize, load-test, or measure the performance of code, queries, or infrastructure.",
       "original_path": "%APPDATA%\\devin\\skills\\performance",
-      "export_hash": "cc92e4138fa06b967d177273720959ef89210b1b2d5b4eb33a880bc979132532",
+      "export_hash": "6bf8d7388958112e2fae12eff7640609b063d52c150158a98b0959bd339e22ed",
       "exported_at": "2026-09-08T21:39:22.459109",
       "maturity": "standard"
     },
@@ -1631,9 +1631,17 @@
       "original_path": "%APPDATA%\\devin\\skills\\prune-tests",
       "export_hash": "262419438972692e06cf02e4581b6d04e1b93b7828d83f52a9efdda4378b4dc5",
       "maturity": "standard"
+    },
+    {
+      "name": "managed-live-sync-reconcile",
+      "source": "created:v3.24.x self-improvement",
+      "purpose": "Use when a devin-bundle edit touches managed or exported files and audits fail with repo-to-live drift, stale export hashes, or count cascades - run the deterministic one-command reconcile instead of hand-sequencing cp, ledger records, sync-manifest, and count edits.",
+      "export_hash": "e25d42358bf40af015eb3d156e117b960aba8d50ad497408622e94fe05e09117",
+      "exported_at": "2026-12-03",
+      "maturity": "standard"
     }
   ],
-  "skill_count": 195,
+  "skill_count": 196,
   "rule_count": 21,
   "scripts": [
     {
@@ -2113,11 +2121,17 @@
     {
       "name": "fanout-gate.py",
       "purpose": "pre-dispatch fan-out budget gate - default cap 3, override-reason journaling, report-only mode",
-      "export_hash": "cee709c0ff01c6d3ec15b06f39dba38a738440068655f294c59bcff04fe6ffe6",
+      "export_hash": "1130b2a603d1515d6ef2ac371d0963d8d11d6e912176db737394975e0dd37ee5",
       "exported_at": "2026-12-02"
+    },
+    {
+      "name": "managed-reconcile.py",
+      "purpose": "deterministic one-command reconcile cascade - sync-live drift selection (audit-16b trees + ledger Outdated/Removed) -> sync-manifest repair -> anchored count rewrites -> settle fixed point -> verify -> audit; envelope v2",
+      "export_hash": "78765dfaa99d39b752bad81a641067ce25bd24c0a36f5930b9bd5680a07602d6",
+      "exported_at": "2026-12-03"
     }
   ],
-  "script_count": 78,
+  "script_count": 79,
   "mcp_count": 1,
   "agent_count": 22,
   "tool_count": 28,

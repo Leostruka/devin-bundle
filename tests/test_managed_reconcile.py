@@ -1,0 +1,167 @@
+"""managed-reconcile.py - deterministic one-command reconcile cascade.
+
+Framing (approved proposal .devin/scratch/skill-proposals/managed-live-sync-reconcile.md):
+the wiring cascade sync-live -> sync-manifest -> counts -> re-audit was a
+manual multi-command sequence; forgotten steps surfaced as repo->live drift
+warnings and stale-hash audit noise. One deterministic command runs the
+cascade and verifies the end state.
+"""
+import hashlib
+import json
+import os
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SCRIPT = os.path.join(ROOT, "scripts", "managed-reconcile.py")
+
+
+def _sha(path):
+    return hashlib.sha256(open(path, "rb").read()).hexdigest()
+
+
+def _make_repo(base, skill_body="skill body v1\n"):
+    """Minimal valid bundle-shaped fixture."""
+    repo = base / "repo"
+    (repo / "skills" / "sk-a").mkdir(parents=True)
+    (repo / "skills" / "sk-a" / "SKILL.md").write_text(
+        "---\nname: sk-a\ndescription: Use when x.\n---\n" + skill_body,
+        encoding="utf-8")
+    (repo / "agents").mkdir()
+    (repo / "scripts").mkdir()
+    (repo / "scripts" / "x.py").write_text("print('x')\n", encoding="utf-8")
+    (repo / ".devin" / "docs").mkdir(parents=True)
+    (repo / ".devin" / "docs" / "TOOLS-MAP.md").write_text(
+        "## Hooks (8 eventos, 14 entry points, 77 scripts)\n"
+        "| skills/ | `./skills/` | `~/.config/devin/skills/` | 194 skills ||\n"
+        "| scripts/ | `./scripts/` | `~/.config/devin/scripts/` | 77 scripts Python + 1 JS |\n",
+        encoding="utf-8")
+    (repo / "README.md").write_text(
+        "[![Skills](https://img.shields.io/badge/skills-194-blue.svg)](#2-skills)\n"
+        "As 194 skills são workflows.\n"
+        "Há 77 scripts Python em `scripts/`.\n"
+        "metadados das 194 skills |\n"
+        "nota prosa: 3 skills antigas sem relação com contagem\n",
+        encoding="utf-8")
+    skill_hash = hashlib.sha256(
+        "stale\n".encode()).hexdigest()  # deliberately wrong
+    manifest = {
+        "name": "fixture", "version": "0.0.1",
+        "skill_count": 99, "script_count": 98, "agent_count": 0,
+        "skills": [{"name": "sk-a", "source": "t", "purpose": "p",
+                    "export_hash": skill_hash, "maturity": "standard"}],
+        "agents": [],
+        "scripts": [{"name": "x.py", "purpose": "p",
+                     "export_hash": _sha(repo / "scripts" / "x.py")}],
+    }
+    (repo / "manifest.json").write_text(
+        json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    return repo
+
+
+def _make_live(base):
+    live = base / "live"
+    live.mkdir()
+    return live
+
+
+def _run(args, cwd=ROOT):
+    env = dict(os.environ)
+    return subprocess.run(
+        [sys.executable, SCRIPT] + args, capture_output=True, text=True,
+        encoding="utf-8", errors="replace", env=env, cwd=cwd, timeout=120)
+
+
+def test_envelope_v2_and_dry_run_mutates_nothing(tmp_path):
+    repo = _make_repo(tmp_path)
+    live = _make_live(tmp_path)
+    before = (repo / "manifest.json").read_bytes()
+    proc = _run(["--repo", str(repo), "--live", str(live), "--dry-run",
+                 "--no-audit"])
+    assert proc.returncode == 0, proc.stderr + proc.stdout
+    payload = json.loads(proc.stdout)
+    assert payload.get("api_version") == 2
+    assert payload["meta"]["answered_by"]["wrapper"] == "managed-reconcile"
+    assert payload["result"]["dry_run"] is True
+    assert (repo / "manifest.json").read_bytes() == before
+    assert not (live / "skills").exists()
+
+
+def test_cascade_repairs_drift_counts_and_manifest(tmp_path):
+    repo = _make_repo(tmp_path)
+    live = _make_live(tmp_path)
+    # live copy of the skill is stale; manifest.json is missing live entirely
+    (live / "skills" / "sk-a").mkdir(parents=True)
+    (live / "skills" / "sk-a" / "SKILL.md").write_text("stale\n",
+                                                       encoding="utf-8")
+    proc = _run(["--repo", str(repo), "--live", str(live), "--no-audit"])
+    assert proc.returncode == 0, proc.stderr + proc.stdout
+    payload = json.loads(proc.stdout)
+    assert payload["ok"] is True
+    stages = payload["result"]["stages"]
+    assert [s["name"] for s in stages] == [
+        "sync-live", "sync-manifest", "counts", "settle", "verify", "audit"]
+    # sync-live copied the drifted skill
+    assert (live / "skills" / "sk-a" / "SKILL.md").read_text(
+        encoding="utf-8").endswith("skill body v1\n")
+    # sync-manifest repaired count + hash in repo manifest
+    manifest = json.loads((repo / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["skill_count"] == 1
+    assert manifest["script_count"] == 1
+    assert manifest["skills"][0]["export_hash"] == _sha(
+        repo / "skills" / "sk-a" / "SKILL.md")
+    # counts stage rewrote only anchored occurrences
+    readme = (repo / "README.md").read_text(encoding="utf-8")
+    assert "skills-1-blue.svg" in readme
+    assert "As 1 skills" in readme
+    assert "das 1 skills" in readme
+    assert "Há 1 scripts Python" in readme
+    assert "3 skills antigas" in readme  # unrelated prose untouched
+    toolsmap = (repo / ".devin" / "docs" / "TOOLS-MAP.md").read_text(
+        encoding="utf-8")
+    assert "1 scripts)" in toolsmap
+    assert "| 1 skills |" in toolsmap
+    assert "1 scripts Python + 1 JS" in toolsmap
+    # settle propagated post-repair manifest + counts docs to live
+    assert (live / "manifest.json").read_bytes() == \
+        (repo / "manifest.json").read_bytes()
+    assert (live / "docs" / "TOOLS-MAP.md").read_bytes() == \
+        (repo / ".devin" / "docs" / "TOOLS-MAP.md").read_bytes()
+    # verify stage: no residual drift
+    assert payload["result"]["residual_drift"] == []
+
+
+def test_explicit_file_outside_managed_trees_is_synced(tmp_path):
+    repo = _make_repo(tmp_path)
+    live = _make_live(tmp_path)
+    (repo / "AGENTS.md").write_text("rules v2\n", encoding="utf-8")
+    proc = _run(["AGENTS.md", "--repo", str(repo), "--live", str(live),
+                 "--no-audit"])
+    assert proc.returncode == 0, proc.stderr + proc.stdout
+    assert (live / "AGENTS.md").read_text(encoding="utf-8") == "rules v2\n"
+
+
+def test_idempotent_second_run_changes_nothing(tmp_path):
+    repo = _make_repo(tmp_path)
+    live = _make_live(tmp_path)
+    args = ["--repo", str(repo), "--live", str(live), "--no-audit"]
+    first = _run(args)
+    assert first.returncode == 0, first.stderr + first.stdout
+    snapshot = {str(p.relative_to(repo)): p.read_bytes()
+                for p in repo.rglob("*") if p.is_file()}
+    second = _run(args)
+    assert second.returncode == 0, second.stderr + second.stdout
+    after = {str(p.relative_to(repo)): p.read_bytes()
+             for p in repo.rglob("*") if p.is_file()}
+    assert snapshot == after
+    payload = json.loads(second.stdout)
+    assert payload["result"]["residual_drift"] == []
+
+
+def test_missing_live_root_fails_nonzero(tmp_path):
+    repo = _make_repo(tmp_path)
+    proc = _run(["--repo", str(repo), "--live", str(tmp_path / "nope"),
+                 "--no-audit"])
+    assert proc.returncode != 0
+    payload = json.loads(proc.stdout)
+    assert payload["ok"] is False

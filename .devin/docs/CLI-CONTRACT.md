@@ -155,7 +155,9 @@ contract row. `scripts/worktree-registry.py` is probed through its
 missing-root stamped error path. `scripts/fleet-monitor.py` is probed
 through its missing-summary-file stamped error path;
 `scripts/run-ledger.py` through `--open-blockers` on a missing ledger;
-`scripts/fanout-gate.py` through `--active 0 --report`.
+`scripts/fanout-gate.py` through `--active 0 --report`;
+`scripts/managed-reconcile.py` through its missing-live-root stamped
+error path (`--live nonexistent-probe-live --no-audit`).
 `tests/held-out/test_envelope_completeness.py`
 now scans every CLI in extensions/scripts/skills: stamped files must be
 in PROBES or explicitly excluded; unmarked JSON emitters must be
