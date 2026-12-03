@@ -1639,9 +1639,17 @@
       "export_hash": "e25d42358bf40af015eb3d156e117b960aba8d50ad497408622e94fe05e09117",
       "exported_at": "2026-12-03",
       "maturity": "standard"
+    },
+    {
+      "name": "cli-compatibility-alignment",
+      "source": "created:v3.24.x self-improvement",
+      "purpose": "Use when the installed Devin CLI version diverges from validated_cli_version in data/bundle-identity.json - inspect the changelog, probe the binary empirically, update DEVIN-CLI-COMPATIBILITY.md and validation tests, and bump only after green evidence.",
+      "export_hash": "7fd58ec868313eb68402643b5285cd6fb2ff3a9f6fd3fdbf4f8ce37918ddd6f9",
+      "exported_at": "2026-12-03",
+      "maturity": "standard"
     }
   ],
-  "skill_count": 196,
+  "skill_count": 197,
   "rule_count": 21,
   "scripts": [
     {
