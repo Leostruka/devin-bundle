@@ -331,3 +331,30 @@ def test_full_human_output_is_compact(tmp_path):
     assert "TOTAL measured subtotal" in p.stderr
     obj = json.loads(p.stdout.strip())
     assert "TOTAL measured subtotal" in obj["hookSpecificOutput"]["additionalContext"]
+
+
+def test_same_parent_subagent_model_share_reported_once(tmp_path):
+    """Duplicate default parent/subagent roles must not duplicate share lines."""
+    (tmp_path / "AGENTS.md").write_text("# rules\n" + "x" * 400,
+                                        encoding="utf-8")
+    devin = tmp_path / ".devin"
+    devin.mkdir()
+    (devin / "global_rules.md").write_text("extra rules\n", encoding="utf-8")
+    data = tmp_path / "data"
+    data.mkdir()
+    model = {
+        "id": "same-model", "name": "Same Model", "context_window": 100000,
+        "is_default_parent": True, "is_default_subagent": True,
+    }
+    (data / "bundle-models.json").write_text(json.dumps({
+        "models": [model]}), encoding="utf-8")
+    p = _run([str(tmp_path / "AGENTS.md")], cwd=str(tmp_path),
+             env=_isolated_env(tmp_path))
+    assert p.returncode == 0
+    assert p.stderr.count("same-model share (Same Model):") == 1
+    assert p.stderr.count("TOTAL same-model share:") == 1
+    full = _run(["--full", "--json"], cwd=str(tmp_path),
+                env=_isolated_env(tmp_path))
+    assert full.returncode == 0
+    shares = json.loads(full.stdout)["window_shares"]
+    assert [row["model_id"] for row in shares] == ["same-model"]

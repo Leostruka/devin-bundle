@@ -875,8 +875,13 @@ def report_full(project, explicit_path=None, as_json=False, tool_specs=None):
     incomplete = [n for n, s in named_sections if s["status"] != "measured"]
     total_status = "measured" if not incomplete else "partial"
     share_rows = []
+    seen_models = set()
     for model in (parent, subagent):
         if isinstance(model, dict) and model.get("context_window"):
+            key = (model.get("id"), model["context_window"])
+            if key in seen_models:
+                continue
+            seen_models.add(key)
             share_rows.append({
                 "model_id": model.get("id", "?"),
                 "name": model.get("name", "?"),
@@ -1000,8 +1005,13 @@ def report(path, as_json=False, simulated_tokens=None):
                         if smart_zone_tokens else 0.0)
 
     share_rows = []
+    seen_models = set()
     for m in (parent, subagent):
         if isinstance(m, dict) and m.get("context_window"):
+            key = (m.get("id"), m["context_window"])
+            if key in seen_models:
+                continue
+            seen_models.add(key)
             share = 100.0 * total_tok / m["context_window"]
             share_rows.append({
                 "model_id": m.get("id", "?"),
