@@ -115,6 +115,20 @@ def test_destructive_state_regex_compiles_on_demand(monkeypatch):
     assert any(is_state_pattern(p) for p in calls)
 
 
+def test_destructive_deescape_identity_not_duplicated():
+    gate = load_mod("destructive_scan_identity_test", "destructive-gate.py")
+    cmd = "git status"
+    assert gate.build_scan_command(cmd) == cmd
+
+
+def test_destructive_deescape_variant_union_preserved():
+    gate = load_mod("destructive_scan_union_test", "destructive-gate.py")
+    cmd = r"r\m state/subagent-x.json"
+    scan = gate.build_scan_command(cmd)
+    assert scan.startswith(cmd + ";")
+    assert "rm state/subagent-x.json" in scan
+
+
 def run_destructive(command):
     return subprocess.run(
         [sys.executable, os.path.join(SCRIPTS, "destructive-gate.py")],

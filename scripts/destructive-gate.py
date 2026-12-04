@@ -1129,6 +1129,26 @@ def strip_commit_message(command):
     return stripped[0] if stripped else command
 
 
+def build_scan_command(command):
+    """Build the raw/de-escaped scan union without duplicating identical text.
+
+    Every downstream gate scans the returned string, so concatenating the
+    de-escaped form when it is byte-identical doubles regex cost without
+    adding any detection surface. Different forms still scan both views.
+    """
+    scan_command = _unwrap_quoted_tokens(strip_commit_message(command))
+    deescaped = _deescape_shell(scan_command)
+    # Union with the bash-resolved form: every gate below searches the
+    # combined text, so an escaped spelling hits the same arm as its
+    # resolved word. `;` joins the variants - a hard boundary every
+    # operand span ([^|;&...]) stops at, so a line-1 tail cannot read a
+    # line-2 head as its operand (the \n joiner made `lvremove\nman`
+    # look like `lvremove man`).
+    if deescaped != scan_command:
+        scan_command += ";" + deescaped
+    return scan_command
+
+
 def main():
     try:
         _hookrun.pin_stdio_utf8(sys.stdin)
@@ -1191,17 +1211,9 @@ def main():
     if not isinstance(command, str) or not command.strip():
         sys.exit(0)
 
-    # Scan only the actual command, not commit message text.
-    # A commit message that describes "added git clean -fdx gate" is not
-    # a destructive command — it's prose. Gates must match real commands.
-    scan_command = _unwrap_quoted_tokens(strip_commit_message(command))
-    # Union with the bash-resolved form: every gate below searches the
-    # combined text, so an escaped spelling hits the same arm as its
-    # resolved word. `;` joins the variants - a hard boundary every
-    # operand span ([^|;&...]) stops at, so a line-1 tail cannot read a
-    # line-2 head as its operand (the \n joiner made `lvremove\nman`
-    # look like `lvremove man`).
-    scan_command += ";" + _deescape_shell(scan_command)
+    # Scan only the actual command, not commit message text, and union the
+    # bash-resolved form only when de-escaping changes the bytes.
+    scan_command = build_scan_command(command)
 
     # Gate 1: rm -rf dangerous paths
     try:
