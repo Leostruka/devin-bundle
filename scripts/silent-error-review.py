@@ -109,9 +109,49 @@ ERROR_INDICATORS = (
 # runtime errors: `import traceback`, `except OSError:`, `raise ValueError`
 # all shape-match error indicators when they are just code on screen.
 SOURCE_LINE_RE = re.compile(
-    r"^\s*(?:\d+[-:]\s*)?(?:import\s+\w+|from\s+\w+\s+import|except\b"
+    r"^\s*(?:\d+[-:]\s*)?[+-]?\s*(?:import\s+\w+|from\s+\w+\s+import|except\b"
     r"|raise\s+\w+|elif\s+.*:|try:|finally:|except\s+.*as\s+\w+)",
     re.IGNORECASE)
+
+# Displayed source also carries error vocabulary inside comments, regex
+# literals, docstring bullets, and string fixtures. Those lines are data, not
+# process failures. Apply this wider filter only when several lines make the
+# output look source-shaped, so JSON/runtime output keeps full sensitivity.
+SOURCE_CONTEXT_RE = re.compile(
+    r"^\s*(?:\d+[-:]\s*)?[+-]?\s*(?:import\s+\w+|from\s+\w+\s+import|def\s+\w+"
+    r"|class\s+\w+|assert\b|re\.compile\(|#|@pytest\b|if\s+__name__)",
+    re.IGNORECASE)
+SOURCE_LITERAL_LINE_RE = re.compile(
+    r"^\s*(?:\d+[-:]\s*)?[+-]?\s*(?:\w+\s*=\s*)?re\.compile\(.*$"
+    r"|^\s*(?:\d+[-:]\s*)?[+-]?\s*#.*$"
+    r"|^\s*(?:\d+[-:]\s*)?-\s+.*$"
+    r"|^\s*(?:\d+[-:]\s*)?[+-]?\s*[\"'].*[\"']\s*[,)]?\s*$",
+    re.IGNORECASE)
+
+INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
+DOUBLE_QUOTED_RE = re.compile(r'"(?:\\.|[^"\\\n])*"')
+SINGLE_QUOTED_RE = re.compile(r"'(?:\\.|[^'\\\n])*'")
+MARKDOWN_PATH_RE = re.compile(r"(?:^|\s)\S+\.md:\d+:", re.IGNORECASE)
+
+
+def looks_like_source(text):
+    lines = [ln for ln in text.split("\n") if ln.strip()]
+    return sum(1 for ln in lines if SOURCE_CONTEXT_RE.match(ln)) >= 2
+
+
+def mask_document_literals(line):
+    """Mask quoted examples inside Markdown evidence, not runtime output.
+
+    Markdown ledgers quote historical failures in inline code/tables. The
+    quotes/backticks are provenance markers there; terminal failure output is
+    normally unquoted, so removing only those spans preserves live signals.
+    """
+    if "`" in line:
+        line = INLINE_CODE_RE.sub(" ", line)
+    if line.lstrip().startswith("|") or MARKDOWN_PATH_RE.search(line):
+        line = DOUBLE_QUOTED_RE.sub(" ", line)
+        line = SINGLE_QUOTED_RE.sub(" ", line)
+    return line
 
 # Lines to ignore (routine warnings, not failures)
 NOISE_PATTERNS = (
@@ -175,9 +215,13 @@ def signal_lines(text):
                                 re.IGNORECASE),
                      re.compile(r"\bauthentication failed\b",
                                 re.IGNORECASE)}
+    sourceish = looks_like_source(text)
     for ln in text.split("\n"):
+        ln = mask_document_literals(ln)
         if SOURCE_LINE_RE.match(ln):
             continue  # source code on screen, not a runtime error
+        if sourceish and SOURCE_LITERAL_LINE_RE.match(ln):
+            continue  # source literal/comment/docstring text, not a runtime error
         is_noise = any(n.search(ln) for n in NOISE_PATTERNS)
         has_error = any(p.search(ln) for p in ERROR_INDICATORS)
         # If a line is mostly a warning, 'error:' alone is too weak; require a

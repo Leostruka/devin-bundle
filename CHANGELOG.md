@@ -6,6 +6,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- fix(hooks): reduce silent-error-review false positives on displayed Python source and Markdown evidence while preserving runtime failure detection
 - fix(ci): run the held-out pytest suite as an explicit matrix gate because pytest.ini intentionally excludes it from recursive `tests` collection
 - fix(context-budget): deduplicate model-share rows when parent and subagent use the same model in standard and --full reports
 - fix(reconcile): include top-level scripts in managed-tree drift detection so missing live hook scripts are selected and repaired by bare reconcile; ledger-Modified live files are no longer auto-overwritten by tree-drift repair unless explicitly named

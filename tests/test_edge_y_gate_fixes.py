@@ -246,6 +246,60 @@ def test_silent_error_clean_output_silent(tmp_path):
     assert r.stdout.strip() == ""
 
 
+def test_silent_error_source_literals_not_flagged(tmp_path):
+    # Displayed Python source/test code contains error vocabulary as data;
+    # it must not be mistaken for runtime command failure output.
+    output = '''import re
+# exit code 1 is documented here
+ERROR = re.compile(r"exit code 1")
+def test_x():
+    "output": "==== 1 failed, 1 warning in 2.0s ===="
+    "ValueError: boom\\n", encoding="utf-8")
++# diff lines are source-shaped data too
++ERROR = re.compile(r"exit code 1")
++    "output": "==== 1 failed, 1 warning in 2.0s ===="
+'''
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "sed -n '1,80p' x.py"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert r.stdout.strip() == ""
+
+
+def test_silent_error_markdown_history_not_flagged(tmp_path):
+    # Ledger/Markdown excerpts quote historical failures as evidence; the
+    # quoted examples are not failures in the command just executed.
+    output = ("- Evidence: experimental full suite `1 failed, 4189 passed`; restored.\n"
+              "| C41 | silent-error | cmd \"not recognized\", \"Access is denied\" | MELHOROU |\n")
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "tail ledger.md"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert r.stdout.strip() == ""
+
+
+def test_silent_error_runtime_failure_still_flagged(tmp_path):
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "pytest"},
+        "tool_response": {"success": True,
+                          "output": "==== 1 failed, 1 warning in 2.0s ====",
+                          "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert "additionalContext" in r.stdout
+
+
 def test_silent_error_overflow_path_scanned(tmp_path):
     # Truncated results carry overflow_path to the complete output (12.17+);
     # the hook must scan that file so errors at the cut-off tail are caught.
