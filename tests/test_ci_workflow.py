@@ -54,3 +54,14 @@ def test_merge_group_trigger_present():
     events — without this trigger queued merges stall forever."""
     s = open(WF, encoding="utf-8").read()
     assert re.search(r"^  merge_group:\s*$", s, re.M)
+
+
+def test_held_out_suite_runs_as_separate_ci_gate():
+    """pytest.ini intentionally excludes held-out from recursive `tests`
+    collection; CI must therefore run that anti-overfitting suite explicitly."""
+    s = open(WF, encoding="utf-8").read()
+    validation = "python -m pytest tests -q -n auto --dist loadfile"
+    held_out = "python -m pytest tests/held-out -q -n auto --dist loadfile"
+    assert validation in s
+    assert held_out in s
+    assert s.index(validation) < s.index(held_out)
