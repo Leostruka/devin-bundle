@@ -109,7 +109,7 @@ ERROR_INDICATORS = (
 # runtime errors: `import traceback`, `except OSError:`, `raise ValueError`
 # all shape-match error indicators when they are just code on screen.
 SOURCE_LINE_RE = re.compile(
-    r"^\s*(?:\d+[-:]\s*)?[+-]?\s*(?:import\s+\w+|from\s+\w+\s+import|except\b"
+    r"^\s*(?:\d+[-:]\s*)?[+-]*\s*(?:import\s+\w+|from\s+\w+\s+import|except\b"
     r"|raise\s+\w+|elif\s+.*:|try:|finally:|except\s+.*as\s+\w+)",
     re.IGNORECASE)
 
@@ -118,14 +118,15 @@ SOURCE_LINE_RE = re.compile(
 # process failures. Apply this wider filter only when several lines make the
 # output look source-shaped, so JSON/runtime output keeps full sensitivity.
 SOURCE_CONTEXT_RE = re.compile(
-    r"^\s*(?:\d+[-:]\s*)?[+-]?\s*(?:import\s+\w+|from\s+\w+\s+import|def\s+\w+"
+    r"^\s*(?:\d+[-:]\s*)?[+-]*\s*(?:import\s+\w+|from\s+\w+\s+import|def\s+\w+"
     r"|class\s+\w+|assert\b|re\.compile\(|#|@pytest\b|if\s+__name__)",
     re.IGNORECASE)
 SOURCE_LITERAL_LINE_RE = re.compile(
-    r"^\s*(?:\d+[-:]\s*)?[+-]?\s*(?:\w+\s*=\s*)?re\.compile\(.*$"
-    r"|^\s*(?:\d+[-:]\s*)?[+-]?\s*#.*$"
+    r"^\s*(?:\d+[-:]\s*)?[+-]*\s*(?:\w+\s*=\s*)?re\.compile\(.*$"
+    r"|^\s*(?:\d+[-:]\s*)?[+-]*\s*#.*$"
     r"|^\s*(?:\d+[-:]\s*)?-\s+.*$"
-    r"|^\s*(?:\d+[-:]\s*)?[+-]?\s*[\"'].*[\"']\s*[,)]?\s*$",
+    r"|^\s*(?:\d+[-:]\s*)?[+-]*\s*[}\]),]{0,2}\s*\w+\s*=\s*\d+\s*[}\]),]{0,2}\s*$"
+    r"|^\s*(?:\d+[-:]\s*)?[+-]*\s*[\"'].*[\"']\s*[,)]?\s*$",
     re.IGNORECASE)
 
 INLINE_CODE_RE = re.compile(r"`[^`\n]*`")

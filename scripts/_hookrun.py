@@ -94,6 +94,8 @@ def emit_metric(event, **fields):
         path = metrics_sink_path()
         os.makedirs(os.path.dirname(path), exist_ok=True)
         rec = {"t": int(time.time()), "event": event}
+        if os.environ.get("PYTEST_CURRENT_TEST"):
+            rec["test"] = True
         rec.update(fields)
         line = json.dumps(rec, default=str) + "\n"
         try:

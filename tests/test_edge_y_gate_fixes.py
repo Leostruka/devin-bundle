@@ -258,6 +258,8 @@ def test_x():
 +# diff lines are source-shaped data too
 +ERROR = re.compile(r"exit code 1")
 +    "output": "==== 1 failed, 1 warning in 2.0s ===="
++        }, exit_code=2),
++++        }, exit_code=3),
 '''
     r = run_hook("silent-error-review.py", {
         "hook_event_name": "PostToolUse",
@@ -397,6 +399,28 @@ def test_hookrun_emits_metric(tmp_path):
     assert rec["event"] == "hookrun"
     assert "duration_ms" in rec and "exit_code" in rec
     assert "timings_ms" in rec  # per-script timing, issue #408
+
+
+def test_metrics_sink_tags_pytest_origin(tmp_path, monkeypatch):
+    """Suite-originated hook metrics must be separable from real friction
+    telemetry, matching the destructive-gate telemetry contract."""
+    mod = load_mod("hookrun_pytest_tag", "_hookrun.py")
+    monkeypatch.setenv("DEVIN_PROJECT_DIR", str(tmp_path))
+    monkeypatch.setenv("PYTEST_CURRENT_TEST", "tests/test_x.py::test_y")
+    mod.emit_metric("probe", k=1)
+    sink = tmp_path / ".devin" / "ledgers" / "metrics.jsonl"
+    rec = json.loads(sink.read_text(encoding="utf-8").splitlines()[-1])
+    assert rec["test"] is True
+
+
+def test_metrics_sink_untagged_outside_pytest(tmp_path, monkeypatch):
+    mod = load_mod("hookrun_pytest_untagged", "_hookrun.py")
+    monkeypatch.setenv("DEVIN_PROJECT_DIR", str(tmp_path))
+    monkeypatch.delenv("PYTEST_CURRENT_TEST", raising=False)
+    mod.emit_metric("probe", k=1)
+    sink = tmp_path / ".devin" / "ledgers" / "metrics.jsonl"
+    rec = json.loads(sink.read_text(encoding="utf-8").splitlines()[-1])
+    assert "test" not in rec
 
 
 def test_metrics_sink_rotates(tmp_path, monkeypatch):

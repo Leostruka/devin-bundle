@@ -1669,7 +1669,7 @@
     {
       "name": "_hookrun.py",
       "purpose": "Shared in-process hook runner — merges N hook checks into one spawn",
-      "export_hash": "1dfcb38d3bc58fa0b53c4358bff1d1ceedea2c1d643d73dbae4f954fe884cfe5",
+      "export_hash": "a8b939e4fe9e65d040cc3da9044550ed0630f96907ebcd57ab3655a3b0ab6e4d",
       "exported_at": "2026-11-17"
     },
     {
@@ -2005,7 +2005,7 @@
     {
       "name": "silent-error-review.py",
       "purpose": "PostToolUse hook — detects silent errors in tool output",
-      "export_hash": "8b84cfbf2f37966ab21beb6672806fece71c392f70bc753c00110ab9c3ce292f",
+      "export_hash": "df2e5a4960b62fb20b3d316adbed8892eeafa68f89df48fd69abd3f3bc934c23",
       "exported_at": "2026-11-17"
     },
     {
