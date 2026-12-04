@@ -1828,7 +1828,7 @@
     {
       "name": "hook-cost-report.py",
       "purpose": "Hook cost report - latency/context/block-rate percentiles per entry point and inner script against budgets",
-      "export_hash": "c29c296d9f6ba35fe0587616f4fed5be57caec59820b54dba12fd3caea0c22a8",
+      "export_hash": "8d22437ab00f1e423f636c8a7159cabfad8b055c9881fe7e43496b96bc354966",
       "exported_at": "2026-12-01"
     },
     {
@@ -2005,7 +2005,7 @@
     {
       "name": "silent-error-review.py",
       "purpose": "PostToolUse hook — detects silent errors in tool output",
-      "export_hash": "59f4345166c5536b8dbd5759427541ce27b830ec149c804613228cac88f72b8d",
+      "export_hash": "2e8c2ebc3aa757824fea83146a86f68f45bb9eb1cc52ffba2eb68cea1845fa1a",
       "exported_at": "2026-11-17"
     },
     {

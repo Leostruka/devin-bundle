@@ -336,6 +336,21 @@ def test_report_excludes_pytest_rows_by_default(tmp_path):
     assert obj["entry_points"]["pre-write-guard.py"]["count"] == 2
 
 
+def test_report_all_test_rows_empty_reason_is_explicit(tmp_path):
+    metrics = tmp_path / "metrics.jsonl"
+    suite = _row(90, {"slow.py": _script_stat(90)})
+    suite["test"] = True
+    _write_rows(metrics, [suite])
+
+    proc = _run_report(metrics)
+    assert proc.returncode == 0, proc.stderr
+    obj = json.loads(proc.stdout)
+    assert obj["rows_used"] == 0
+    assert obj["test_rows_excluded"] == 1
+    assert obj["data_status"] == "empty"
+    assert obj["empty_reason"] == "only_test_rows_in_window"
+
+
 def test_report_counts_empty_script_list_as_instrumented_quick_exit(tmp_path):
     metrics = tmp_path / "metrics.jsonl"
     row = _row(2, {}, entry="post-exec-guard.py")

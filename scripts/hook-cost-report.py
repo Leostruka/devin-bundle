@@ -171,7 +171,9 @@ def _load_metrics(path, cutoff, include_test=False):
             continue
         result["rows"].append(row)
     if not result["rows"]:
-        if result["hookrun_rows"]:
+        if result["test_rows_excluded"]:
+            result["empty_reason"] = "only_test_rows_in_window"
+        elif result["hookrun_rows"]:
             result["empty_reason"] = "no_hookrun_rows_in_window"
         else:
             result["empty_reason"] = "metrics_file_has_no_hookrun_rows"

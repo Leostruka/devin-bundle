@@ -126,6 +126,8 @@ SOURCE_LITERAL_LINE_RE = re.compile(
     r"|^\s*(?:\d+[-:]\s*)?[+-]*\s*#.*$"
     r"|^\s*(?:\d+[-:]\s*)?-\s+.*$"
     r"|^\s*(?:\d+[-:]\s*)?[+-]*\s*[}\]),]{0,2}\s*\w+\s*=\s*\d+\s*[}\]),]{0,2}\s*$"
+    r"|^\s*(?:\d+[-:]\s*)?[+-]*\s*\w+(?:\.\w+)*\(.*\)\s*[,)]?\s*$"
+    r"|^\s*(?:\d+[-:]\s*)?[+-]*\s*\w+\s*=\s*[^=].*$"
     r"|^\s*(?:\d+[-:]\s*)?[+-]*\s*[\"'].*[\"']\s*[,)]?\s*$",
     re.IGNORECASE)
 
@@ -225,6 +227,9 @@ def signal_lines(text):
         if META_FINDING_RE.search(ln):
             continue  # quoted review findings are telemetry, not a new failure
         ln = mask_document_literals(ln)
+        if sourceish:
+            ln = DOUBLE_QUOTED_RE.sub(" ", ln)
+            ln = SINGLE_QUOTED_RE.sub(" ", ln)
         if SOURCE_LINE_RE.match(ln):
             continue  # source code on screen, not a runtime error
         if sourceish and SOURCE_LITERAL_LINE_RE.match(ln):

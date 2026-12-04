@@ -260,6 +260,9 @@ def test_x():
 +    "output": "==== 1 failed, 1 warning in 2.0s ===="
 +        }, exit_code=2),
 +++        }, exit_code=3),
++        traceback.print_exc(file=sys.stderr)
++        rc = 2 if blocked is not None or final_code == 2 else 0
++        a real error (e.g. "Warning: EACCES permission denied", "npm warn: npm ERR!").
 '''
     r = run_hook("silent-error-review.py", {
         "hook_event_name": "PostToolUse",
