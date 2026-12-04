@@ -338,7 +338,7 @@ _STATE_FILE_DELETE_PATTERN = (
 # only when it is the DESTINATION (last operand) - `cp state/x /tmp/bak`
 # reads state and stays allowed.
 _STATE_FILE_WRITE_PATTERN = (
-    r"(?:>>?\s*[\"']?[^|;&]*?|" + _CMD_POS +
+    r"(?:>>?\s*[\"']?[^\s|;&]*?|" + _CMD_POS +
     r"(?:tee|truncate|Out-File|Set-Content|Add-Content|Clear-Content|"
     r"sc\b|Set-ItemProperty|sed\b[^|;&]*-i|"
     r"dd\b[^|;&]*of=)(?:\b|(?<==))[^|;&]*?)(?:" + _STATE_TARGET + ")"
