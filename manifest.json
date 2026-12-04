@@ -2005,7 +2005,7 @@
     {
       "name": "silent-error-review.py",
       "purpose": "PostToolUse hook — detects silent errors in tool output",
-      "export_hash": "df2e5a4960b62fb20b3d316adbed8892eeafa68f89df48fd69abd3f3bc934c23",
+      "export_hash": "59f4345166c5536b8dbd5759427541ce27b830ec149c804613228cac88f72b8d",
       "exported_at": "2026-11-17"
     },
     {

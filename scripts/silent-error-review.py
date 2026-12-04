@@ -133,6 +133,10 @@ INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
 DOUBLE_QUOTED_RE = re.compile(r'"(?:\\.|[^"\\\n])*"')
 SINGLE_QUOTED_RE = re.compile(r"'(?:\\.|[^'\\\n])*'")
 MARKDOWN_PATH_RE = re.compile(r"(?:^|\s)\S+\.md:\d+:", re.IGNORECASE)
+META_FINDING_RE = re.compile(
+    r"silent-error review flagged this tool result"
+    r"|(?:^|\s)exec reported success but the output contains error indicators:",
+    re.IGNORECASE)
 
 
 def looks_like_source(text):
@@ -218,6 +222,8 @@ def signal_lines(text):
                                 re.IGNORECASE)}
     sourceish = looks_like_source(text)
     for ln in text.split("\n"):
+        if META_FINDING_RE.search(ln):
+            continue  # quoted review findings are telemetry, not a new failure
         ln = mask_document_literals(ln)
         if SOURCE_LINE_RE.match(ln):
             continue  # source code on screen, not a runtime error

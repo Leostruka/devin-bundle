@@ -288,6 +288,24 @@ def test_silent_error_markdown_history_not_flagged(tmp_path):
     assert r.stdout.strip() == ""
 
 
+def test_silent_error_prior_review_findings_not_recursive(tmp_path):
+    """Quoted silent-error findings are telemetry/meta evidence, not a new
+    runtime failure; otherwise every investigation of hook noise re-triggers
+    the hook and amplifies the noise being measured."""
+    output = '''10:16:28 exec reported success but the output contains error indicators: re.compile(r"exit code 1")
+Silent-error review flagged this tool result:
+- exec reported success but the output contains error indicators: ==== 1 failed ====
+'''
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "python analyze_metrics.py"},
+        "tool_response": {"success": True, "output": output, "error": None},
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert r.stdout.strip() == ""
+
+
 def test_silent_error_runtime_failure_still_flagged(tmp_path):
     r = run_hook("silent-error-review.py", {
         "hook_event_name": "PostToolUse",
