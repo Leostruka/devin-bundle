@@ -49,7 +49,9 @@ proof scope; isolate or inject those dependencies before applying this gate.
    an unenumerated divergence is a failure. The stock harness comparator is
    exact-only; specialize it only after the divergence classes are written down.
 5. **Measure with a control.** Compare median-of-runs latency with control
-   and candidate interleaved. Reject behavior mismatches, slower candidates,
+   and candidate interleaved, using the same timing method on both sides;
+   never compare a profiler-instrumented control with an uninstrumented
+   candidate. Reject behavior mismatches, slower candidates,
    and speedups lost inside run-to-run or A/A noise; measured speedup plus
    behavior equality is the acceptance criterion, never the rewrite itself.
    Timing verdicts are three-valued: `slower` fails the replay (exit 1),

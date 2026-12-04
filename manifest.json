@@ -1007,7 +1007,7 @@
       "source": "created:v2.8.0 skill-coverage",
       "purpose": "Use when the user wants to profile, optimize, load-test, or measure the performance of code, queries, or infrastructure.",
       "original_path": "%APPDATA%\\devin\\skills\\performance",
-      "export_hash": "6bf8d7388958112e2fae12eff7640609b063d52c150158a98b0959bd339e22ed",
+      "export_hash": "b2dfb3f30edf18c824badea43b273111d2ff7f7cd359f654bbf7224280eea243",
       "exported_at": "2026-09-08T21:39:22.459109",
       "maturity": "standard"
     },
