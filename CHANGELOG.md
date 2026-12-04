@@ -6,6 +6,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- feat(cli-alignment): validate against Devin CLI 3000.16.16 - cloud-setup-only release delta, hook/model/permission surfaces re-probed, compatibility regression ladder extended
 - feat(media3): untrusted-content trust boundary - deterministic advisory PostToolUse gate labels web/PR/retrieved content trust=untrusted (post-exec inner chain + webfetch/web_search direct hook), cooldown-limited, never blocks; lazy-compiled regexes behind substring pre-filter after hook-cost measurement showed p50 51ms cold-compile dominance
 - feat(media3): fleet-monitor actor - closes the loop fleet-status only opens: dry-run default, journaled resume nudges, blocked-lane escalation, abort flags only under explicit policy with live-session correlation
 - feat(media3): review-findings machine-checkable per-finding dispositions; worktree-registry machine-readable lane lifecycle; run-ledger typed append-only board with open-blocker queries; fanout-gate pre-dispatch budget cap default 3
