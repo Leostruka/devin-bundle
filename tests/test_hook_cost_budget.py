@@ -313,6 +313,29 @@ def test_report_aggregates_entry_and_inner_script_metrics(tmp_path):
     assert legacy["quick_exit_rate"] is None
 
 
+def test_report_excludes_pytest_rows_by_default(tmp_path):
+    metrics = tmp_path / "metrics.jsonl"
+    operational = _row(10, {"fast.py": _script_stat(4)})
+    suite = _row(90, {"slow.py": _script_stat(90)})
+    suite["test"] = True
+    _write_rows(metrics, [operational, suite])
+
+    proc = _run_report(metrics)
+    assert proc.returncode == 0, proc.stderr
+    obj = json.loads(proc.stdout)
+    assert obj["rows_used"] == 1
+    assert obj["test_rows_excluded"] == 1
+    assert obj["entry_points"]["pre-write-guard.py"]["count"] == 1
+    assert obj["entry_points"]["pre-write-guard.py"]["latency_ms"]["max"] == 10
+
+    proc = _run_report(metrics, "--include-test")
+    assert proc.returncode == 0, proc.stderr
+    obj = json.loads(proc.stdout)
+    assert obj["rows_used"] == 2
+    assert obj["test_rows_excluded"] == 0
+    assert obj["entry_points"]["pre-write-guard.py"]["count"] == 2
+
+
 def test_report_counts_empty_script_list_as_instrumented_quick_exit(tmp_path):
     metrics = tmp_path / "metrics.jsonl"
     row = _row(2, {}, entry="post-exec-guard.py")

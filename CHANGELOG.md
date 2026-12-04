@@ -6,6 +6,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- fix(hook-cost): exclude pytest-tagged hook metrics from operational cost reports by default, with --include-test for suite-cost analysis
 - perf(destructive-gate): avoid scanning a byte-identical de-escaped copy of every command, preserving the raw/de-escaped union only when escaping changes the command
 - fix(hooks): suppress recursive silent-error re-flagging when tool output quotes prior review findings
 - fix(hooks): tag pytest-originated hook metrics for friction analysis and extend silent-error source-line filtering to numeric assignment closures

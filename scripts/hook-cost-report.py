@@ -135,12 +135,13 @@ def _parse_since(text):
     return time.time() - amount * scale
 
 
-def _load_metrics(path, cutoff):
+def _load_metrics(path, cutoff, include_test=False):
     result = {
         "rows": [],
         "rows_seen": 0,
         "rows_malformed": 0,
         "hookrun_rows": 0,
+        "test_rows_excluded": 0,
         "empty_reason": "",
     }
     if not path.is_file():
@@ -164,6 +165,9 @@ def _load_metrics(path, cutoff):
             continue
         result["hookrun_rows"] += 1
         if cutoff is not None and _num(row.get("t"), 0.0) < cutoff:
+            continue
+        if row.get("test") is True and not include_test:
+            result["test_rows_excluded"] += 1
             continue
         result["rows"].append(row)
     if not result["rows"]:
@@ -428,6 +432,7 @@ def build_report(rows, budgets, meta):
         "rows_seen": meta.get("rows_seen", 0),
         "rows_malformed": meta.get("rows_malformed", 0),
         "hookrun_rows": meta.get("hookrun_rows", 0),
+        "test_rows_excluded": meta.get("test_rows_excluded", 0),
         "rows_used": len(rows),
         "boot_timing_included": False,
         "timing_scope": "inner hook runner and per-script wall time only",
@@ -496,6 +501,8 @@ def main(argv=None):
                         help="metrics.jsonl path")
     parser.add_argument("--budgets", default=str(DEFAULT_BUDGETS),
                         help="budget JSON path")
+    parser.add_argument("--include-test", action="store_true",
+                        help="include pytest-origin rows tagged by emit_metric")
     parser.add_argument("--json", action="store_true",
                         help="emit envelope v2 JSON")
     args = parser.parse_args(argv)
@@ -511,7 +518,8 @@ def main(argv=None):
         return 2
 
     metrics_path = Path(args.metrics)
-    loaded = _load_metrics(metrics_path, cutoff)
+    loaded = _load_metrics(
+        metrics_path, cutoff, include_test=args.include_test)
     budgets, budget_error = _load_budgets(Path(args.budgets))
     meta = {
         "metrics_path": str(metrics_path),
@@ -519,6 +527,7 @@ def main(argv=None):
         "rows_seen": loaded["rows_seen"],
         "rows_malformed": loaded["rows_malformed"],
         "hookrun_rows": loaded["hookrun_rows"],
+        "test_rows_excluded": loaded["test_rows_excluded"],
         "empty_reason": loaded["empty_reason"],
         "budget_error": budget_error,
     }
