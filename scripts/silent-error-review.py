@@ -135,6 +135,14 @@ INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
 DOUBLE_QUOTED_RE = re.compile(r'"(?:\\.|[^"\\\n])*"')
 SINGLE_QUOTED_RE = re.compile(r"'(?:\\.|[^'\\\n])*'")
 MARKDOWN_PATH_RE = re.compile(r"(?:^|\s)\S+\.md:\d+:", re.IGNORECASE)
+SOURCE_PATH_RE = re.compile(
+    r"(?:^|\s)\S+\.(?:py|js|jsx|ts|tsx|java|rs|go|rb|sh|ps1):\d+:",
+    re.IGNORECASE)
+RESOLVED_HISTORY_RE = re.compile(
+    r"\b(?:fixed|resolved|corrected|restored|passed|green|complete|closed"
+    r"|confirmed\s+gone)\b", re.IGNORECASE)
+FAILURE_COUNT_RE = re.compile(
+    r"\b[1-9]\d*\s+(?:tests?\s+)?fail(?:ed|ures?)?\b", re.IGNORECASE)
 META_FINDING_RE = re.compile(
     r"silent-error review flagged this tool result"
     r"|(?:^|\s)exec reported success but the output contains error indicators:",
@@ -155,7 +163,8 @@ def mask_document_literals(line):
     """
     if "`" in line:
         line = INLINE_CODE_RE.sub(" ", line)
-    if line.lstrip().startswith("|") or MARKDOWN_PATH_RE.search(line):
+    if (line.lstrip().startswith("|") or MARKDOWN_PATH_RE.search(line)
+            or SOURCE_PATH_RE.search(line)):
         line = DOUBLE_QUOTED_RE.sub(" ", line)
         line = SINGLE_QUOTED_RE.sub(" ", line)
     return line
@@ -227,6 +236,10 @@ def signal_lines(text):
         if META_FINDING_RE.search(ln):
             continue  # quoted review findings are telemetry, not a new failure
         ln = mask_document_literals(ln)
+        if MARKDOWN_PATH_RE.search(ln) and RESOLVED_HISTORY_RE.search(ln):
+            without_counts = FAILURE_COUNT_RE.sub(" ", ln)
+            if not any(p.search(without_counts) for p in ERROR_INDICATORS):
+                continue  # resolved ledger history, not a current failure
         if sourceish:
             ln = DOUBLE_QUOTED_RE.sub(" ", ln)
             ln = SINGLE_QUOTED_RE.sub(" ", ln)

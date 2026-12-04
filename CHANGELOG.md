@@ -6,6 +6,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- fix(hooks): suppress silent-error noise from grep-prefixed source literals and resolved Markdown failure history while preserving runtime failure detection
 - fix(destructive-gate): keep enforcement-state redirect detection within the shell target token so heredoc prose containing the word "state" is not blocked while path-prefixed state writes remain blocked
 - fix(hooks): filter Python assignment/call lines and quoted literals in source-shaped output while preserving silent-error runtime detection
 - fix(hook-cost): exclude pytest-tagged hook metrics from operational cost reports by default, with --include-test for suite-cost analysis and an explicit only-test-rows empty state

@@ -279,11 +279,29 @@ def test_silent_error_markdown_history_not_flagged(tmp_path):
     # Ledger/Markdown excerpts quote historical failures as evidence; the
     # quoted examples are not failures in the command just executed.
     output = ("- Evidence: experimental full suite `1 failed, 4189 passed`; restored.\n"
-              "| C41 | silent-error | cmd \"not recognized\", \"Access is denied\" | MELHOROU |\n")
+              "| C41 | silent-error | cmd \"not recognized\", \"Access is denied\" | MELHOROU |\n"
+              ".devin/ledgers/RESUME-STATE.md:211:CI: original 2 failures FIXED by abc123 (confirmed gone).\n")
     r = run_hook("silent-error-review.py", {
         "hook_event_name": "PostToolUse",
         "tool_name": "exec",
         "tool_input": {"command": "tail ledger.md"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert r.stdout.strip() == ""
+
+
+def test_silent_error_grep_source_literals_not_flagged(tmp_path):
+    # ripgrep output prefixes displayed source with path:line:. Quoted error
+    # vocabulary in that source remains evidence/data, not runtime output.
+    output = ("tests/test_x.py:48:  code, out = run_silent_check(\"Process exited with code 255\")\n"
+              "tests/test_x.py:54:  code, out = run_silent_check(\"PermissionError: [Errno 13] EACCES\")\n"
+              "tests/test_x.py:78:  code, out = run_silent_check(\"npm ERR! code ELIFECYCLE\")\n")
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "rg silent tests"},
         "tool_response": {"success": True, "output": output, "error": None},
         "session_id": "s",
     }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
