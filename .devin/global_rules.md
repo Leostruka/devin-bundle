@@ -22,11 +22,11 @@ This is a single-context repository. See `.devin/agents/domain.md`.
 
 ## Verification
 
-Run `python audit.py` and `python -m pytest` before committing.
+Run `python audit.py` and `python -m pytest` before committing. `pytest.ini` intentionally excludes `tests/held-out` from recursive collection; when validating guardrails/evidence claims or before pushing, also run `python -m pytest tests/held-out -q -n auto --dist loadfile` (the CI validation command is `python -m pytest tests -q -n auto --dist loadfile`).
 
 Docs created after 2026-12-01 must carry a `validated_by:` header line after the H1 naming the test file(s) covering their claims, or explicitly `validated_by: none (prose-only)`. Existing docs are grandfathered.
 
-Run the platform exporter in dry-run mode when changing exported bundle resources.
+Run the platform exporter in dry-run mode when changing exported bundle resources: `bash export.sh --dry-run` from Git Bash/WSL or `pwsh -File export.ps1 -DryRun` from PowerShell.
 
 ## Security and project hygiene
 
