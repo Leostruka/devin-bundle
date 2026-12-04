@@ -44,6 +44,7 @@ _TREE_MAPS = (
     ("skills", "skills"),
     ("agents", "agents"),
     ("data", "data"),
+    ("scripts", "scripts"),
     ("extensions", "extensions"),
     (os.path.join(".devin", "docs"), "docs"),
     (os.path.join(".devin", "plans"), os.path.join("docs", "plans")),
@@ -262,11 +263,16 @@ def main(argv=None):
     tree_drift = discover_tree_drift(repo, live)
     ledger_sel, ledger_modified = ledger_candidates(repo, live)
     explicit = [f.replace("\\", "/") for f in args.files]
-    selected = sorted(set(tree_drift) | set(ledger_sel) | set(explicit))
+    explicit_set = set(explicit)
+    # Modified files carry local live edits. Tree/ledger drift may request a
+    # repair, but only an explicit path argument may overwrite them.
+    protected_modified = sorted(set(ledger_modified) - explicit_set)
+    selected = sorted(((set(tree_drift) | set(ledger_sel))
+                       - set(protected_modified)) | explicit_set)
 
     # ---- stage 1: sync-live ----------------------------------------
     stage = {"name": "sync-live", "selected": selected,
-             "skipped_modified": ledger_modified}
+             "skipped_modified": protected_modified}
     if selected:
         rc, out, err = _run_sync_live(selected, repo, live, args.dry_run)
         stage["returncode"] = rc
@@ -313,7 +319,8 @@ def main(argv=None):
     if failed:
         stage["status"] = "skipped"
     else:
-        residual = sorted(set(discover_tree_drift(repo, live)))
+        residual = sorted(set(discover_tree_drift(repo, live))
+                          - set(protected_modified))
         stage["drift_after_counts"] = residual
         if residual and not args.dry_run:
             rc, out, err = _run_sync_live(residual, repo, live, False)
@@ -364,7 +371,7 @@ def main(argv=None):
         "dry_run": bool(args.dry_run),
         "stages": stages,
         "residual_drift": residual,
-        "ledger_modified_untouched": ledger_modified,
+        "ledger_modified_untouched": protected_modified,
     }
     print(_dumps({"ok": ok,
                   "status": "ok" if ok else "error",

@@ -242,7 +242,7 @@ def c15(ctx):
 
     # 16. Skills live vs bundle sync lives in m_sync.c16 (single copy).
     # 16b. Managed-tree repo->live drift: full skill trees (not just
-    # SKILL.md), agents, data, extensions, and the .devin -> docs remaps
+    # SKILL.md), agents, data, scripts, extensions, and the .devin -> docs remaps
     # install.ps1 exports. Direction is repo->live only: live-only extras
     # (state, build artifacts, per-user plans) are never flagged.
     if ctx.live_base:
@@ -251,6 +251,7 @@ def c15(ctx):
             ('skills', 'skills'),
             ('agents', 'agents'),
             ('data', 'data'),
+            ('scripts', 'scripts'),
             ('extensions', 'extensions'),
             ('.devin/docs', 'docs'),
             ('.devin/plans', os.path.join('docs', 'plans')),
@@ -289,4 +290,4 @@ def c15(ctx):
                 print('       ' + _d)
         else:
             print('  OK  managed trees live=bundle '
-                  '(skills/agents/data/extensions/docs/plans/templates)')
+                  '(skills/agents/data/scripts/extensions/docs/plans/templates)')

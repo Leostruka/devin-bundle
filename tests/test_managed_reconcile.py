@@ -65,6 +65,18 @@ def _make_live(base):
     return live
 
 
+def _mark_live_modified(repo, live_rel="scripts/x.py"):
+    ledger_dir = repo / ".devin" / "install-ledger"
+    ledger_dir.mkdir(parents=True, exist_ok=True)
+    (ledger_dir / "installs.json").write_text(json.dumps({
+        "version": 1,
+        "files": {live_rel: {
+            "dest": "", "source_hash": "stale",
+            "rendered_hash": "deadbeef",
+            "installed_at": "t", "corpus_version": "0.0.1"}},
+    }), encoding="utf-8")
+
+
 def _run(args, cwd=ROOT):
     env = dict(os.environ)
     return subprocess.run(
@@ -208,3 +220,63 @@ def test_subprocess_timeout_emits_envelope_not_traceback(tmp_path):
     assert payload["failed_stage"] == "audit"
     audit = [s for s in payload["result"]["stages"] if s["name"] == "audit"][0]
     assert audit.get("detail") == "TimeoutExpired"
+
+
+def test_missing_top_level_script_is_selected_and_synced(tmp_path):
+    # defect found 2026-12-04: the missing live managed-reconcile.py copy was
+    # invisible to bare reconcile because the top-level scripts/ tree was not
+    # part of managed-tree drift discovery.
+    repo = _make_repo(tmp_path)
+    live = _make_live(tmp_path)
+    proc = _run(["--repo", str(repo), "--live", str(live), "--no-audit"])
+    assert proc.returncode == 0, proc.stderr + proc.stdout
+    payload = json.loads(proc.stdout)
+    stage = payload["result"]["stages"][0]
+    assert "scripts/x.py" in stage["selected"]
+    assert (live / "scripts" / "x.py").read_text(
+        encoding="utf-8") == "print('x')\n"
+
+
+def test_audit_managed_tree_map_covers_top_level_scripts():
+    source = open("audit_checks/m_repo.py", encoding="utf-8").read()
+    assert "('scripts', 'scripts')" in source
+
+
+
+def test_ledger_modified_script_is_not_auto_overwritten(tmp_path):
+    # ledger-Modified means local live drift; tree-drift repair must report it
+    # but never silently overwrite the local edit (2026-12-04 self-review).
+    repo = _make_repo(tmp_path)
+    live = _make_live(tmp_path)
+    (live / "scripts").mkdir()
+    (live / "scripts" / "x.py").write_text("print('local edit')\n",
+                                           encoding="utf-8")
+    _mark_live_modified(repo)
+    proc = _run(["--repo", str(repo), "--live", str(live), "--no-audit"])
+    assert proc.returncode != 0
+    payload = json.loads(proc.stdout)
+    stage = payload["result"]["stages"][0]
+    assert "scripts/x.py" not in stage["selected"]
+    assert "scripts/x.py" in stage["skipped_modified"]
+    assert (live / "scripts" / "x.py").read_text(
+        encoding="utf-8") == "print('local edit')\n"
+    assert payload["result"]["residual_drift"] == ["scripts/x.py"]
+
+
+def test_explicit_modified_script_is_synced_when_named(tmp_path):
+    # explicit argv is intentional user repair, not an auto-overwrite.
+    repo = _make_repo(tmp_path)
+    live = _make_live(tmp_path)
+    (live / "scripts").mkdir()
+    (live / "scripts" / "x.py").write_text("print('local edit')\n",
+                                           encoding="utf-8")
+    _mark_live_modified(repo)
+    proc = _run(["scripts/x.py", "--repo", str(repo), "--live", str(live),
+                 "--no-audit"])
+    assert proc.returncode == 0, proc.stderr + proc.stdout
+    payload = json.loads(proc.stdout)
+    stage = payload["result"]["stages"][0]
+    assert "scripts/x.py" in stage["selected"]
+    assert "scripts/x.py" not in stage["skipped_modified"]
+    assert (live / "scripts" / "x.py").read_text(
+        encoding="utf-8") == "print('x')\n"
