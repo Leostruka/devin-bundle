@@ -32,6 +32,19 @@ MATURITY_VALUES = frozenset(
 DEFAULT_MATURITY = "standard"
 MATURITY_TIE_RANK = {"core": 0, "standard": 0, "experimental": 1}
 
+# Structured trigger metadata is intentionally small and lexical: exact
+# phrases carry strong domain evidence, while generic-only trailing hits are
+# suppressed so scarce hint slots are not spent on collisions such as
+# design/browser/review. Keep this cheap; the hook runs on every prompt.
+MAX_TRIGGER_PHRASES = 24
+MAX_TRIGGER_PHRASE_CHARS = 160
+TRIGGER_EXACT_BASE = 12
+TRIGGER_TOKEN_BONUS = 2
+GENERIC_COLLISION_TOKENS = frozenset(
+    "design browser implementation review memory security live script scripts "
+    "before decide evaluate evaluation quality text extraction source evidence "
+    "new product using use skills skill media".split())
+
 
 def _devin_home():
     appdata = os.environ.get("APPDATA", "")
@@ -61,6 +74,41 @@ def _manifest_path():
 def _tokens(text):
     return [t for t in TOKEN.findall(text.lower())
             if len(t) >= 3 and t not in STOP]
+
+
+def _normalized_words(text):
+    return " ".join(TOKEN.findall(text.lower()))
+
+
+def _metadata_phrases(value):
+    """Validated normalized phrase tuple; malformed metadata fails open."""
+    if not isinstance(value, list):
+        return ()
+    phrases = []
+    for item in value[:MAX_TRIGGER_PHRASES]:
+        if not isinstance(item, str):
+            continue
+        normalized = _normalized_words(item[:MAX_TRIGGER_PHRASE_CHARS])
+        if normalized:
+            phrases.append(normalized)
+    return tuple(phrases)
+
+
+def _contains_phrase(prompt_norm, phrase):
+    return (" " + phrase + " ") in (" " + prompt_norm + " ")
+
+
+def _trigger_score(prompt_norm, phrases):
+    best = 0
+    for phrase in phrases:
+        if _contains_phrase(prompt_norm, phrase):
+            best = max(best, TRIGGER_EXACT_BASE
+                       + TRIGGER_TOKEN_BONUS * len(phrase.split()))
+    return best
+
+
+def _has_negative_trigger(prompt_norm, phrases):
+    return any(_contains_phrase(prompt_norm, phrase) for phrase in phrases)
 
 
 def maturity_of(skill):
@@ -276,6 +324,10 @@ def pick_skill_details(prompt, skills, max_hints=MAX_HINTS):
     injected text into additionalContext. Names deduped; the cap is
     absolute: callers cannot exceed MAX_HINTS. Experimental entries sort
     below maintained entries only when their lexical scores are equal.
+    Optional exact ``trigger_phrases`` provide strong domain evidence;
+    exact ``negative_triggers`` suppress known collision contexts. Trailing
+    weak or generic-only hits are filtered so one broad token collision does
+    not consume the scarce hint budget.
     """
     try:
         cap = int(max_hints)
@@ -284,9 +336,11 @@ def pick_skill_details(prompt, skills, max_hints=MAX_HINTS):
     cap = max(0, min(cap, MAX_HINTS))
     if cap == 0:
         return []
-    ptok = set(_tokens(prompt if isinstance(prompt, str) else ""))
+    prompt_text = prompt if isinstance(prompt, str) else ""
+    ptok = set(_tokens(prompt_text))
     if not ptok:
         return []
+    prompt_norm = _normalized_words(prompt_text)
     scored = []
     seen = set()
     for s in (skills if isinstance(skills, list) else [])[:MAX_SKILLS]:
@@ -300,23 +354,45 @@ def pick_skill_details(prompt, skills, max_hints=MAX_HINTS):
                 or name in seen:
             continue
         seen.add(name)
+        if _has_negative_trigger(
+                prompt_norm, _metadata_phrases(s.get("negative_triggers"))):
+            continue
         purpose = s.get("purpose")
         if not isinstance(purpose, str):
             purpose = ""
         name_tokens = set(_tokens(name.replace("-", " ").replace("_", " ")))
         purpose_tokens = set(_tokens(purpose))
-        score = 2 * len(ptok & name_tokens) + len(ptok & purpose_tokens)
+        matched_tokens = ptok & (name_tokens | purpose_tokens)
+        trigger_score = _trigger_score(
+            prompt_norm, _metadata_phrases(s.get("trigger_phrases")))
+        score = 2 * len(ptok & name_tokens) + len(ptok & purpose_tokens) \
+            + trigger_score
         if score > 0:
             scored.append({
                 "name": name,
                 "score": score,
                 "maturity": maturity,
                 "declared_maturity": _declared_maturity(s),
+                "_generic_only": bool(matched_tokens)
+                and matched_tokens <= GENERIC_COLLISION_TOKENS
+                and not trigger_score,
             })
     scored.sort(key=lambda x: (-x["score"],
                                MATURITY_TIE_RANK.get(x["maturity"], 0),
                                x["name"]))
-    return scored[:cap]
+    if not scored:
+        return []
+    top_score = scored[0]["score"]
+    weak_floor = top_score * 0.30
+    filtered = []
+    for index, hit in enumerate(scored):
+        weak = hit["score"] < weak_floor
+        generic_weak = hit["_generic_only"] and hit["score"] < top_score * 0.65
+        if index == 0 or (not weak and not generic_weak):
+            hit = dict(hit)
+            hit.pop("_generic_only", None)
+            filtered.append(hit)
+    return filtered[:cap]
 
 
 def pick_skills(prompt, skills, max_hints=MAX_HINTS):

@@ -52,14 +52,28 @@
       "source": "devin-bundle",
       "purpose": "Use when measuring whether a skill, rule, or tool actually improves agent output - run a fixed held-out prompt set through N configurations, have a judge subagent score the builds, and log every result (including regressions) to an append-only eval ledger. The bundle's held-out validation concept applied to agent work quality, adapted from Astryx-style nightly agent builds.",
       "export_hash": "f8f1c22efd1edff2660468ef6d88f5e9c41e2f987466df78cd9c73ecb5ba6fff",
-      "maturity": "standard"
+      "maturity": "standard",
+      "trigger_phrases": [
+        "evaluate whether a tool improves",
+        "held-out eval",
+        "before adopting",
+        "measure improvement",
+        "quality evaluation",
+        "agent output eval",
+        "evaluate tool quality"
+      ]
     },
     {
       "name": "agent-reach",
       "source": "devin-bundle",
       "purpose": "Use when researching trends or public sources across credential-free channels (YouTube transcripts/metadata, RSS/Atom feeds). Routes to extensions/agent-reach/wrapper.py, a whitelist passthrough to the agent-reach CLI (`get` grammar)",
       "export_hash": "33cd3d8d2da2190b3bc5ca2ba42217d89374b9a8da9feef63038c2725f27a788",
-      "maturity": "standard"
+      "maturity": "standard",
+      "trigger_phrases": [
+        "youtube metadata",
+        "rss feed",
+        "credential-free channel"
+      ]
     },
     {
       "name": "agentic-rag",
@@ -96,7 +110,13 @@
       "source": "devin-bundle",
       "purpose": "Use when turning narrated video/audio into synced code-rendered motion graphics — narration -> timestamped transcript -> scene plan -> approval gate -> Remotion render -> ffmpeg composite. Covers the motion vocabulary, beat-to-visual mapping, scene-plan v2 schema, and the mandatory plan gate via extensions/asr + extensions/remotion-render.",
       "export_hash": "8e2992df302d38c0424eab675197cb54ecbd1a1223150417e6fc20f82e78e22f",
-      "maturity": "standard"
+      "maturity": "standard",
+      "trigger_phrases": [
+        "intentional motion",
+        "constant animations",
+        "motion graphics",
+        "narrated video motion"
+      ]
     },
     {
       "name": "api-context-spec",
@@ -105,7 +125,12 @@
       "original_path": "%APPDATA%\\devin\\skills\\api-context-spec",
       "export_hash": "73d0ee817593e483ab83ef4188c5612a4ffc4cedb8a34c9a9c1596515fd89ee8",
       "exported_at": "2026-11-02T20:52:47.097911",
-      "maturity": "standard"
+      "maturity": "standard",
+      "trigger_phrases": [
+        "openapi context",
+        "api contracts",
+        "machine-readable api spec"
+      ]
     },
     {
       "name": "api-design",
@@ -114,14 +139,36 @@
       "original_path": "%APPDATA%\\devin\\skills\\api-design",
       "export_hash": "5cf91cfee77222e3e21da4f5788cf24d7c9b0fcb29bd1f5b30d42023a1886215",
       "exported_at": "2026-11-02T20:52:47.097911",
-      "maturity": "standard"
+      "maturity": "standard",
+      "trigger_phrases": [
+        "rest api contract",
+        "openapi versioning",
+        "api error model",
+        "authentication design",
+        "api design review",
+        "rest api design"
+      ],
+      "negative_triggers": [
+        "browser rendered design lint",
+        "design lint",
+        "fluid design",
+        "frontend design",
+        "landing page design",
+        "media validation"
+      ]
     },
     {
       "name": "api-spec",
       "source": "devin-bundle",
       "purpose": "Use when the user wants to design, review, or document an API (REST, OpenAPI, versioning, error models, contract testing, authentication), or when generating/maintaining OpenAPI specs as machine-readable context for AI agents.",
       "export_hash": "c642f063070a1dc924cd1ce5f43534908aa7961f29ff799f272932cb9f5e57cf",
-      "maturity": "standard"
+      "maturity": "standard",
+      "trigger_phrases": [
+        "openapi spec",
+        "rest api contract",
+        "api versioning",
+        "error model"
+      ]
     },
     {
       "name": "architecture",
@@ -246,6 +293,14 @@
       "maturity": "standard"
     },
     {
+      "name": "cli-compatibility-alignment",
+      "source": "created:v3.24.x self-improvement",
+      "purpose": "Use when the installed Devin CLI version diverges from validated_cli_version in data/bundle-identity.json - inspect the changelog, probe the binary empirically, update DEVIN-CLI-COMPATIBILITY.md and validation tests, and bump only after green evidence.",
+      "export_hash": "7fd58ec868313eb68402643b5285cd6fb2ff3a9f6fd3fdbf4f8ce37918ddd6f9",
+      "exported_at": "2026-12-03",
+      "maturity": "standard"
+    },
+    {
       "name": "code-review",
       "source": "devin-bundle",
       "purpose": "Use when completing a task, reviewing a branch or PR, before merging, when the user asks to 'review since X', when publishing a GitHub PR review with inline comments/suggestions, or when the user receives code review feedback and needs to decide how to act on it.",
@@ -270,7 +325,15 @@
       "original_path": "%APPDATA%\\devin\\skills\\computer-use",
       "export_hash": "a1352ad9b6a5faea9dbcbdcf6ce95a41c665d33e97fb9ca008b184335cccc3d7",
       "exported_at": "2026-09-15T23:29:25.416194",
-      "maturity": "standard"
+      "maturity": "standard",
+      "trigger_phrases": [
+        "screen capture text",
+        "ocr screen capture",
+        "screen recording",
+        "desktop screen capture",
+        "screen capture",
+        "local screen"
+      ]
     },
     {
       "name": "context-folding",
@@ -596,6 +659,26 @@
       "maturity": "standard"
     },
     {
+      "name": "fluid-design",
+      "purpose": "Use when designing or reshaping a product experience that must feel fully fluid - persistent elements with personality, purpose-driven transformations, cosmetic-async frontend states, and a user-chosen narrative. Thin composition layer over frontend-design, impeccable, animation-direction, unslop, web performance, and a11y practice.",
+      "triggers": [
+        "fluid design",
+        "fully fluid ui",
+        "cosmetic async",
+        "motion semantics",
+        "user-chosen narrative",
+        "design narrativa fluida",
+        "interface fluida"
+      ],
+      "negative_triggers": [
+        "video motion graphics",
+        "remotion scene plan"
+      ],
+      "export_hash": "fd42f802b8ee4cb13b7cd8ce1dd0aae032e7c23a45cf203eae3f0fad3ed4d975",
+      "exported_at": "2026-12-04",
+      "maturity": "standard"
+    },
+    {
       "name": "forensic-debugging",
       "source": "created:v3.19.0 forensic testkit goal",
       "purpose": "Use when a bug, algorithm failure, or intermittent defect resists normal debugging, when an audit-grade trail of every hypothesis and experiment is required, or when the user asks for millimetric traceability to localize any failure fast. Extends `debugging` with a mandatory trace ledger, invariant map, and falsification protocol.",
@@ -610,7 +693,17 @@
       "purpose": "Use when building new UI or reshaping an existing one and the result must look distinctive and intentional, not templated. Guides aesthetic direction, typography, layout, and copy so the page has a specific point of view for this brief.",
       "export_hash": "4dfb4f46dca06afbab3a80fbb0100b83924d04efa40e176ef4b747f3c98490db",
       "exported_at": "2026-11-13T08:50:22.026078",
-      "maturity": "standard"
+      "maturity": "standard",
+      "trigger_phrases": [
+        "landing page design",
+        "distinctive landing page",
+        "frontend design",
+        "ui visual direction",
+        "intentional motion",
+        "fluid design",
+        "distinctive ui",
+        "typography layout"
+      ]
     },
     {
       "name": "gates",
@@ -678,7 +771,13 @@
       "original_path": "%APPDATA%\\devin\\skills\\grilling",
       "export_hash": "30c748909a6af438931135ce67f1466f32a845b3014f2ca1635e8d5bd6e65f10",
       "exported_at": "2026-09-08T21:39:22.440457",
-      "maturity": "standard"
+      "maturity": "standard",
+      "trigger_phrases": [
+        "final decisive creative voice",
+        "stress-test idea",
+        "design approval",
+        "challenge idea"
+      ]
     },
     {
       "name": "handoff",
@@ -723,9 +822,19 @@
       "name": "impeccable",
       "source": "pbakaus/impeccable (Apache 2.0), adapted for Devin CLI",
       "purpose": "Use when the user asks for UI/UX work, wants to fix or polish a page/component, or when an interface looks bland, inconsistent, or like a default template.",
-      "export_hash": "fe8bca7c6e16471bcf9a02da0a082ea11c8d3e9e7cb0012a0b1d72ddf6410e18",
+      "export_hash": "47bff732ba2001f062fdc4cec77307a6e70ecb9e7add9d275ab2b38d67975c90",
       "exported_at": "2026-11-14T17:54:35.340780",
-      "maturity": "standard"
+      "maturity": "standard",
+      "trigger_phrases": [
+        "design lint",
+        "browser rendered design lint",
+        "rendered page lint",
+        "overflow occlusion",
+        "script errors",
+        "ui polish audit",
+        "interface polish",
+        "ui ux audit"
+      ]
     },
     {
       "name": "implement",
@@ -814,7 +923,13 @@
       "original_path": "%APPDATA%\\devin\\skills\\lean-code",
       "export_hash": "af758863cf737689aa983a0ea67d7dca258d0998043fb427734f7b344cd66fd0",
       "exported_at": "2026-11-03T19:51:51.994561",
-      "maturity": "standard"
+      "maturity": "standard",
+      "trigger_phrases": [
+        "maximum optimization",
+        "lean code",
+        "minimum code",
+        "minimal implementation"
+      ]
     },
     {
       "name": "learn-mode",
@@ -860,6 +975,24 @@
       "maturity": "standard"
     },
     {
+      "name": "managed-live-sync-reconcile",
+      "source": "created:v3.24.x self-improvement",
+      "purpose": "Use when a devin-bundle edit touches managed or exported files and audits fail with repo-to-live drift, stale export hashes, or count cascades - run the deterministic one-command reconcile instead of hand-sequencing cp, ledger records, sync-manifest, and count edits.",
+      "export_hash": "e25d42358bf40af015eb3d156e117b960aba8d50ad497408622e94fe05e09117",
+      "exported_at": "2026-12-03",
+      "maturity": "standard",
+      "trigger_phrases": [
+        "managed reconcile",
+        "repo live drift",
+        "live sync",
+        "stale export hash",
+        "sync live copy",
+        "sincronizar live",
+        "hook drift",
+        "drift de hooks"
+      ]
+    },
+    {
       "name": "mcp-context-audit",
       "source": "devin-bundle",
       "purpose": "Use when considering adding an MCP server, when context feels bloated with tool definitions, when auditing which MCP servers consume the most context window budget, or before committing a change to mcp_config.json. Estimates per-server tool-definition token cost and flags bloat.",
@@ -889,7 +1022,19 @@
       "source": "devin-bundle",
       "purpose": "Use when running OSINT or multimodal evidence extraction over media sources - YouTube videos, Instagram/TikTok reels, podcasts, or mixed URL lists - needing a captions digest, ffmpeg contact sheets, local ASR transcripts, per-source evidence cards, and a final verification table; also for deep media research feeding idea refinement, competitor teardown, or devin-bundle analysis.",
       "export_hash": "94e0e073d61d65ba01341b6225b805d89702292d5b7fa23e319fc285bd084393",
-      "maturity": "standard"
+      "maturity": "standard",
+      "trigger_phrases": [
+        "media osint",
+        "source card",
+        "source cards",
+        "transcript evidence",
+        "video evidence extraction",
+        "validate media source",
+        "youtube source card",
+        "media validation",
+        "validar post",
+        "media evidence extraction"
+      ]
     },
     {
       "name": "media-tools",
@@ -905,14 +1050,26 @@
       "original_path": "%APPDATA%\\devin\\skills\\memory-hygiene",
       "export_hash": "2751523428958bec6b7b436e1ea7b51c71a6457dffc4daa82144ae17866a2463",
       "exported_at": "2026-11-02T20:52:47.097911",
-      "maturity": "standard"
+      "maturity": "standard",
+      "trigger_phrases": [
+        "memory candidates",
+        "cross-session memory",
+        "memory hygiene"
+      ]
     },
     {
       "name": "memory-management",
       "source": "devin-bundle",
       "purpose": "Use when deciding whether to persist knowledge in cross-session agent memory (MEMORY.md, auto-memory), when auto-memory seems stale or preferences leak across tasks, or capturing session outputs worth remembering (answered questions, business rules, conventions, failed approaches). Scope - memory hygiene only - improving skills/rules/hooks belongs to `self-improvement`.",
       "export_hash": "0b04dabb3f3b3b12b2e65cfc4c7d0130aa867d7e9e6093777255cf8792c4030d",
-      "maturity": "standard"
+      "maturity": "standard",
+      "trigger_phrases": [
+        "memory candidates",
+        "review memory candidates",
+        "ingest memory",
+        "cross-session memory",
+        "durable memories"
+      ]
     },
     {
       "name": "mesh-utils",
@@ -1018,7 +1175,11 @@
       "original_path": "%PROGRAMFILES%\\Phi Browser\resources\\phi-browser-skill",
       "export_hash": "959848f31baf642a0ae9b84e8b27f1324a45e41c01d5790fc5181482bc4d8176",
       "exported_at": "2026-11-14",
-      "maturity": "standard"
+      "maturity": "standard",
+      "negative_triggers": [
+        "design lint",
+        "browser rendered design lint"
+      ]
     },
     {
       "name": "planning",
@@ -1070,6 +1231,14 @@
       "maturity": "standard"
     },
     {
+      "name": "pre-publish-abuse-review",
+      "source": "created:v3.24.x self-improvement",
+      "purpose": "Use when preparing to publish apps built with AI-generated code or vibecoded web apps and the owner wants dynamic abuse-path verification on their own local or staging deployment. Covers route probing, IDOR, cart/coupon/payment tampering, exposed keys/backends, prompt-shaped inputs, and self-hosted server exposure.",
+      "exported_at": "2026-12-03",
+      "maturity": "standard",
+      "export_hash": "2ad117f70a541dd9ce69d75a799886c94cfb316099a6f4f4ba62b3d0959f4dc3"
+    },
+    {
       "name": "primeagent-reference",
       "source": "devin-bundle",
       "purpose": "Use when (1) researching agent harness design patterns, comparing Devin CLI to PrimeAgent/RLM architectures, or evaluating which PrimeAgent features could be adapted to Devin CLI; (2) emulating A2A messaging between subagents or between subagents and the parent agent across time within Devin CLI's ephemeral subagent runtime; (3) capturing recurring failure patterns or reusable tactics as skills/rules/hooks via the Continual Harness /refine self-improvement loop; or (4) deciding whether to dispatch a subagent, which profile to use, and how many concurrent agents to run (subagent dispatch profile/budget selection).",
@@ -1092,7 +1261,13 @@
       "original_path": "%APPDATA%\\devin\\skills\\project-memory",
       "export_hash": "fb782833f7ee39a497e83c7d07ca1a54b63bffb2d99f2148ff0a558ff6d064ea",
       "exported_at": "2026-11-02T20:52:47.097911",
-      "maturity": "standard"
+      "maturity": "standard",
+      "trigger_phrases": [
+        "project memory",
+        "durable project memories",
+        "memory candidates",
+        "ingest memory"
+      ]
     },
     {
       "name": "project-orchestrator",
@@ -1124,6 +1299,14 @@
       "original_path": "%APPDATA%\\devin\\skills\\prototype",
       "export_hash": "3ec1f49587778fa63e781866a7d9dabb6aede08b357580ff0d2379feede4bfa0",
       "exported_at": "2026-09-08T21:39:22.444266",
+      "maturity": "standard"
+    },
+    {
+      "name": "prune-tests",
+      "source": "github:caldoai/skills (MIT)",
+      "purpose": "Use when you want to prune tests that guard no behavior.",
+      "original_path": "%APPDATA%\\devin\\skills\\prune-tests",
+      "export_hash": "262419438972692e06cf02e4581b6d04e1b93b7828d83f52a9efdda4378b4dc5",
       "maturity": "standard"
     },
     {
@@ -1322,7 +1505,16 @@
       "purpose": "Use when starting any non-trivial task, before taking any action a skill might apply to, when the user asks how to do something, when no skill seems to match, or when discovering, installing, or evaluating a new skill for Devin CLI.",
       "export_hash": "9DB96B40CFD20864EDB45C28FE365E2F12DA261AD08772CFB5E5C6C57F57C18F",
       "exported_at": "2026-11-13T09:25:17.324362",
-      "maturity": "core"
+      "maturity": "core",
+      "trigger_phrases": [
+        "descoberta de skills",
+        "descoberta uso de skills",
+        "uso de skills",
+        "skill discovery",
+        "melhoria de descoberta",
+        "discovering skills",
+        "skill usage"
+      ]
     },
     {
       "name": "skill-docs",
@@ -1431,7 +1623,13 @@
       "original_path": "%APPDATA%\\devin\\skills\\tool-and-skill-discovery",
       "export_hash": "68fbf04bb954839399a54870f045a2ba6b94f4b9cf93494f88f3e65ecf4fab6b",
       "exported_at": "2026-11-02T20:52:47.097911",
-      "maturity": "standard"
+      "maturity": "standard",
+      "trigger_phrases": [
+        "skill discovery",
+        "descoberta de skills",
+        "descoberta uso de skills",
+        "tool discovery"
+      ]
     },
     {
       "name": "triage",
@@ -1483,7 +1681,13 @@
       "original_path": "%APPDATA%\\devin\\skills\\unslop",
       "export_hash": "959359901f8edc0904657b37529e6d71afd0a8970ddd3aab97dc73560c24bf18",
       "exported_at": "2026-11-03T21:03:31.749175",
-      "maturity": "standard"
+      "maturity": "standard",
+      "trigger_phrases": [
+        "unslop",
+        "remove generic design",
+        "de-slop design",
+        "design slop"
+      ]
     },
     {
       "name": "untangle-codebase",
@@ -1622,42 +1826,15 @@
       "original_path": "%APPDATA%\\devin\\skills\\youtube-fetcher",
       "export_hash": "bc5d6bab694ecd73c4aece39aaf7ea10be835707272cd95f96ab7a03baf184be",
       "exported_at": "2026-09-08T21:39:22.462266",
-      "maturity": "standard"
-    },
-    {
-      "name": "prune-tests",
-      "source": "github:caldoai/skills (MIT)",
-      "purpose": "Use when you want to prune tests that guard no behavior.",
-      "original_path": "%APPDATA%\\devin\\skills\\prune-tests",
-      "export_hash": "262419438972692e06cf02e4581b6d04e1b93b7828d83f52a9efdda4378b4dc5",
-      "maturity": "standard"
-    },
-    {
-      "name": "managed-live-sync-reconcile",
-      "source": "created:v3.24.x self-improvement",
-      "purpose": "Use when a devin-bundle edit touches managed or exported files and audits fail with repo-to-live drift, stale export hashes, or count cascades - run the deterministic one-command reconcile instead of hand-sequencing cp, ledger records, sync-manifest, and count edits.",
-      "export_hash": "e25d42358bf40af015eb3d156e117b960aba8d50ad497408622e94fe05e09117",
-      "exported_at": "2026-12-03",
-      "maturity": "standard"
-    },
-    {
-      "name": "cli-compatibility-alignment",
-      "source": "created:v3.24.x self-improvement",
-      "purpose": "Use when the installed Devin CLI version diverges from validated_cli_version in data/bundle-identity.json - inspect the changelog, probe the binary empirically, update DEVIN-CLI-COMPATIBILITY.md and validation tests, and bump only after green evidence.",
-      "export_hash": "7fd58ec868313eb68402643b5285cd6fb2ff3a9f6fd3fdbf4f8ce37918ddd6f9",
-      "exported_at": "2026-12-03",
-      "maturity": "standard"
-    },
-    {
-      "name": "pre-publish-abuse-review",
-      "source": "created:v3.24.x self-improvement",
-      "purpose": "Use when preparing to publish apps built with AI-generated code or vibecoded web apps and the owner wants dynamic abuse-path verification on their own local or staging deployment. Covers route probing, IDOR, cart/coupon/payment tampering, exposed keys/backends, prompt-shaped inputs, and self-hosted server exposure.",
-      "exported_at": "2026-12-03",
       "maturity": "standard",
-      "export_hash": "2ad117f70a541dd9ce69d75a799886c94cfb316099a6f4f4ba62b3d0959f4dc3"
+      "trigger_phrases": [
+        "youtube transcript",
+        "caption metadata",
+        "raw transcript"
+      ]
     }
   ],
-  "skill_count": 198,
+  "skill_count": 199,
   "rule_count": 21,
   "scripts": [
     {
@@ -1795,6 +1972,12 @@
       "exported_at": "2026-11-17"
     },
     {
+      "name": "fanout-gate.py",
+      "purpose": "pre-dispatch fan-out budget gate - default cap 3, override-reason journaling, report-only mode",
+      "export_hash": "1130b2a603d1515d6ef2ac371d0963d8d11d6e912176db737394975e0dd37ee5",
+      "exported_at": "2026-12-02"
+    },
+    {
       "name": "file-size-guard.py",
       "source": "devin-bundle",
       "purpose": "PostToolUse(write|edit): warn when an edited code file crosses the big-file threshold (800 lines, banded dedup); points at big-file-refactor",
@@ -1802,10 +1985,22 @@
       "exported_at": "2026-11-17"
     },
     {
+      "name": "fleet-monitor.py",
+      "purpose": "fleet monitor actor - dry-run default; journals resume nudges, escalates blocked lanes, abort flags only under explicit policy",
+      "export_hash": "cc0bb3b6b29077beb2de66b51face59e0a268c77e8117ec42de6be2e943975b6",
+      "exported_at": "2026-12-02"
+    },
+    {
       "name": "focus.py",
       "purpose": "Focus-session tracker (start/stop/report) over gitignored .devin/ledgers/focus.jsonl - issue #419",
       "export_hash": "154b8a9ae36d5d62769798e965feaa6973fd56c4a99528057fd6f3b773de8adf",
       "exported_at": "2026-11-17"
+    },
+    {
+      "name": "generate-skill-tiers.py",
+      "purpose": "Generate the marked uncurated-skill escape hatch and mechanical counts in SKILL-TIERS.md from manifest coverage; deterministic --check/--write, envelope v2",
+      "export_hash": "2cf45426a7b42ccef228c9c2abdcffb5e64b542ff31c0e897cbed8f231d3fc93",
+      "exported_at": "2026-12-04"
     },
     {
       "name": "gh-pr-assignee.py",
@@ -1856,10 +2051,22 @@
       "exported_at": "2026-11-25"
     },
     {
+      "name": "ledger-time-claims.py",
+      "purpose": "PreToolUse hook inner module (pre-write-guard) - blocks narrative time-of-day claims carrying claim-words without measurement-method citation in .devin/ledgers/**.md at write time; write scans added lines only so grandfathered content never blocks updates (C148 conversion)",
+      "export_hash": "1fda119d3042c32675b7c0a6a2351dff21f58df468bd04537b0cda46fa0455bb",
+      "exported_at": "2026-11-30"
+    },
+    {
       "name": "log-refinement.py",
       "purpose": "append verified refinement records to .devin/refinements.log.jsonl",
       "export_hash": "bb22ad52018ada972e783c096828d4bb536eb5e978c1c559315ff774581da80a",
       "exported_at": "2026-11-24"
+    },
+    {
+      "name": "managed-reconcile.py",
+      "purpose": "deterministic one-command reconcile cascade - sync-live drift selection (audit-16b trees + ledger Outdated/Removed) -> sync-manifest repair -> anchored count rewrites -> settle fixed point -> verify -> audit; envelope v2",
+      "export_hash": "b7a374a4a252bb7d46999b333fb5715c23de9497d3565ca1d39aac807a61a403",
+      "exported_at": "2026-12-03"
     },
     {
       "name": "memory-post-edit.py",
@@ -1965,6 +2172,12 @@
       "exported_at": "2026-11-17"
     },
     {
+      "name": "review-findings.py",
+      "purpose": "machine-checkable per-finding review disposition validator (severity/disposition/actor/rationale/fix evidence)",
+      "export_hash": "e48958940ddea8c71b73cc1fbe14125c773904744e3ddae014d997d6905bbf10",
+      "exported_at": "2026-12-02"
+    },
+    {
       "name": "review-provenance.py",
       "source": "devin-bundle",
       "purpose": "Validator - report-only/strict provenance audit for independent review in SDD, AFK, and issue-factory completion records",
@@ -1989,6 +2202,12 @@
       "purpose": "Manual-run audit - maps NL rules to deterministic controls (hooks/audit/permissions), reports unenforced",
       "export_hash": "33fcbd47c75d97d9399536a32c2d26a9d09243b7603f4dd6d44c4f87bb22c5fa",
       "exported_at": "2026-11-17"
+    },
+    {
+      "name": "run-ledger.py",
+      "purpose": "typed append-only run-ledger.jsonl board - lane/writer/kind/state/refs events with open-blocker queries; records are data not instructions",
+      "export_hash": "de0f06c18fc4c50a74d6ececc1e2569a86565a208f0ab5a23ef3f81d2d222963",
+      "exported_at": "2026-12-02"
     },
     {
       "name": "session-start.py",
@@ -2017,7 +2236,7 @@
     {
       "name": "skill-picker.py",
       "purpose": "UserPromptSubmit child (JEV-2) — lexical manifest skill hints, max 3 read-hints, stdlib-only, no network, never auto-invokes",
-      "export_hash": "ebeb6ea3ab9f60c5e8035b11c65f8e69924f694c96a56646cdcf97bc83f2319a",
+      "export_hash": "907f61f7faa7f6f9eb55cd904210f2c19d4ce873657daf4fbf99e31d693e9aef",
       "exported_at": "2026-11-17"
     },
     {
@@ -2051,6 +2270,12 @@
       "exported_at": "2026-11-17"
     },
     {
+      "name": "sync-live.py",
+      "purpose": "Utility - one-step repo-to-live sync for managed files (copy + install-ledger record + envelope v2); closes the wiring-cascade friction where forgotten sync steps surfaced as egm validation failures",
+      "export_hash": "85e82ebc1ebc7b3e0e076afa9c08778f1ce56ff9e7e4848793ddbd565eeae594",
+      "exported_at": "2026-11-30"
+    },
+    {
       "name": "sync-manifest.py",
       "purpose": "Sync manifest counts and export hashes with disk state; --check read-only drift detection (skill hash drift repair, 2026-11-26)",
       "export_hash": "247d921c5433207e8c2e2a8af2875d42b63213454d83dd8f369b3c92b9bab1b5",
@@ -2061,6 +2286,12 @@
       "purpose": "UserPromptSubmit hook - injects output-mode preset fragment only on mode change (PandaCode-style token saver; presets in data/output-modes.json, state in .devin/output-mode.json)",
       "export_hash": "e5bba31a19633b669cebb6dbd311df38681ab1a8b22b11b51d090d3198883e35",
       "exported_at": "2026-11-17"
+    },
+    {
+      "name": "untrusted-content-gate.py",
+      "purpose": "deterministic advisory PostToolUse gate - labels web/PR/retrieved content trust=untrusted, cooldown-limited, never blocks",
+      "export_hash": "8cbcfac2b6a01e98430c3a0208bb1809dfcf08a9a596eae390a4b987d838fdf1",
+      "exported_at": "2026-12-02"
     },
     {
       "name": "user-prompt.py",
@@ -2093,61 +2324,13 @@
       "exported_at": "2026-11-17"
     },
     {
-      "name": "ledger-time-claims.py",
-      "purpose": "PreToolUse hook inner module (pre-write-guard) - blocks narrative time-of-day claims carrying claim-words without measurement-method citation in .devin/ledgers/**.md at write time; write scans added lines only so grandfathered content never blocks updates (C148 conversion)",
-      "export_hash": "1fda119d3042c32675b7c0a6a2351dff21f58df468bd04537b0cda46fa0455bb",
-      "exported_at": "2026-11-30"
-    },
-    {
-      "name": "sync-live.py",
-      "purpose": "Utility - one-step repo-to-live sync for managed files (copy + install-ledger record + envelope v2); closes the wiring-cascade friction where forgotten sync steps surfaced as egm validation failures",
-      "export_hash": "85e82ebc1ebc7b3e0e076afa9c08778f1ce56ff9e7e4848793ddbd565eeae594",
-      "exported_at": "2026-11-30"
-    },
-    {
-      "name": "untrusted-content-gate.py",
-      "purpose": "deterministic advisory PostToolUse gate - labels web/PR/retrieved content trust=untrusted, cooldown-limited, never blocks",
-      "export_hash": "8cbcfac2b6a01e98430c3a0208bb1809dfcf08a9a596eae390a4b987d838fdf1",
-      "exported_at": "2026-12-02"
-    },
-    {
-      "name": "review-findings.py",
-      "purpose": "machine-checkable per-finding review disposition validator (severity/disposition/actor/rationale/fix evidence)",
-      "export_hash": "e48958940ddea8c71b73cc1fbe14125c773904744e3ddae014d997d6905bbf10",
-      "exported_at": "2026-12-02"
-    },
-    {
       "name": "worktree-registry.py",
       "purpose": "machine-readable worktree lane lifecycle registry - branch occupancy, dirty drift, handoff and cleanup-protection inspection",
       "export_hash": "df0ff7fcd9afae1dd0ef65158b97c54f01d4633ef218bde287eafe302f0eca0b",
       "exported_at": "2026-12-02"
-    },
-    {
-      "name": "fleet-monitor.py",
-      "purpose": "fleet monitor actor - dry-run default; journals resume nudges, escalates blocked lanes, abort flags only under explicit policy",
-      "export_hash": "cc0bb3b6b29077beb2de66b51face59e0a268c77e8117ec42de6be2e943975b6",
-      "exported_at": "2026-12-02"
-    },
-    {
-      "name": "run-ledger.py",
-      "purpose": "typed append-only run-ledger.jsonl board - lane/writer/kind/state/refs events with open-blocker queries; records are data not instructions",
-      "export_hash": "de0f06c18fc4c50a74d6ececc1e2569a86565a208f0ab5a23ef3f81d2d222963",
-      "exported_at": "2026-12-02"
-    },
-    {
-      "name": "fanout-gate.py",
-      "purpose": "pre-dispatch fan-out budget gate - default cap 3, override-reason journaling, report-only mode",
-      "export_hash": "1130b2a603d1515d6ef2ac371d0963d8d11d6e912176db737394975e0dd37ee5",
-      "exported_at": "2026-12-02"
-    },
-    {
-      "name": "managed-reconcile.py",
-      "purpose": "deterministic one-command reconcile cascade - sync-live drift selection (audit-16b trees + ledger Outdated/Removed) -> sync-manifest repair -> anchored count rewrites -> settle fixed point -> verify -> audit; envelope v2",
-      "export_hash": "b7a374a4a252bb7d46999b333fb5715c23de9497d3565ca1d39aac807a61a403",
-      "exported_at": "2026-12-03"
     }
   ],
-  "script_count": 79,
+  "script_count": 80,
   "mcp_count": 1,
   "agent_count": 22,
   "tool_count": 28,

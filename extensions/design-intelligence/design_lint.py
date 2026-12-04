@@ -17,6 +17,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from rules_registry import ANTIPATTERNS  # noqa: E402
 import checks  # noqa: E402
+import rendered_capture  # noqa: E402
+import rendered_checks  # noqa: E402
 
 from design_envelope import _stamp, _dumps
 
@@ -89,6 +91,30 @@ def run(target, ignore_file=None):
     return findings, skipped
 
 
+def run_rendered(target, ignore_file=None, timeout=10.0):
+    """Capture one local/file target and run the implemented browser rules."""
+    url = rendered_capture.target_to_url(target)
+    snapshot = rendered_capture.capture(url, timeout=timeout)
+    ig_files, ig_rules = _load_ignores(ignore_file) if ignore_file else (set(), set())
+    display = str(target)
+    try:
+        rel = os.path.relpath(display) if Path(display).exists() else display
+    except ValueError:
+        rel = display
+    if rel in ig_files or display in ig_files:
+        return [], {"rendered": True, "url": url, "rules": []}
+    findings = []
+    for rule_id, fn in rendered_checks.RENDERED_CHECKS.items():
+        if rule_id in ig_rules:
+            continue
+        findings.extend(fn(snapshot, display))
+    return findings, {
+        "rendered": True,
+        "url": snapshot.get("url") or url,
+        "rules": sorted(rendered_checks.RENDERED_CHECKS),
+    }
+
+
 def main(argv):
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -109,10 +135,27 @@ def main(argv):
         i = argv.index("--ignore")
         ignore = Path(argv[i + 1])
     findings, skipped = run(args[0], ignore)
+    rendered_meta = None
+    if "--rendered" in flags:
+        try:
+            rendered_findings, rendered_meta = run_rendered(args[0], ignore)
+        except (ValueError, RuntimeError, OSError) as exc:
+            if "--json" in flags:
+                print(_dumps({"ok": False, "error": "rendered_unavailable",
+                              "message": str(exc)}, indent=1,
+                             ensure_ascii=False))
+            else:
+                print(f"rendered_unavailable: {exc}")
+            return 1
+        findings.extend(rendered_findings)
+        skipped["browser"] = max(
+            0, skipped["browser"] - len(rendered_checks.RENDERED_CHECKS))
     if "--json" in flags:
-        print(_dumps({"findings": findings, "skipped": skipped,
-                          "count": len(findings)}, indent=1,
-                         ensure_ascii=False))
+        payload = {"findings": findings, "skipped": skipped,
+                   "count": len(findings)}
+        if rendered_meta is not None:
+            payload["rendered"] = rendered_meta
+        print(_dumps(payload, indent=1, ensure_ascii=False))
     else:
         for f in findings:
             print(f"{f['file']}:{f['line']}: {f['rule']}: {f['evidence']}")

@@ -1,0 +1,209 @@
+{
+  "version": 1,
+  "status": "approved held-out fixture; labels frozen 2026-12-04",
+  "purpose": "Seed fixture for measuring skill-picker top-1/top-3 precision and noisy false positives before any discovery implementation.",
+  "scoring_contract": {
+    "input": "prompt string",
+    "output": "ordered skill names from scripts/skill-picker.py pick_skill_details",
+    "top1_exact": "first hit is in expected_top1 when that list is non-empty",
+    "top3_any": "at least one of the first three hits is in expected_top3",
+    "forbidden_hit": "any forbidden_top3 skill appears in the first three hits",
+    "noise_hits": "top-three hits outside expected_top3 and acceptable_top3"
+  },
+  "cases": [
+    {
+      "id": "hook-drift-managed-reconcile",
+      "source": "2026-12-04 queue item 1",
+      "prompt": "scripts/managed-reconcile.py falta no live - sincronizar antes de confiar nos hooks",
+      "expected_top1": [
+        "managed-live-sync-reconcile"
+      ],
+      "expected_top3": [
+        "managed-live-sync-reconcile"
+      ],
+      "acceptable_top3": [
+        "maintain-verification-skill"
+      ],
+      "forbidden_top3": [
+        "brag",
+        "brag-slim"
+      ]
+    },
+    {
+      "id": "stripe-media-validation",
+      "source": "2026-12-04 queue item 4",
+      "prompt": "Validar o post daily.dev Stripe/AI-design via media-osint depth light + destilacao",
+      "expected_top1": [
+        "media-osint"
+      ],
+      "expected_top3": [
+        "media-osint",
+        "fact-check"
+      ],
+      "acceptable_top3": [
+        "agent-reach"
+      ],
+      "forbidden_top3": [
+        "api-design",
+        "codebase-design"
+      ]
+    },
+    {
+      "id": "fluid-design-evaluation",
+      "source": "2026-12-04 queue item 5",
+      "prompt": "Avaliar ideia fluid-design com montador-de-ideias, frontend-design, animation-direction, grilling, impeccable, unslop e lean-code; proposta sem implementar",
+      "expected_top1": [],
+      "expected_top3": [
+        "frontend-design",
+        "grilling",
+        "impeccable",
+        "animation-direction",
+        "unslop"
+      ],
+      "acceptable_top3": [
+        "montador-de-ideias",
+        "lean-code",
+        "ask-bundle"
+      ],
+      "forbidden_top3": [
+        "api-design",
+        "cost-optimization"
+      ]
+    },
+    {
+      "id": "bundle-size-skill-discovery",
+      "source": "2026-12-04 queue item 6",
+      "prompt": "Revisao geral de reducao de tamanho do bundle e melhoria de descoberta/uso de skills com medicao",
+      "expected_top1": [
+        "skill-discovery"
+      ],
+      "expected_top3": [
+        "skill-discovery",
+        "tool-and-skill-discovery",
+        "ask-bundle",
+        "context-hygiene"
+      ],
+      "acceptable_top3": [
+        "writing-skills",
+        "skill-docs"
+      ],
+      "forbidden_top3": [
+        "brag",
+        "brag-slim"
+      ]
+    },
+    {
+      "id": "browser-rendered-design-lint",
+      "source": "2026-12-04 queue item 7",
+      "prompt": "Preparar proposta de implementacao das regras scope:browser do design_lint para pagina renderizada, overflow, occlusion e script errors",
+      "expected_top1": [],
+      "expected_top3": [
+        "impeccable",
+        "frontend-design"
+      ],
+      "acceptable_top3": [
+        "computer-use",
+        "create-verification-skill"
+      ],
+      "forbidden_top3": [
+        "api-design",
+        "codebase-design",
+        "phi-browser"
+      ]
+    },
+    {
+      "id": "generic-landing-page-design",
+      "source": "skill-picker probe 2026-12-04",
+      "prompt": "Design a distinctive landing page for a new product with strong typography and intentional motion",
+      "expected_top1": [
+        "frontend-design"
+      ],
+      "expected_top3": [
+        "frontend-design",
+        "impeccable"
+      ],
+      "acceptable_top3": [
+        "animation-direction"
+      ],
+      "forbidden_top3": [
+        "brag",
+        "brag-slim"
+      ]
+    },
+    {
+      "id": "youtube-source-card-extraction",
+      "source": "skill-picker probe 2026-12-04",
+      "prompt": "Extract a source card and transcript evidence from this YouTube video before distilling claims",
+      "expected_top1": [
+        "media-osint"
+      ],
+      "expected_top3": [
+        "media-osint",
+        "youtube-fetcher",
+        "agent-reach"
+      ],
+      "acceptable_top3": [
+        "fact-check"
+      ],
+      "forbidden_top3": [
+        "frontend-design",
+        "api-design"
+      ]
+    },
+    {
+      "id": "api-design-control",
+      "source": "control case added for collision measurement",
+      "prompt": "Review this REST API contract, OpenAPI versioning, error model, and authentication design",
+      "expected_top1": [
+        "api-design"
+      ],
+      "expected_top3": [
+        "api-design",
+        "api-spec",
+        "api-context-spec"
+      ],
+      "acceptable_top3": [],
+      "forbidden_top3": [
+        "frontend-design",
+        "impeccable"
+      ]
+    },
+    {
+      "id": "memory-review-control",
+      "source": "control case added for memory collision measurement",
+      "prompt": "Review memory candidates and decide which durable project memories should be ingested",
+      "expected_top1": [],
+      "expected_top3": [
+        "memory-management",
+        "project-memory",
+        "memory-hygiene"
+      ],
+      "acceptable_top3": [
+        "continuous-improvement"
+      ],
+      "forbidden_top3": [
+        "brag",
+        "frontend-design"
+      ]
+    },
+    {
+      "id": "ocr-confidence-control",
+      "source": "control case added from C2 decision context",
+      "prompt": "Evaluate confidence-aware OCR extraction quality for screen capture text before adopting a new OCR engine",
+      "expected_top1": [],
+      "expected_top3": [
+        "computer-use",
+        "agent-eval"
+      ],
+      "acceptable_top3": [
+        "ai-tools",
+        "fact-check"
+      ],
+      "forbidden_top3": [
+        "frontend-design",
+        "api-design"
+      ]
+    }
+  ],
+  "approval": "User approved the recommended D5 fixture on 2026-12-04. Do not edit labels to make implementation pass."
+}

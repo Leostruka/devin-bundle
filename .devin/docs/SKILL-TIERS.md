@@ -1,8 +1,8 @@
 # Skill Tiers - discovery rápido por domínio
 
 Skills por domínio de uso + custo (tok = bytes÷4 do SKILL.md, medido 2026-10-31).
-Só custam quando invocadas. Use isto (~3800 tok) em vez de `skill list` (~1600 tok).
-Subconjunto curado de alto uso - o índice completo das 187 é `manifest.json`
+Só custam quando invocadas. Use isto (~5600 tok) em vez de `skill list` (~1600 tok).
+Subconjunto curado de alto uso - o índice completo das 199 é `manifest.json`
 (`skills[].name`). Skills consolidadas são routers: o SKILL.md é caro de entrada;
 detalhe vive em `modes/`/`reference/` e só é lido sob demanda (`+defer`).
 
@@ -14,10 +14,10 @@ GitHub Pages: build, launch, doctor, navegação, evidência - invocação manua
 
 | model_uid | Effort | Contexto | Uso | Notas |
 |---|---|---|---|---|
-| `BUNDLE_MEDIUM_MODEL` (default `swe-2-1-medium`) | Medium | 262K | Tarefas simples, ajustes pontuais, scripts isolados | **gratuito até 2026-11-30** |
-| `BUNDLE_DEFAULT_MODEL` (default `swe-2-1-max`) | Max | 262K | Primário (parent); julgamento, multi-arquivo | **gratuito até 2026-11-30**, default geral |
-| `BUNDLE_MAX_MODEL` (default `swe-2-1-max`) | Max | 262K | Subagent Max (`model:` pin); julgamento, exploração profunda | **gratuito até 2026-11-30** |
-| `BUNDLE_FAST_MODEL` (default `swe-2-flash-high`) | High (fast lane) | 262K | Subagent execução bounded (`model:` pin); ~200 tok/s | **gratuito até 2026-12-04 18:00 UTC** |
+| `BUNDLE_MEDIUM_MODEL` (default `swe-2-1-medium`) | Medium | 262K | Tarefas simples, ajustes pontuais, scripts isolados | custo/janela mudam; verificar `devin models list` |
+| `BUNDLE_DEFAULT_MODEL` (default `swe-2-1-max`) | Max | 262K | Primário (parent); julgamento, multi-arquivo | custo/janela mudam; verificar `devin models list` |
+| `BUNDLE_MAX_MODEL` (default `swe-2-1-max`) | Max | 262K | Subagent Max (`model:` pin); julgamento, exploração profunda | custo/janela mudam; verificar `devin models list` |
+| `BUNDLE_FAST_MODEL` (default `swe-2-flash-high`) | High (fast lane) | 262K | Subagent execução bounded (`model:` pin); ~200 tok/s | custo/janela mudam; verificar `devin models list` |
 | `swe-2-flash-medium` | Medium (fast lane) | 262K | Subagent volume mecânico/triagem (`model:` pin) | **gratuito permanente** (`free_tier_permanent`) |
 
 Subagents customizados usam `model: swe-2-1-max` (julgamento/auditoria), `model: swe-2-1-high` (execução correctness-critical), `model: swe-2-flash-high` (loops auto-corrigíveis) ou `model: swe-2-flash-medium` (volume mecânico), conforme `data/bundle-models.json` e as variáveis `BUNDLE_MAX_MODEL` / `BUNDLE_MEDIUM_MODEL` / `BUNDLE_FAST_MODEL`. **NÃO usar aliases pagos não verificados** - eles podem apontar para um modelo pago.
@@ -113,6 +113,9 @@ Custo alto. Invoque só quando for operação Obsidian real.
 | `context7` | Docs atualizadas de libs | 339 | Pergunta sobre lib |
 | `youtube-fetcher` | YouTube URL + caption JSON → transcript raw + metadata em `.devin/notes/youtube/` | 1334 | Ingerir transcript de vídeo fornecido pelo usuário |
 | `ai-coding-dictionary` | Definições canônicas para jargão de AI coding | 346 | Alinhar termos como harness engineering |
+| `media-osint` | Pipeline OSINT multimodal: captions, contact sheets, ASR, source cards e verificação final | 3752 | Validar vídeo/reel/post de mídia antes de destilar claims |
+| `fact-check` | Extração e verificação de claims com evidência primária e vereditos calibrados | 2479 | Checar afirmação, fonte ou narrativa externa |
+| `scrape-tools` | Scraping público/credential-free com limites, proveniência e saída estruturada | 390 | Extrair páginas/fontes públicas sem API oficial |
 
 ## Data
 
@@ -127,6 +130,8 @@ Custo alto. Invoque só quando for operação Obsidian real.
 | `ask-bundle` | Orquestrador universal — classifica objetivo, roteia skills/flows (+8.3k defer) | 1642 | Início de sessão, objetivo vago, orquestração |
 | `memory-management` | Memória cross-session: quando/como usar + higiene (+7k defer) | 1092 | Nota a persistir, memory cross-session |
 | `devin-config` | Audita `.devin/` (scan/explain/diff/doctor/plan) + adiciona skill/hook/MCP/regra (+15k defer) | 993 | Auditoria `.devin/`, evoluir Devin CLI |
+| `managed-live-sync-reconcile` | Reconcile determinístico repo→live→manifest→counts→audit para drift de arquivos gerenciados | 408 | Hook drift, stale hash, count cascade no bundle |
+| `project-orchestrator` | Orquestra projeto multi-etapa com papéis, dependências e verificação de handoff | 3336 | Trabalho multiagente ou pipeline com vários artifacts |
 | `handoff` | Compacta p/ outro agente | 262 | Passar trabalho |
 | `wait-what` | Re-explica mensagem | 121 | Reexplicar |
 | `gates` | Gates p/ modo autônomo | 1127 | "Run unattended" |
@@ -157,6 +162,10 @@ Custo alto. Invoque só quando for operação Obsidian real.
 | Skill | Faz | Tok | Quando |
 |---|---|---|---|
 | `impeccable` | Vocabulário de design para interfaces frontend: evita estéticas genéricas, define contexto antes de construir, aplica comandos de design (polish, audit, distill, etc.) | 1593 | Projetar, refatorar, auditar ou polir UI/UX |
+| `frontend-design` | Direção estética inicial para UI distinta: assunto, tipografia, layout, copy e ponto de vista específico | 3452 | Criar/reshape UI que não pode parecer template |
+| `animation-direction` | Narração/vídeo → plano de cenas aprovado → motion graphics sincronizados e renderização | 1552 | Transformar vídeo/áudio narrado em motion design |
+| `unslop` | Remove estética/copy genérica de AI-slop e substitui por decisões específicas do produto | 1498 | UI/texto parece genérico ou templated |
+| `vercel-react-best-practices` | Regras React/Next/Vercel para performance, rendering, async e bundle | 2036 | Revisar ou escrever React/Next de produção |
 | `brag` | Gera launch video 15-25s do projeto via Hyperframes: inspect → storyboard → compose → render (+refs defer; assets mp3/ogg bundled; needs Node+ffmpeg) | ~2200 | "/brag", launch video, compartilhar o que construiu |
 | `camera-blocking` | Direção de câmera para repaint de vídeo: blockout+rig+playblast em Blender headless -> prompt segundo-a-segundo -> hero scroll-bound | ~1800 | Hero de site com câmera, video-to-hero via Seedance-class |
 
@@ -243,3 +252,35 @@ O parent (`BUNDLE_DEFAULT_MODEL`) tem thinking mode (raciocina antes de output) 
 | `obsidian-workflow` para edição pontual (~17485 tok) | Só para operações Obsidian reais |
 | Subagent general para pesquisa | Use researcher (`BUNDLE_MAX_MODEL`, gratuito, veja `data/bundle-models.json`) |
 | Pin `model: pago` em agents read-only | Pin `model: swe-2-1-max` → subagent Max gratuito (veja `data/bundle-models.json`) |
+
+<!-- GENERATED-SKILL-ESCAPE-HATCH:START -->
+
+## Escape hatch: complete generated index
+
+Generated from `manifest.json` by `scripts/generate-skill-tiers.py`; do not hand-edit inside the markers. These are the 97 of 199 skills not already named in the curated fast path above. Invoke exact names or use skill search when the curated sections miss a domain.
+
+### Devin / bundle operations (23)
+
+`agent-eval` `agent-reach` `api-context-spec` `cli-compatibility-alignment` `devin-integrate` `implement` `implement-laya` `issue-factory` `laya-orchestrator` `mcp-context-audit` `mcp-lazy-enablement` `memory-hygiene` `planning-pipeline` `primeagent-reference` `project-memory` `project-setup` `setup-engineering-skills` `skill-docs` `tool-and-skill-discovery` `triage` `using-skills` `wayfinder` `writing-for-agents`
+
+### Design / frontend / media creation (9)
+
+`ai3d-gen` `api-design` `ascii-art` `brag-slim` `codebase-design` `fluid-design` `hyperframes` `image-forensics` `media-tools`
+
+### Research / evidence / osint (7)
+
+`firmware-probe` `forensic-debugging` `legacy-refactor` `mobile-probe` `net-probe` `web-probe` `wireless-probe`
+
+### Programming / quality / infrastructure (16)
+
+`architecture-diagrams` `debug-ci-failures` `improve-codebase-architecture` `mutation-testing` `pr-review` `pre-publish-abuse-review` `prune-tests` `re-binary` `receiving-code-review` `review-cadence` `security-audit` `structured-knowledge-extraction` `thermo-nuclear-code-quality-review` `thermo-nuclear-review` `typescript-best-practices` `untangle-codebase`
+
+### Automation / integration surfaces (8)
+
+`career-ops` `device-repurpose` `git-helper` `operate-blender` `operate-godot` `phi-browser` `social-midia` `using-git-worktrees`
+
+### Miscellaneous / uncategorized (34)
+
+`continuous-improvement` `cost-optimization` `council` `creative-engineering` `deep-mode` `diagnosing-bugs` `domain-modeling` `drift-report` `effort-calibration` `humanizer` `inference-optimisation` `intention-capture` `learn-mode` `leo` `lgpd-questionnaire` `mesh-utils` `ontology-validator` `pr` `prompt-compiler` `rag` `red-team` `resolving-merge-conflicts` `retro` `saas-replacer` `scheduled-turns` `secure-defaults-check` `self-extend` `setup-pre-commit` `task-sizer` `thermos` `tts` `unlazy` `verification-before-completion` `writing-plans`
+
+<!-- GENERATED-SKILL-ESCAPE-HATCH:END -->

@@ -1,0 +1,72 @@
+"""Structured trigger metadata and noise suppression for skill-picker."""
+import importlib.util
+import os
+
+ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
+PICKER_PATH = os.path.join(ROOT, "scripts", "skill-picker.py")
+
+
+def _load_picker():
+    spec = importlib.util.spec_from_file_location("skill_picker_triggers", PICKER_PATH)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+picker = _load_picker()
+
+
+def test_exact_trigger_phrase_outranks_plain_lexical_collision():
+    skills = [
+        {"name": "api-design", "purpose": "Use when the user wants to design an API"},
+        {"name": "visual-lint", "purpose": "Use when checking interfaces",
+         "trigger_phrases": ["browser rendered design lint"]},
+    ]
+    hits = picker.pick_skill_details("browser rendered design lint", skills)
+    assert hits[0]["name"] == "visual-lint"
+    assert hits[0]["score"] >= 20
+
+
+def test_negative_trigger_phrase_suppresses_collision():
+    skills = [
+        {"name": "api-design", "purpose": "Use when the user wants to design an API",
+         "negative_triggers": ["browser rendered design lint"]},
+        {"name": "visual-lint", "purpose": "Use when checking interfaces",
+         "trigger_phrases": ["browser rendered design lint"]},
+    ]
+    names = [hit["name"] for hit in picker.pick_skill_details(
+        "browser rendered design lint", skills)]
+    assert names == ["visual-lint"]
+
+
+def test_weak_trailing_collision_is_suppressed_below_strong_top_hit():
+    skills = [
+        {"name": "media-osint", "purpose": "Use when extracting media evidence",
+         "trigger_phrases": ["validate media source"]},
+        {"name": "api-design", "purpose": "Use when the user wants to design an API"},
+        {"name": "codebase-design", "purpose": "Use when designing modules"},
+    ]
+    hits = picker.pick_skill_details("validate media source for a design post", skills)
+    assert [hit["name"] for hit in hits] == ["media-osint"]
+
+
+def test_close_relevant_hits_are_not_suppressed():
+    skills = [
+        {"name": "api-design", "purpose": "Use when designing REST OpenAPI authentication error models"},
+        {"name": "api-spec", "purpose": "Use when writing REST OpenAPI authentication error models"},
+    ]
+    names = [hit["name"] for hit in picker.pick_skill_details(
+        "review REST OpenAPI authentication error models", skills)]
+    assert names[:2] == ["api-design", "api-spec"]
+
+
+def test_malformed_trigger_metadata_fails_open():
+    skills = [
+        {"name": "safe-skill", "purpose": "Use when deploying",
+         "trigger_phrases": "deploying services",
+         "negative_triggers": [None, 7]},
+        {"name": "other-skill", "purpose": "Use when deploying"},
+    ]
+    names = [hit["name"] for hit in picker.pick_skill_details("deploying services", skills)]
+    assert "safe-skill" in names
+    assert len(names) <= 3

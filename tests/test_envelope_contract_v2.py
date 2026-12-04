@@ -184,6 +184,7 @@ PROBES = [
     ("scripts/focus.py", ["report", "--json"], "focus"),
     ("scripts/install-ledger.py", ["reconcile"], "install-ledger"),
     ("scripts/sync-manifest.py", ["--check"], "sync-manifest"),
+    ("scripts/generate-skill-tiers.py", ["--check"], "generate-skill-tiers"),
     # missing live root is the offline deterministic stamped error path
     ("scripts/managed-reconcile.py",
      ["--live", "nonexistent-probe-live", "--no-audit"],
