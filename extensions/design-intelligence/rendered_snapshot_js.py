@@ -5,7 +5,9 @@ the repository file-size guardrail. This string is evaluated inside the page;
 it is not Python code.
 """
 
-RENDERED_SNAPSHOT_JS = r"""
+from rendered_snapshot_rhythm_js import RENDERED_SNAPSHOT_RHYTHM_JS
+
+_RENDERED_SNAPSHOT_BASE_JS = r"""
 (() => {
   const nameOf = (el) => {
     let s = el.tagName.toLowerCase();
@@ -736,6 +738,13 @@ RENDERED_SNAPSHOT_JS = r"""
     overflow_candidates: overflow,
     text_blocks: textBlocks,
     positioned_children: positionedChildren,
+    rhythm_blocks: rhythmBlocks,
   };
 })()
 """
+
+RENDERED_SNAPSHOT_JS = _RENDERED_SNAPSHOT_BASE_JS.replace(
+    "  return {\n    viewport:",
+    RENDERED_SNAPSHOT_RHYTHM_JS + "  return {\n    viewport:",
+    1,
+)

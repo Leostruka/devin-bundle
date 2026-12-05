@@ -1,0 +1,495 @@
+"""Pure rendered heading-rhythm check.
+
+Conservative DOM-geometry port of the upstream browser rule. It implements
+the central upstream oracle and its major suppression boundaries; ambiguous
+paint/repeat cases stand down rather than guessing.
+"""
+
+MIN_VIOLATIONS = 2
+CARD_EXEMPT_HEIGHT = 200.0
+MAX_BELOW_PX = 160.0
+MIN_DEFICIT_PX = 12.0
+EVEN_SLACK_PX = 0.5
+EYEBROW_FOLD_MAX_PX = 64.0
+TOUCH_GAP_PX = 2.0
+MEDIA_TAGS = {"img", "picture", "video", "canvas", "svg", "iframe"}
+CONTROL_TAGS = {"input", "textarea", "select", "button", "meter", "progress"}
+HEADING_TAGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
+
+
+def _parse_rgba(value):
+    text = str(value or "").strip()
+    if not (text.startswith("rgb(") or text.startswith("rgba(")):
+        return None
+    try:
+        inside = text[text.index("(") + 1:text.rindex(")")]
+        parts = [part.strip() for part in inside.replace("/", ",").split(",")]
+        if len(parts) < 3:
+            return None
+        red, green, blue = (float(parts[i].rstrip("%")) for i in range(3))
+        alpha = float(parts[3]) if len(parts) > 3 and parts[3] else 1.0
+        return red, green, blue, alpha
+    except (ValueError, IndexError):
+        return None
+
+
+def _background_differs(item, by_index):
+    color = _parse_rgba(item.get("background_color"))
+    if color is None or color[3] <= 0.05:
+        return False
+    backdrop = (255.0, 255.0, 255.0, 1.0)
+    parent = item.get("parent_index")
+    seen = set()
+    while parent is not None and int(parent) in by_index and int(parent) not in seen:
+        seen.add(int(parent))
+        paint = _parse_rgba(by_index[int(parent)].get("background_color"))
+        if paint is not None and paint[3] > 0.05:
+            backdrop = paint
+            break
+        parent = by_index[int(parent)].get("parent_index")
+    return (abs(color[0] - backdrop[0]) > 2.0
+            or abs(color[1] - backdrop[1]) > 2.0
+            or abs(color[2] - backdrop[2]) > 2.0
+            or abs(color[3] - backdrop[3]) > 0.02)
+
+
+def _num(value, default=0.0):
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def _finding(path, evidence):
+    return {"rule": "heading-rhythm", "file": path, "line": 1,
+            "evidence": str(evidence)[:160]}
+
+
+def _text(item):
+    return " ".join(str(item.get("text") or "").split())
+
+
+def _visible_flow(item):
+    rect = item.get("rect") or {}
+    return (item.get("display") != "none"
+            and item.get("visibility") != "hidden"
+            and _num(item.get("opacity"), 1.0) > 0.05
+            and item.get("position") not in {"absolute", "fixed", "sticky"}
+            and _num(rect.get("width")) >= 1.0
+            and _num(rect.get("height")) >= 1.0)
+
+
+def _overlaps_x(a, b):
+    return min(_num(a.get("right")), _num(b.get("right"))) - max(
+        _num(a.get("left")), _num(b.get("left"))) >= 8.0
+
+
+def _paints_any(item, by_index):
+    raw = bool(item.get("paints_top") or item.get("paints_bottom"))
+    if not raw:
+        return False
+    if (item.get("edge_border_top") or item.get("edge_border_bottom")
+            or item.get("edge_image_band") or item.get("edge_shadow")):
+        return True
+    color = _parse_rgba(item.get("background_color"))
+    if color is not None and color[3] > 0.05:
+        return _background_differs(item, by_index)
+    return True
+
+
+def _prepare(snapshot):
+    blocks = [item for item in snapshot.get("rhythm_blocks") or []
+              if isinstance(item, dict) and item.get("index") is not None]
+    by_index = {int(item["index"]): item for item in blocks}
+    children = {}
+    for item in blocks:
+        parent = item.get("parent_index")
+        if parent is not None and int(parent) in by_index:
+            children.setdefault(int(parent), []).append(int(item["index"]))
+    for ids in children.values():
+        ids.sort(key=lambda idx: (_num((by_index[idx].get("rect") or {}).get("top")), idx))
+    return by_index, children
+
+
+def _rendered_children(idx, by_index, children):
+    return [child for child in children.get(idx, [])
+            if _visible_flow(by_index[child])]
+
+
+def _is_spacer(idx, by_index, children, depth=4, seeing=None):
+    item = by_index[idx]
+    tag = str(item.get("tag") or "").lower()
+    if _text(item) or tag in MEDIA_TAGS or tag in CONTROL_TAGS:
+        return False
+    if item.get("media_self") or item.get("has_media") or item.get("has_control"):
+        return False
+    if tag == "hr" or _paints_any(item, by_index):
+        return False
+    seeing = set(seeing or ()) | {idx}
+    kids = [child for child in _rendered_children(idx, by_index, children)
+            if child not in seeing]
+    return not kids or (depth > 0 and all(
+        _is_spacer(child, by_index, children, depth - 1, seeing) for child in kids))
+
+
+def _flow_box(idx, rect, from_end, pick, by_index, children, depth=0):
+    if depth > 12:
+        return None
+    item = by_index.get(idx)
+    if not item:
+        return None
+    if item.get("display") == "contents":
+        kids = list(children.get(idx, []))
+        if from_end:
+            kids.reverse()
+        for child in kids:
+            found = _flow_box(child, rect, from_end, pick, by_index, children, depth + 1)
+            if found is not None and not _is_spacer(found, by_index, children):
+                return found
+        return None
+    if not _visible_flow(item):
+        return None
+    box = item.get("rect") or {}
+    return idx if pick(box) and _overlaps_x(box, rect) else None
+
+
+def _sibling(idx, key, by_index):
+    value = by_index.get(idx, {}).get(key)
+    return int(value) if value is not None else None
+
+
+def _content_bottom(idx, by_index, children, depth=0):
+    item = by_index[idx]
+    rect = item.get("rect") or {}
+    bottom = _num(rect.get("bottom"))
+    tag = str(item.get("tag") or "").lower()
+    if item.get("paints_bottom") or tag in MEDIA_TAGS or depth >= 8:
+        return bottom
+    kids = [child for child in _rendered_children(idx, by_index, children)
+            if not _is_spacer(child, by_index, children)]
+    if not kids:
+        return bottom - max(0.0, _num(item.get("padding_bottom")))
+    lowest = max(kids, key=lambda child: _num((by_index[child].get("rect") or {}).get("bottom")))
+    return min(_content_bottom(lowest, by_index, children, depth + 1), bottom)
+
+
+def _edge_below(hidx, by_index, children, body_index):
+    hrect = by_index[hidx].get("rect") or {}
+    pick = lambda rect: _num(rect.get("top")) >= _num(hrect.get("bottom")) - 2.0
+    node = hidx
+    for _ in range(64):
+        nearest = None
+        sib = _sibling(node, "next_index", by_index)
+        while sib is not None:
+            found = _flow_box(sib, hrect, False, pick, by_index, children)
+            if found is not None and not _is_spacer(found, by_index, children):
+                top = _num((by_index[found].get("rect") or {}).get("top"))
+                if nearest is None or top < nearest[0]:
+                    nearest = (top, found)
+            sib = _sibling(sib, "next_index", by_index)
+        if nearest:
+            if node != hidx and _side_landmark(by_index[nearest[1]]):
+                return None
+            return nearest
+        parent = by_index[node].get("parent_index")
+        if parent is None or int(parent) not in by_index or int(parent) == body_index:
+            return None
+        parent = int(parent)
+        pitem = by_index[parent]
+        if (pitem.get("display") != "contents"
+                and (pitem.get("paints_bottom") or _repeats(parent, hidx, by_index, children))):
+            return None
+        if _main_landmark(pitem):
+            return None
+        node = parent
+    return None
+
+
+def _edge_above(hidx, start_idx, top, by_index, children, body_index):
+    hrect = by_index[hidx].get("rect") or {}
+    pick = lambda rect: _num(rect.get("bottom")) <= top + 2.0
+    node = start_idx
+    inset = 0.0 if by_index[start_idx].get("paints_top") else max(
+        0.0, _num(by_index[start_idx].get("padding_top")))
+    for _ in range(64):
+        nearest = None
+        sib = _sibling(node, "previous_index", by_index)
+        while sib is not None:
+            found = _flow_box(sib, hrect, True, pick, by_index, children)
+            if found is not None and not _is_spacer(found, by_index, children):
+                bottom = _content_bottom(found, by_index, children)
+                if nearest is None or bottom > nearest[0]:
+                    nearest = (bottom, found)
+            sib = _sibling(sib, "previous_index", by_index)
+        if nearest:
+            return nearest[0] - inset, nearest[1]
+        parent = by_index[node].get("parent_index")
+        if parent is None or int(parent) not in by_index or int(parent) == body_index:
+            return None
+        parent = int(parent)
+        pitem = by_index[parent]
+        if pitem.get("paints_top") or _repeats(parent, hidx, by_index, children):
+            return None
+        node = parent
+    return None
+
+
+def _main_landmark(item):
+    role = str(item.get("role") or "").lower().split()
+    return item.get("tag") == "main" or "main" in role
+
+
+def _side_landmark(item):
+    role = str(item.get("role") or "").lower().split()
+    return (item.get("tag") in {"footer", "nav", "aside", "header"}
+            or bool(set(role) & {"contentinfo", "navigation", "complementary", "banner"}))
+
+
+def _contains_heading(idx, tag, by_index, children, depth=0):
+    if depth > 8:
+        return False
+    if by_index[idx].get("tag") == tag:
+        return True
+    return any(_contains_heading(child, tag, by_index, children, depth + 1)
+               for child in children.get(idx, []))
+
+
+def _repeats(idx, hidx, by_index, children):
+    item = by_index.get(idx, {})
+    htag = by_index.get(hidx, {}).get("tag")
+    if not htag:
+        return False
+    def alike(sib):
+        other = by_index.get(sib)
+        return bool(other and other.get("tag") == item.get("tag")
+                    and _contains_heading(sib, htag, by_index, children))
+    for key in ("previous_index", "next_index"):
+        sib = _sibling(idx, key, by_index)
+        while sib is not None:
+            if _visible_flow(by_index[sib]) and not _is_spacer(sib, by_index, children):
+                if alike(sib):
+                    return True
+                break
+            sib = _sibling(sib, key, by_index)
+    return False
+
+
+def _has_words(item):
+    if "direct_text_len" in item:
+        return _num(item.get("direct_text_len")) >= 2
+    return len(_text(item)) >= 2
+
+
+def _closing_text(idx, by_index, children, depth=0):
+    item = by_index[idx]
+    tag = str(item.get("tag") or "").lower()
+    if tag in MEDIA_TAGS or item.get("paints_bottom") or depth >= 12:
+        return None
+    if _has_words(item):
+        return idx
+    kids = [child for child in _rendered_children(idx, by_index, children)
+            if not _is_spacer(child, by_index, children)]
+    if not kids:
+        return None
+    lowest = max(kids, key=lambda child: _num((by_index[child].get("rect") or {}).get("bottom")))
+    return _closing_text(lowest, by_index, children, depth + 1)
+
+
+def _ends_in_prose(block_idx, hidx, text_size, by_index, children):
+    text_idx = _closing_text(block_idx, by_index, children)
+    if text_idx is None:
+        return False
+    item = by_index[text_idx]
+    if item.get("tag") in HEADING_TAGS:
+        return False
+    size = _num(item.get("font_size"), 16.0)
+    heading_size = _num(by_index[hidx].get("font_size"), 16.0)
+    if size >= heading_size or size > text_size * 1.25:
+        return False
+    if len(_text(item)) < 80:
+        return False
+    heading_width = _num((by_index[hidx].get("rect") or {}).get("width"))
+    if _num((item.get("rect") or {}).get("width")) < heading_width * 0.5:
+        return False
+    return _num(item.get("line_count"), 0) >= 2
+
+
+def _block_separates(idx, by_index, children):
+    item = by_index[idx]
+    tag = str(item.get("tag") or "").lower()
+    rect = item.get("rect") or {}
+    if tag == "hr" or _num(rect.get("height")) <= 4.0:
+        return True
+    if tag in MEDIA_TAGS or item.get("media_self") or item.get("has_media"):
+        return True
+    if tag in HEADING_TAGS or any((by_index[child].get("tag") in HEADING_TAGS)
+                                  for child in children.get(idx, [])):
+        return True
+    return False
+
+
+def _text_size(idx, by_index, children, depth=0):
+    item = by_index[idx]
+    if _has_words(item) or depth >= 8:
+        return _num(item.get("font_size"), 16.0)
+    for child in children.get(idx, []):
+        if _has_words(by_index[child]):
+            return _num(by_index[child].get("font_size"), 16.0)
+        size = _text_size(child, by_index, children, depth + 1)
+        if size:
+            return size
+    return _num(item.get("font_size"), 16.0)
+
+
+def _previous_box(idx, by_index):
+    sib = _sibling(idx, "previous_index", by_index)
+    while sib is not None:
+        item = by_index[sib]
+        rect = item.get("rect") or {}
+        if item.get("display") != "none" and _num(rect.get("width")) >= 1 and _num(rect.get("height")) >= 1:
+            return sib
+        sib = _sibling(sib, "previous_index", by_index)
+    return None
+
+
+def _reads_as_eyebrow(item, heading, text_size, opens_group):
+    if not _has_words(item):
+        return False
+    size = _num(item.get("font_size"), 16.0)
+    if size > _num(heading.get("font_size"), 16.0):
+        return False
+    if size < text_size * 0.92 or item.get("text_transform") == "uppercase":
+        return True
+    if _num(item.get("letter_spacing")) >= 0.5:
+        return True
+    letters = [c for c in str(item.get("direct_text") or _text(item)) if c.isalpha()]
+    return len(letters) >= 3 and all(c.isupper() for c in letters)
+
+
+def _cluster_top(hidx, below, text_size, by_index, children):
+    heading = by_index[hidx]
+    rect = heading.get("rect") or {}
+    top_el = hidx
+    top = _num(rect.get("top"))
+    cursor = hidx
+    for _ in range(3):
+        sib = _previous_box(cursor, by_index)
+        if sib is None:
+            break
+        if _is_spacer(sib, by_index, children):
+            cursor = sib
+            continue
+        item = by_index[sib]
+        if not _visible_flow(item) or not _overlaps_x(item.get("rect") or {}, rect):
+            break
+        sr = item.get("rect") or {}
+        gap = top - _num(sr.get("bottom"))
+        text_len = len(_text(item))
+        if gap < 0 or _num(sr.get("height")) > 60 or not text_len or text_len > 80:
+            break
+        if item.get("tag") in HEADING_TAGS:
+            break
+        opens_group = _previous_box(sib, by_index) is None
+        wide = gap >= 28.0
+        if wide and not (opens_group and gap < below and gap <= EYEBROW_FOLD_MAX_PX):
+            break
+        subtitle = (not wide and opens_group and gap <= TOUCH_GAP_PX
+                    and _num(item.get("font_size"), 16.0) <= _num(heading.get("font_size"), 16.0)
+                    and bool(item.get("one_line")))
+        if not subtitle and not _reads_as_eyebrow(item, heading, text_size, opens_group):
+            break
+        top_el = sib
+        top = _num(sr.get("top"))
+        cursor = sib
+    return top_el, top
+
+
+def _heading_runs_in(hidx, by_index):
+    heading = by_index[hidx]
+    if heading.get("display") != "inline":
+        return False
+    if (_num(heading.get("inline_following_text_len")) >= 20
+            and heading.get("inline_following_text_overlap")):
+        return True
+    sib = _sibling(hidx, "next_index", by_index)
+    while sib is not None:
+        item = by_index[sib]
+        if item.get("display") != "none" and _text(item):
+            rect = item.get("rect") or {}
+            hrect = heading.get("rect") or {}
+            return (str(item.get("display") or "").startswith("inline")
+                    and _num(rect.get("top")) < _num(hrect.get("bottom"))
+                    and len(_text(item)) >= 20)
+        sib = _sibling(sib, "next_index", by_index)
+    return False
+
+
+def _inside_small_card(hidx, by_index, body_index):
+    parent = by_index[hidx].get("parent_index")
+    while parent is not None and int(parent) in by_index and int(parent) != body_index:
+        item = by_index[int(parent)]
+        rect = item.get("rect") or {}
+        if _paints_any(item, by_index) and _num(rect.get("height")) < CARD_EXEMPT_HEIGHT:
+            return True
+        parent = item.get("parent_index")
+    return False
+
+
+def check_heading_rhythm(snapshot, path):
+    """Crowded rendered headings, reported only when a page repeats the pattern."""
+    by_index, children = _prepare(snapshot)
+    if not by_index:
+        return []
+    body_index = next((idx for idx, item in by_index.items() if item.get("tag") == "body"), None)
+    if body_index is None:
+        body_index = next((idx for idx, item in by_index.items()
+                           if item.get("parent_index") is None), None)
+    body_size = _num((by_index.get(body_index) or {}).get("font_size"), 16.0)
+    candidates = []
+    for hidx, heading in by_index.items():
+        tag = str(heading.get("tag") or "").lower()
+        if tag not in {"h2", "h3", "h4"}:
+            continue
+        if not _visible_flow(heading) or not heading.get("rendered", True):
+            continue
+        if heading.get("clipped_out"):
+            continue
+        if _heading_runs_in(hidx, by_index):
+            continue
+        parent = heading.get("parent_index")
+        quoted = False
+        while parent is not None and int(parent) in by_index:
+            if by_index[int(parent)].get("tag") in {"blockquote", "q"}:
+                quoted = True
+                break
+            parent = by_index[int(parent)].get("parent_index")
+        if quoted or len(_text(heading)) < 3 or heading.get("paints_top"):
+            continue
+        rect = heading.get("rect") or {}
+        below_edge = _edge_below(hidx, by_index, children, body_index)
+        if not below_edge:
+            continue
+        below_top, below_idx = below_edge
+        text_size = max(body_size, _text_size(below_idx, by_index, children))
+        raw_below = _num(below_top) - _num(rect.get("bottom"))
+        start_idx, top = _cluster_top(hidx, raw_below, text_size, by_index, children)
+        above_edge = _edge_above(hidx, start_idx, top, by_index, children, body_index)
+        if not above_edge or _inside_small_card(hidx, by_index, body_index):
+            continue
+        above_bottom, above_idx = above_edge
+        above = max(0.0, top - above_bottom)
+        below = max(0.0, raw_below)
+        if below < 6.0 or below > MAX_BELOW_PX:
+            continue
+        crowded = above < below * 0.75 and below - above >= MIN_DEFICIT_PX
+        even_under_prose = (not crowded and above <= below + EVEN_SLACK_PX
+                            and _ends_in_prose(above_idx, hidx, text_size, by_index, children))
+        if (crowded or even_under_prose) and not _block_separates(above_idx, by_index, children):
+            candidates.append((hidx, tag, _text(heading)[:60], above, below))
+    if len(candidates) < MIN_VIOLATIONS:
+        return []
+    count = len(candidates)
+    return [_finding(
+        path,
+        f'{tag} "{text}" has {round(above)}px above vs {round(below)}px below — it reads as bound to the block above ({count} headings on page)')
+        for _hidx, tag, text, above, below in candidates]

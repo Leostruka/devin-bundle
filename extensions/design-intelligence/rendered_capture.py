@@ -245,6 +245,7 @@ def _snapshot_payload(url, errors, snapshot):
         "overflow_candidates": snapshot.get("overflow_candidates") or [],
         "text_blocks": snapshot.get("text_blocks") or [],
         "positioned_children": snapshot.get("positioned_children") or [],
+        "rhythm_blocks": snapshot.get("rhythm_blocks") or [],
         "viewport": snapshot.get("viewport") or {},
     }
 

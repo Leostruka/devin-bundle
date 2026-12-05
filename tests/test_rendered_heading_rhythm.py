@@ -1,0 +1,235 @@
+"""Pure contracts for rendered heading-rhythm detection."""
+import os
+import sys
+
+EXT = os.path.join(os.path.dirname(__file__), "..", "extensions",
+                   "design-intelligence")
+sys.path.insert(0, EXT)
+
+
+def _block(index, tag, top, height, text="", **overrides):
+    item = {
+        "index": index, "parent_index": 1, "previous_index": None,
+        "next_index": None, "tag": tag, "role": "", "display": "block",
+        "position": "static", "visibility": "visible", "opacity": 1,
+        "rendered": True,
+        "rect": {"left": 0, "right": 800, "top": top, "bottom": top + height,
+                 "width": 800, "height": height},
+        "text": text, "text_len": len(text), "direct_text_len": len(text),
+        "font_size": 24 if tag.startswith("h") else 16,
+        "letter_spacing": 0, "text_transform": "none", "font_weight": 400,
+        "line_count": 1, "one_line": True,
+        "padding_top": 0, "padding_bottom": 0,
+        "paints_top": False, "paints_bottom": False,
+        "media_self": False, "has_media": False, "has_control": False,
+    }
+    item.update(overrides)
+    return item
+
+
+def _link(blocks):
+    for item in blocks:
+        if item["parent_index"] is None:
+            continue
+    by_parent = {}
+    for item in blocks:
+        by_parent.setdefault(item["parent_index"], []).append(item)
+    for siblings in by_parent.values():
+        siblings.sort(key=lambda item: item["index"])
+        for pos, item in enumerate(siblings):
+            item["previous_index"] = siblings[pos - 1]["index"] if pos else None
+            item["next_index"] = siblings[pos + 1]["index"] if pos + 1 < len(siblings) else None
+    return blocks
+
+
+def simple_fixture(count=2, above=8, below=40, prose=True):
+    blocks = [_block(0, "body", 0, 1200, parent_index=None),
+              _block(1, "section", 0, 1200, parent_index=0)]
+    y = 0
+    index = 2
+    text = "Intro paragraph text that runs well past forty characters and continues for prose"
+    for n in range(count):
+        blocks.append(_block(index, "p", y, 20, text if prose else "Short", line_count=2 if prose else 1,
+                             parent_index=1)); index += 1
+        y += 20 + above
+        blocks.append(_block(index, "h2", y, 30, f"Heading number {n}", parent_index=1)); index += 1
+        y += 30 + below
+        blocks.append(_block(index, "p", y, 20, "Body paragraph", parent_index=1)); index += 1
+        y += 60
+    return {"rhythm_blocks": _link(blocks)}
+
+
+
+
+def inline_badge_fixture(following_text):
+    blocks = [_block(0, "body", 0, 1200, parent_index=None),
+              _block(1, "section", 0, 1200, parent_index=0)]
+    index = 2
+    y = 0
+    for n in range(2):
+        blocks.append(_block(index, "p", y, 20, "Intro paragraph text that runs well past forty characters and continues for prose", line_count=2, parent_index=1)); index += 1
+        h_top = y + 28
+        blocks.append(_block(index, "h2", h_top, 30, f"Heading number {n}", display="inline", parent_index=1)); index += 1
+        blocks.append(_block(index, "span", h_top + 4, 18, following_text, display="inline-block", parent_index=1)); index += 1
+        blocks.append(_block(index, "p", h_top + 70, 20, "Body paragraph", parent_index=1)); index += 1
+        y += 150
+    return {"rhythm_blocks": _link(blocks)}
+
+
+def check(snapshot):
+    import rendered_heading_rhythm
+    return rendered_heading_rhythm.check_heading_rhythm(snapshot, "index.html")
+
+
+def test_heading_rhythm_flags_two_crowded_headings():
+    findings = check(simple_fixture(count=2))
+    assert len(findings) == 2
+    assert findings[0]["rule"] == "heading-rhythm"
+    assert "8px above vs 40px below" in findings[0]["evidence"]
+    assert "2 headings on page" in findings[0]["evidence"]
+
+
+def test_heading_rhythm_requires_two_violations():
+    assert check(simple_fixture(count=1)) == []
+
+
+def test_heading_rhythm_passes_balanced_or_reversed_gaps():
+    assert check(simple_fixture(count=2, above=40, below=8)) == []
+    assert len(check(simple_fixture(count=2, above=32, below=40, prose=True))) == 2
+    assert check(simple_fixture(count=2, above=32, below=40, prose=False)) == []
+
+
+def test_heading_rhythm_even_gap_counts_only_under_running_prose():
+    assert len(check(simple_fixture(count=2, above=24, below=24, prose=True))) == 2
+    assert check(simple_fixture(count=2, above=24, below=24, prose=False)) == []
+
+
+def test_heading_rhythm_separator_media_and_small_card_suppress():
+    snapshot = simple_fixture(count=2)
+    for item in snapshot["rhythm_blocks"]:
+        if item["tag"] == "p" and item["text"].startswith("Intro"):
+            item["has_media"] = True
+    assert check(snapshot) == []
+
+    snapshot = simple_fixture(count=2)
+    for item in snapshot["rhythm_blocks"]:
+        if item["tag"] == "section":
+            item["rect"]["height"] = 160
+            item["rect"]["bottom"] = item["rect"]["top"] + 160
+            item["paints_top"] = True
+    assert check(snapshot) == []
+
+
+def test_heading_rhythm_skips_only_true_inline_run_in_and_bounded_cases():
+    assert check(inline_badge_fixture(" continues as a long inline paragraph")) == []
+    assert len(check(inline_badge_fixture("New"))) == 2
+    assert check(simple_fixture(count=2, below=4)) == []
+    assert check(simple_fixture(count=2, below=170)) == []
+
+
+def test_heading_rhythm_skips_fully_clipped_offscreen_heading():
+    snapshot = simple_fixture(count=2)
+    for item in snapshot["rhythm_blocks"]:
+        if item["tag"] == "h2":
+            item["clipped_out"] = True
+    assert check(snapshot) == []
+
+
+def test_heading_rhythm_uses_raw_inline_text_for_run_in():
+    snapshot = simple_fixture(count=2)
+    for item in snapshot["rhythm_blocks"]:
+        if item["tag"] == "h2":
+            item["display"] = "inline"
+            item["inline_following_text_len"] = 42
+            item["inline_following_text_overlap"] = True
+    assert check(snapshot) == []
+
+
+def test_capture_snapshot_payload_preserves_rhythm_blocks():
+    import rendered_capture
+    payload = rendered_capture._snapshot_payload(
+        "file:///index.html", [], {"rhythm_blocks": [{"index": 1, "tag": "h2"}]})
+    assert payload["rhythm_blocks"] == [{"index": 1, "tag": "h2"}]
+
+
+def test_snapshot_script_injects_rhythm_capture_once_before_return():
+    import rendered_snapshot_js
+    script = rendered_snapshot_js.RENDERED_SNAPSHOT_JS
+    assert script.count("const rhythmBlocks = []") == 1
+    assert script.count("rhythm_blocks: rhythmBlocks") == 1
+    assert script.index("const rhythmBlocks = []") < script.index("return {\n    viewport:")
+
+
+def same_fill_spacer_fixture():
+    blocks = [_block(0, "body", 0, 1200, parent_index=None),
+              _block(1, "section", 0, 1200, parent_index=0)]
+    blocks[0]["background_color"] = "rgb(255, 255, 255)"
+    index = 2
+    y = 0
+    for n in range(2):
+        blocks.append(_block(index, "p", y, 20, "Intro paragraph text that runs well past forty characters and continues for prose", parent_index=1)); index += 1
+        spacer = _block(index, "div", y + 20, 40, "", parent_index=1)
+        spacer["background_color"] = "rgb(255, 255, 255)"
+        spacer["paints_top"] = True
+        spacer["paints_bottom"] = True
+        blocks.append(spacer); index += 1
+        h_top = y + 60
+        blocks.append(_block(index, "h2", h_top, 30, f"Heading number {n}", parent_index=1)); index += 1
+        blocks.append(_block(index, "p", h_top + 70, 20, "Body paragraph", parent_index=1)); index += 1
+        y += 180
+    return {"rhythm_blocks": _link(blocks)}
+
+
+def test_heading_rhythm_treats_same_fill_empty_box_as_space():
+    assert check(same_fill_spacer_fixture()) == []
+
+
+def eyebrow_fixture():
+    blocks = [_block(0, "body", 0, 1200, parent_index=None),
+              _block(1, "section", 0, 1200, parent_index=0)]
+    index = 2
+    y = 0
+    for n in range(2):
+        blocks.append(_block(index, "p", y, 20, "Intro paragraph text that runs well past forty characters and continues for prose", parent_index=1)); index += 1
+        group_top = y + 100
+        group = _block(index, "div", group_top, 86, "", parent_index=1); group_index = index; index += 1
+        label = _block(index, "p", group_top, 14, "SECTION LABEL", parent_index=group_index)
+        label["font_size"] = 12
+        label["text_transform"] = "uppercase"
+        label["letter_spacing"] = 1
+        blocks.append(label); index += 1
+        blocks.append(_block(index, "h2", group_top + 16, 30, f"Heading number {n}", parent_index=group_index)); index += 1
+        blocks.append(group)
+        blocks.append(_block(index, "p", group_top + 86, 20, "Body paragraph", parent_index=1)); index += 1
+        y += 220
+    return {"rhythm_blocks": _link(blocks)}
+
+
+def test_heading_rhythm_folds_eyebrow_into_heading_cluster():
+    assert check(eyebrow_fixture()) == []
+
+
+def nested_prose_fixture():
+    blocks = [_block(0, "body", 0, 1200, parent_index=None),
+              _block(1, "section", 0, 1200, parent_index=0)]
+    index = 2
+    y = 0
+    long_text = "A long closing paragraph with enough words to wrap across at least two rendered lines in this narrow column, giving the heading above and below spacing that reads as one continuous run of prose."
+    for n in range(2):
+        wrapper = _block(index, "div", y, 40, long_text, direct_text_len=0, line_count=0, parent_index=1)
+        wrapper_index = index
+        index += 1
+        prose = _block(index, "p", y, 40, long_text, line_count=2, parent_index=wrapper_index)
+        index += 1
+        h_top = y + 64
+        heading = _block(index, "h2", h_top, 30, f"Heading number {n}", parent_index=1)
+        index += 1
+        below = _block(index, "p", h_top + 54, 20, "Body paragraph", parent_index=1)
+        index += 1
+        blocks.extend([wrapper, prose, heading, below])
+        y += 160
+    return {"rhythm_blocks": _link(blocks)}
+
+
+def test_heading_rhythm_even_prose_uses_direct_closing_text_in_wrappers():
+    assert len(check(nested_prose_fixture())) == 2

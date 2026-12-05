@@ -7,6 +7,8 @@ pure functions so their precision can be tested without launching a browser.
 import re
 import unicodedata
 
+from rendered_heading_rhythm import check_heading_rhythm
+
 
 def _finding(rule, path, line, evidence, severity=None):
     finding = {"rule": rule, "file": path, "line": int(line or 1),
@@ -754,4 +756,5 @@ RENDERED_CHECKS = {
     "straggler": check_straggler,
     "first-viewport-column-overflow": check_first_viewport_column_overflow,
     "edge-flush-cards": check_edge_flush_cards,
+    "heading-rhythm": check_heading_rhythm,
 }
