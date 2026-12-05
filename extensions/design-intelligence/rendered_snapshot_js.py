@@ -113,6 +113,72 @@ RENDERED_SNAPSHOT_JS = r"""
     const imageLayer = layers.find((layer) => layer.type === 'image');
     pushRaster(el, 'background', imageLayer ? imageLayer.source : '', layers);
   }
+  const directTextMetrics = (el) => {
+    let length = 0;
+    const rects = [];
+    for (const node of Array.from(el.childNodes)) {
+      if (node.nodeType !== 3 || !node.data.trim()) continue;
+      length += node.data.trim().length;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const rect of Array.from(range.getClientRects())) {
+        if (rect.width > 0 && rect.height > 0) rects.push(rect);
+      }
+      range.detach();
+    }
+    if (!rects.length) return {length, rect: null};
+    const left = Math.min(...rects.map((rect) => rect.left));
+    const right = Math.max(...rects.map((rect) => rect.right));
+    const top = Math.min(...rects.map((rect) => rect.top));
+    const bottom = Math.max(...rects.map((rect) => rect.bottom));
+    return {length, rect: {left, right, top, bottom, width: right - left, height: bottom - top}};
+  };
+  const colorParts = (color) => {
+    const match = /rgba?\(([^)]*)\)/.exec(String(color || '').replace(/\s+/g, ''));
+    if (!match) return null;
+    const parts = match[1].split(',').map((part) => parseFloat(part));
+    if (parts.length < 3 || parts.slice(0, 3).some((part) => Number.isNaN(part))) return null;
+    return [parts[0], parts[1], parts[2], parts.length > 3 && !Number.isNaN(parts[3]) ? parts[3] : 1];
+  };
+  const colorsDiffer = (a, b) => a && b &&
+    Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) > 18;
+  const surfaceColorUnder = (el) => {
+    for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+      const color = colorParts(getComputedStyle(parent).backgroundColor);
+      if (color && color[3] > 0.05) return color;
+    }
+    return [255, 255, 255, 1];
+  };
+  const paintedEdge = (el, style) => {
+    const sides = ['Top', 'Right', 'Bottom', 'Left'];
+    const borderDraws = sides.some((side) => {
+      const width = parseFloat(style[`border${side}Width`]) || 0;
+      const borderStyle = style[`border${side}Style`];
+      const color = colorParts(style[`border${side}Color`]);
+      return width > 0 && !['none', 'hidden'].includes(borderStyle) && color && color[3] > 0.05;
+    });
+    if (borderDraws) return true;
+    if (style.backgroundImage && style.backgroundImage !== 'none') return true;
+    const fill = colorParts(style.backgroundColor);
+    return Boolean(fill && fill[3] > 0.05 && colorsDiffer(fill, surfaceColorUnder(el)));
+  };
+  const widthResizeAnimated = (el) => {
+    const widthProps = ['width', 'minWidth', 'maxWidth', 'inlineSize', 'minInlineSize', 'maxInlineSize'];
+    for (let current = el, depth = 0; current && depth < 64; current = current.parentElement, depth += 1) {
+      if (current === document.body || current === document.documentElement) return false;
+      const animations = current.getAnimations ? current.getAnimations() : [];
+      for (const animation of animations) {
+        if (!['running', 'pending'].includes(animation.playState)) continue;
+        const effect = animation.effect;
+        if (!effect || !effect.getKeyframes) continue;
+        const timing = effect.getTiming ? effect.getTiming() : {};
+        if (timing.iterations === Infinity) continue;
+        const frames = effect.getKeyframes() || [];
+        if (frames.some((frame) => widthProps.some((prop) => Object.prototype.hasOwnProperty.call(frame, prop)))) return true;
+      }
+    }
+    return false;
+  };
   for (const el of elements) {
     const style = getComputedStyle(el);
     const rect = el.getBoundingClientRect();
@@ -129,30 +195,66 @@ RENDERED_SNAPSHOT_JS = r"""
     let depth = 0;
     let ancestorClip = false;
     let ancestorScroll = false;
+    let codeContext = ['PRE', 'CODE'].includes(el.tagName);
     const ancestors = [];
     for (let parent = el.parentElement; parent; parent = parent.parentElement) {
       const parentOverflow = getComputedStyle(parent).overflowX;
       if (isClip(parentOverflow)) ancestorClip = true;
       if (isScroll(parentOverflow)) ancestorScroll = true;
+      if (['PRE', 'CODE'].includes(parent.tagName)) codeContext = true;
       const parentIndex = indexOf.get(parent);
       if (parentIndex !== undefined) ancestors.push(parentIndex);
       depth += 1;
     }
+    const directText = directTextMetrics(el);
+    let absoluteExtentRight = 0;
+    for (const descendant of Array.from(el.querySelectorAll('*')).slice(0, 128)) {
+      if (getComputedStyle(descendant).position !== 'absolute') continue;
+      const descendantRect = descendant.getBoundingClientRect();
+      if (descendantRect.width > 0 || descendantRect.height > 0) {
+        absoluteExtentRight = Math.max(absoluteExtentRight, descendantRect.right);
+      }
+    }
+    const nextSibling = el.nextElementSibling;
+    const nextRect = nextSibling ? nextSibling.getBoundingClientRect() : null;
+    const nextVisible = nextSibling && nextRect.width > 0 && nextRect.height > 0 &&
+      getComputedStyle(nextSibling).display !== 'none' && getComputedStyle(nextSibling).visibility !== 'hidden';
     overflow.push({
       index: indexOf.get(el),
       parent_index: indexOf.get(el.parentElement) ?? -1,
       ancestor_indices: ancestors,
       depth,
       selector: nameOf(el),
+      tag: el.tagName.toLowerCase(),
       text: (el.innerText || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 80),
       scroll_width: scrollWidth,
       client_width: clientWidth,
-      rect: {left: rect.left, right: rect.right, width: rect.width},
+      rect: {left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height},
       self_clip_x: isClip(style.overflowX),
+      self_clip_y: isClip(style.overflowY),
+      overflow_clip_margin: parseFloat(style.overflowClipMargin) || 0,
       ancestor_clip_x: ancestorClip,
       self_scroll_x: isScroll(style.overflowX),
       ancestor_scroll_x: ancestorScroll,
       text_overflow: style.textOverflow,
+      text_indent: parseFloat(style.textIndent) || 0,
+      line_clamp: style.webkitLineClamp || style.getPropertyValue('-webkit-line-clamp') || 'none',
+      code_context: codeContext,
+      resize_animated: widthResizeAnimated(el),
+      clip_path: cp,
+      absolute_extent_right: absoluteExtentRight,
+      padding_left: parseFloat(style.paddingLeft) || 0,
+      padding_right: parseFloat(style.paddingRight) || 0,
+      font_size: parseFloat(style.fontSize) || 16,
+      letter_spacing: parseFloat(style.letterSpacing) || 0,
+      direction: style.direction || 'ltr',
+      painted_edge: paintedEdge(el, style),
+      direct_text_length: directText.length,
+      text_rect: directText.rect,
+      next_sibling_rect: nextVisible ? {
+        left: nextRect.left, right: nextRect.right,
+        top: nextRect.top, bottom: nextRect.bottom,
+      } : null,
     });
   }
   const textBlocks = [];

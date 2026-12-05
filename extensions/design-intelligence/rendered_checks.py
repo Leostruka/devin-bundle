@@ -161,24 +161,96 @@ def check_text_overflow(snapshot, path):
             continue
         if absolute_child_explains(item, excess):
             continue
+        rect = item.get("rect") or {}
+        left = _number(rect.get("left"))
+        absolute_right = _number(item.get("absolute_extent_right"))
+        measured_text = item.get("text_rect")
+        measured_right = (_number(measured_text.get("right")) if isinstance(measured_text, dict)
+                          else None)
+        if (absolute_right and absolute_right - left >= scroll_width - 2
+                and (measured_right is None or measured_right < left + scroll_width - 4)):
+            suppress_ancestors(item)
+            continue
+        box_width = _number(rect.get("width"))
+        tag = str(item.get("tag") or "").lower()
+        clamp_raw = str(item.get("line_clamp") or "none").strip().lower()
+        try:
+            line_clamped = int(clamp_raw) > 0
+        except ValueError:
+            line_clamped = False
+        image_replacement = _number(item.get("text_indent")) <= -client_width
+        clipped = bool(item.get("self_clip_x")) or bool(item.get("ancestor_clip_x"))
+        code_text = bool(item.get("code_context")) or tag in {"pre", "code"}
+        author_clipped_code = clipped and code_text
+        clip_path = re.sub(r"\s+", "", str(item.get("clip_path") or "").lower())
+        fully_clip_pathed = re.fullmatch(r"inset\(50%(?:50%){0,3}\)", clip_path) is not None
+        text_below_clip = False
+        text_rect = item.get("text_rect")
+        if (bool(item.get("self_clip_y")) and isinstance(text_rect, dict)
+                and "bottom" in rect and "top" in text_rect):
+            clip_bottom = _number(rect.get("bottom")) + _number(item.get("overflow_clip_margin"))
+            text_below_clip = _number(text_rect.get("top")) >= clip_bottom - 0.5
         deliberate = (bool(item.get("self_scroll_x"))
                       or bool(item.get("ancestor_scroll_x"))
-                      or str(item.get("text_overflow") or "").lower() == "ellipsis")
+                      or str(item.get("text_overflow") or "").lower() == "ellipsis"
+                      or max(box_width, client_width) <= 1
+                      or line_clamped
+                      or image_replacement
+                      or author_clipped_code
+                      or fully_clip_pathed
+                      or text_below_clip
+                      or bool(item.get("resize_animated")))
         if deliberate:
             suppress_ancestors(item)
             continue
-        clipped = bool(item.get("self_clip_x")) or bool(item.get("ancestor_clip_x"))
-        rect = item.get("rect") or {}
         left = _number(rect.get("left"))
         content_right = left + scroll_width
         viewport_edge = content_right > viewport_width + 1 or left < -1
-        if not clipped and not viewport_edge:
+        collision = False
+        sibling = item.get("next_sibling_rect")
+        if (_number(item.get("direct_text_length")) > 0 and isinstance(sibling, dict)
+                and all(key in rect for key in ("right", "top", "bottom"))
+                and all(key in sibling for key in ("left", "right", "top", "bottom"))):
+            own_right = _number(rect.get("right"))
+            measured_right = _number(text_rect.get("right")) if isinstance(text_rect, dict) else content_right
+            x_overlap = min(measured_right, _number(sibling.get("right"))) - max(
+                own_right, _number(sibling.get("left")))
+            y_overlap = min(_number(rect.get("bottom")), _number(sibling.get("bottom"))) - max(
+                _number(rect.get("top")), _number(sibling.get("top")))
+            collision = x_overlap > 1.0 and y_overlap > 1.0
+        painted_box = False
+        if (bool(item.get("painted_edge")) and isinstance(text_rect, dict)
+                and all(key in rect for key in ("left", "right"))
+                and all(key in text_rect for key in ("left", "right"))):
+            padding_left = _number(item.get("padding_left"))
+            padding_right = _number(item.get("padding_right"))
+            content_left = _number(rect.get("left")) + padding_left
+            content_right_edge = _number(rect.get("right")) - padding_right
+            text_left = _number(text_rect.get("left"))
+            text_right = _number(text_rect.get("right"))
+            tracking = max(0.0, _number(item.get("letter_spacing")))
+            if str(item.get("direction") or "ltr").lower() == "rtl":
+                text_left += tracking
+            else:
+                text_right -= tracking
+            crosses_content = text_left < content_right_edge and text_right > content_left
+            past_content = max(text_right - content_right_edge, content_left - text_left)
+            past_border = max(text_right - _number(rect.get("right")), _number(rect.get("left")) - text_left)
+            font_size = max(1.0, _number(item.get("font_size"), 16.0))
+            painted_box = (crosses_content and past_content >= 15.0
+                           and past_border >= max(font_size * 0.25, 2.0)
+                           and not code_text and excess < 16.0)
+        if not clipped and not viewport_edge and not collision and not painted_box:
             continue
         harm = []
         if clipped:
             harm.append("clipped by overflow container")
         if viewport_edge:
             harm.append("reaches the viewport edge")
+        if collision:
+            harm.append("runs into the next box")
+        if painted_box:
+            harm.append("runs out of its painted box")
         excess_text = f"{excess:.0f}px" if excess == int(excess) else f"{excess:.1f}px"
         selector = item.get("selector") or "element"
         flagged.append(_finding(
