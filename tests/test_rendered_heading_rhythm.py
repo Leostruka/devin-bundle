@@ -158,6 +158,8 @@ def test_snapshot_script_injects_rhythm_capture_once_before_return():
     assert script.count("const rhythmBlocks = []") == 1
     assert script.count("rhythm_blocks: rhythmBlocks") == 1
     assert script.count("background_color: style.backgroundColor") == 1
+    assert script.count("font_style: style.fontStyle") == 1
+    assert script.count("color: style.color") == 1
     assert script.index("const rhythmBlocks = []") < script.index("return {\n    viewport:")
 
 
@@ -358,3 +360,115 @@ def test_heading_rhythm_raw_painted_heading_is_its_own_boundary():
             item["background_color"] = "rgb(255, 255, 255)"
             item["paints_top"] = True
     assert check(snapshot) == []
+
+
+def contents_spacer_fixture(spacer_tag="div"):
+    blocks = [_block(0, "body", 0, 2000, parent_index=None),
+              _block(1, "section", 0, 2000, parent_index=0)]
+    index = 2
+    y = 0
+    for n in range(2):
+        blocks.append(_block(index, "p", y, 20, "Intro paragraph text that runs well past forty characters", parent_index=1)); index += 1
+        y += 28
+        blocks.append(_block(index, "h2", y, 30, f"Heading number {n}", parent_index=1)); index += 1
+        y += 30
+        wrap = _block(index, "div", y, 0, "", display="contents", parent_index=1)
+        wrap_index = index; index += 1
+        spacer = _block(index, spacer_tag, y, 16, "", parent_index=wrap_index); index += 1
+        y += 40
+        below = _block(index, "p", y, 20, "Body paragraph", parent_index=wrap_index); index += 1
+        blocks.extend([wrap, spacer, below])
+        y += 400
+    return {"rhythm_blocks": _link(blocks)}
+
+
+def test_heading_rhythm_reads_past_spacer_in_contents_wrapper():
+    assert len(check(contents_spacer_fixture("div"))) == 2
+    assert check(contents_spacer_fixture("input")) == []
+
+
+def chip_eyebrow_fixture():
+    blocks = [_block(0, "body", 0, 1200, parent_index=None),
+              _block(1, "section", 0, 1200, parent_index=0)]
+    index = 2
+    y = 0
+    for n in range(2):
+        blocks.append(_block(index, "p", y, 20, "Intro paragraph text that runs well past forty characters and continues for prose", parent_index=1)); index += 1
+        label_top = y + 100
+        label = _block(index, "span", label_top, 14, "Section label", parent_index=1)
+        label["rect"]["width"] = 100
+        label["rect"]["right"] = 100
+        label["paints_bottom"] = True
+        blocks.append(label); index += 1
+        h_top = label_top + 16
+        blocks.append(_block(index, "h2", h_top, 30, f"Heading number {n}", parent_index=1)); index += 1
+        blocks.append(_block(index, "p", h_top + 70, 20, "Body paragraph", parent_index=1)); index += 1
+        y += 220
+    return {"rhythm_blocks": _link(blocks)}
+
+
+def test_heading_rhythm_folds_small_painted_chip_eyebrow():
+    assert check(chip_eyebrow_fixture()) == []
+
+
+def styled_eyebrow_fixture(**label_style):
+    blocks = [_block(0, "body", 0, 1200, parent_index=None),
+              _block(1, "section", 0, 1200, parent_index=0)]
+    blocks[1]["color"] = "rgb(20, 20, 20)"
+    blocks[1]["font_style"] = "normal"
+    blocks[1]["font_weight"] = 400
+    index = 2
+    y = 0
+    for n in range(2):
+        blocks.append(_block(index, "p", y, 20, "Intro paragraph text that runs well past forty characters and continues for prose", parent_index=1)); index += 1
+        label_top = y + 100
+        group = _block(index, "div", label_top, 48, "", direct_text_len=0, parent_index=1)
+        group["color"] = "rgb(20, 20, 20)"
+        group["font_style"] = "normal"
+        group["font_weight"] = 400
+        group_index = index; index += 1
+        label = _block(index, "span", label_top, 14, "Section label", parent_index=group_index)
+        label["font_size"] = 16
+        label["color"] = label_style.get("color", "rgb(20, 20, 20)")
+        label["font_style"] = label_style.get("font_style", "normal")
+        label["font_weight"] = label_style.get("font_weight", 400)
+        index += 1
+        h_top = label_top + 18
+        heading = _block(index, "h2", h_top, 30, f"Heading number {n}", parent_index=group_index)
+        heading["color"] = "rgb(20, 20, 20)"
+        heading["font_style"] = "normal"
+        heading["font_weight"] = 700
+        index += 1
+        blocks.extend([group, label, heading])
+        blocks.append(_block(index, "p", h_top + 70, 20, "Body paragraph", parent_index=1)); index += 1
+        y += 220
+    return {"rhythm_blocks": _link(blocks)}
+
+
+def test_heading_rhythm_folds_set_apart_opening_eyebrows():
+    assert check(styled_eyebrow_fixture(font_style="italic")) == []
+    assert check(styled_eyebrow_fixture(font_weight=100)) == []
+    assert check(styled_eyebrow_fixture(color="rgb(120, 40, 200)")) == []
+    assert len(check(styled_eyebrow_fixture())) == 2
+
+
+def hidden_minimum_fixture():
+    snapshot = simple_fixture(count=1)
+    blocks = list(snapshot["rhythm_blocks"])
+    index = max(block["index"] for block in blocks) + 1
+    y = 300
+    for mode in ("clipped", "faded"):
+        prose = _block(index, "p", y, 20, "Intro paragraph text that runs well past forty characters and continues for prose", line_count=2, parent_index=1); index += 1
+        heading = _block(index, "h2", y + 28, 30, "Hidden crowded heading", parent_index=1); index += 1
+        below = _block(index, "p", y + 98, 20, "Body paragraph", parent_index=1); index += 1
+        if mode == "clipped":
+            heading["clipped_out"] = True
+        else:
+            heading["rendered"] = False
+        blocks.extend([prose, heading, below])
+        y += 160
+    return {"rhythm_blocks": _link(blocks)}
+
+
+def test_heading_rhythm_counts_only_headings_on_screen_toward_minimum():
+    assert check(hidden_minimum_fixture()) == []

@@ -5,11 +5,15 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from test_rendered_heading_rhythm import (
     check,
+    chip_eyebrow_fixture,
+    contents_spacer_fixture,
+    hidden_minimum_fixture,
     media_separator_fixture,
     repeated_rows_fixture,
     same_fill_spacer_fixture,
     simple_fixture,
     split_wrapper_eyebrow_fixture,
+    styled_eyebrow_fixture,
 )
 
 
@@ -56,3 +60,20 @@ def test_wrapper_eyebrow_and_media_width_boundaries():
 def test_repeated_rows_require_paint_even_when_fill_matches_canvas():
     assert check(repeated_rows_fixture(painted=True)) == []
     assert len(check(repeated_rows_fixture(painted=False))) == 2
+
+
+def test_eyebrow_chip_and_set_apart_boundaries():
+    assert check(chip_eyebrow_fixture()) == []
+    assert check(styled_eyebrow_fixture(font_style="italic")) == []
+    assert check(styled_eyebrow_fixture(font_weight=100)) == []
+    assert check(styled_eyebrow_fixture(color="rgb(120, 40, 200)")) == []
+    assert len(check(styled_eyebrow_fixture())) == 2
+
+
+def test_contents_spacer_is_space_but_control_is_content():
+    assert len(check(contents_spacer_fixture("div"))) == 2
+    assert check(contents_spacer_fixture("input")) == []
+
+
+def test_hidden_headings_do_not_meet_page_minimum():
+    assert check(hidden_minimum_fixture()) == []

@@ -122,6 +122,8 @@ RENDERED_SNAPSHOT_RHYTHM_JS = r"""
       color_scheme: rhythmColorScheme,
       background_color: style.backgroundColor,
       font_weight: parseFloat(style.fontWeight) || 400,
+      font_style: style.fontStyle || 'normal',
+      color: style.color,
       line_count: lines.length,
       one_line: oneLine,
       padding_top: parseFloat(style.paddingTop) || 0,

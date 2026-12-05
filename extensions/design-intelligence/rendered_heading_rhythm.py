@@ -457,9 +457,47 @@ def _subtree(idx, by_index, children, limit=40):
     return [by_index[item] for item in out if item in by_index]
 
 
+def _colors_differ(a, b):
+    ca = _parse_rgba(a.get("color"))
+    cb = _parse_rgba(b.get("color"))
+    if ca is None or cb is None:
+        return False
+    return (abs(ca[0] - cb[0]) >= 32.0 or abs(ca[1] - cb[1]) >= 32.0
+            or abs(ca[2] - cb[2]) >= 32.0 or abs(ca[3] - cb[3]) >= 0.25)
+
+
+def _is_italic(item):
+    style = str(item.get("font_style") or "").lower()
+    return style.startswith("italic") or style.startswith("oblique")
+
+
+def _set_apart(line, heading, words, by_index):
+    parent = line.get("parent_index")
+    if parent is None or int(parent) not in by_index:
+        return False
+    container = by_index[int(parent)]
+    if len(_text(line)) > 40 or not words.get("one_line"):
+        return False
+    if _colors_differ(words, container) and _colors_differ(words, heading):
+        return True
+    if _is_italic(words) and not _is_italic(container) and not _is_italic(heading):
+        return True
+    weight = _num(words.get("font_weight"))
+    around = _num(container.get("font_weight"))
+    return bool(weight and around and weight <= around - 300.0)
+
+
 def _reads_as_eyebrow(item, heading, text_size, opens_group, by_index, children):
     idx = int(item.get("index"))
+    heading_width = _num((heading.get("rect") or {}).get("width"))
+    line_width = _num((item.get("rect") or {}).get("width"))
+    span = max(heading_width, line_width)
     for part in _subtree(idx, by_index, children):
+        prect = part.get("rect") or {}
+        part_width = _num(prect.get("width"))
+        if (_paints_edge_raw(part, "bottom") and part_width >= 1.0
+                and part_width < span * 0.6 and _text(part)):
+            return True
         if not _has_words(part):
             continue
         size = _num(part.get("font_size"), 16.0)
@@ -471,6 +509,8 @@ def _reads_as_eyebrow(item, heading, text_size, opens_group, by_index, children)
             return True
         letters = [c for c in str(part.get("direct_text") or _text(part)) if c.isalpha()]
         if len(letters) >= 3 and all(c.isupper() for c in letters):
+            return True
+        if opens_group and _set_apart(item, heading, part, by_index):
             return True
     return False
 
