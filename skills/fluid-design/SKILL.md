@@ -26,8 +26,8 @@ costs readability, battery, frame budget, or `prefers-reduced-motion` access.
 3. Implement with the project's existing frontend/backend skills.
 4. `impeccable audit|harden|polish`: verify production finish. When a local
    page is available, include `design_lint.py <target> --rendered --json` so
-   rendered script errors, clip-path approximations, overflow geometry, and
-   clipped positioned content are evidence, not taste.
+   rendered script errors, clip-path approximations, buried raster material,
+   overflow geometry, and clipped positioned content are evidence, not taste.
 5. `unslop`/`humanizer`: check copy and visible labels against the approved
    narrative voice.
 

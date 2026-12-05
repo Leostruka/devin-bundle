@@ -287,9 +287,59 @@ def check_clipped_overflow_container(snapshot, path):
     return findings
 
 
+def _compact_number(value):
+    return f"{value:.2f}".rstrip("0").rstrip(".")
+
+
+def check_buried_raster(snapshot, path):
+    """Raster material hidden by near-zero opacity or an opaque wash.
+
+    Exact zero opacity is deliberately ignored: it is often an intentional
+    state machine or preload hook, while small non-zero values are the classic
+    compliance-token pattern. Opacity animations are also suppressed because a
+    load-time snapshot cannot tell a fade-in from a buried raster.
+    """
+    findings = []
+    for item in snapshot.get("raster_candidates") or []:
+        if not isinstance(item, dict):
+            continue
+        rect = item.get("rect") or {}
+        width = _number(rect.get("width"), _number(rect.get("right")) - _number(rect.get("left")))
+        height = _number(rect.get("height"), _number(rect.get("bottom")) - _number(rect.get("top")))
+        if width <= 0 or height <= 0:
+            continue
+        selector = item.get("selector") or "raster"
+        opacity = _number(item.get("effective_opacity"), 1.0)
+        if (not item.get("opacity_animated")) and 0 < opacity <= 0.05:
+            findings.append(_finding(
+                "buried-raster", path, 1,
+                f"{selector}: effective opacity {_compact_number(opacity)} makes the raster invisible"))
+            continue
+
+        layers = [layer for layer in item.get("background_layers") or []
+                  if isinstance(layer, dict)]
+        image_below = False
+        wash_alpha = None
+        for layer in layers:
+            layer_type = layer.get("type")
+            if layer_type == "gradient":
+                alpha_min = _number(layer.get("alpha_min"), 0.0)
+                if alpha_min >= 0.9 and wash_alpha is None:
+                    wash_alpha = alpha_min
+                continue
+            if layer_type == "image" and wash_alpha is not None:
+                image_below = True
+        if image_below and wash_alpha is not None:
+            findings.append(_finding(
+                "buried-raster", path, 1,
+                f"{selector}: gradient wash with minimum alpha {_compact_number(wash_alpha)} covers the background image"))
+    return findings
+
+
 RENDERED_CHECKS = {
     "script-error": check_script_error,
     "organic-clip-path": check_organic_clip_path,
+    "buried-raster": check_buried_raster,
     "text-overflow": check_text_overflow,
     "body-text-viewport-edge": check_body_text_viewport_edge,
     "clipped-overflow-container": check_clipped_overflow_container,

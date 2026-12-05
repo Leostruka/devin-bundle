@@ -171,6 +171,99 @@ _SNAPSHOT_JS = r"""
   const overflow = [];
   const isScroll = (value) => value === 'auto' || value === 'scroll';
   const isClip = (value) => value === 'hidden' || value === 'clip';
+  const splitLayers = (value) => {
+    const layers = [];
+    let depth = 0;
+    let quote = null;
+    let start = 0;
+    for (let index = 0; index < value.length; index += 1) {
+      const ch = value[index];
+      if (quote) {
+        if (ch === quote && value[index - 1] !== '\\') quote = null;
+        continue;
+      }
+      if (ch === '"' || ch === "'") { quote = ch; continue; }
+      if (ch === '(') depth += 1;
+      else if (ch === ')') depth = Math.max(0, depth - 1);
+      else if (ch === ',' && depth === 0) {
+        layers.push(value.slice(start, index).trim());
+        start = index + 1;
+      }
+    }
+    layers.push(value.slice(start).trim());
+    return layers.filter(Boolean);
+  };
+  const alphaMin = (layer) => {
+    const text = layer.toLowerCase();
+    if (/\btransparent\b/.test(text)) return 0;
+    const alphas = [];
+    const commaAlpha = /(?:rgba|hsla)\([^)]*,\s*([0-9.]+%?)\s*\)/gi;
+    const modernAlpha = /(?:rgb|hsl|lab|lch|oklab|oklch)\([^)]*\/\s*([0-9.]+%?)\s*\)/gi;
+    for (const rx of [commaAlpha, modernAlpha]) {
+      let match;
+      while ((match = rx.exec(text))) {
+        const raw = match[1];
+        const value = parseFloat(raw.replace('%', ''));
+        if (!Number.isNaN(value)) alphas.push(raw.endsWith('%') ? value / 100 : value);
+      }
+    }
+    return alphas.length ? Math.min(...alphas) : 1;
+  };
+  const layerType = (layer) => {
+    const lower = layer.trim().toLowerCase();
+    if (/^(?:repeating-)?(?:linear|radial|conic)-gradient\(/.test(lower)) return 'gradient';
+    if (/^(?:url|image|image-set|-webkit-image-set)\(/.test(lower)) return 'image';
+    return 'other';
+  };
+  const opacityState = (el) => {
+    let effective = 1;
+    let animated = false;
+    for (let current = el; current; current = current.parentElement) {
+      const style = getComputedStyle(current);
+      const opacity = parseFloat(style.opacity || '1');
+      if (!Number.isNaN(opacity)) effective *= opacity;
+      const transition = (style.transitionProperty || '').toLowerCase();
+      const hasTime = (value) => String(value || '').split(',').some((part) => parseFloat(part) > 0);
+      const animates = style.animationName !== 'none' && hasTime(style.animationDuration);
+      const transitions = (transition.includes('opacity') || transition.includes('all')) && hasTime(style.transitionDuration);
+      if (animates || transitions) animated = true;
+    }
+    return {effective, animated};
+  };
+  const rasterCandidates = [];
+  const pushRaster = (el, kind, source, layers) => {
+    if (rasterCandidates.length >= 200) return;
+    const style = getComputedStyle(el);
+    if (style.display === 'none' || style.visibility === 'hidden') return;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const opacity = opacityState(el);
+    rasterCandidates.push({
+      index: indexOf.get(el),
+      selector: nameOf(el),
+      kind,
+      source: (source || '').slice(0, 160),
+      rect: {left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height},
+      effective_opacity: opacity.effective,
+      opacity_animated: opacity.animated,
+      background_layers: layers || [],
+    });
+  };
+  for (const img of Array.from(document.querySelectorAll('img'))) {
+    pushRaster(img, 'img', img.currentSrc || img.src || '', []);
+  }
+  for (const el of elements) {
+    const background = getComputedStyle(el).backgroundImage;
+    if (!background || background === 'none' || !background.includes('url(')) continue;
+    const layers = splitLayers(background).map((text) => ({
+      type: layerType(text),
+      alpha_min: layerType(text) === 'gradient' ? alphaMin(text) : null,
+      source: layerType(text) === 'image' ? text.slice(0, 160) : '',
+    }));
+    if (!layers.some((layer) => layer.type === 'image')) continue;
+    const imageLayer = layers.find((layer) => layer.type === 'image');
+    pushRaster(el, 'background', imageLayer ? imageLayer.source : '', layers);
+  }
   for (const el of elements) {
     const style = getComputedStyle(el);
     const rect = el.getBoundingClientRect();
@@ -310,6 +403,7 @@ _SNAPSHOT_JS = r"""
   return {
     viewport: {width: window.innerWidth, height: window.innerHeight},
     clip_paths: clipPaths,
+    raster_candidates: rasterCandidates,
     overflow_candidates: overflow,
     text_blocks: textBlocks,
     positioned_children: positionedChildren,
@@ -449,6 +543,7 @@ def capture(url, timeout=10.0):
                 "url": url,
                 "errors": _load_error_events(cdp.events),
                 "clip_paths": snapshot.get("clip_paths") or [],
+                "raster_candidates": snapshot.get("raster_candidates") or [],
                 "overflow_candidates": snapshot.get("overflow_candidates") or [],
                 "text_blocks": snapshot.get("text_blocks") or [],
                 "positioned_children": snapshot.get("positioned_children") or [],

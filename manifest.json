@@ -674,7 +674,7 @@
         "video motion graphics",
         "remotion scene plan"
       ],
-      "export_hash": "8ea39db57ebcae0145cea55866c517a378cbe6ead7baa458fe46b8c3071ee960",
+      "export_hash": "f79289ecf7740f4d985b7f391db4c92b5e0d2c4904cb70014327a3b08948ef80",
       "exported_at": "2026-12-04",
       "maturity": "standard"
     },
@@ -822,7 +822,7 @@
       "name": "impeccable",
       "source": "pbakaus/impeccable (Apache 2.0), adapted for Devin CLI",
       "purpose": "Use when the user asks for UI/UX work, wants to fix or polish a page/component, or when an interface looks bland, inconsistent, or like a default template.",
-      "export_hash": "5f0fb23e007543a307d2c18c902d2651aca6ca79004813949a9a1ab2c74b6fc7",
+      "export_hash": "3a3bd31bee75b3fee9fe3be07277bf2155b12b8d0b85a6381c80d7df92368eca",
       "exported_at": "2026-11-14T17:54:35.340780",
       "maturity": "standard",
       "trigger_phrases": [

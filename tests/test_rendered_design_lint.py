@@ -389,3 +389,108 @@ def test_clipped_overflow_reports_one_finding_per_clip_container():
 def test_clipped_overflow_registered_in_rendered_checks():
     import rendered_checks
     assert "clipped-overflow-container" in rendered_checks.RENDERED_CHECKS
+
+
+def _raster(**overrides):
+    item = {
+        "index": 7,
+        "selector": "img.hero",
+        "kind": "img",
+        "source": "hero.jpg",
+        "rect": {"left": 10, "right": 210, "top": 10, "bottom": 110,
+                 "width": 200, "height": 100},
+        "effective_opacity": 1.0,
+        "opacity_animated": False,
+        "background_layers": [],
+    }
+    item.update(overrides)
+    return item
+
+
+def test_buried_raster_flags_near_zero_effective_opacity():
+    import rendered_checks
+    item = _raster(effective_opacity=0.03)
+    findings = rendered_checks.check_buried_raster(
+        {"raster_candidates": [item]}, "index.html")
+    assert len(findings) == 1
+    assert findings[0]["rule"] == "buried-raster"
+    assert "opacity 0.03" in findings[0]["evidence"]
+
+
+def test_buried_raster_passes_visible_or_opacity_animated_raster():
+    import rendered_checks
+    visible = _raster(index=7, effective_opacity=0.2)
+    animated = _raster(index=8, effective_opacity=0.0, opacity_animated=True)
+    exact_zero = _raster(index=9, effective_opacity=0.0)
+    snapshot = {"raster_candidates": [visible, animated, exact_zero]}
+    assert rendered_checks.check_buried_raster(snapshot, "index.html") == []
+
+
+def test_buried_raster_flags_opaque_gradient_wash_over_background_image():
+    import rendered_checks
+    item = _raster(kind="background", selector="div.hero", source="hero.jpg",
+                   background_layers=[
+                       {"type": "gradient", "alpha_min": 0.92},
+                       {"type": "image", "source": "hero.jpg"},
+                   ])
+    findings = rendered_checks.check_buried_raster(
+        {"raster_candidates": [item]}, "index.html")
+    assert len(findings) == 1
+    assert "alpha 0.92" in findings[0]["evidence"]
+
+
+def test_buried_raster_flags_lower_image_even_when_upper_image_is_visible():
+    import rendered_checks
+    item = _raster(kind="background", selector="div.collage", source="texture.jpg",
+                   background_layers=[
+                       {"type": "image", "source": "foreground.png"},
+                       {"type": "gradient", "alpha_min": 1.0},
+                       {"type": "image", "source": "texture.jpg"},
+                   ])
+    findings = rendered_checks.check_buried_raster(
+        {"raster_candidates": [item]}, "index.html")
+    assert len(findings) == 1
+    assert "div.collage" in findings[0]["evidence"]
+
+
+def test_buried_raster_passes_translucent_or_non_covering_wash():
+    import rendered_checks
+    translucent = _raster(index=7, kind="background", source="hero.jpg",
+                          background_layers=[
+                              {"type": "gradient", "alpha_min": 0.89},
+                              {"type": "image", "source": "hero.jpg"},
+                          ])
+    transparent_stop = _raster(index=8, kind="background", source="hero.jpg",
+                               background_layers=[
+                                   {"type": "gradient", "alpha_min": 0.0},
+                                   {"type": "image", "source": "hero.jpg"},
+                               ])
+    gradient_below = _raster(index=9, kind="background", source="hero.jpg",
+                             background_layers=[
+                                 {"type": "image", "source": "hero.jpg"},
+                                 {"type": "gradient", "alpha_min": 1.0},
+                             ])
+    no_image = _raster(index=10, kind="background", source="hero.jpg",
+                       background_layers=[{"type": "gradient", "alpha_min": 1.0}])
+    snapshot = {"raster_candidates": [translucent, transparent_stop,
+                                      gradient_below, no_image]}
+    assert rendered_checks.check_buried_raster(snapshot, "index.html") == []
+
+
+def test_buried_raster_ignores_malformed_zero_size_and_unknown_layers():
+    import rendered_checks
+    zero = _raster(index=7, rect={"left": 0, "right": 0, "top": 0, "bottom": 0,
+                                  "width": 0, "height": 0},
+                   effective_opacity=0.01)
+    unknown = _raster(index=8, kind="background", source="hero.jpg",
+                      background_layers=[
+                          {"type": "other", "alpha_min": 1.0},
+                          {"type": "image", "source": "hero.jpg"},
+                      ])
+    snapshot = {"raster_candidates": [zero, unknown, "bad"]}
+    assert rendered_checks.check_buried_raster(snapshot, "index.html") == []
+
+
+def test_buried_raster_registered_in_rendered_checks():
+    import rendered_checks
+    assert "buried-raster" in rendered_checks.RENDERED_CHECKS

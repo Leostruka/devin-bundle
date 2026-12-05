@@ -88,3 +88,49 @@ def test_text_overflow_suppression_requires_matching_absolute_geometry():
 
     child["rect"]["right"] = 220
     assert rendered_checks.check_text_overflow(snapshot, "eval.html")
+
+
+def test_buried_raster_opacity_boundary_and_exact_zero():
+    import rendered_checks
+    raster = {
+        "index": 12, "selector": "img.texture", "kind": "img", "source": "texture.jpg",
+        "rect": {"left": 0, "right": 120, "top": 0, "bottom": 80,
+                 "width": 120, "height": 80},
+        "effective_opacity": 0.05, "opacity_animated": False,
+        "background_layers": [],
+    }
+    snapshot = {"raster_candidates": [raster]}
+    findings = rendered_checks.check_buried_raster(snapshot, "eval.html")
+    assert len(findings) == 1
+    assert findings[0]["rule"] == "buried-raster"
+
+    raster["effective_opacity"] = 0.051
+    assert rendered_checks.check_buried_raster(snapshot, "eval.html") == []
+    raster["effective_opacity"] = 0.0
+    assert rendered_checks.check_buried_raster(snapshot, "eval.html") == []
+
+
+def test_buried_raster_layer_order_requires_image_below_opaque_wash():
+    import rendered_checks
+    raster = {
+        "index": 13, "selector": "div.hero-media", "kind": "background",
+        "source": "texture.jpg",
+        "rect": {"left": 0, "right": 320, "top": 0, "bottom": 180,
+                 "width": 320, "height": 180},
+        "effective_opacity": 1.0, "opacity_animated": False,
+        "background_layers": [
+            {"type": "image", "source": "foreground.png"},
+            {"type": "gradient", "alpha_min": 0.94},
+            {"type": "image", "source": "texture.jpg"},
+        ],
+    }
+    snapshot = {"raster_candidates": [raster]}
+    findings = rendered_checks.check_buried_raster(snapshot, "eval.html")
+    assert len(findings) == 1
+    assert "alpha 0.94" in findings[0]["evidence"]
+
+    raster["background_layers"] = [
+        {"type": "image", "source": "texture.jpg"},
+        {"type": "gradient", "alpha_min": 1.0},
+    ]
+    assert rendered_checks.check_buried_raster(snapshot, "eval.html") == []
