@@ -334,3 +334,28 @@ def test_historical_plans_install_whitelist_and_stay_unchanged(tmp_path):
     second = run_install(bundle, home)
     assert second.returncode == 0, second.stderr
     assert 'docs/plans (unchanged)' in second.stdout
+
+
+@requires_bash
+def test_ignored_extension_cache_and_recon_payloads_not_installed(tmp_path):
+    """Ignored local caches/probe captures are not runtime payload."""
+    bundle = make_bundle(tmp_path)
+    asr_cache = bundle / 'extensions' / 'asr' / '_cache'
+    asr_cache.mkdir(parents=True)
+    (asr_cache / 'ggml-small.bin').write_bytes(b'cache')
+    (bundle / 'extensions' / 'asr' / 'wrapper.py').write_text('x = 1\n', encoding='utf-8')
+    recon = bundle / 'extensions' / 'api-bridge' / 'recon'
+    recon.mkdir(parents=True)
+    (recon / 'forward-test.jsonl').write_text('{}\n', encoding='utf-8')
+    (recon / 'capture.py').write_text('x = 1\n', encoding='utf-8')
+    home = tmp_path / 'home'
+    r = run_install(bundle, home)
+    assert r.returncode == 0, r.stderr
+    assert (home / 'extensions' / 'asr' / 'wrapper.py').exists()
+    assert not (home / 'extensions' / 'asr' / '_cache' / 'ggml-small.bin').exists()
+    assert (home / 'extensions' / 'api-bridge' / 'recon' / 'capture.py').exists()
+    assert not (home / 'extensions' / 'api-bridge' / 'recon' / 'forward-test.jsonl').exists()
+    second = run_install(bundle, home)
+    assert second.returncode == 0, second.stderr
+    assert 'extensions/asr (unchanged)' in second.stdout
+    assert 'extensions/api-bridge (unchanged)' in second.stdout

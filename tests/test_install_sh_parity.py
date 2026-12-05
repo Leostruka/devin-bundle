@@ -156,3 +156,14 @@ def test_historical_plans_whitelist_parity():
         assert name in ps1, name
     assert 'dir_hash_plans' in sh
     assert 'copy_plans_clean' in sh
+
+
+def test_ignored_extension_cache_and_recon_payload_exclusion_parity():
+    """Both installers omit ignored local caches and recon probe captures."""
+    sh = read_script('install.sh')
+    ps1 = read_script('install.ps1')
+    for needle in ('_cache', 'recon'):
+        assert needle in sh
+        assert needle in ps1
+    assert '*.jsonl' in sh
+    assert '.jsonl' in ps1
