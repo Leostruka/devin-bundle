@@ -133,3 +133,11 @@ def test_managed_readme_install_parity():
     assert 'README.md installed' in sh or 'README.md (unchanged)' in sh
     assert 'Join-Path $bundleRoot "README.md"' in ps1
     assert '"README.md"' in ps1
+
+
+def test_design_upstream_snapshot_payload_exclusion_parity():
+    """Both installers omit the large source-only upstream snapshot."""
+    sh = read_script('install.sh')
+    ps1 = read_script('install.ps1')
+    assert 'phosphor-icons-upstream.json' in sh
+    assert 'phosphor-icons-upstream' in ps1

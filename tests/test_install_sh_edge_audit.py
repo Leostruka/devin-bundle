@@ -291,3 +291,19 @@ def test_installer_copies_managed_readme(tmp_path):
     r = run_install(bundle, home)
     assert r.returncode == 0, r.stderr
     assert (home / 'README.md').read_text(encoding='utf-8') == '# bundle readme\n'
+
+
+@requires_bash
+def test_design_upstream_snapshot_not_installed(tmp_path):
+    """Runtime design data installs; the source-only upstream snapshot does not."""
+    bundle = make_bundle(tmp_path)
+    data = bundle / 'extensions' / 'design-intelligence' / 'data'
+    data.mkdir(parents=True)
+    (data / 'icons.csv').write_text('Category,Icon Name\nui,check\n', encoding='utf-8')
+    (data / 'phosphor-icons-upstream.json').write_text('{"source_only":true}\n', encoding='utf-8')
+    home = tmp_path / 'home'
+    r = run_install(bundle, home)
+    assert r.returncode == 0, r.stderr
+    installed = home / 'extensions' / 'design-intelligence' / 'data'
+    assert (installed / 'icons.csv').exists()
+    assert not (installed / 'phosphor-icons-upstream.json').exists()

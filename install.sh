@@ -79,7 +79,7 @@ dir_hash() {
 # compiled artifacts (extensions derive these at install time).
 dir_hash_ext() {
   # shellcheck disable=SC2086  # SHA256_CMD carries flags (e.g. shasum -a 256); splitting is intentional
-  ( cd "$1" 2>/dev/null && find . -type f -not -path '*/.venv/*' -not -path '*/target/*' -not -name '*.pyd' -not -name '*.so' -not -name '*.dylib' -not -path '*/__pycache__/*' -not -name '*.pyc' -print0 | xargs -0 $SHA256_CMD 2>/dev/null | sort | $SHA256_CMD | awk '{print $1}' )
+  ( cd "$1" 2>/dev/null && find . -type f -not -path '*/.venv/*' -not -path '*/target/*' -not -name 'phosphor-icons-upstream.json' -not -name '*.pyd' -not -name '*.so' -not -name '*.dylib' -not -path '*/__pycache__/*' -not -name '*.pyc' -print0 | xargs -0 $SHA256_CMD 2>/dev/null | sort | $SHA256_CMD | awk '{print $1}' )
 }
 
 # --- Single python interpreter resolution ---
@@ -253,6 +253,16 @@ if [[ -z "${DEVIN_HOME:-}" ]]; then
       ;;
     *)
       DEVIN_HOME="${XDG_CONFIG_HOME:-$HOME/.config}/devin"
+      ;;
+  esac
+else
+  case "$(uname -s)" in
+    MINGW*|MSYS*|CYGWIN*)
+      if command -v cygpath &>/dev/null; then
+        DEVIN_HOME="$(cygpath -u "$DEVIN_HOME")"
+      else
+        DEVIN_HOME="$(printf '%s' "$DEVIN_HOME" | sed 's|\\|/|g; s|^\([A-Za-z]\):|/\L\1|')"
+      fi
       ;;
   esac
 fi
@@ -715,13 +725,13 @@ if [[ -d "$ext_src" ]]; then
       elif [[ $FORCE -eq 1 ]]; then
         if [[ $BACKUP -eq 1 ]]; then backup_file "$dst_dir"; fi
         if [[ $DRY_RUN -eq 1 ]]; then skip "would update extensions/$name"
-        else rm -rf "$dst_dir"; mkdir -p "$dst_dir"; tar -C "$ext_dir" --exclude='./.venv' --exclude='./target' -cf - . | tar -C "$dst_dir" -xf -; ok "extensions/$name updated"; fi
+        else rm -rf "$dst_dir"; mkdir -p "$dst_dir"; tar -C "$ext_dir" --exclude='./.venv' --exclude='./target' --exclude='./data/phosphor-icons-upstream.json' -cf - . | tar -C "$dst_dir" -xf -; ok "extensions/$name updated"; fi
       else
         warn "extensions/$name exists and differs. Use --force to update."
       fi
     else
       if [[ $DRY_RUN -eq 1 ]]; then skip "would install extensions/$name"
-      else mkdir -p "$dst_dir"; tar -C "$ext_dir" --exclude='./.venv' --exclude='./target' -cf - . | tar -C "$dst_dir" -xf -; ok "extensions/$name installed"; fi
+      else mkdir -p "$dst_dir"; tar -C "$ext_dir" --exclude='./.venv' --exclude='./target' --exclude='./data/phosphor-icons-upstream.json' -cf - . | tar -C "$dst_dir" -xf -; ok "extensions/$name installed"; fi
     fi
   done
 

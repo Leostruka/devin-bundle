@@ -759,7 +759,7 @@ if (Test-Path $extSrc) {
       Write-Skip "extensions/$($ext.Name) is empty"
       continue
     }
-    $result = Install-SkillDir -src $ext.FullName -dst (Join-Path $extDst $ext.Name) -name $ext.Name -exclude '\.venv\\|\\__pycache__\\|\\target\\|\.(pyd|so|dylib|pyc)$'
+    $result = Install-SkillDir -src $ext.FullName -dst (Join-Path $extDst $ext.Name) -name $ext.Name -exclude '\.venv\\|\\__pycache__\\|\\target\\|\.(pyd|so|dylib|pyc)$|phosphor-icons-upstream\.json$'
     switch ($result) {
       "installed"      { Write-Ok "extensions/$($ext.Name) (installed)" }
       "updated"        { Write-Ok "extensions/$($ext.Name) (updated)" }
