@@ -160,8 +160,73 @@ def check_text_overflow(snapshot, path):
     return flagged
 
 
+def check_body_text_viewport_edge(snapshot, path):
+    """Body copy closer to the viewport edge than the approved gutter.
+
+    The check is deliberately geometrical and conservative: text-bearing
+    blocks only, browser chrome/overlay contexts excluded, nested duplicates
+    collapsed, and one aggregate finding per page.
+    """
+    blocks = [item for item in snapshot.get("text_blocks") or []
+              if isinstance(item, dict)]
+    by_index = {item.get("index"): item for item in blocks
+                if isinstance(item.get("index"), int)}
+    viewport = snapshot.get("viewport") or {}
+    viewport_width = _number(viewport.get("width"))
+    if viewport_width <= 0:
+        return []
+    threshold = 12 if viewport_width <= 480 else 16
+    violations = []
+    suppressed = set()
+
+    ordered = sorted(blocks,
+                     key=lambda i: (_number(i.get("depth")), _number(i.get("index"))),
+                     reverse=True)
+    for item in ordered:
+        index = item.get("index")
+        if isinstance(index, int) and index in suppressed:
+            continue
+        text = " ".join(str(item.get("text") or "").split())
+        rect = item.get("rect") or {}
+        width = _number(rect.get("width"))
+        if (len(text) < 24 or _number(item.get("font_size")) < 12
+                or width < 80 or item.get("excluded") or item.get("positioned")):
+            continue
+        left_gap = _number(rect.get("left"))
+        right_gap = viewport_width - _number(rect.get("right"))
+        sides = []
+        if left_gap < threshold:
+            sides.append("left")
+        if right_gap < threshold:
+            sides.append("right")
+        if not sides:
+            continue
+        item = dict(item)
+        item["_sides"] = sides
+        item["_gap"] = min(left_gap, right_gap) if len(sides) == 2 else (
+            left_gap if sides[0] == "left" else right_gap)
+        violations.append(item)
+        for ancestor in _ancestor_chain(item, by_index):
+            suppressed.add(ancestor)
+
+    if not violations:
+        return []
+    worst = min(violations, key=lambda item: (_number(item.get("_gap")),
+                                              -_number(item.get("depth"))))
+    count = len(violations)
+    noun = "block" if count == 1 else "blocks"
+    gap = _number(worst.get("_gap"))
+    gap_text = f"{gap:.0f}px" if gap == int(gap) else f"{gap:.1f}px"
+    sides = "/".join(worst.get("_sides") or [])
+    selector = worst.get("selector") or "text block"
+    return [_finding(
+        "body-text-viewport-edge", path, 1,
+        f"{count} body text {noun} within {gap_text} of the viewport edge; worst {selector} at the {sides} edge")]
+
+
 RENDERED_CHECKS = {
     "script-error": check_script_error,
     "organic-clip-path": check_organic_clip_path,
     "text-overflow": check_text_overflow,
+    "body-text-viewport-edge": check_body_text_viewport_edge,
 }

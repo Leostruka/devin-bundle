@@ -213,10 +213,69 @@ _SNAPSHOT_JS = r"""
       text_overflow: style.textOverflow,
     });
   }
+  const textBlocks = [];
+  const excludedTags = new Set(['HEADER', 'NAV', 'FOOTER', 'ASIDE', 'FORM', 'BUTTON', 'A', 'LABEL', 'SELECT', 'TEXTAREA', 'INPUT', 'SVG', 'CANVAS']);
+  const structuralTags = new Set(['DIV', 'SECTION', 'ARTICLE', 'MAIN']);
+  const candidates = Array.from(document.querySelectorAll('p,li,blockquote,div,section,article,main'));
+  for (const el of candidates) {
+    if (textBlocks.length >= 300) break;
+    const style = getComputedStyle(el);
+    if (style.display === 'none' || style.visibility === 'hidden') continue;
+    const directTextLength = Array.from(el.childNodes)
+      .filter((node) => node.nodeType === Node.TEXT_NODE)
+      .reduce((total, node) => total + node.textContent.trim().length, 0);
+    const structural = structuralTags.has(el.tagName);
+    if (structural && directTextLength < 24) continue;
+    const text = (el.innerText || el.textContent || '').trim().replace(/\s+/g, ' ');
+    if (text.length < 24) continue;
+    let depth = 0;
+    let excluded = false;
+    let positioned = false;
+    const ancestors = [];
+    for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+      if (excludedTags.has(parent.tagName)) excluded = true;
+      const parentStyle = getComputedStyle(parent);
+      if (['fixed', 'absolute', 'sticky'].includes(parentStyle.position)) positioned = true;
+      const parentIndex = indexOf.get(parent);
+      if (parentIndex !== undefined) ancestors.push(parentIndex);
+      depth += 1;
+    }
+    if (['fixed', 'absolute', 'sticky'].includes(style.position)) positioned = true;
+    const rects = [];
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (!node.textContent.trim()) continue;
+      if (structural && node.parentElement !== el) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const rect of range.getClientRects()) {
+        if (rect.width > 0 && rect.height > 0) rects.push(rect);
+      }
+      range.detach();
+    }
+    if (!rects.length) continue;
+    const left = Math.min(...rects.map((rect) => rect.left));
+    const right = Math.max(...rects.map((rect) => rect.right));
+    if (right - left < 80) continue;
+    textBlocks.push({
+      index: indexOf.get(el),
+      parent_index: indexOf.get(el.parentElement) ?? -1,
+      ancestor_indices: ancestors,
+      depth,
+      selector: nameOf(el),
+      text: text.slice(0, 120),
+      rect: {left, right, width: right - left},
+      font_size: parseFloat(style.fontSize) || 0,
+      excluded,
+      positioned,
+    });
+  }
   return {
     viewport: {width: window.innerWidth, height: window.innerHeight},
     clip_paths: clipPaths,
     overflow_candidates: overflow,
+    text_blocks: textBlocks,
   };
 })()
 """
@@ -354,6 +413,7 @@ def capture(url, timeout=10.0):
                 "errors": _load_error_events(cdp.events),
                 "clip_paths": snapshot.get("clip_paths") or [],
                 "overflow_candidates": snapshot.get("overflow_candidates") or [],
+                "text_blocks": snapshot.get("text_blocks") or [],
                 "viewport": snapshot.get("viewport") or {},
             }
         finally:

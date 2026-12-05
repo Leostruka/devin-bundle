@@ -197,3 +197,96 @@ def test_text_overflow_uses_full_ancestor_indices_when_middle_parent_absent():
     snapshot = {"viewport": {"width": 500},
                 "overflow_candidates": [outer, child]}
     assert rendered_checks.check_text_overflow(snapshot, "index.html") == []
+
+
+def _text_block(**overrides):
+    item = {
+        "index": 2,
+        "parent_index": 1,
+        "ancestor_indices": [1, 0],
+        "depth": 2,
+        "selector": "p.copy",
+        "text": "Body copy long enough to behave like a paragraph, not a label.",
+        "rect": {"left": 0, "right": 480, "width": 480},
+        "font_size": 16,
+        "excluded": False,
+        "positioned": False,
+    }
+    item.update(overrides)
+    return item
+
+
+def test_body_text_edge_flags_desktop_text_within_16px():
+    import rendered_checks
+    snapshot = {"viewport": {"width": 500}, "text_blocks": [_text_block()]}
+    findings = rendered_checks.check_body_text_viewport_edge(snapshot, "index.html")
+    assert len(findings) == 1
+    assert findings[0]["rule"] == "body-text-viewport-edge"
+    assert "1 body text block" in findings[0]["evidence"]
+    assert "p.copy" in findings[0]["evidence"]
+
+
+def test_body_text_edge_passes_comfortable_desktop_gutter():
+    import rendered_checks
+    item = _text_block(rect={"left": 24, "right": 440, "width": 416})
+    snapshot = {"viewport": {"width": 500}, "text_blocks": [item]}
+    assert rendered_checks.check_body_text_viewport_edge(snapshot, "index.html") == []
+
+
+def test_body_text_edge_uses_12px_mobile_threshold():
+    import rendered_checks
+    comfortable = _text_block(rect={"left": 13, "right": 360, "width": 347})
+    tight = _text_block(rect={"left": 10, "right": 360, "width": 350})
+    base = {"viewport": {"width": 400}}
+    assert rendered_checks.check_body_text_viewport_edge(
+        {**base, "text_blocks": [comfortable]}, "index.html") == []
+    assert rendered_checks.check_body_text_viewport_edge(
+        {**base, "text_blocks": [tight]}, "index.html")
+
+
+def test_body_text_edge_flags_right_viewport_edge():
+    import rendered_checks
+    item = _text_block(rect={"left": 80, "right": 500, "width": 420})
+    snapshot = {"viewport": {"width": 500}, "text_blocks": [item]}
+    findings = rendered_checks.check_body_text_viewport_edge(snapshot, "index.html")
+    assert len(findings) == 1
+    assert "right" in findings[0]["evidence"]
+
+
+def test_body_text_edge_excludes_chrome_positioned_and_non_body_contexts():
+    import rendered_checks
+    excluded = _text_block(index=2, selector="nav p", excluded=True)
+    positioned = _text_block(index=3, selector="div.overlay p", positioned=True)
+    snapshot = {"viewport": {"width": 500},
+                "text_blocks": [excluded, positioned]}
+    assert rendered_checks.check_body_text_viewport_edge(snapshot, "index.html") == []
+
+
+def test_body_text_edge_ignores_short_labels_and_tiny_text():
+    import rendered_checks
+    short = _text_block(index=2, text="Save changes")
+    tiny = _text_block(index=3, font_size=10)
+    snapshot = {"viewport": {"width": 500}, "text_blocks": [short, tiny]}
+    assert rendered_checks.check_body_text_viewport_edge(snapshot, "index.html") == []
+
+
+def test_body_text_edge_aggregates_and_prefers_deepest_nested_block():
+    import rendered_checks
+    outer = _text_block(index=1, parent_index=0, ancestor_indices=[0], depth=1,
+                        selector="div.prose")
+    inner = _text_block(index=2, parent_index=1, ancestor_indices=[1, 0], depth=2,
+                        selector="p.copy")
+    other = _text_block(index=3, parent_index=0, ancestor_indices=[0], depth=1,
+                        selector="p.footer-copy")
+    snapshot = {"viewport": {"width": 500},
+                "text_blocks": [outer, inner, other]}
+    findings = rendered_checks.check_body_text_viewport_edge(snapshot, "index.html")
+    assert len(findings) == 1
+    assert "2 body text blocks" in findings[0]["evidence"]
+    assert "p.copy" in findings[0]["evidence"]
+    assert "div.prose" not in findings[0]["evidence"]
+
+
+def test_body_text_edge_registered_in_rendered_checks():
+    import rendered_checks
+    assert "body-text-viewport-edge" in rendered_checks.RENDERED_CHECKS
