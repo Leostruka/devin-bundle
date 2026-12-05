@@ -44,3 +44,47 @@ def test_body_edge_mobile_right_gap_and_overlay_exclusion():
 
     body["positioned"] = True
     assert rendered_checks.check_body_text_viewport_edge(snapshot, "eval.html") == []
+
+
+def test_clipped_overflow_accepts_semantic_tooltip_and_rejects_decoration():
+    import rendered_checks
+    child = {
+        "index": 8, "selector": "div.help-popover", "text": "Held-out help copy",
+        "position": "absolute", "interactive": False, "role": "tooltip",
+        "rect": {"left": 80, "right": 260, "top": 12, "bottom": 44},
+        "clip_rect": {"left": 20, "right": 200, "top": 0, "bottom": 100},
+        "clip_selector": "div.panel", "clip_index": 3, "hidden": False,
+    }
+    snapshot = {"positioned_children": [child]}
+    findings = rendered_checks.check_clipped_overflow_container(snapshot, "eval.html")
+    assert len(findings) == 1
+    assert findings[0]["rule"] == "clipped-overflow-container"
+
+    child["text"] = ""
+    child["role"] = ""
+    assert rendered_checks.check_clipped_overflow_container(snapshot, "eval.html") == []
+
+
+def test_text_overflow_suppression_requires_matching_absolute_geometry():
+    import rendered_checks
+    card = {
+        "index": 3, "parent_index": 0, "depth": 1, "selector": "div.panel",
+        "text": "held out", "scroll_width": 250, "client_width": 180,
+        "rect": {"left": 20, "right": 200, "width": 180},
+        "self_clip_x": True, "ancestor_clip_x": False,
+        "self_scroll_x": False, "ancestor_scroll_x": False,
+        "text_overflow": "clip",
+    }
+    child = {
+        "index": 8, "selector": "div.help-popover", "text": "Held-out help copy",
+        "position": "absolute", "interactive": False, "role": "tooltip",
+        "rect": {"left": 80, "right": 270, "top": 12, "bottom": 44},
+        "clip_rect": {"left": 20, "right": 200, "top": 0, "bottom": 100},
+        "clip_selector": "div.panel", "clip_index": 3, "hidden": False,
+    }
+    snapshot = {"viewport": {"width": 800},
+                "overflow_candidates": [card], "positioned_children": [child]}
+    assert rendered_checks.check_text_overflow(snapshot, "eval.html") == []
+
+    child["rect"]["right"] = 220
+    assert rendered_checks.check_text_overflow(snapshot, "eval.html")

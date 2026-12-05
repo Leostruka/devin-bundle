@@ -188,6 +188,34 @@ def test_text_overflow_registered_in_rendered_checks():
     assert "text-overflow" in rendered_checks.RENDERED_CHECKS
 
 
+def test_text_overflow_skips_spill_explained_by_absolute_child_geometry():
+    import rendered_checks
+    card = _overflow_item(index=2, selector="div.card", scroll_width=202,
+                          client_width=150,
+                          rect={"left": 32, "right": 182, "width": 150})
+    child = _positioned_child(index=5, clip_index=2, clip_selector="div.card",
+                              rect={"left": 132, "right": 234, "top": 10, "bottom": 50},
+                              clip_rect={"left": 32, "right": 182, "top": 0, "bottom": 100})
+    snapshot = {"viewport": {"width": 500},
+                "overflow_candidates": [card],
+                "positioned_children": [child]}
+    assert rendered_checks.check_text_overflow(snapshot, "index.html") == []
+
+
+def test_text_overflow_keeps_unexplained_spill_when_overhang_is_smaller():
+    import rendered_checks
+    card = _overflow_item(index=2, selector="div.card", scroll_width=240,
+                          client_width=150,
+                          rect={"left": 32, "right": 182, "width": 150})
+    child = _positioned_child(index=5, clip_index=2, clip_selector="div.card",
+                              rect={"left": 132, "right": 200, "top": 10, "bottom": 50},
+                              clip_rect={"left": 32, "right": 182, "top": 0, "bottom": 100})
+    snapshot = {"viewport": {"width": 500},
+                "overflow_candidates": [card],
+                "positioned_children": [child]}
+    assert rendered_checks.check_text_overflow(snapshot, "index.html")
+
+
 def test_text_overflow_uses_full_ancestor_indices_when_middle_parent_absent():
     import rendered_checks
     outer = _overflow_item(index=1, parent_index=0, depth=1, selector="div.outer")
@@ -290,3 +318,74 @@ def test_body_text_edge_aggregates_and_prefers_deepest_nested_block():
 def test_body_text_edge_registered_in_rendered_checks():
     import rendered_checks
     assert "body-text-viewport-edge" in rendered_checks.RENDERED_CHECKS
+
+
+def _positioned_child(**overrides):
+    item = {
+        "index": 5,
+        "selector": "div.tooltip",
+        "text": "Helpful tooltip copy",
+        "position": "absolute",
+        "interactive": False,
+        "role": "tooltip",
+        "rect": {"left": 90, "right": 240, "top": 10, "bottom": 50},
+        "clip_rect": {"left": 0, "right": 200, "top": 0, "bottom": 100},
+        "clip_selector": "div.card",
+        "clip_index": 2,
+        "hidden": False,
+    }
+    item.update(overrides)
+    return item
+
+
+def test_clipped_overflow_flags_absolute_tooltip_cut_by_container():
+    import rendered_checks
+    snapshot = {"positioned_children": [_positioned_child()]}
+    findings = rendered_checks.check_clipped_overflow_container(snapshot, "index.html")
+    assert len(findings) == 1
+    assert findings[0]["rule"] == "clipped-overflow-container"
+    assert "div.tooltip" in findings[0]["evidence"]
+    assert "div.card" in findings[0]["evidence"]
+    assert "right" in findings[0]["evidence"]
+
+
+def test_clipped_overflow_passes_child_inside_clip_box():
+    import rendered_checks
+    item = _positioned_child(rect={"left": 10, "right": 180, "top": 10, "bottom": 50})
+    assert rendered_checks.check_clipped_overflow_container(
+        {"positioned_children": [item]}, "index.html") == []
+
+
+def test_clipped_overflow_passes_decorative_absolute_shape():
+    import rendered_checks
+    item = _positioned_child(text="", role="", interactive=False)
+    assert rendered_checks.check_clipped_overflow_container(
+        {"positioned_children": [item]}, "index.html") == []
+
+
+def test_clipped_overflow_passes_hidden_fixed_and_subpixel_cases():
+    import rendered_checks
+    hidden = _positioned_child(index=5, hidden=True)
+    fixed = _positioned_child(index=6, position="fixed")
+    slight = _positioned_child(index=7, rect={"left": 90, "right": 201, "top": 10, "bottom": 50})
+    snapshot = {"positioned_children": [hidden, fixed, slight]}
+    assert rendered_checks.check_clipped_overflow_container(snapshot, "index.html") == []
+
+
+def test_clipped_overflow_reports_one_finding_per_clip_container():
+    import rendered_checks
+    first = _positioned_child(index=5, selector="div.tooltip-one")
+    second = _positioned_child(index=6, selector="div.tooltip-two")
+    other = _positioned_child(index=7, selector="div.other-tooltip", clip_index=8,
+                              clip_selector="div.other-card")
+    snapshot = {"positioned_children": [first, second, other]}
+    findings = rendered_checks.check_clipped_overflow_container(snapshot, "index.html")
+    assert len(findings) == 2
+    evidence = "\n".join(f["evidence"] for f in findings)
+    assert "tooltip-one" in evidence or "tooltip-two" in evidence
+    assert "other-tooltip" in evidence
+
+
+def test_clipped_overflow_registered_in_rendered_checks():
+    import rendered_checks
+    assert "clipped-overflow-container" in rendered_checks.RENDERED_CHECKS

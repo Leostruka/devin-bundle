@@ -271,11 +271,48 @@ _SNAPSHOT_JS = r"""
       positioned,
     });
   }
+  const positionedChildren = [];
+  for (const el of elements) {
+    if (positionedChildren.length >= 100) break;
+    const style = getComputedStyle(el);
+    if (style.position !== 'absolute') continue;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) continue;
+    const hidden = style.display === 'none' || style.visibility === 'hidden' ||
+      parseFloat(style.opacity || '1') === 0 || el.getAttribute('aria-hidden') === 'true';
+    let clip = null;
+    let clipStyle = null;
+    for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+      const parentStyle = getComputedStyle(parent);
+      if (isClip(parentStyle.overflowX) || isClip(parentStyle.overflowY)) {
+        clip = parent;
+        clipStyle = parentStyle;
+        break;
+      }
+    }
+    if (!clip) continue;
+    const clipRect = clip.getBoundingClientRect();
+    positionedChildren.push({
+      index: indexOf.get(el),
+      selector: nameOf(el),
+      text: (el.innerText || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 100),
+      position: style.position,
+      interactive: !!(el.matches('button,a,input,select,textarea,[role]') ||
+        el.querySelector('button,a,input,select,textarea,[role]')),
+      role: el.getAttribute('role') || '',
+      rect: {left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom},
+      clip_rect: {left: clipRect.left, right: clipRect.right, top: clipRect.top, bottom: clipRect.bottom},
+      clip_selector: nameOf(clip),
+      clip_index: indexOf.get(clip),
+      hidden,
+    });
+  }
   return {
     viewport: {width: window.innerWidth, height: window.innerHeight},
     clip_paths: clipPaths,
     overflow_candidates: overflow,
     text_blocks: textBlocks,
+    positioned_children: positionedChildren,
   };
 })()
 """
@@ -414,6 +451,7 @@ def capture(url, timeout=10.0):
                 "clip_paths": snapshot.get("clip_paths") or [],
                 "overflow_candidates": snapshot.get("overflow_candidates") or [],
                 "text_blocks": snapshot.get("text_blocks") or [],
+                "positioned_children": snapshot.get("positioned_children") or [],
                 "viewport": snapshot.get("viewport") or {},
             }
         finally:

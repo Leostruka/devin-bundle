@@ -114,8 +114,28 @@ def check_text_overflow(snapshot, path):
                 if isinstance(item.get("index"), int)}
     viewport = snapshot.get("viewport") or {}
     viewport_width = _number(viewport.get("width"), 10**9)
+    positioned = [item for item in snapshot.get("positioned_children") or []
+                  if isinstance(item, dict)]
     flagged = []
     suppressed = set()
+
+    def absolute_child_explains(item, excess):
+        for child in positioned:
+            if child.get("position") != "absolute":
+                continue
+            same_index = (isinstance(item.get("index"), int)
+                          and child.get("clip_index") == item.get("index"))
+            same_selector = (child.get("clip_selector")
+                             and child.get("clip_selector") == item.get("selector"))
+            if not same_index and not same_selector:
+                continue
+            rect = child.get("rect") or {}
+            clip = child.get("clip_rect") or {}
+            right_overhang = _number(rect.get("right")) - _number(clip.get("right"))
+            left_overhang = _number(clip.get("left")) - _number(rect.get("left"))
+            if max(right_overhang, left_overhang, 0) + 2 >= excess:
+                return True
+        return False
 
     def suppress_ancestors(item):
         for ancestor in _ancestor_chain(item, by_index):
@@ -132,6 +152,8 @@ def check_text_overflow(snapshot, path):
         client_width = _number(item.get("client_width"))
         excess = scroll_width - client_width
         if scroll_width <= 0 or client_width <= 0 or excess < 4:
+            continue
+        if absolute_child_explains(item, excess):
             continue
         deliberate = (bool(item.get("self_scroll_x"))
                       or bool(item.get("ancestor_scroll_x"))
@@ -224,9 +246,51 @@ def check_body_text_viewport_edge(snapshot, path):
         f"{count} body text {noun} within {gap_text} of the viewport edge; worst {selector} at the {sides} edge")]
 
 
+def check_clipped_overflow_container(snapshot, path):
+    """Visible absolutely-positioned content cut by a clipping ancestor."""
+    findings = []
+    seen_containers = set()
+    for item in snapshot.get("positioned_children") or []:
+        if not isinstance(item, dict):
+            continue
+        if item.get("hidden") or item.get("position") != "absolute":
+            continue
+        semantic = (str(item.get("text") or "").strip()
+                    or bool(item.get("interactive"))
+                    or str(item.get("role") or "").strip())
+        if not semantic:
+            continue
+        rect = item.get("rect") or {}
+        clip = item.get("clip_rect") or {}
+        if not rect or not clip:
+            continue
+        sides = []
+        if _number(rect.get("left")) < _number(clip.get("left")) - 1:
+            sides.append("left")
+        if _number(rect.get("right")) > _number(clip.get("right")) + 1:
+            sides.append("right")
+        if _number(rect.get("top")) < _number(clip.get("top")) - 1:
+            sides.append("top")
+        if _number(rect.get("bottom")) > _number(clip.get("bottom")) + 1:
+            sides.append("bottom")
+        if not sides:
+            continue
+        container_key = item.get("clip_index") or item.get("clip_selector") or "unknown"
+        if container_key in seen_containers:
+            continue
+        seen_containers.add(container_key)
+        selector = item.get("selector") or "positioned child"
+        clip_selector = item.get("clip_selector") or "clipping container"
+        findings.append(_finding(
+            "clipped-overflow-container", path, 1,
+            f"{selector}: absolutely-positioned content extends past the {'/'.join(sides)} edge of {clip_selector}"))
+    return findings
+
+
 RENDERED_CHECKS = {
     "script-error": check_script_error,
     "organic-clip-path": check_organic_clip_path,
     "text-overflow": check_text_overflow,
     "body-text-viewport-edge": check_body_text_viewport_edge,
+    "clipped-overflow-container": check_clipped_overflow_container,
 }
