@@ -542,6 +542,24 @@ if [[ -f "$manifest_src" ]]; then
   fi
 fi
 
+# README.md is install-ledger managed. Fresh installs must carry the same
+# operator-facing copy that reconcile later expects at the live root.
+readme_src="$BUNDLE_DIR/README.md"
+readme_dst="$DEVIN_HOME/README.md"
+if [[ -f "$readme_src" ]]; then
+  if [[ -f "$readme_dst" ]] && cmp -s "$readme_src" "$readme_dst"; then
+    ok "README.md (unchanged)"
+  elif [[ -e "$readme_dst" && $FORCE -ne 1 ]]; then
+    warn "README.md exists and differs. Use --force to update."
+  elif [[ $DRY_RUN -eq 1 ]]; then
+    skip "would install README.md"
+  else
+    if [[ $BACKUP -eq 1 ]]; then backup_file "$readme_dst"; fi
+    cp "$readme_src" "$readme_dst"
+    ok "README.md installed"
+  fi
+fi
+
 # --- 6. Install scripts/ ---
 step "Install scripts/"
 scripts_src="$BUNDLE_DIR/scripts"

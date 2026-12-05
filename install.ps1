@@ -640,6 +640,8 @@ if (Test-Path $configSrc) {
 
 # --- Bundle identity used by installed Envelope v2 wrappers ---
 Install-File (Join-Path $bundleRoot "manifest.json") (Join-Path $devinHome "manifest.json") "manifest.json"
+# README.md is install-ledger managed; fresh installs need the same live-root copy.
+Install-File (Join-Path $bundleRoot "README.md") (Join-Path $devinHome "README.md") "README.md"
 
 # --- 4a. user hooks rendered from hooks.v1.json (single source) ---
 # hooks.v1.json is authored with project-relative `python scripts/...` commands;

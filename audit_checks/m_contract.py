@@ -388,17 +388,21 @@ def c44(ctx):
     try:
         import ast as _ast44
         _bad44 = []
+        _syntax44 = []
         for _fp in _scan_py_files():
             try:
                 _src44 = open(_fp, encoding='utf-8').read()
             except (OSError, UnicodeDecodeError):
                 continue
+            try:
+                # feature_version keeps the local gate honest when the audit
+                # host runs a newer interpreter than the supported floor.
+                _t44 = _ast44.parse(_src44, feature_version=(3, 11))
+            except SyntaxError as exc:
+                _syntax44.append(_fp + ' (' + exc.msg + ')')
+                continue
             if 'read_text' not in _src44 and 'write_text' not in _src44 \
                     and 'batched' not in _src44 and 'walk' not in _src44:
-                continue
-            try:
-                _t44 = _ast44.parse(_src44)
-            except SyntaxError:
                 continue
             _hit = None
             for _n in _ast44.walk(_t44):
@@ -445,13 +449,17 @@ def c44(ctx):
                     break
             if _hit:
                 _bad44.append(_fp + ' (' + _hit + ')')
+        if _syntax44:
+            ctx.errors.append('syntax newer than the 3.11 floor: '
+                              + ', '.join(_syntax44[:10]))
         if _bad44:
             ctx.errors.append('stdlib API newer than the 3.11 floor: '
                           + ', '.join(_bad44[:10]))
-            print('  FAIL ' + str(len(_bad44)) + ' file(s): '
-                  + ', '.join(_bad44[:5]))
+        if _syntax44 or _bad44:
+            print('  FAIL ' + str(len(_bad44) + len(_syntax44)) + ' file(s): '
+                  + ', '.join((_bad44 + _syntax44)[:5]))
         else:
-            print('  OK  no stdlib API newer than the 3.11 floor')
+            print('  OK  no stdlib API or syntax newer than the 3.11 floor')
     except Exception as _e44:
         print('  SKIP floor-compat check failed: ' + str(_e44))
 

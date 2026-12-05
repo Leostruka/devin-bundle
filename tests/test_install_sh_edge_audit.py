@@ -280,3 +280,14 @@ def test_jq_deep_merge_preserves_local_keys(tmp_path):
     assert merged['org_id'] == 'real-org'
     assert merged['devin']['org_id'] == 'real-devin-org'
     assert merged['auto_update'] is True
+
+
+@requires_bash
+def test_installer_copies_managed_readme(tmp_path):
+    """README.md is install-ledger managed; fresh installs must not omit it."""
+    bundle = make_bundle(tmp_path)
+    (bundle / 'README.md').write_text('# bundle readme\n', encoding='utf-8')
+    home = tmp_path / 'home'
+    r = run_install(bundle, home)
+    assert r.returncode == 0, r.stderr
+    assert (home / 'README.md').read_text(encoding='utf-8') == '# bundle readme\n'

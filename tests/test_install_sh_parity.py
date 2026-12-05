@@ -123,3 +123,13 @@ def test_prepush_validation_parity():
 def test_bom_strip_parity():
     for name in ('install.sh', 'export.sh'):
         assert 'tail -c +4' in read_script(name)
+
+
+def test_managed_readme_install_parity():
+    """Both installers copy the ledger-managed root README.md payload."""
+    sh = read_script('install.sh')
+    ps1 = read_script('install.ps1')
+    assert 'readme_src="$BUNDLE_DIR/README.md"' in sh
+    assert 'README.md installed' in sh or 'README.md (unchanged)' in sh
+    assert 'Join-Path $bundleRoot "README.md"' in ps1
+    assert '"README.md"' in ps1
