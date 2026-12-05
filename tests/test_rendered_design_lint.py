@@ -1,4 +1,4 @@
-"""Rendered design_lint R1: script-error + organic-clip-path."""
+"""Rendered design_lint browser-snapshot contracts."""
 import os
 import sys
 

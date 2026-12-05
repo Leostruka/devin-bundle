@@ -66,7 +66,7 @@ YAML frontmatter (normative, the portable token export): `name`, `description`, 
 
 ## Muscle wiring (deterministic first pass)
 
-- `audit` / `critique`: run `python extensions/design-intelligence/design_lint.py <target> --json` first; when the target is a local HTML page or loopback app, use `--rendered` so browser-captured `script-error` and `organic-clip-path` findings are included. Report findings verbatim, then apply LLM judgment only to what the linter cannot see (narrative, hierarchy intent, brief fit). Exit 2 findings are deterministic facts, not opinions.
+- `audit` / `critique`: run `python extensions/design-intelligence/design_lint.py <target> --json` first; when the target is a local HTML page or loopback app, use `--rendered` so browser-captured script-error, organic-clip-path, text-overflow, body-text-viewport-edge, and clipped-overflow-container findings are included. Report findings verbatim, then apply LLM judgment only to what the linter cannot see (narrative, hierarchy intent, brief fit). Exit 2 findings are deterministic facts, not opinions.
 - `colorize` / `typeset` / `layout`: query `search.py "<brief>" --domain <colors|typography|style>` before proposing; cite the retrieved rows.
 - React/Next/React Native/Expo targets: also consult `extensions/design-intelligence/data/frontend-rules/<stack>/` before implementing.
 
