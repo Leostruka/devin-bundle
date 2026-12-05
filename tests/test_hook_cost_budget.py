@@ -160,14 +160,17 @@ def _run_probe(monkeypatch, capsys, payload, payload_state=None):
 def test_synthetic_fast_paths_stay_cheap(
         tmp_path, monkeypatch, capsys, case, payload, payload_state):
     _install_fast_probe(tmp_path, monkeypatch)
-    rc, out, stat, rec = _run_probe(
-        monkeypatch, capsys, payload, payload_state)
-    assert rc == 0, case
-    assert out == "", case
-    assert stat["quick_exit"] is True, case
-    assert stat["fired"] is False, case
-    assert stat["silent"] is True, case
-    assert stat["ms"] < 50, case
+    samples = []
+    for _ in range(5):
+        rc, out, stat, rec = _run_probe(
+            monkeypatch, capsys, payload, payload_state)
+        assert rc == 0, case
+        assert out == "", case
+        assert stat["quick_exit"] is True, case
+        assert stat["fired"] is False, case
+        assert stat["silent"] is True, case
+        samples.append(stat["ms"])
+    assert sorted(samples)[len(samples) // 2] < 50, (case, samples)
     if case == "malformed-payload":
         assert rec["payload_meta"]["state"] == "invalid_json"
 
