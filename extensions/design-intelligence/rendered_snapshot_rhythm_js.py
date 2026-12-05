@@ -26,7 +26,7 @@ RENDERED_SNAPSHOT_RHYTHM_JS = r"""
     const style = getComputedStyle(el);
     const rect = el.getBoundingClientRect();
     const tag = el.tagName.toLowerCase();
-    const text = (el.innerText || el.textContent || '').trim().replace(/\s+/g, ' ');
+    const text = (el.textContent || '').trim().replace(/\s+/g, ' ');
     const directText = Array.from(el.childNodes)
       .filter((node) => node.nodeType === 3)
       .map((node) => node.textContent)
