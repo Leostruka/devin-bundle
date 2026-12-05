@@ -376,8 +376,10 @@ def pick_skill_details(prompt, skills, max_hints=MAX_HINTS):
                 "_generic_only": bool(matched_tokens)
                 and matched_tokens <= GENERIC_COLLISION_TOKENS
                 and not trigger_score,
+                "_trigger_exact": bool(trigger_score),
             })
     scored.sort(key=lambda x: (-x["score"],
+                               0 if x["_trigger_exact"] else 1,
                                MATURITY_TIE_RANK.get(x["maturity"], 0),
                                x["name"]))
     if not scored:
@@ -391,6 +393,7 @@ def pick_skill_details(prompt, skills, max_hints=MAX_HINTS):
         if index == 0 or (not weak and not generic_weak):
             hit = dict(hit)
             hit.pop("_generic_only", None)
+            hit.pop("_trigger_exact", None)
             filtered.append(hit)
     return filtered[:cap]
 

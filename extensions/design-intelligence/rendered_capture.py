@@ -46,6 +46,44 @@ def target_to_url(target):
     return path.resolve().as_uri()
 
 
+def _venv_site_packages(extension_root=None):
+    """Existing site-packages dirs in the extension's isolated venv.
+
+    Both Windows (`Lib/site-packages`) and POSIX (`lib/pythonX.Y/site-packages`)
+    layouts are accepted independent of the host running the linter so tests
+    and cross-platform checkouts can inspect either shape.
+    """
+    root = Path(extension_root) if extension_root else Path(__file__).resolve().parent
+    venv = root / ".venv"
+    candidates = [venv / "Lib" / "site-packages"]
+    candidates.extend(sorted((venv / "lib").glob("python*/site-packages")))
+    return [path for path in candidates if path.is_dir()]
+
+
+def _import_websocket(extension_root=None):
+    """Import websocket-client, falling back to the extension venv.
+
+    Installers intentionally isolate extension dependencies. The lint skill is
+    nevertheless invoked with the ambient Python, so without this fallback the
+    installed dependency is present but unreachable on a clean system Python.
+    """
+    try:
+        import websocket
+        return websocket
+    except ImportError as first_error:
+        for site in _venv_site_packages(extension_root):
+            text = str(site)
+            if text not in sys.path:
+                sys.path.insert(0, text)
+        if sys.modules.get("websocket") is None:
+            sys.modules.pop("websocket", None)
+        try:
+            import websocket
+            return websocket
+        except ImportError:
+            raise first_error
+
+
 def find_browser():
     override = os.environ.get("DESIGN_LINT_BROWSER")
     candidates = []
@@ -220,10 +258,9 @@ def capture(url, timeout=10.0):
     if not browser:
         raise RuntimeError("browser_unavailable: Chromium/Chrome/Edge executable not found")
     try:
-        import websocket  # noqa: F401
+        websocket = _import_websocket()
     except ImportError as exc:
         raise RuntimeError("dependency_unavailable: websocket-client is required for --rendered") from exc
-    import websocket
 
     port = _free_port()
     profile = tempfile.mkdtemp(prefix="design-lint-browser-")

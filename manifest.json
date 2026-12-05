@@ -2035,7 +2035,7 @@
     {
       "name": "install-ledger.py",
       "purpose": "Install drift ledger - record-all/record snapshots after install, reconcile reports Current/Outdated/Modified/Removed/Foreign (M2_06)",
-      "export_hash": "b3e5945ca53fb505063d90ab79e2583a48bbdf1b51bb563ff05cac18e4e133ed",
+      "export_hash": "822efc07906b954a2323d9c11c06cd40ed28f03fb03cb3498c240514ead16908",
       "exported_at": "2026-11-17"
     },
     {
@@ -2065,7 +2065,7 @@
     {
       "name": "managed-reconcile.py",
       "purpose": "deterministic one-command reconcile cascade - sync-live drift selection (audit-16b trees + ledger Outdated/Removed) -> sync-manifest repair -> anchored count rewrites -> settle fixed point -> verify -> audit; envelope v2",
-      "export_hash": "b7a374a4a252bb7d46999b333fb5715c23de9497d3565ca1d39aac807a61a403",
+      "export_hash": "376e0de1f490c6cc9eda180b871aaab6f307829d87dd1a69d48d45ec7a8c8dcc",
       "exported_at": "2026-12-03"
     },
     {
@@ -2236,7 +2236,7 @@
     {
       "name": "skill-picker.py",
       "purpose": "UserPromptSubmit child (JEV-2) — lexical manifest skill hints, max 3 read-hints, stdlib-only, no network, never auto-invokes",
-      "export_hash": "907f61f7faa7f6f9eb55cd904210f2c19d4ce873657daf4fbf99e31d693e9aef",
+      "export_hash": "0a02c6ba414b967bb139c3a8127e75ca295f1d9412273d1a640d723496d7a2d1",
       "exported_at": "2026-11-17"
     },
     {

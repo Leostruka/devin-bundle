@@ -75,3 +75,15 @@ def test_real_tiers_cover_high_value_omissions_and_generated_index():
         assert f"`{name}`" in text
     assert "GENERATED-SKILL-ESCAPE-HATCH:START" in text
     assert "GENERATED-SKILL-ESCAPE-HATCH:END" in text
+
+
+def test_generator_is_classified_as_manual_run_script(monkeypatch):
+    """The tier generator is intentionally manual; audit must not emit
+    recurring hook-reference noise for it."""
+    from audit_checks import m_manifest
+    from audit_checks._ctx import Ctx
+    monkeypatch.chdir(ROOT)
+    ctx = Ctx()
+    ctx.scripts_referenced = set()
+    m_manifest.c8(ctx)
+    assert "generate-skill-tiers.py not referenced in hooks.v1.json" not in ctx.warnings

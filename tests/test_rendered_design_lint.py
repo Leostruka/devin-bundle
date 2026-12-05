@@ -80,3 +80,24 @@ def test_rendered_capture_rejects_remote_url():
         assert "loopback" in str(exc)
     else:
         raise AssertionError("remote URL accepted")
+
+
+def test_rendered_capture_finds_extension_venv_websocket(monkeypatch, tmp_path):
+    """A clean system Python must still see websocket-client installed in
+    the extension's isolated .venv; installer-created dependencies otherwise
+    remain unreachable to `python design_lint.py --rendered`."""
+    import rendered_capture
+    site = tmp_path / ".venv" / "Lib" / "site-packages"
+    site.mkdir(parents=True)
+    (site / "websocket.py").write_text("MARKER = 'venv-websocket'\n", encoding="utf-8")
+    monkeypatch.setitem(__import__("sys").modules, "websocket", None)
+    module = rendered_capture._import_websocket(tmp_path)
+    assert module.MARKER == "venv-websocket"
+
+
+def test_rendered_capture_venv_candidates_cover_posix_layout(tmp_path):
+    import rendered_capture
+    site = tmp_path / ".venv" / "lib" / "python3.11" / "site-packages"
+    site.mkdir(parents=True)
+    candidates = rendered_capture._venv_site_packages(tmp_path)
+    assert site in candidates

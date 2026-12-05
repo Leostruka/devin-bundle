@@ -70,3 +70,18 @@ def test_malformed_trigger_metadata_fails_open():
     names = [hit["name"] for hit in picker.pick_skill_details("deploying services", skills)]
     assert "safe-skill" in names
     assert len(names) <= 3
+
+
+def test_exact_trigger_wins_explicit_score_tie():
+    collision_name = "browser-rendered-design-lint-alpha-beta-gamma-delta"
+    skills = [
+        {"name": collision_name,
+         "purpose": "Use when browser rendered design lint alpha beta"},
+        {"name": "visual-lint", "purpose": "Use when checking interfaces",
+         "trigger_phrases": ["browser rendered design lint"]},
+    ]
+    prompt = "browser rendered design lint alpha beta gamma delta"
+    hits = picker.pick_skill_details(prompt, skills)
+    assert len(hits) >= 2
+    assert hits[0]["score"] == hits[1]["score"]
+    assert hits[0]["name"] == "visual-lint"

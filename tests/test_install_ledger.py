@@ -268,3 +268,18 @@ def test_record_all_prunes_absent_records(env, capsys):
     ledger = mod._load_ledger()["files"]
     assert "scripts/gone.py" not in ledger
     assert "scripts/a.py" in ledger
+
+
+def test_readme_is_managed_and_recorded(env):
+    """README carries generated skill/script counts; reconcile must not
+    leave a permanently stale live copy after count rewrites."""
+    root, live = env
+    _write(root / "README.md", "skills-1-blue")
+    _write(live / "README.md", "skills-1-blue")
+    _cli(["record-all"], env)
+    rep = mod.reconcile()
+    assert "README.md" in rep["Current"]
+    idx = json.loads(
+        (root / ".devin" / "install-ledger" / "corpus-index.json")
+        .read_text(encoding="utf-8"))
+    assert idx["files"]["README.md"] == mod._sha256(root / "README.md")

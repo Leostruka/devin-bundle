@@ -139,6 +139,8 @@ def test_cascade_repairs_drift_counts_and_manifest(tmp_path):
         (repo / "manifest.json").read_bytes()
     assert (live / "docs" / "TOOLS-MAP.md").read_bytes() == \
         (repo / ".devin" / "docs" / "TOOLS-MAP.md").read_bytes()
+    assert (live / "README.md").read_bytes() == \
+        (repo / "README.md").read_bytes()
     # verify stage: no residual drift
     assert payload["result"]["residual_drift"] == []
 

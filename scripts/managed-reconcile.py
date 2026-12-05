@@ -100,6 +100,12 @@ def discover_tree_drift(repo, live):
         if not manifest_live.is_file() \
                 or _sha(manifest_live) != _sha(manifest_repo):
             drift.append("manifest.json")
+    # README is a managed generated-count surface, but not a tree mapping.
+    readme_repo = repo / "README.md"
+    if readme_repo.is_file():
+        readme_live = live / "README.md"
+        if not readme_live.is_file() or _sha(readme_live) != _sha(readme_repo):
+            drift.append("README.md")
     for repo_dir, live_rel in _TREE_MAPS:
         root = repo / repo_dir
         if not root.is_dir():
