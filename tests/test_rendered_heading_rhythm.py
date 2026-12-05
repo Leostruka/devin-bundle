@@ -157,6 +157,7 @@ def test_snapshot_script_injects_rhythm_capture_once_before_return():
     script = rendered_snapshot_js.RENDERED_SNAPSHOT_JS
     assert script.count("const rhythmBlocks = []") == 1
     assert script.count("rhythm_blocks: rhythmBlocks") == 1
+    assert script.count("background_color: style.backgroundColor") == 1
     assert script.index("const rhythmBlocks = []") < script.index("return {\n    viewport:")
 
 
@@ -249,3 +250,111 @@ def test_heading_rhythm_image_band_makes_matching_spacer_visible():
         if item["tag"] == "section":
             item["edge_image_band"] = True
     assert len(check(snapshot)) == 2
+
+
+def test_heading_rhythm_measures_spacer_against_dark_canvas():
+    snapshot = same_fill_spacer_fixture()
+    for item in snapshot["rhythm_blocks"]:
+        if item["tag"] == "body":
+            item["color_scheme"] = "dark"
+            item["background_color"] = "rgba(0, 0, 0, 0)"
+        if item["tag"] == "div" and not item["text"]:
+            item["background_color"] = "rgb(18, 18, 18)"
+    assert check(snapshot) == []
+
+    snapshot = same_fill_spacer_fixture()
+    for item in snapshot["rhythm_blocks"]:
+        if item["tag"] == "body":
+            item["color_scheme"] = "light dark"
+            item["background_color"] = "rgba(0, 0, 0, 0)"
+        if item["tag"] == "div" and not item["text"]:
+            item["background_color"] = "rgb(18, 18, 18)"
+    assert len(check(snapshot)) == 2
+
+
+def split_wrapper_eyebrow_fixture():
+    blocks = [_block(0, "body", 0, 1200, parent_index=None),
+              _block(1, "section", 0, 1200, parent_index=0)]
+    index = 2
+    y = 0
+    for n in range(2):
+        blocks.append(_block(index, "p", y, 20, "Intro paragraph text that runs well past forty characters and continues for prose", parent_index=1)); index += 1
+        label_wrap_top = y + 100
+        label_wrap = _block(index, "div", label_wrap_top, 14, "SECTION LABEL", direct_text_len=0, parent_index=1)
+        label_wrap_index = index; index += 1
+        label = _block(index, "p", label_wrap_top, 14, "SECTION LABEL", parent_index=label_wrap_index)
+        label["font_size"] = 12
+        label["text_transform"] = "uppercase"
+        label["letter_spacing"] = 1
+        index += 1
+        h_wrap_top = label_wrap_top + 16
+        h_wrap = _block(index, "div", h_wrap_top, 30, f"Heading number {n}", direct_text_len=0, parent_index=1)
+        h_wrap_index = index; index += 1
+        heading = _block(index, "h2", h_wrap_top, 30, f"Heading number {n}", parent_index=h_wrap_index); index += 1
+        below = _block(index, "p", h_wrap_top + 70, 20, "Body paragraph", parent_index=1); index += 1
+        blocks.extend([label_wrap, label, h_wrap, heading, below])
+        y += 220
+    return {"rhythm_blocks": _link(blocks)}
+
+
+def test_heading_rhythm_folds_eyebrow_in_sibling_wrapper():
+    assert check(split_wrapper_eyebrow_fixture()) == []
+
+
+def media_separator_fixture(media_width):
+    blocks = [_block(0, "body", 0, 1200, parent_index=None),
+              _block(1, "section", 0, 1200, parent_index=0)]
+    index = 2
+    y = 0
+    for n in range(2):
+        wrap = _block(index, "div", y, 40, "Intro paragraph text that runs well past forty characters", direct_text_len=0, has_media=True, parent_index=1)
+        wrap_index = index; index += 1
+        prose = _block(index, "p", y, 20, "Intro paragraph text that runs well past forty characters", parent_index=wrap_index); index += 1
+        img = _block(index, "img", y + 20, 20, "", parent_index=wrap_index)
+        img["rect"]["width"] = media_width
+        img["rect"]["right"] = img["rect"]["left"] + media_width
+        img["media_self"] = True
+        index += 1
+        h_top = y + 48
+        heading = _block(index, "h2", h_top, 30, f"Heading number {n}", parent_index=1); index += 1
+        below = _block(index, "p", h_top + 70, 20, "Body paragraph", parent_index=1); index += 1
+        blocks.extend([wrap, prose, img, heading, below])
+        y += 160
+    return {"rhythm_blocks": _link(blocks)}
+
+
+def test_heading_rhythm_media_separator_requires_substantial_width():
+    assert len(check(media_separator_fixture(20))) == 2
+    assert check(media_separator_fixture(500)) == []
+
+
+def repeated_rows_fixture(painted):
+    blocks = [_block(0, "body", 0, 1200, parent_index=None),
+              _block(1, "section", 0, 1200, parent_index=0)]
+    index = 2
+    for n in range(3):
+        row_top = n * 100
+        row = _block(index, "div", row_top, 90, f"Heading number {n} Body paragraph", direct_text_len=0, parent_index=1)
+        row_index = index; index += 1
+        if painted:
+            row["background_color"] = "rgb(255, 255, 255)"
+            row["paints_top"] = True
+            row["paints_bottom"] = True
+        heading = _block(index, "h2", row_top, 30, f"Heading number {n}", parent_index=row_index); index += 1
+        body = _block(index, "p", row_top + 70, 20, "Body paragraph", parent_index=row_index); index += 1
+        blocks.extend([row, heading, body])
+    return {"rhythm_blocks": _link(blocks)}
+
+
+def test_heading_rhythm_repeats_require_a_painted_row_boundary():
+    assert check(repeated_rows_fixture(painted=True)) == []
+    assert len(check(repeated_rows_fixture(painted=False))) == 2
+
+
+def test_heading_rhythm_raw_painted_heading_is_its_own_boundary():
+    snapshot = simple_fixture(count=2)
+    for item in snapshot["rhythm_blocks"]:
+        if item["tag"] == "h2":
+            item["background_color"] = "rgb(255, 255, 255)"
+            item["paints_top"] = True
+    assert check(snapshot) == []

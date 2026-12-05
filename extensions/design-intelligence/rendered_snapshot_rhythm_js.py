@@ -45,6 +45,7 @@ RENDERED_SNAPSHOT_RHYTHM_JS = r"""
       borderSideShows(el, side) || visibleShadow(style.boxShadow);
   };
   const rhythmBlocks = [];
+  const rhythmColorScheme = document.documentElement ? getComputedStyle(document.documentElement).colorScheme : '';
   const rhythmRoots = document.body ? [document.body, ...Array.from(document.body.querySelectorAll('*')).slice(0, 1199)] : [];
   for (const el of rhythmRoots) {
     if (rhythmBlocks.length >= 1200) break;
@@ -118,6 +119,8 @@ RENDERED_SNAPSHOT_RHYTHM_JS = r"""
       font_size: parseFloat(style.fontSize) || 16,
       letter_spacing: parseFloat(style.letterSpacing) || 0,
       text_transform: style.textTransform || 'none',
+      color_scheme: rhythmColorScheme,
+      background_color: style.backgroundColor,
       font_weight: parseFloat(style.fontWeight) || 400,
       line_count: lines.length,
       one_line: oneLine,

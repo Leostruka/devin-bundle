@@ -3,7 +3,14 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from test_rendered_heading_rhythm import simple_fixture, check
+from test_rendered_heading_rhythm import (
+    check,
+    media_separator_fixture,
+    repeated_rows_fixture,
+    same_fill_spacer_fixture,
+    simple_fixture,
+    split_wrapper_eyebrow_fixture,
+)
 
 
 def test_crowded_threshold_requires_three_quarters_and_twelve_px_deficit():
@@ -18,3 +25,34 @@ def test_below_bounds_are_exclusive_in_practice():
     assert check(simple_fixture(count=2, above=5, below=5, prose=True)) == []
     assert len(check(simple_fixture(count=2, above=8, below=160))) == 2
     assert check(simple_fixture(count=2, above=8, below=161)) == []
+
+
+def test_dark_only_canvas_erases_matching_fill_but_light_dark_does_not():
+    dark = same_fill_spacer_fixture()
+    for item in dark["rhythm_blocks"]:
+        if item["tag"] == "body":
+            item["color_scheme"] = "dark"
+            item["background_color"] = "rgba(0, 0, 0, 0)"
+        if item["tag"] == "div" and not item["text"]:
+            item["background_color"] = "rgb(18, 18, 18)"
+    assert check(dark) == []
+
+    light = same_fill_spacer_fixture()
+    for item in light["rhythm_blocks"]:
+        if item["tag"] == "body":
+            item["color_scheme"] = "light dark"
+            item["background_color"] = "rgba(0, 0, 0, 0)"
+        if item["tag"] == "div" and not item["text"]:
+            item["background_color"] = "rgb(18, 18, 18)"
+    assert len(check(light)) == 2
+
+
+def test_wrapper_eyebrow_and_media_width_boundaries():
+    assert check(split_wrapper_eyebrow_fixture()) == []
+    assert len(check(media_separator_fixture(20))) == 2
+    assert check(media_separator_fixture(500)) == []
+
+
+def test_repeated_rows_require_paint_even_when_fill_matches_canvas():
+    assert check(repeated_rows_fixture(painted=True)) == []
+    assert len(check(repeated_rows_fixture(painted=False))) == 2
