@@ -66,7 +66,7 @@ YAML frontmatter (normative, the portable token export): `name`, `description`, 
 
 ## Muscle wiring (deterministic first pass)
 
-- `audit` / `critique`: run `python extensions/design-intelligence/design_lint.py <target> --json` first; when the target is a local HTML page or loopback app, use `--rendered` so browser-captured script-error, organic-clip-path, buried-raster, text-overflow, body-text-viewport-edge, clipped-overflow-container, and advisory unbalanced-heading/straggler notes are included. Report findings verbatim, then apply LLM judgment only to what the linter cannot see (narrative, hierarchy intent, brief fit). Exit 2 findings are deterministic facts, not opinions; advisory notes are evidence-backed suggestions and do not fail automation.
+- `audit` / `critique`: run `python extensions/design-intelligence/design_lint.py <target> --json` first; when the target is a local HTML page or loopback app, use `--rendered` so browser-captured script-error, organic-clip-path, buried-raster, text-overflow, body-text-viewport-edge, clipped-overflow-container, first-viewport-column-overflow, and advisory unbalanced-heading/straggler notes are included. Report findings verbatim, then apply LLM judgment only to what the linter cannot see (narrative, hierarchy intent, brief fit). Rendered capture uses a deterministic 1280x800 desktop viewport. Exit 2 findings are deterministic facts, not opinions; advisory notes are evidence-backed suggestions and do not fail automation.
 - `colorize` / `typeset` / `layout`: query `search.py "<brief>" --domain <colors|typography|style>` before proposing; cite the retrieved rows.
 - React/Next/React Native/Expo targets: also consult `extensions/design-intelligence/data/frontend-rules/<stack>/` before implementing.
 

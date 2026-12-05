@@ -535,11 +535,129 @@ _SNAPSHOT_JS = r"""
       clipped,
     });
   }
+  const rectData = (rect) => ({left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height});
+  const textChars = (el) => String(el.textContent || '').split(/\s+/).filter(Boolean).join('').length;
+  const isPaintedBox = (el) => {
+    const style = getComputedStyle(el);
+    const rect = el.getBoundingClientRect();
+    return style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
+  };
+  const linkListRail = (column) => {
+    let total = textChars(column);
+    if (!(total > 0)) return false;
+    const links = Array.from(column.querySelectorAll('a'));
+    const outer = links.filter((link) => !links.some((other) => other !== link && other.contains(link)));
+    const shown = [];
+    const hiddenLinks = [];
+    for (const link of outer) {
+      if (isPaintedBox(link)) shown.push(link);
+      else hiddenLinks.push(link);
+    }
+    if (shown.length < 3) return false;
+    for (const link of hiddenLinks) total -= textChars(link);
+    const linkChars = shown.reduce((sum, link) => sum + textChars(link), 0);
+    return total > 0 && linkChars >= 0.9 * total && linkChars / shown.length <= 40;
+  };
+  const directText = (el) => Array.from(el.childNodes)
+    .filter((node) => node.nodeType === 3)
+    .map((node) => node.data)
+    .join('');
+  const wrappedRail = (column) => {
+    let current = column;
+    for (let depth = 0; depth < 4; depth += 1) {
+      const kids = Array.from(current.children);
+      if (kids.length !== 1 || directText(current).trim()) return false;
+      current = kids[0];
+      const role = (current.getAttribute('role') || '').toLowerCase().split(/\s+/);
+      if (current.tagName.toLowerCase() === 'nav' || role.includes('navigation')) return true;
+    }
+    return false;
+  };
+  const inClosedDetails = (el, within) => {
+    let current = el;
+    let inSummary = false;
+    while (current) {
+      const tag = current.tagName ? current.tagName.toLowerCase() : '';
+      if (tag === 'summary') inSummary = true;
+      else if (tag === 'details') {
+        if (current !== el && !current.hasAttribute('open') && !inSummary) return true;
+        inSummary = false;
+      }
+      if (current === within) break;
+      current = current.parentElement;
+    }
+    return false;
+  };
+  const visibleBottomWithin = (el, rect, row) => {
+    let bottom = rect.bottom;
+    for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+      const style = getComputedStyle(parent);
+      if (['hidden', 'clip', 'auto', 'scroll'].includes(style.overflowY) && style.display !== 'inline') {
+        bottom = Math.min(bottom, parent.getBoundingClientRect().bottom);
+      }
+      if (parent === row) break;
+    }
+    return bottom;
+  };
+  const columnContentHeight = (column, columnRect) => {
+    let contentBottom = columnRect.top;
+    const lifted = [];
+    const descendants = Array.from(column.querySelectorAll('*')).slice(0, 800);
+    for (const descendant of descendants) {
+      const style = getComputedStyle(descendant);
+      const position = style.position;
+      if (position === 'absolute' || position === 'fixed') {
+        lifted.push(descendant);
+        continue;
+      }
+      if (lifted.some((layer) => layer.contains(descendant))) continue;
+      if (style.display === 'none' || style.visibility === 'hidden') continue;
+      if (inClosedDetails(descendant, column)) continue;
+      const rect = descendant.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        contentBottom = Math.max(contentBottom, visibleBottomWithin(descendant, rect, column));
+      }
+    }
+    return Math.max(0, contentBottom - columnRect.top);
+  };
+  const layoutColumns = [];
+  for (const el of Array.from(document.body ? document.body.querySelectorAll('*') : [])) {
+    if (layoutColumns.length >= 80) break;
+    const style = getComputedStyle(el);
+    if (!/(^|inline-)(grid|flex)$/.test(style.display)) continue;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) continue;
+    const columns = [];
+    for (const child of Array.from(el.children).slice(0, 40)) {
+      const childStyle = getComputedStyle(child);
+      const childRect = child.getBoundingClientRect();
+      columns.push({
+        index: indexOf.get(child),
+        selector: nameOf(child),
+        tag: child.tagName.toLowerCase(),
+        role: child.getAttribute('role') || '',
+        position: childStyle.position,
+        display: childStyle.display,
+        rect: rectData(childRect),
+        content_height: columnContentHeight(child, childRect),
+        link_list_rail: linkListRail(child),
+        wrapped_rail: wrappedRail(child),
+      });
+    }
+    layoutColumns.push({
+      index: indexOf.get(el),
+      selector: nameOf(el),
+      display: style.display,
+      rect: rectData(rect),
+      columns,
+    });
+  }
   return {
-    viewport: {width: window.innerWidth, height: window.innerHeight},
+    viewport: {width: window.innerWidth, height: window.innerHeight, scroll_y: window.scrollY, scroll_x: window.scrollX},
     clip_paths: clipPaths,
     raster_candidates: rasterCandidates,
     line_blocks: lineBlocks,
+    layout_columns: layoutColumns,
     overflow_candidates: overflow,
     text_blocks: textBlocks,
     positioned_children: positionedChildren,
@@ -670,6 +788,9 @@ def capture(url, timeout=10.0):
             session = attached["sessionId"]
             for method in ("Runtime.enable", "Log.enable", "Page.enable"):
                 cdp.call(method, {}, session)
+            cdp.call("Emulation.setDeviceMetricsOverride", {
+                "width": 1280, "height": 800,
+                "deviceScaleFactor": 1, "mobile": False}, session)
             cdp.call("Page.navigate", {"url": url}, session)
             cdp.pump_until("Page.loadEventFired", time.monotonic() + timeout)
             result = cdp.call("Runtime.evaluate", {
@@ -681,6 +802,7 @@ def capture(url, timeout=10.0):
                 "clip_paths": snapshot.get("clip_paths") or [],
                 "raster_candidates": snapshot.get("raster_candidates") or [],
                 "line_blocks": snapshot.get("line_blocks") or [],
+                "layout_columns": snapshot.get("layout_columns") or [],
                 "overflow_candidates": snapshot.get("overflow_candidates") or [],
                 "text_blocks": snapshot.get("text_blocks") or [],
                 "positioned_children": snapshot.get("positioned_children") or [],

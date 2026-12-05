@@ -442,6 +442,92 @@ def check_straggler(snapshot, path):
     return findings
 
 
+def _rect_parts(rect):
+    rect = rect if isinstance(rect, dict) else {}
+    left = _number(rect.get("left"))
+    top = _number(rect.get("top"))
+    width = _number(rect.get("width"), _number(rect.get("right")) - left)
+    height = _number(rect.get("height"), _number(rect.get("bottom")) - top)
+    right = _number(rect.get("right"), left + width)
+    bottom = _number(rect.get("bottom"), top + height)
+    return left, top, right, bottom, width, height
+
+
+def _round_half_up(value):
+    return int(value + 0.5)
+
+
+def check_first_viewport_column_overflow(snapshot, path):
+    """One opening-section column runs far past the fold beside a short sibling."""
+    findings = []
+    viewport = snapshot.get("viewport") if isinstance(snapshot.get("viewport"), dict) else {}
+    vw = _number(viewport.get("width")) or 1280.0
+    vh = _number(viewport.get("height")) or 800.0
+    scroll_y = _number(viewport.get("scroll_y"))
+    for container in snapshot.get("layout_columns") or []:
+        if not isinstance(container, dict):
+            continue
+        display = str(container.get("display") or "").lower()
+        if not re.search(r"(^|inline-)(grid|flex)$", display):
+            continue
+        rect = container.get("rect")
+        left, top, _right, bottom, width, height = _rect_parts(rect)
+        if width < 0.5 * vw:
+            continue
+        page_top = top + scroll_y
+        page_bottom = page_top + height
+        if page_top >= vh * 0.9 or page_bottom <= vh:
+            continue
+
+        columns = []
+        for child in container.get("columns") or []:
+            if not isinstance(child, dict):
+                continue
+            child_display = str(child.get("display") or "").lower()
+            if child_display == "none":
+                continue
+            position = str(child.get("position") or "").lower()
+            if position in {"absolute", "fixed"}:
+                continue
+            role_tokens = str(child.get("role") or "").lower().split()
+            if (position == "sticky" or str(child.get("tag") or "").lower() == "nav"
+                    or "navigation" in role_tokens or "tablist" in role_tokens
+                    or child.get("link_list_rail") or child.get("wrapped_rail")):
+                continue
+            cleft, ctop, cright, _cbottom, cwidth, cheight = _rect_parts(child.get("rect"))
+            width_share = cwidth / width if width > 0 else 0
+            if width_share < 0.25 or width_share > 0.9 or cheight < 40:
+                continue
+            content_height = _number(child.get("content_height"))
+            if content_height < 1:
+                continue
+            columns.append({
+                "top": ctop, "left": cleft, "right": cright,
+                "content_height": content_height,
+            })
+        if len(columns) < 2:
+            continue
+        columns.sort(key=lambda col: col["content_height"], reverse=True)
+        tall = columns[0]
+        siblings = [
+            col for col in columns[1:]
+            if not (tall["left"] < col["right"] - 1.0 and col["left"] < tall["right"] - 1.0)
+            and abs(tall["top"] - col["top"]) <= 0.25 * vh
+        ]
+        if not siblings:
+            continue
+        shortest = min(siblings, key=lambda col: col["content_height"])
+        if tall["content_height"] <= vh * 1.4 or shortest["content_height"] > vh:
+            continue
+        selector = container.get("selector") or "opening section"
+        tall_percent = _round_half_up(tall["content_height"] / vh * 100)
+        short_percent = _round_half_up(shortest["content_height"] / vh * 100)
+        findings.append(_finding(
+            "first-viewport-column-overflow", path, 1,
+            f"{selector}: one column running {tall_percent}% of the viewport tall while a sibling fits in {short_percent}%"))
+    return findings
+
+
 def check_unbalanced_heading(snapshot, path):
     """Advisory note for a short heading tail line.
 
@@ -494,4 +580,5 @@ RENDERED_CHECKS = {
     "clipped-overflow-container": check_clipped_overflow_container,
     "unbalanced-heading": check_unbalanced_heading,
     "straggler": check_straggler,
+    "first-viewport-column-overflow": check_first_viewport_column_overflow,
 }

@@ -223,3 +223,54 @@ def test_straggler_rejects_pretty_cjk_atomic_and_shared_tail_row():
     shared["last_word_rects"][0].update({"top": 68, "bottom": 92})
     snapshot = {"line_blocks": [pretty, cjk, atomic, shared]}
     assert rendered_checks.check_straggler(snapshot, "eval.html") == []
+
+
+def _fvp_column(selector, left, right, top, height, content_height, **overrides):
+    item = {
+        "selector": selector, "tag": "div", "role": "", "position": "static", "display": "block",
+        "rect": {"left": left, "right": right, "top": top, "bottom": top + height,
+                 "width": right - left, "height": height},
+        "content_height": content_height, "link_list_rail": False, "wrapped_rail": False,
+    }
+    item.update(overrides)
+    return item
+
+
+def _fvp_snapshot(columns):
+    return {
+        "viewport": {"width": 1280, "height": 800, "scroll_y": 0},
+        "layout_columns": [{
+            "selector": "section.opening", "display": "grid",
+            "rect": {"left": 0, "right": 1280, "top": 0, "bottom": 1700,
+                     "width": 1280, "height": 1700},
+            "columns": columns,
+        }],
+    }
+
+
+def test_first_viewport_column_overflow_is_primary_when_unbalanced():
+    import rendered_checks
+    short = _fvp_column("div.short", 40, 700, 40, 180, 180)
+    tall = _fvp_column("aside.tall", 740, 1240, 40, 1600, 1665)
+    findings = rendered_checks.check_first_viewport_column_overflow(
+        _fvp_snapshot([short, tall]), "eval.html")
+    assert len(findings) == 1
+    assert findings[0]["rule"] == "first-viewport-column-overflow"
+    assert "severity" not in findings[0]
+
+    import design_lint
+    primary, advisory = design_lint.partition_advisory(findings)
+    assert len(primary) == 1 and advisory == []
+
+
+def test_first_viewport_column_overflow_rejects_rails_and_stacked_tracks():
+    import rendered_checks
+    tall = _fvp_column("div.article", 40, 700, 40, 1600, 1665)
+    rail = _fvp_column("div.menu", 740, 1240, 40, 180, 180, link_list_rail=True)
+    assert rendered_checks.check_first_viewport_column_overflow(
+        _fvp_snapshot([tall, rail]), "eval.html") == []
+
+    intro = _fvp_column("div.intro", 40, 700, 40, 60, 60)
+    long_list = _fvp_column("div.list", 40, 1100, 132, 1600, 1665)
+    assert rendered_checks.check_first_viewport_column_overflow(
+        _fvp_snapshot([intro, long_list]), "eval.html") == []

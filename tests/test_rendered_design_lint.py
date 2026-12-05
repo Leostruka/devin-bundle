@@ -696,3 +696,111 @@ def test_straggler_rejects_two_word_tail_narrow_columns_and_inline_atomic():
 def test_straggler_registered_in_rendered_checks():
     import rendered_checks
     assert "straggler" in rendered_checks.RENDERED_CHECKS
+
+
+def _column_item(selector, left, right, top, height, content_height, **overrides):
+    item = {
+        "selector": selector,
+        "tag": "div",
+        "role": "",
+        "position": "static",
+        "display": "block",
+        "rect": {"left": left, "right": right, "top": top, "bottom": top + height,
+                 "width": right - left, "height": height},
+        "content_height": content_height,
+        "link_list_rail": False,
+        "wrapped_rail": False,
+    }
+    item.update(overrides)
+    return item
+
+
+def _column_snapshot(columns, **container_overrides):
+    container = {
+        "selector": "section.opening",
+        "display": "grid",
+        "rect": {"left": 0, "right": 1000, "top": 0, "bottom": 1700,
+                 "width": 1000, "height": 1700},
+        "columns": columns,
+    }
+    container.update(container_overrides)
+    return {"viewport": {"width": 1000, "height": 800, "scroll_y": 0},
+            "layout_columns": [container]}
+
+
+def test_first_viewport_column_overflow_flags_tall_column_beside_short():
+    import rendered_checks
+    short = _column_item("div.short", 40, 560, 40, 180, 180)
+    tall = _column_item("aside.tall", 600, 960, 40, 1600, 1640)
+    findings = rendered_checks.check_first_viewport_column_overflow(
+        _column_snapshot([short, tall]), "index.html")
+    assert len(findings) == 1
+    assert findings[0]["rule"] == "first-viewport-column-overflow"
+    assert "205% of the viewport" in findings[0]["evidence"]
+    assert "23%" in findings[0]["evidence"]
+
+
+def test_first_viewport_column_overflow_passes_balanced_columns_and_single_column():
+    import rendered_checks
+    short = _column_item("div.short", 40, 560, 40, 180, 180)
+    medium = _column_item("div.medium", 600, 960, 40, 700, 700)
+    assert rendered_checks.check_first_viewport_column_overflow(
+        _column_snapshot([short, medium]), "index.html") == []
+    lone = _column_item("div.lone", 40, 960, 40, 1600, 1640)
+    assert rendered_checks.check_first_viewport_column_overflow(
+        _column_snapshot([lone]), "index.html") == []
+
+
+def test_first_viewport_column_overflow_passes_stacked_x_overlap():
+    import rendered_checks
+    intro = _column_item("div.intro", 40, 640, 40, 60, 60)
+    long_list = _column_item("div.list", 40, 840, 132, 4100, 4140)
+    findings = rendered_checks.check_first_viewport_column_overflow(
+        _column_snapshot([intro, long_list], display="flex"), "index.html")
+    assert findings == []
+
+
+def test_first_viewport_column_overflow_skips_navigation_and_rails():
+    import rendered_checks
+    tall = _column_item("div.article", 40, 600, 40, 1600, 1640)
+    nav = _column_item("nav.menu", 640, 960, 40, 180, 180, tag="nav")
+    tablist = _column_item("div.tabs", 640, 960, 40, 180, 180, role="tablist")
+    links = _column_item("div.menu-links", 640, 960, 40, 180, 180, link_list_rail=True)
+    wrapped = _column_item("div.wrapped-nav", 640, 960, 40, 180, 180, wrapped_rail=True)
+    for rail in (nav, tablist, links, wrapped):
+        snapshot = _column_snapshot([tall, rail])
+        assert rendered_checks.check_first_viewport_column_overflow(snapshot, "index.html") == []
+
+
+def test_first_viewport_column_overflow_skips_positioned_hidden_and_narrow_children():
+    import rendered_checks
+    tall = _column_item("div.article", 40, 600, 40, 1600, 1640)
+    fixed = _column_item("div.fixed", 640, 960, 40, 180, 180, position="fixed")
+    hidden = _column_item("div.hidden", 640, 960, 40, 180, 180, display="none")
+    narrow = _column_item("div.narrow", 640, 740, 40, 180, 180)
+    empty = _column_item("div.empty", 640, 960, 40, 180, 0)
+    for child in (fixed, hidden, narrow, empty):
+        snapshot = _column_snapshot([tall, child])
+        assert rendered_checks.check_first_viewport_column_overflow(snapshot, "index.html") == []
+
+
+def test_first_viewport_column_overflow_requires_opening_viewport_geometry():
+    import rendered_checks
+    short = _column_item("div.short", 40, 560, 40, 180, 180)
+    tall = _column_item("aside.tall", 600, 960, 40, 1600, 1640)
+    narrow_container = _column_snapshot([short, tall])
+    narrow_container["layout_columns"][0]["rect"].update({"right": 400, "width": 400})
+    assert rendered_checks.check_first_viewport_column_overflow(narrow_container, "index.html") == []
+
+    late_container = _column_snapshot([short, tall])
+    late_container["layout_columns"][0]["rect"].update({"top": 800, "bottom": 2500})
+    assert rendered_checks.check_first_viewport_column_overflow(late_container, "index.html") == []
+
+    short_container = _column_snapshot([short, tall])
+    short_container["layout_columns"][0]["rect"].update({"bottom": 760, "height": 760})
+    assert rendered_checks.check_first_viewport_column_overflow(short_container, "index.html") == []
+
+
+def test_first_viewport_column_overflow_registered_in_rendered_checks():
+    import rendered_checks
+    assert "first-viewport-column-overflow" in rendered_checks.RENDERED_CHECKS
