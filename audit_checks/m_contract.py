@@ -352,6 +352,7 @@ def c43(ctx):
             except (OSError, UnicodeDecodeError, SyntaxError):
                 continue
             _imported = set()
+            _used = set()
             for _n in _ast43.walk(_tree43):
                 if isinstance(_n, _ast43.Import):
                     _imported.update(
@@ -359,9 +360,9 @@ def c43(ctx):
                 elif isinstance(_n, _ast43.ImportFrom):
                     _imported.update(
                         (a.asname or a.name) for a in _n.names)
-            _used = {n.value.id for n in _ast43.walk(_tree43)
-                     if isinstance(n, _ast43.Attribute)
-                     and isinstance(n.value, _ast43.Name)}
+                elif (isinstance(_n, _ast43.Attribute)
+                      and isinstance(_n.value, _ast43.Name)):
+                    _used.add(_n.value.id)
             _missing = [u for u in _used
                         if u in _STDLIB and u not in _imported]
             if _missing:
@@ -405,48 +406,36 @@ def c44(ctx):
                     and 'batched' not in _src44 and 'walk' not in _src44:
                 continue
             _hit = None
-            for _n in _ast44.walk(_t44):
-                if isinstance(_n, _ast44.ImportFrom) \
-                        and _n.module == 'itertools' \
-                        and any(a.name == 'batched' for a in _n.names):
-                    _hit = 'itertools.batched is 3.12+'
-                    break
-                if not isinstance(_n, _ast44.Call):
-                    continue
-                _f = _n.func
-                if not isinstance(_f, _ast44.Attribute):
-                    continue
-                if _f.attr in ('read_text', 'write_text') and any(
-                        k.arg == 'newline' for k in _n.keywords):
-                    _hit = _f.attr + '(newline=) is 3.13+'
-                    break
-                if _f.attr == 'batched' and isinstance(_f.value, _ast44.Name) \
-                        and _f.value.id == 'itertools':
-                    _hit = 'itertools.batched is 3.12+'
-                    break
-                if _f.attr == 'walk' and isinstance(_f.value, _ast44.Call) \
-                        and getattr(_f.value.func, 'id', '') == 'Path':
-                    _hit = 'Path.walk() is 3.12+'
-                    break
             _pathvars = set()
+            _varwalks = set()
             for _n in _ast44.walk(_t44):
-                if isinstance(_n, _ast44.Assign) \
-                        and isinstance(_n.value, _ast44.Call) \
-                        and getattr(_n.value.func, 'id', '') in (
+                if isinstance(_n, _ast44.ImportFrom)                         and _n.module == 'itertools'                         and any(a.name == 'batched' for a in _n.names):
+                    if _hit is None:
+                        _hit = 'itertools.batched is 3.12+'
+                    continue
+                if isinstance(_n, _ast44.Assign)                         and isinstance(_n.value, _ast44.Call)                         and getattr(_n.value.func, 'id', '') in (
                         'Path', 'PosixPath', 'WindowsPath'):
                     for _tg in _n.targets:
                         if isinstance(_tg, _ast44.Name):
                             _pathvars.add(_tg.id)
-            for _n in _ast44.walk(_t44):
                 if not isinstance(_n, _ast44.Call):
                     continue
                 _f = _n.func
                 if not isinstance(_f, _ast44.Attribute):
                     continue
-                if _f.attr == 'walk' and isinstance(_f.value, _ast44.Name) \
-                        and _f.value.id in _pathvars:
+                if _f.attr == 'walk' and isinstance(_f.value, _ast44.Name):
+                    _varwalks.add(_f.value.id)
+                if _hit is not None:
+                    continue
+                if _f.attr in ('read_text', 'write_text') and any(
+                        k.arg == 'newline' for k in _n.keywords):
+                    _hit = _f.attr + '(newline=) is 3.13+'
+                elif _f.attr == 'batched' and isinstance(_f.value, _ast44.Name)                         and _f.value.id == 'itertools':
+                    _hit = 'itertools.batched is 3.12+'
+                elif _f.attr == 'walk' and isinstance(_f.value, _ast44.Call)                         and getattr(_f.value.func, 'id', '') == 'Path':
                     _hit = 'Path.walk() is 3.12+'
-                    break
+            if _hit is None and _varwalks.intersection(_pathvars):
+                _hit = 'Path.walk() is 3.12+'
             if _hit:
                 _bad44.append(_fp + ' (' + _hit + ')')
         if _syntax44:
