@@ -6,13 +6,38 @@ repository file-size guardrail while the capture remains one browser round trip.
 """
 
 RENDERED_SNAPSHOT_RHYTHM_JS = r"""
+  const rhythmSplitLayers = (value) => {
+    const out = [];
+    let depth = 0;
+    let current = '';
+    for (const ch of String(value || '')) {
+      if (ch === '(') depth += 1;
+      if (ch === ')') depth = Math.max(0, depth - 1);
+      if (ch === ',' && depth === 0) {
+        out.push(current.trim());
+        current = '';
+      } else {
+        current += ch;
+      }
+    }
+    out.push(current.trim());
+    return out;
+  };
   const rhythmImageBand = (style) => {
     const image = String(style.backgroundImage || '');
     if (!image || image === 'none') return false;
     if (String(style.backgroundClip || '').includes('text') || String(style.webkitBackgroundClip || '').includes('text')) return false;
-    const size = String(style.backgroundSize || '').toLowerCase();
-    const repeat = String(style.backgroundRepeat || '').toLowerCase();
-    return size.includes('cover') || repeat === 'repeat' || repeat === 'repeat repeat' || image.includes('gradient(');
+    const images = rhythmSplitLayers(image);
+    const sizes = rhythmSplitLayers(style.backgroundSize);
+    const repeats = rhythmSplitLayers(style.backgroundRepeat);
+    return images.some((img, index) => {
+      if (!img || img === 'none') return false;
+      const size = String(sizes[index] || sizes[sizes.length - 1] || 'auto').toLowerCase();
+      const repeat = String(repeats[index] || repeats[repeats.length - 1] || 'repeat').toLowerCase();
+      if (size === 'cover') return true;
+      if (img.includes('gradient(') && ['auto', 'auto auto', '100% 100%'].includes(size)) return true;
+      return repeat === 'repeat' || repeat === 'repeat repeat';
+    });
   };
   const rhythmPaintsEdge = (el, style, side) => {
     if (style.display === 'contents') return false;

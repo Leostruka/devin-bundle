@@ -233,3 +233,19 @@ def nested_prose_fixture():
 
 def test_heading_rhythm_even_prose_uses_direct_closing_text_in_wrappers():
     assert len(check(nested_prose_fixture())) == 2
+
+
+def test_heading_rhythm_translucent_same_fill_spacer_draws_a_block():
+    snapshot = same_fill_spacer_fixture()
+    for item in snapshot["rhythm_blocks"]:
+        if item["tag"] == "body" or (item["tag"] == "div" and not item["text"]):
+            item["background_color"] = "rgba(0, 0, 0, 0.5)"
+    assert len(check(snapshot)) == 2
+
+
+def test_heading_rhythm_image_band_makes_matching_spacer_visible():
+    snapshot = same_fill_spacer_fixture()
+    for item in snapshot["rhythm_blocks"]:
+        if item["tag"] == "section":
+            item["edge_image_band"] = True
+    assert len(check(snapshot)) == 2

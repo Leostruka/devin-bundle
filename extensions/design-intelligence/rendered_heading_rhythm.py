@@ -42,15 +42,21 @@ def _background_differs(item, by_index):
     seen = set()
     while parent is not None and int(parent) in by_index and int(parent) not in seen:
         seen.add(int(parent))
-        paint = _parse_rgba(by_index[int(parent)].get("background_color"))
+        parent_item = by_index[int(parent)]
+        if parent_item.get("edge_image_band"):
+            return True
+        paint = _parse_rgba(parent_item.get("background_color"))
         if paint is not None and paint[3] > 0.05:
             backdrop = paint
             break
-        parent = by_index[int(parent)].get("parent_index")
-    return (abs(color[0] - backdrop[0]) > 2.0
-            or abs(color[1] - backdrop[1]) > 2.0
-            or abs(color[2] - backdrop[2]) > 2.0
-            or abs(color[3] - backdrop[3]) > 0.02)
+        parent = parent_item.get("parent_index")
+    differs = (abs(color[0] - backdrop[0]) > 2.0
+               or abs(color[1] - backdrop[1]) > 2.0
+               or abs(color[2] - backdrop[2]) > 2.0
+               or abs(color[3] - backdrop[3]) > 0.02)
+    if differs:
+        return True
+    return color[3] < 0.98 and backdrop[3] < 0.98
 
 
 def _num(value, default=0.0):
