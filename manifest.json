@@ -348,7 +348,7 @@
       "name": "context-hygiene",
       "source": "devin-bundle",
       "purpose": "Use when context is growing large or the agent forgets earlier instructions, when deciding clear vs compact, when processing documents/logs >50k tokens, when monitoring token cost or limiting subagent fan-out, when choosing a reasoning effort level, or when reducing token/compute/MCP costs. Covers lost-in-the-middle, context folding (RLM), cost guards, and difficulty-matched effort.",
-      "export_hash": "dd72b01ab3c35d6b9da93198da97f6a4cf8adbc97ce83253da1739c512008681",
+      "export_hash": "a39ff242c15b34394058c3cacdae7d607c73f653349a2ff1e803f5475679030c",
       "maturity": "core"
     },
     {
@@ -1923,7 +1923,7 @@
     {
       "name": "context-budget.py",
       "purpose": "SessionStart hook — reports AGENTS.md token cost",
-      "export_hash": "ee77b29062d2b30518aa6373bb4ff6f1bb9be0643da9467dee2f499b85c87dc4",
+      "export_hash": "d0354c51ef7ed65480aee176eb92764d8fa5158adb3defd56b34a9b4a1fa19a3",
       "exported_at": "2026-11-17"
     },
     {

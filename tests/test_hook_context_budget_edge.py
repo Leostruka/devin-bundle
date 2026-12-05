@@ -404,3 +404,19 @@ def test_full_skills_loader_json_malformed_is_unmeasured(tmp_path):
     assert cal["status"] == "unmeasured"
     assert cal["estimated_tokens"] is None
     assert "rows list" in cal["reason"]
+
+
+def test_full_skills_loader_json_incomplete_rows_are_unmeasured(tmp_path):
+    """Rows missing name/description must not silently undercount the active
+    prompt surface as if the missing text were zero-cost."""
+    loader = tmp_path / "incomplete.json"
+    loader.write_text(json.dumps([{"name": "demo"}]), encoding="utf-8")
+    p = _run(["--full", "--json", "--skills-loader-json", str(loader)],
+             cwd=str(tmp_path), env=_isolated_env(tmp_path))
+    assert p.returncode == 0, p.stderr
+    out = json.loads(p.stdout)
+    cal = out["skills"]["loader_calibration"]
+    assert cal["status"] == "unmeasured"
+    assert cal["estimated_tokens"] is None
+    assert "name and description" in cal["reason"]
+    assert "loader_calibrated_estimated_tokens" not in out["total"]

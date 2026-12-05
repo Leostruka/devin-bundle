@@ -686,6 +686,11 @@ def measure_loader_skill_surfaces(path):
         return {"status": "unmeasured", "estimated_tokens": None,
                 "reason": "loader JSON must be a rows list",
                 "source": path}
+    if not all(isinstance(r.get("name"), str)
+               and isinstance(r.get("description"), str) for r in rows):
+        return {"status": "unmeasured", "estimated_tokens": None,
+                "reason": "loader rows must carry string name and description",
+                "source": path}
     serialized = "".join(
         "- **%s**: %s\n" % (r.get("name", ""), r.get("description", ""))
         for r in rows)

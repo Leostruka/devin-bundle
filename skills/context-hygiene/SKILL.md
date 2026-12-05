@@ -70,7 +70,7 @@ threshold; run shadow first, measure, then promote.
    `grep`.
 5. Prefer subagents for parallel exploration — each has its own window; only
    synthesis returns (50-100x savings).
-6. Watch the budget — `context-budget.py` (SessionStart hook).
+6. Watch the budget with `context-budget.py` (SessionStart hook). For skill-surface calibration, export `devin skills list --json` out-of-band and pass it as `--skills-loader-json`; never invoke the CLI from inside the hook.
 7. Guard against overflow — unbounded loops are a cost and correctness risk.
 
 ## Context Folding (RLM-style, for >50k-token artifacts)
