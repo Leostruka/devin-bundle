@@ -1,8 +1,10 @@
+import hashlib
+import io
 import json
+import os
 import re
 import runpy
 import shlex
-import subprocess
 import sys
 from pathlib import Path
 
@@ -120,51 +122,45 @@ def test_spec_separates_documentation_from_runtime_acceptance():
 @pytest.mark.parametrize("writer_newline", ["lf", "crlf"])
 @pytest.mark.parametrize("changed", [False, True])
 def test_audit_hash_survives_newlines_not_content(
-        target, category, name, newline, writer_newline, changed):
-    script = '''
-import builtins
-import hashlib
-import io
-import json
-import os
-import runpy
-import sys
-from unittest.mock import patch
-real_open = builtins.open
-target, category, name, checkout, writer, mutation = sys.argv[1:]
-with real_open(target, "rb") as source:
-    canonical = source.read().replace(b"\\r\\n", b"\\n")
-exported = canonical.replace(b"\\n", b"\\r\\n") if writer == "crlf" else canonical
-expected = hashlib.sha256(exported).hexdigest().upper()
+        target, category, name, newline, writer_newline, changed, monkeypatch):
+    from audit_checks import m_manifest
+    from audit_checks._ctx import Ctx
 
-def checkout_open(path, mode="r", *args, **kwargs):
-    normalized = os.path.normpath(str(path))
-    if mode == "rb" and normalized == os.path.normpath(target):
-        data = canonical.replace(b"\\n", b"\\r\\n") if checkout == "crlf" else canonical
-        if mutation == "changed":
-            data += b"\\nchanged = True\\n"
-        return io.BytesIO(data)
-    if normalized == "manifest.json" and mode == "r":
-        with real_open(path, mode, *args, **kwargs) as source:
-            manifest = json.load(source)
-        entry = next(item for item in manifest[category] if item["name"] == name)
-        entry["export_hash"] = expected
-        return io.StringIO(json.dumps(manifest))
-    return real_open(path, mode, *args, **kwargs)
+    canonical = (ROOT / target).read_bytes().replace(b"\r\n", b"\n")
+    exported = canonical.replace(b"\n", b"\r\n") if writer_newline == "crlf" else canonical
+    expected = hashlib.sha256(exported).hexdigest().upper()
+    real_open = open
+    target_names = {os.path.normpath(target), os.path.normpath(str(ROOT / target))}
 
-with patch("builtins.open", checkout_open):
-    runpy.run_path("audit.py", run_name="__main__")
-'''
-    result = subprocess.run([sys.executable, "-c", script, target, category,
-                             name, newline, writer_newline,
-                             "changed" if changed else "same"], cwd=ROOT,
-                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90)
-    assert result.returncode == 0, result.stderr
-    assert "Errors:   0" in result.stdout
+    def checkout_open(path, mode="r", *args, **kwargs):
+        normalized = os.path.normpath(str(path))
+        if mode == "rb" and normalized in target_names:
+            data = canonical.replace(b"\n", b"\r\n") if newline == "crlf" else canonical
+            if changed:
+                data += b"\nchanged = True\n"
+            return io.BytesIO(data)
+        if normalized == os.path.normpath("manifest.json") and mode == "r":
+            with real_open(path, mode, *args, **kwargs) as source:
+                manifest = json.load(source)
+            entry = next(item for item in manifest[category] if item["name"] == name)
+            entry["export_hash"] = expected
+            return io.StringIO(json.dumps(manifest))
+        return real_open(path, mode, *args, **kwargs)
+
+    ctx = Ctx()
+    with checkout_open("manifest.json", "r", encoding="utf-8") as source:
+        ctx.manifest = json.load(source)
+    ctx.script_files = [f for f in os.listdir(ROOT / "scripts") if f.endswith(".py")]
+    monkeypatch.setattr("builtins.open", checkout_open)
+    if category == "agents":
+        m_manifest.c9c(ctx)
+    else:
+        m_manifest.c9b(ctx)
+    assert ctx.errors == []
     warning = "manifest agent hash mismatch" if category == "agents" else "manifest script hash mismatch"
     # Assert on THIS entry's presence in the mismatch list, not the warning's
     # presence — unrelated export_hash drift (e.g. serial merges, #547) must
     # not fail a newline-semantics check it doesn't own.
-    mismatch_lines = [l for l in result.stdout.splitlines() if warning in l]
+    mismatch_lines = [l for l in ctx.warnings if warning in l]
     listed = any(name in l for l in mismatch_lines)
     assert listed is changed

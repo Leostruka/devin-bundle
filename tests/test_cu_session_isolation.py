@@ -73,7 +73,7 @@ def test_hung_worker_terminated_and_recreated():
         r = w.request({"sleep": 30}, timeout=0.3)
         assert r["status"] == "timeout"
         assert w.alive  # respawned
-        r2 = w.request({"ok": True})
+        r2 = w.request({"ok": True}, timeout=5.0)
         assert r2["ok"] is True
     finally:
         w.close()

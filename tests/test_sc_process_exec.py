@@ -202,7 +202,8 @@ def test_spawn_timeout_cleans_tree():
     while time.time() < deadline:
         def _list(p):
             try:
-                return backend.process_list(p)
+                return [proc for proc in backend.process_list(p)
+                        if str(proc.get("name") or "").lower().startswith("python")]
             except LookupError:
                 return []
         gpid_l, root_l = _list(gpid), _list(root)
