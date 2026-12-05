@@ -8,6 +8,7 @@ from test_rendered_heading_rhythm import (
     chip_eyebrow_fixture,
     contents_spacer_fixture,
     hidden_minimum_fixture,
+    landmark_boundary_fixture,
     media_separator_fixture,
     repeated_rows_fixture,
     same_fill_spacer_fixture,
@@ -77,3 +78,10 @@ def test_contents_spacer_is_space_but_control_is_content():
 
 def test_hidden_headings_do_not_meet_page_minimum():
     assert check(hidden_minimum_fixture()) == []
+
+
+def test_landmarks_do_not_introduce_heading_content():
+    assert len(check(landmark_boundary_fixture("div", False))) == 3
+    assert len(check(landmark_boundary_fixture("footer", False))) == 2
+    assert len(check(landmark_boundary_fixture("nav", False))) == 2
+    assert len(check(landmark_boundary_fixture("div", True))) == 2

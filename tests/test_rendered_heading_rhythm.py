@@ -472,3 +472,31 @@ def hidden_minimum_fixture():
 
 def test_heading_rhythm_counts_only_headings_on_screen_toward_minimum():
     assert check(hidden_minimum_fixture()) == []
+
+
+def landmark_boundary_fixture(below_tag="div", inside_main=False):
+    main_tag = "main" if inside_main else "div"
+    blocks = [_block(0, "body", 0, 800, parent_index=None),
+              _block(1, main_tag, 0, 420, "", direct_text_len=0, parent_index=0)]
+    index = 2
+    y = 0
+    for n in range(2):
+        blocks.append(_block(index, "p", y, 20, "The paragraph that closes the block above this heading", parent_index=1)); index += 1
+        blocks.append(_block(index, "h2", y + 28, 30, f"Section title {n}", parent_index=1)); index += 1
+        blocks.append(_block(index, "p", y + 98, 20, "What the heading introduces, at some length", parent_index=1)); index += 1
+        y += 150
+    last = _block(index, "div", y, 58, "", direct_text_len=0, parent_index=1)
+    last_index = index; index += 1
+    lead = _block(index, "p", y, 20, "The paragraph that closes the block above this heading", parent_index=last_index); index += 1
+    closing = _block(index, "h2", y + 28, 30, "Closing title", parent_index=last_index); index += 1
+    blocks.extend([last, lead, closing])
+    after_parent = 0 if inside_main else 1
+    blocks.append(_block(index, below_tag, y + 98, 60, "Copyright and links", parent_index=after_parent))
+    return {"rhythm_blocks": _link(blocks)}
+
+
+def test_heading_rhythm_does_not_measure_to_another_landmark():
+    assert len(check(landmark_boundary_fixture("div", False))) == 3
+    assert len(check(landmark_boundary_fixture("footer", False))) == 2
+    assert len(check(landmark_boundary_fixture("nav", False))) == 2
+    assert len(check(landmark_boundary_fixture("div", True))) == 2
