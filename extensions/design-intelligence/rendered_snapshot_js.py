@@ -501,12 +501,136 @@ RENDERED_SNAPSHOT_JS = r"""
       columns,
     });
   }
+  const cssAlpha = (value) => {
+    const text = String(value || '').trim().toLowerCase();
+    if (!text || text === 'transparent') return 0;
+    const percent = (raw) => {
+      const number = parseFloat(String(raw).replace('%', ''));
+      return Number.isNaN(number) ? 1 : (String(raw).endsWith('%') ? number / 100 : number);
+    };
+    const comma = text.match(/(?:rgba|hsla)\([^)]*,\s*([0-9.]+%?)\s*\)/i);
+    if (comma) return percent(comma[1]);
+    const slash = text.match(/\([^)]*\/\s*([0-9.]+%?)\s*\)/i);
+    if (slash) return percent(slash[1]);
+    return 1;
+  };
+  const alphaMax = (value) => {
+    const text = String(value || '').toLowerCase();
+    const alphas = [];
+    const commaAlpha = /(?:rgba|hsla)\([^)]*,\s*([0-9.]+%?)\s*\)/gi;
+    const modernAlpha = /(?:rgb|hsl|lab|lch|oklab|oklch|color)\([^)]*\/\s*([0-9.]+%?)\s*\)/gi;
+    for (const rx of [commaAlpha, modernAlpha]) {
+      let match;
+      while ((match = rx.exec(text))) {
+        const raw = match[1];
+        const number = parseFloat(String(raw).replace('%', ''));
+        if (!Number.isNaN(number)) alphas.push(String(raw).endsWith('%') ? number / 100 : number);
+      }
+    }
+    return alphas.length ? Math.max(...alphas) : (/\btransparent\b/.test(text) ? 0 : 1);
+  };
+  const borderSideShows = (el, side) => {
+    const style = getComputedStyle(el);
+    const width = parseFloat(style['border' + side + 'Width']) || 0;
+    const borderStyle = style['border' + side + 'Style'];
+    return width >= 0.5 && borderStyle !== 'none' && borderStyle !== 'hidden' &&
+      cssAlpha(style['border' + side + 'Color']) >= 0.05;
+  };
+  const visibleShadow = (value) => {
+    const shadow = String(value || '').trim();
+    if (!shadow || shadow === 'none') return false;
+    return splitLayers(shadow).some((layer) => {
+      if (alphaMax(layer) < 0.05) return false;
+      const withoutColors = layer.replace(/(?:rgba?|hsla?|lab|lch|oklab|oklch|color)\([^)]*\)/gi, ' ');
+      const lengths = (withoutColors.match(/[-+]?\d*\.?\d+px/gi) || []).map(parseFloat);
+      return lengths.some((number) => number !== 0);
+    });
+  };
+  const paintsSurface = (el) => {
+    const style = getComputedStyle(el);
+    return cssAlpha(style.backgroundColor) > 0 ||
+      (!!style.backgroundImage && style.backgroundImage !== 'none') || visibleShadow(style.boxShadow);
+  };
+  const renderedForBrowserRule = (el) => {
+    for (let current = el; current; current = current.parentElement) {
+      if (current.getAttribute('aria-hidden') === 'true') return false;
+      const style = getComputedStyle(current);
+      if (style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse') return false;
+      if ((parseFloat(style.opacity || '1') || 0) <= 0.01) return false;
+      if ((style.contentVisibility || '').toLowerCase() === 'hidden') return false;
+    }
+    return true;
+  };
+  const cardBorderSides = (style) => ['Top', 'Right', 'Bottom', 'Left']
+    .filter((side) => (parseFloat(style['border' + side + 'Width']) || 0) > 0).length;
+  const edgeScrollers = [];
+  for (const scroller of Array.from(document.body ? document.body.querySelectorAll('*') : [])) {
+    if (edgeScrollers.length >= 80) break;
+    const style = getComputedStyle(scroller);
+    if (!isScroll(style.overflowX)) continue;
+    const scrollWidth = scroller.scrollWidth || 0;
+    const clientWidth = scroller.clientWidth || 0;
+    if (scrollWidth - clientWidth < 1) continue;
+    const rect = scroller.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) continue;
+    const panelAncestors = [];
+    for (let parent = scroller.parentElement, depth = 0; parent && depth < 6; parent = parent.parentElement, depth += 1) {
+      const tag = parent.tagName.toLowerCase();
+      if (tag === 'body' || tag === 'html') break;
+      const parentRect = parent.getBoundingClientRect();
+      panelAncestors.push({
+        delta_left: Math.abs(parentRect.left - rect.left),
+        delta_right: Math.abs(parentRect.right - rect.right),
+        painted: paintsSurface(parent),
+        border_left: borderSideShows(parent, 'Left'),
+        border_right: borderSideShows(parent, 'Right'),
+      });
+    }
+    const cards = [];
+    for (const card of Array.from(scroller.querySelectorAll('*')).slice(0, 300)) {
+      const cardStyle = getComputedStyle(card);
+      const cardRect = card.getBoundingClientRect();
+      let nearestOwner = false;
+      for (let owner = card.parentElement; owner; owner = owner.parentElement) {
+        if (owner === scroller) { nearestOwner = true; break; }
+        if (isScroll(getComputedStyle(owner).overflowX)) break;
+      }
+      cards.push({
+        index: indexOf.get(card),
+        selector: nameOf(card),
+        tag: card.tagName.toLowerCase(),
+        display: cardStyle.display,
+        rect: rectData(cardRect),
+        rendered: renderedForBrowserRule(card),
+        nearest_scroller_owner: nearestOwner,
+        background_alpha: cssAlpha(cardStyle.backgroundColor),
+        border_sides: cardBorderSides(cardStyle),
+      });
+    }
+    edgeScrollers.push({
+      index: indexOf.get(scroller),
+      selector: nameOf(scroller),
+      tag: scroller.tagName.toLowerCase(),
+      overflow_x: style.overflowX,
+      rect: rectData(rect),
+      scroll_width: scrollWidth,
+      client_width: clientWidth,
+      scroll_left: scroller.scrollLeft || 0,
+      client_left: scroller.clientLeft || 0,
+      paints_surface: paintsSurface(scroller),
+      border_left: borderSideShows(scroller, 'Left'),
+      border_right: borderSideShows(scroller, 'Right'),
+      panel_ancestors: panelAncestors,
+      cards,
+    });
+  }
   return {
     viewport: {width: window.innerWidth, height: window.innerHeight, scroll_y: window.scrollY, scroll_x: window.scrollX},
     clip_paths: clipPaths,
     raster_candidates: rasterCandidates,
     line_blocks: lineBlocks,
     layout_columns: layoutColumns,
+    edge_scrollers: edgeScrollers,
     overflow_candidates: overflow,
     text_blocks: textBlocks,
     positioned_children: positionedChildren,

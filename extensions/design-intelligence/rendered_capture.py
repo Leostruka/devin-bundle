@@ -231,6 +231,24 @@ def _cleanup_owned_browser(proc, profile):
             pass
 
 
+def _snapshot_payload(url, errors, snapshot):
+    """Normalize the browser snapshot into the public capture payload."""
+    snapshot = snapshot if isinstance(snapshot, dict) else {}
+    return {
+        "url": url,
+        "errors": errors,
+        "clip_paths": snapshot.get("clip_paths") or [],
+        "raster_candidates": snapshot.get("raster_candidates") or [],
+        "line_blocks": snapshot.get("line_blocks") or [],
+        "layout_columns": snapshot.get("layout_columns") or [],
+        "edge_scrollers": snapshot.get("edge_scrollers") or [],
+        "overflow_candidates": snapshot.get("overflow_candidates") or [],
+        "text_blocks": snapshot.get("text_blocks") or [],
+        "positioned_children": snapshot.get("positioned_children") or [],
+        "viewport": snapshot.get("viewport") or {},
+    }
+
+
 def capture(url, timeout=10.0):
     """Capture a local rendered page. Raises RuntimeError with typed prefix
     when the optional browser/dependency lane is unavailable."""
@@ -288,18 +306,7 @@ def capture(url, timeout=10.0):
             result = cdp.call("Runtime.evaluate", {
                 "expression": RENDERED_SNAPSHOT_JS, "returnByValue": True}, session)
             snapshot = ((result.get("result") or {}).get("value")) or {}
-            return {
-                "url": url,
-                "errors": _load_error_events(cdp.events),
-                "clip_paths": snapshot.get("clip_paths") or [],
-                "raster_candidates": snapshot.get("raster_candidates") or [],
-                "line_blocks": snapshot.get("line_blocks") or [],
-                "layout_columns": snapshot.get("layout_columns") or [],
-                "overflow_candidates": snapshot.get("overflow_candidates") or [],
-                "text_blocks": snapshot.get("text_blocks") or [],
-                "positioned_children": snapshot.get("positioned_children") or [],
-                "viewport": snapshot.get("viewport") or {},
-            }
+            return _snapshot_payload(url, _load_error_events(cdp.events), snapshot)
         finally:
             if ws is not None:
                 try:

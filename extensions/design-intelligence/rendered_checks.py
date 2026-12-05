@@ -457,6 +457,106 @@ def _round_half_up(value):
     return int(value + 0.5)
 
 
+def _in_page_gutter(inset):
+    return 12.0 <= inset <= 48.0
+
+
+def _edge_flush_page_insets(scroller, left, right, viewport_width):
+    """Distance to the viewport edge when no painted edge frames the scroller."""
+    if viewport_width <= 0 or scroller.get("paints_surface"):
+        return 0.0, 0.0
+
+    def panel_edge(side):
+        key = "delta_left" if side == "left" else "delta_right"
+        border_key = "border_left" if side == "left" else "border_right"
+        for ancestor in scroller.get("panel_ancestors") or []:
+            if not isinstance(ancestor, dict):
+                continue
+            if (_number(ancestor.get(key), 10**9) <= 2.0
+                    and (ancestor.get("painted") or ancestor.get(border_key))):
+                return True
+        return False
+
+    left_inset = 0.0 if scroller.get("border_left") or panel_edge("left") else max(left, 0.0)
+    right_inset = 0.0 if scroller.get("border_right") or panel_edge("right") else max(viewport_width - right, 0.0)
+    return left_inset, right_inset
+
+
+def _edge_flush_table_part(card):
+    tag = str(card.get("tag") or "").lower()
+    display = str(card.get("display") or "").lower()
+    return tag in {"td", "th", "tr", "thead", "tbody", "tfoot", "caption", "colgroup", "col"} or display in {
+        "table-cell", "table-row", "table-row-group", "table-header-group",
+        "table-footer-group", "table-caption", "table-column", "table-column-group"}
+
+
+def check_edge_flush_cards(snapshot, path):
+    """Card row flush against the clip edge of a horizontal scroller at rest."""
+    findings = []
+    viewport = snapshot.get("viewport") if isinstance(snapshot.get("viewport"), dict) else {}
+    vw = _number(viewport.get("width"))
+    vh = _number(viewport.get("height")) or 800.0
+    scroll_y = _number(viewport.get("scroll_y"))
+    for scroller in snapshot.get("edge_scrollers") or []:
+        if not isinstance(scroller, dict):
+            continue
+        if str(scroller.get("tag") or "").lower() in {"html", "body"}:
+            continue
+        overflow_x = str(scroller.get("overflow_x") or "").lower()
+        if overflow_x not in {"auto", "scroll"}:
+            continue
+        scroll_width = _number(scroller.get("scroll_width"))
+        client_width = _number(scroller.get("client_width"))
+        if scroll_width <= client_width + 8.0 or _number(scroller.get("scroll_left")) > 4.0:
+            continue
+        left, top, right, _bottom, width, height = _rect_parts(scroller.get("rect"))
+        if width < 120.0 or height < 60.0 or top + scroll_y > 2.0 * vh:
+            continue
+        content_left = left + _number(scroller.get("client_left"))
+        content_right = content_left + client_width
+        left_inset, right_inset = _edge_flush_page_insets(scroller, left, right, vw)
+
+        flush = []
+        first_right = float("inf")
+        last_left = float("-inf")
+        for card in scroller.get("cards") or []:
+            if not isinstance(card, dict):
+                continue
+            if not card.get("rendered") or not card.get("nearest_scroller_owner"):
+                continue
+            cleft, _ctop, cright, _cbottom, cwidth, cheight = _rect_parts(card.get("rect"))
+            if cwidth < 80.0 or cheight < 40.0 or _edge_flush_table_part(card):
+                continue
+            if _number(card.get("background_alpha")) <= 0.5 and int(_number(card.get("border_sides"))) < 2:
+                continue
+            first_right = min(first_right, cright)
+            last_left = max(last_left, cleft)
+            left_gutter = cleft - content_left
+            right_gap = content_right - cright
+            flush_right = (left_gutter >= 6.0 and right_gap < 8.0 and right_gap > -24.0
+                           and not (right_gap >= 0.0 and _in_page_gutter(right_inset)))
+            flush_left = (right_gap >= 6.0 and left_gutter < 8.0 and left_gutter > -24.0
+                          and not (left_gutter >= 0.0 and _in_page_gutter(left_inset)))
+            if flush_right or flush_left:
+                flush.append({
+                    "card": card,
+                    "edge": "right" if flush_right else "left",
+                    "gap": round(right_gap if flush_right else left_gutter),
+                })
+        if not flush or first_right > last_left + 1.0:
+            continue
+        worst = min(flush, key=lambda item: item["gap"])
+        count = len(flush)
+        plural = "" if count == 1 else "s"
+        scroller_selector = scroller.get("selector") or "scroller"
+        card_selector = worst["card"].get("selector") or "card"
+        gap = _compact_number(float(worst["gap"]))
+        findings.append(_finding(
+            "edge-flush-cards", path, 1,
+            f"{count} card{plural} flush against the {worst['edge']} edge of {scroller_selector} at rest ({gap}px gap, e.g. {card_selector})"))
+    return findings
+
+
 def check_first_viewport_column_overflow(snapshot, path):
     """One opening-section column runs far past the fold beside a short sibling."""
     findings = []
@@ -581,4 +681,5 @@ RENDERED_CHECKS = {
     "unbalanced-heading": check_unbalanced_heading,
     "straggler": check_straggler,
     "first-viewport-column-overflow": check_first_viewport_column_overflow,
+    "edge-flush-cards": check_edge_flush_cards,
 }
