@@ -101,3 +101,88 @@ def test_rendered_capture_venv_candidates_cover_posix_layout(tmp_path):
     site.mkdir(parents=True)
     candidates = rendered_capture._venv_site_packages(tmp_path)
     assert site in candidates
+
+
+def _overflow_item(**overrides):
+    item = {
+        "index": 1,
+        "parent_index": 0,
+        "depth": 1,
+        "selector": "div.copy",
+        "text": "long unwrapped copy",
+        "scroll_width": 240,
+        "client_width": 100,
+        "rect": {"left": 0, "right": 100, "width": 100},
+        "self_clip_x": True,
+        "ancestor_clip_x": False,
+        "self_scroll_x": False,
+        "ancestor_scroll_x": False,
+        "text_overflow": "clip",
+    }
+    item.update(overrides)
+    return item
+
+
+def test_text_overflow_flags_clipped_horizontal_spill():
+    import rendered_checks
+    snapshot = {"viewport": {"width": 500},
+                "overflow_candidates": [_overflow_item()]}
+    findings = rendered_checks.check_text_overflow(snapshot, "index.html")
+    assert len(findings) == 1
+    assert findings[0]["rule"] == "text-overflow"
+    assert "140px" in findings[0]["evidence"]
+    assert "clipped" in findings[0]["evidence"]
+
+
+def test_text_overflow_flags_spill_reaching_viewport_edge():
+    import rendered_checks
+    item = _overflow_item(self_clip_x=False,
+                          rect={"left": 430, "right": 500, "width": 70})
+    snapshot = {"viewport": {"width": 500}, "overflow_candidates": [item]}
+    findings = rendered_checks.check_text_overflow(snapshot, "index.html")
+    assert len(findings) == 1
+    assert "viewport edge" in findings[0]["evidence"]
+
+
+def test_text_overflow_passes_deliberate_scroll_and_ellipsis():
+    import rendered_checks
+    scrolling = _overflow_item(index=1, selector="pre.code",
+                               self_clip_x=False, self_scroll_x=True)
+    ellipsized = _overflow_item(index=2, selector="span.truncated",
+                                text_overflow="ellipsis")
+    snapshot = {"viewport": {"width": 500},
+                "overflow_candidates": [scrolling, ellipsized]}
+    assert rendered_checks.check_text_overflow(snapshot, "index.html") == []
+
+
+def test_text_overflow_ignores_subpixel_noise():
+    import rendered_checks
+    item = _overflow_item(scroll_width=102, client_width=100)
+    snapshot = {"viewport": {"width": 500}, "overflow_candidates": [item]}
+    assert rendered_checks.check_text_overflow(snapshot, "index.html") == []
+
+
+def test_text_overflow_reports_deepest_nested_spill_once():
+    import rendered_checks
+    parent = _overflow_item(index=1, parent_index=0, depth=1, selector="div.outer")
+    child = _overflow_item(index=2, parent_index=1, depth=2, selector="div.inner")
+    snapshot = {"viewport": {"width": 500},
+                "overflow_candidates": [parent, child]}
+    findings = rendered_checks.check_text_overflow(snapshot, "index.html")
+    assert len(findings) == 1
+    assert "div.inner" in findings[0]["evidence"]
+
+
+def test_text_overflow_deliberate_child_scroll_explains_ancestor_spill():
+    import rendered_checks
+    parent = _overflow_item(index=1, parent_index=0, depth=1, selector="div.outer")
+    child = _overflow_item(index=2, parent_index=1, depth=2, selector="pre.inner",
+                           self_clip_x=False, self_scroll_x=True)
+    snapshot = {"viewport": {"width": 500},
+                "overflow_candidates": [parent, child]}
+    assert rendered_checks.check_text_overflow(snapshot, "index.html") == []
+
+
+def test_text_overflow_registered_in_rendered_checks():
+    import rendered_checks
+    assert "text-overflow" in rendered_checks.RENDERED_CHECKS

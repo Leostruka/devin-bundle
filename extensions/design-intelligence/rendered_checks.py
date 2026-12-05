@@ -74,7 +74,90 @@ def check_organic_clip_path(snapshot, path):
     return out
 
 
+def _number(value, default=0.0):
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def _ancestor_chain(item, by_index):
+    """Best-effort ancestor index chain from parent_index links."""
+    chain = []
+    seen = set()
+    parent = item.get("parent_index")
+    while isinstance(parent, int) and parent >= 0 and parent not in seen:
+        seen.add(parent)
+        chain.append(parent)
+        parent_item = by_index.get(parent)
+        if not parent_item:
+            break
+        parent = parent_item.get("parent_index")
+    return chain
+
+
+def check_text_overflow(snapshot, path):
+    """Horizontal content spill only when it plausibly causes user harm.
+
+    Conservative R1b harm gates: a clipping container cuts the spill off, or
+    the spilled content reaches outside the viewport. Deliberate scroll
+    affordances and explicit ellipsis truncation explain the overflow and
+    suppress duplicate ancestor reports.
+    """
+    candidates = [item for item in snapshot.get("overflow_candidates") or []
+                  if isinstance(item, dict)]
+    by_index = {item.get("index"): item for item in candidates
+                if isinstance(item.get("index"), int)}
+    viewport = snapshot.get("viewport") or {}
+    viewport_width = _number(viewport.get("width"), 10**9)
+    flagged = []
+    suppressed = set()
+
+    def suppress_ancestors(item):
+        for ancestor in _ancestor_chain(item, by_index):
+            suppressed.add(ancestor)
+
+    ordered = sorted(candidates,
+                     key=lambda i: (_number(i.get("depth")), _number(i.get("index"))),
+                     reverse=True)
+    for item in ordered:
+        index = item.get("index")
+        if isinstance(index, int) and index in suppressed:
+            continue
+        scroll_width = _number(item.get("scroll_width"))
+        client_width = _number(item.get("client_width"))
+        excess = scroll_width - client_width
+        if scroll_width <= 0 or client_width <= 0 or excess < 4:
+            continue
+        deliberate = (bool(item.get("self_scroll_x"))
+                      or bool(item.get("ancestor_scroll_x"))
+                      or str(item.get("text_overflow") or "").lower() == "ellipsis")
+        if deliberate:
+            suppress_ancestors(item)
+            continue
+        clipped = bool(item.get("self_clip_x")) or bool(item.get("ancestor_clip_x"))
+        rect = item.get("rect") or {}
+        left = _number(rect.get("left"))
+        content_right = left + scroll_width
+        viewport_edge = content_right > viewport_width + 1 or left < -1
+        if not clipped and not viewport_edge:
+            continue
+        harm = []
+        if clipped:
+            harm.append("clipped by overflow container")
+        if viewport_edge:
+            harm.append("reaches the viewport edge")
+        excess_text = f"{excess:.0f}px" if excess == int(excess) else f"{excess:.1f}px"
+        selector = item.get("selector") or "element"
+        flagged.append(_finding(
+            "text-overflow", path, 1,
+            f"{selector}: horizontal content exceeds its container by {excess_text} and {' and '.join(harm)}"))
+        suppress_ancestors(item)
+    return flagged
+
+
 RENDERED_CHECKS = {
     "script-error": check_script_error,
     "organic-clip-path": check_organic_clip_path,
+    "text-overflow": check_text_overflow,
 }

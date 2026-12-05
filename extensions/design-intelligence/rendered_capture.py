@@ -156,23 +156,64 @@ class _MiniCDP:
         return False
 
 
-_CLIP_JS = r"""
+_SNAPSHOT_JS = r"""
 (() => {
-  const out = [];
   const nameOf = (el) => {
     let s = el.tagName.toLowerCase();
     if (el.id) return s + '#' + el.id;
     if (el.classList && el.classList.length) return s + '.' + Array.from(el.classList).slice(0, 2).join('.');
     return s;
   };
-  for (const el of document.querySelectorAll('*')) {
-    const cp = getComputedStyle(el).clipPath;
+  const elements = Array.from(document.querySelectorAll('*'));
+  const indexOf = new Map();
+  elements.forEach((el, index) => indexOf.set(el, index));
+  const clipPaths = [];
+  const overflow = [];
+  const isScroll = (value) => value === 'auto' || value === 'scroll';
+  const isClip = (value) => value === 'hidden' || value === 'clip';
+  for (const el of elements) {
+    const style = getComputedStyle(el);
+    const rect = el.getBoundingClientRect();
+    const cp = style.clipPath;
     if (cp && cp !== 'none') {
-      const r = el.getBoundingClientRect();
-      out.push({selector: nameOf(el), clip_path: cp, width: r.width, height: r.height});
+      clipPaths.push({selector: nameOf(el), clip_path: cp, width: rect.width, height: rect.height});
     }
+    const scrollWidth = el.scrollWidth || 0;
+    const clientWidth = el.clientWidth || 0;
+    if (style.display === 'none' || style.visibility === 'hidden' ||
+        clientWidth <= 0 || scrollWidth - clientWidth < 1) {
+      continue;
+    }
+    let depth = 0;
+    let ancestorClip = false;
+    let ancestorScroll = false;
+    for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+      const parentOverflow = getComputedStyle(parent).overflowX;
+      if (isClip(parentOverflow)) ancestorClip = true;
+      if (isScroll(parentOverflow)) ancestorScroll = true;
+      depth += 1;
+    }
+    overflow.push({
+      index: indexOf.get(el),
+      parent_index: indexOf.get(el.parentElement) ?? -1,
+      depth,
+      selector: nameOf(el),
+      text: (el.innerText || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 80),
+      scroll_width: scrollWidth,
+      client_width: clientWidth,
+      rect: {left: rect.left, right: rect.right, width: rect.width},
+      self_clip_x: isClip(style.overflowX),
+      ancestor_clip_x: ancestorClip,
+      self_scroll_x: isScroll(style.overflowX),
+      ancestor_scroll_x: ancestorScroll,
+      text_overflow: style.textOverflow,
+    });
   }
-  return out;
+  return {
+    viewport: {width: window.innerWidth, height: window.innerHeight},
+    clip_paths: clipPaths,
+    overflow_candidates: overflow,
+  };
 })()
 """
 
@@ -302,12 +343,14 @@ def capture(url, timeout=10.0):
             cdp.call("Page.navigate", {"url": url}, session)
             cdp.pump_until("Page.loadEventFired", time.monotonic() + timeout)
             result = cdp.call("Runtime.evaluate", {
-                "expression": _CLIP_JS, "returnByValue": True}, session)
-            clip_paths = ((result.get("result") or {}).get("value")) or []
+                "expression": _SNAPSHOT_JS, "returnByValue": True}, session)
+            snapshot = ((result.get("result") or {}).get("value")) or {}
             return {
                 "url": url,
                 "errors": _load_error_events(cdp.events),
-                "clip_paths": clip_paths,
+                "clip_paths": snapshot.get("clip_paths") or [],
+                "overflow_candidates": snapshot.get("overflow_candidates") or [],
+                "viewport": snapshot.get("viewport") or {},
             }
         finally:
             if ws is not None:
