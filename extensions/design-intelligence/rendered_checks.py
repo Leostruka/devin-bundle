@@ -5,6 +5,7 @@ R1 intentionally implements only high-signal browser rules. The checks are
 pure functions so their precision can be tested without launching a browser.
 """
 import re
+import unicodedata
 
 
 def _finding(rule, path, line, evidence, severity=None):
@@ -360,6 +361,12 @@ def _line_widths(item):
             for rect in rects]
 
 
+def _rendered_text_len(text):
+    return sum(
+        1 for ch in str(text or "").strip()
+        if not unicodedata.combining(ch) and unicodedata.category(ch) != "Cf")
+
+
 def _words(text):
     cleaned = str(text or "").replace("\u00ad", "").replace("\u200b", "")
     return [word for word in cleaned.split() if word]
@@ -377,6 +384,62 @@ def _wraps_with(item, value):
         if value in tokens:
             return True
     return False
+
+
+def _share_a_row(first, second):
+    if not isinstance(first, dict) or not isinstance(second, dict):
+        return False
+    overlap = min(_number(first.get("bottom")), _number(second.get("bottom"))) - max(
+        _number(first.get("top")), _number(second.get("top")))
+    shorter = min(_number(first.get("height")), _number(second.get("height")))
+    return shorter > 0 and overlap > shorter / 2
+
+
+def _is_cjk(text):
+    return any("\u3040" <= ch <= "\u30ff" or "\u3400" <= ch <= "\u9fff" or
+               "\uf900" <= ch <= "\ufaff" for ch in str(text or ""))
+
+
+def check_straggler(snapshot, path):
+    """Advisory note when one rendered word is alone on the final line."""
+    findings = []
+    tags = {"p", "li", "dd", "blockquote", "figcaption"}
+    for item in snapshot.get("line_blocks") or []:
+        if not isinstance(item, dict) or str(item.get("tag") or "").lower() not in tags:
+            continue
+        if item.get("hidden") or item.get("clipped") or _authored_line_breaks(item):
+            continue
+        if _wraps_with(item, "pretty"):
+            continue
+        widths = _line_widths(item)
+        if not widths or len(widths) < 2:
+            continue
+        if len(widths) <= 3 and _wraps_with(item, "balance"):
+            continue
+        widest = max(widths)
+        last = widths[-1]
+        if widest <= 0 or last > widest * 0.4:
+            continue
+        words = _words(item.get("text"))
+        if len(words) < 3 or _is_cjk(" ".join(words)):
+            continue
+        if item.get("mixed_face") or item.get("has_atomic_inline"):
+            continue
+        text_len = _rendered_text_len(item.get("text"))
+        chars_per_px = text_len / sum(widths) if sum(widths) > 0 else 0
+        if widest * chars_per_px < 30:
+            continue
+        rects = item.get("last_word_rects") or []
+        if len(rects) != 2 or _share_a_row(rects[0], rects[1]):
+            continue
+        percent = round(last / widest * 100)
+        selector = item.get("selector") or item.get("tag") or "text block"
+        word = words[-1].replace('"', "'")
+        findings.append(_finding(
+            "straggler", path, 1,
+            f'{selector}: "{word}" alone on the last of {len(widths)} lines ({percent}% of the measure)',
+            severity="advisory"))
+    return findings
 
 
 def check_unbalanced_heading(snapshot, path):
@@ -409,7 +472,7 @@ def check_unbalanced_heading(snapshot, path):
             continue
         if not item.get("mixed_face") and not item.get("has_atomic_inline"):
             widest = max(widths)
-            text_len = sum(1 for ch in str(item.get("text") or "") if not ch.isspace())
+            text_len = _rendered_text_len(item.get("text"))
             chars_per_px = text_len / sum(widths) if sum(widths) > 0 else 0
             if widest * chars_per_px < 20:
                 continue
@@ -430,4 +493,5 @@ RENDERED_CHECKS = {
     "body-text-viewport-edge": check_body_text_viewport_edge,
     "clipped-overflow-container": check_clipped_overflow_container,
     "unbalanced-heading": check_unbalanced_heading,
+    "straggler": check_straggler,
 }

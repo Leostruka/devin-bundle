@@ -177,3 +177,49 @@ def test_unbalanced_heading_respects_balance_and_authored_stacked_structure():
     base["text_wrap_style"] = "auto"
     base["has_non_phrasing"] = True
     assert rendered_checks.check_unbalanced_heading({"line_blocks": [base]}, "eval.html") == []
+
+
+def _straggler_block(**overrides):
+    item = {
+        "index": 30, "selector": "p.copy", "tag": "p",
+        "text": "Line breaks decide how a block of text sits on the page and one word alone leaves a hole under the text.",
+        "line_rects": [
+            {"left": 40, "right": 440, "top": 20, "bottom": 44, "width": 400, "height": 24},
+            {"left": 40, "right": 440, "top": 44, "bottom": 68, "width": 400, "height": 24},
+            {"left": 40, "right": 110, "top": 68, "bottom": 92, "width": 70, "height": 24},
+        ],
+        "last_word_rects": [
+            {"left": 360, "right": 420, "top": 44, "bottom": 68, "width": 60, "height": 24},
+            {"left": 40, "right": 110, "top": 68, "bottom": 92, "width": 70, "height": 24},
+        ],
+        "white_space": "normal", "text_wrap": "wrap", "text_wrap_style": "auto",
+        "has_break": False, "has_non_phrasing": False, "has_atomic_inline": False,
+        "mixed_face": False, "hidden": False, "clipped": False,
+    }
+    item.update(overrides)
+    return item
+
+
+def test_straggler_is_advisory_and_never_a_primary_failure():
+    import rendered_checks
+    findings = rendered_checks.check_straggler(
+        {"line_blocks": [_straggler_block()]}, "eval.html")
+    assert len(findings) == 1
+    assert findings[0]["rule"] == "straggler"
+    assert findings[0]["severity"] == "advisory"
+    assert findings[0]["advisory"] is True
+
+    import design_lint
+    primary, advisory = design_lint.partition_advisory(findings)
+    assert primary == [] and len(advisory) == 1
+
+
+def test_straggler_rejects_pretty_cjk_atomic_and_shared_tail_row():
+    import rendered_checks
+    pretty = _straggler_block(index=30, text_wrap_style="pretty")
+    cjk = _straggler_block(index=31, text="alpha beta \u6f22\u5b57")
+    atomic = _straggler_block(index=32, has_atomic_inline=True)
+    shared = _straggler_block(index=33)
+    shared["last_word_rects"][0].update({"top": 68, "bottom": 92})
+    snapshot = {"line_blocks": [pretty, cjk, atomic, shared]}
+    assert rendered_checks.check_straggler(snapshot, "eval.html") == []

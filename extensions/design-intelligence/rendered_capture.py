@@ -426,15 +426,72 @@ _SNAPSHOT_JS = r"""
     return lines.sort((a, b) => (a.top - b.top) || (a.left - b.left));
   };
   const lineRectsOf = (el) => {
-    const range = document.createRange();
-    range.selectNodeContents(el);
-    const rects = Array.from(range.getClientRects()).filter((rect) => rect.width > 0 && rect.height > 0);
-    range.detach();
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const rects = [];
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!node.data || !node.data.trim()) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const rect of Array.from(range.getClientRects())) {
+        if (rect.width > 0 && rect.height > 0) rects.push(rect);
+      }
+      range.detach();
+    }
     return mergeLineRects(rects);
   };
   const nonPhrasingTags = new Set(['DIV', 'P', 'SECTION', 'ARTICLE', 'MAIN', 'ASIDE', 'HEADER', 'FOOTER', 'NAV', 'UL', 'OL', 'LI', 'DL', 'DD', 'DT', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TD', 'TH', 'FORM', 'BLOCKQUOTE', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6']);
+  const lastWordRectsOf = (el) => {
+    const backwards = function*(node) {
+      for (let child = node.lastChild; child; child = child.previousSibling) {
+        if (child.nodeType === 3) yield child;
+        else if (child.nodeType === 1) {
+          const childStyle = getComputedStyle(child);
+          if (childStyle.display !== 'none' && childStyle.visibility !== 'hidden') yield* backwards(child);
+        }
+      }
+    };
+    const space = (c) => c === '\u0085' || (c !== '\ufeff' && /\s/.test(c));
+    const ink = (c) => !space(c) && c !== '\u00ad' && c !== '\u200b';
+    const words = [];
+    let end = null;
+    let start = null;
+    outer: for (const node of backwards(el)) {
+      const data = node.data;
+      for (let i = data.length - 1; i >= 0; i -= 1) {
+        const c = data[i];
+        if (space(c)) {
+          if (end) {
+            words.push([start, end]);
+            end = start = null;
+            if (words.length === 2) break outer;
+          }
+        } else if (ink(c)) {
+          if (!end) end = [node, i + 1];
+          start = [node, i];
+        } else if (end) start = [node, i];
+      }
+    }
+    if (end && words.length < 2) words.push([start, end]);
+    if (words.length < 2) return null;
+    const lowest = (pair) => {
+      const range = document.createRange();
+      range.setStart(pair[0][0], pair[0][1]);
+      range.setEnd(pair[1][0], pair[1][1]);
+      let best = null;
+      for (const rect of range.getClientRects()) {
+        if (rect.width >= 1 && rect.height >= 1 && (!best || rect.top >= best.top)) {
+          best = {left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height};
+        }
+      }
+      range.detach();
+      return best;
+    };
+    const last = lowest(words[0]);
+    const before = lowest(words[1]);
+    return last && before ? [before, last] : null;
+  };
   const lineBlocks = [];
-  for (const el of Array.from(document.querySelectorAll('h1,h2,h3,h4,h5,h6'))) {
+  for (const el of Array.from(document.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,dd,blockquote,figcaption'))) {
     if (lineBlocks.length >= 150) break;
     const style = getComputedStyle(el);
     const rect = el.getBoundingClientRect();
@@ -453,8 +510,8 @@ _SNAPSHOT_JS = r"""
     const baseFamily = style.fontFamily;
     const baseSize = style.fontSize;
     for (const child of Array.from(el.querySelectorAll('*'))) {
-      if (nonPhrasingTags.has(child.tagName)) hasNonPhrasing = true;
       const childStyle = getComputedStyle(child);
+      if (nonPhrasingTags.has(child.tagName) || ['block', 'flow-root', 'flex', 'grid', 'table', 'list-item'].includes(childStyle.display)) hasNonPhrasing = true;
       if (child.matches('img,svg,canvas,video,input,button,select,textarea') || childStyle.display.startsWith('inline-')) hasAtomicInline = true;
       if ((child.textContent || '').trim() && (childStyle.fontFamily !== baseFamily || childStyle.fontSize !== baseSize)) mixedFace = true;
     }
@@ -464,8 +521,9 @@ _SNAPSHOT_JS = r"""
       index: indexOf.get(el),
       selector: nameOf(el),
       tag: el.tagName.toLowerCase(),
-      text: text.slice(0, 240),
+      text,
       line_rects: lines,
+      last_word_rects: lastWordRectsOf(el),
       white_space: style.whiteSpace,
       text_wrap: style.textWrap || '',
       text_wrap_style: style.textWrapStyle || '',

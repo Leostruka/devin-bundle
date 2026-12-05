@@ -597,7 +597,7 @@ def test_unbalanced_heading_passes_authored_balance_breaks_and_hidden_text():
 
 def test_unbalanced_heading_passes_narrow_columns_and_multicolumn_geometry():
     import rendered_checks
-    narrow = _line_block(index=20, text="Tiny narrow heading words", line_rects=[
+    narrow = _line_block(index=20, text="Tiny small words", line_rects=[
         {"left": 20, "right": 100, "top": 20, "bottom": 40, "width": 80, "height": 20},
         {"left": 20, "right": 40, "top": 40, "bottom": 60, "width": 20, "height": 20},
     ])
@@ -636,3 +636,63 @@ def test_design_lint_partitions_advisory_findings():
     primary, advisory = design_lint.partition_advisory(findings)
     assert [f["rule"] for f in primary] == ["script-error"]
     assert [f["rule"] for f in advisory] == ["unbalanced-heading"]
+
+
+def _prose_block(**overrides):
+    item = _line_block(tag="p", selector="p.copy", text="Line breaks decide how text sits on the page and one word alone leaves a hole under the text", index=30)
+    item["line_rects"] = [
+        {"left": 20, "right": 420, "top": 20, "bottom": 44, "width": 400, "height": 24},
+        {"left": 20, "right": 420, "top": 44, "bottom": 68, "width": 400, "height": 24},
+        {"left": 20, "right": 90, "top": 68, "bottom": 92, "width": 70, "height": 24},
+    ]
+    item["last_word_rects"] = [
+        {"left": 20, "right": 90, "top": 68, "bottom": 92, "width": 70, "height": 24},
+        {"left": 20, "right": 90, "top": 68, "bottom": 92, "width": 70, "height": 24},
+    ]
+    item["last_word_rects"][0].update({"right": 390, "top": 44, "bottom": 68, "width": 70})
+    item["last_word_rects"][1].update({"right": 90, "top": 68, "bottom": 92, "width": 70})
+    item.update(overrides)
+    return item
+
+
+def test_straggler_flags_single_word_last_line_as_advisory():
+    import rendered_checks
+    findings = rendered_checks.check_straggler({"line_blocks": [_prose_block()]}, "index.html")
+    assert len(findings) == 1
+    assert findings[0]["rule"] == "straggler"
+    assert findings[0]["severity"] == "advisory"
+    assert "alone on the last of 3 lines" in findings[0]["evidence"]
+
+
+def test_straggler_rejects_pretty_balance_authored_hidden_and_clipped():
+    import rendered_checks
+    cases = [
+        _prose_block(index=30, text_wrap_style="pretty"),
+        _prose_block(index=31, text_wrap_style="balance"),
+        _prose_block(index=32, has_break=True),
+        _prose_block(index=33, hidden=True),
+        _prose_block(index=34, clipped=True),
+    ]
+    assert rendered_checks.check_straggler({"line_blocks": cases}, "index.html") == []
+
+
+def test_straggler_rejects_two_word_tail_narrow_columns_and_inline_atomic():
+    import rendered_checks
+    two_word = _prose_block(index=30)
+    two_word["last_word_rects"][0].update({"top": 68, "bottom": 92})
+    narrow = _prose_block(index=31, text="one two three four", line_rects=[
+        {"left": 20, "right": 140, "top": 20, "bottom": 44, "width": 120, "height": 24},
+        {"left": 20, "right": 60, "top": 44, "bottom": 68, "width": 40, "height": 24},
+    ], last_word_rects=[
+        {"left": 90, "right": 130, "top": 20, "bottom": 44, "width": 40, "height": 24},
+        {"left": 20, "right": 60, "top": 44, "bottom": 68, "width": 40, "height": 24},
+    ])
+    atomic = _prose_block(index=32, has_atomic_inline=True)
+    mixed = _prose_block(index=33, mixed_face=True)
+    snapshot = {"line_blocks": [two_word, narrow, atomic, mixed]}
+    assert rendered_checks.check_straggler(snapshot, "index.html") == []
+
+
+def test_straggler_registered_in_rendered_checks():
+    import rendered_checks
+    assert "straggler" in rendered_checks.RENDERED_CHECKS
