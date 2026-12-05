@@ -400,10 +400,88 @@ _SNAPSHOT_JS = r"""
       hidden,
     });
   }
+  const mergeLineRects = (rects) => {
+    const lines = [];
+    const sorted = rects.slice().sort((a, b) => (a.top - b.top) || (a.left - b.left));
+    for (const rect of sorted) {
+      let target = null;
+      for (const line of lines) {
+        const overlap = Math.min(line.bottom, rect.bottom) - Math.max(line.top, rect.top);
+        const shorter = Math.min(line.bottom - line.top, rect.height);
+        if (shorter > 0 && overlap > shorter / 2) { target = line; break; }
+      }
+      if (target) {
+        const left = Math.min(target.left, rect.left);
+        const right = Math.max(target.right, rect.right);
+        target.left = left;
+        target.right = right;
+        target.top = Math.min(target.top, rect.top);
+        target.bottom = Math.max(target.bottom, rect.bottom);
+        target.width = right - left;
+        target.height = target.bottom - target.top;
+      } else {
+        lines.push({left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height});
+      }
+    }
+    return lines.sort((a, b) => (a.top - b.top) || (a.left - b.left));
+  };
+  const lineRectsOf = (el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const rects = Array.from(range.getClientRects()).filter((rect) => rect.width > 0 && rect.height > 0);
+    range.detach();
+    return mergeLineRects(rects);
+  };
+  const nonPhrasingTags = new Set(['DIV', 'P', 'SECTION', 'ARTICLE', 'MAIN', 'ASIDE', 'HEADER', 'FOOTER', 'NAV', 'UL', 'OL', 'LI', 'DL', 'DD', 'DT', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TD', 'TH', 'FORM', 'BLOCKQUOTE', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6']);
+  const lineBlocks = [];
+  for (const el of Array.from(document.querySelectorAll('h1,h2,h3,h4,h5,h6'))) {
+    if (lineBlocks.length >= 150) break;
+    const style = getComputedStyle(el);
+    const rect = el.getBoundingClientRect();
+    const hidden = style.display === 'none' || style.visibility === 'hidden' || rect.width <= 0 || rect.height <= 0;
+    if (hidden) continue;
+    const text = (el.innerText || el.textContent || '').trim().replace(/\s+/g, ' ');
+    if (!text) continue;
+    let clipped = false;
+    for (let parent = el.parentElement, depth = 0; parent && depth < 4; parent = parent.parentElement, depth += 1) {
+      const parentStyle = getComputedStyle(parent);
+      if (isClip(parentStyle.overflowY)) clipped = true;
+    }
+    let hasNonPhrasing = false;
+    let hasAtomicInline = false;
+    let mixedFace = false;
+    const baseFamily = style.fontFamily;
+    const baseSize = style.fontSize;
+    for (const child of Array.from(el.querySelectorAll('*'))) {
+      if (nonPhrasingTags.has(child.tagName)) hasNonPhrasing = true;
+      const childStyle = getComputedStyle(child);
+      if (child.matches('img,svg,canvas,video,input,button,select,textarea') || childStyle.display.startsWith('inline-')) hasAtomicInline = true;
+      if ((child.textContent || '').trim() && (childStyle.fontFamily !== baseFamily || childStyle.fontSize !== baseSize)) mixedFace = true;
+    }
+    const lines = lineRectsOf(el);
+    if (!lines.length) continue;
+    lineBlocks.push({
+      index: indexOf.get(el),
+      selector: nameOf(el),
+      tag: el.tagName.toLowerCase(),
+      text: text.slice(0, 240),
+      line_rects: lines,
+      white_space: style.whiteSpace,
+      text_wrap: style.textWrap || '',
+      text_wrap_style: style.textWrapStyle || '',
+      has_break: !!el.querySelector('br'),
+      has_non_phrasing: hasNonPhrasing,
+      has_atomic_inline: hasAtomicInline,
+      mixed_face: mixedFace,
+      hidden,
+      clipped,
+    });
+  }
   return {
     viewport: {width: window.innerWidth, height: window.innerHeight},
     clip_paths: clipPaths,
     raster_candidates: rasterCandidates,
+    line_blocks: lineBlocks,
     overflow_candidates: overflow,
     text_blocks: textBlocks,
     positioned_children: positionedChildren,
@@ -544,6 +622,7 @@ def capture(url, timeout=10.0):
                 "errors": _load_error_events(cdp.events),
                 "clip_paths": snapshot.get("clip_paths") or [],
                 "raster_candidates": snapshot.get("raster_candidates") or [],
+                "line_blocks": snapshot.get("line_blocks") or [],
                 "overflow_candidates": snapshot.get("overflow_candidates") or [],
                 "text_blocks": snapshot.get("text_blocks") or [],
                 "positioned_children": snapshot.get("positioned_children") or [],

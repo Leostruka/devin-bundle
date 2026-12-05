@@ -7,9 +7,14 @@ pure functions so their precision can be tested without launching a browser.
 import re
 
 
-def _finding(rule, path, line, evidence):
-    return {"rule": rule, "file": path, "line": int(line or 1),
-            "evidence": str(evidence)[:160]}
+def _finding(rule, path, line, evidence, severity=None):
+    finding = {"rule": rule, "file": path, "line": int(line or 1),
+               "evidence": str(evidence)[:160]}
+    if severity:
+        finding["severity"] = severity
+        if severity == "advisory":
+            finding["advisory"] = True
+    return finding
 
 
 def check_script_error(snapshot, path):
@@ -336,6 +341,87 @@ def check_buried_raster(snapshot, path):
     return findings
 
 
+def _line_widths(item):
+    rects = [rect for rect in item.get("line_rects") or []
+             if isinstance(rect, dict) and _number(rect.get("width")) > 0
+             and _number(rect.get("height")) > 0]
+    if not rects:
+        return None
+    rects.sort(key=lambda rect: (_number(rect.get("top")), _number(rect.get("left"))))
+    widest = max(rects, key=lambda rect: _number(rect.get("width")))
+    wide_left = _number(widest.get("left"))
+    wide_right = _number(widest.get("right"), wide_left + _number(widest.get("width")))
+    for rect in rects:
+        left = _number(rect.get("left"))
+        right = _number(rect.get("right"), left + _number(rect.get("width")))
+        if right <= wide_left or left >= wide_right:
+            return None
+    return [_number(rect.get("width"), _number(rect.get("right")) - _number(rect.get("left")))
+            for rect in rects]
+
+
+def _words(text):
+    cleaned = str(text or "").replace("\u00ad", "").replace("\u200b", "")
+    return [word for word in cleaned.split() if word]
+
+
+def _authored_line_breaks(item):
+    white_space = str(item.get("white_space") or "").lower()
+    return (white_space.startswith("pre") or white_space == "nowrap"
+            or bool(item.get("has_break")) or bool(item.get("has_non_phrasing")))
+
+
+def _wraps_with(item, value):
+    for key in ("text_wrap_style", "text_wrap"):
+        tokens = str(item.get(key) or "").lower().split()
+        if value in tokens:
+            return True
+    return False
+
+
+def check_unbalanced_heading(snapshot, path):
+    """Advisory note for a short heading tail line.
+
+    Mirrors the upstream oracle conservatively: two or three rendered lines,
+    tail below 35 percent of the line above, at least three words, no authored
+    breaks, no clipping, and no narrow-column false positive unless mixed or
+    atomic content makes character estimates unreliable.
+    """
+    findings = []
+    for item in snapshot.get("line_blocks") or []:
+        if not isinstance(item, dict):
+            continue
+        if str(item.get("tag") or "").lower() not in {"h1", "h2", "h3", "h4", "h5", "h6"}:
+            continue
+        if item.get("hidden") or item.get("clipped") or _authored_line_breaks(item):
+            continue
+        if _wraps_with(item, "balance"):
+            continue
+        widths = _line_widths(item)
+        if not widths or len(widths) < 2 or len(widths) > 3:
+            continue
+        tail = widths[-1]
+        above = widths[-2]
+        if above <= 0 or tail >= above * 0.35:
+            continue
+        words = _words(item.get("text"))
+        if len(words) < 3:
+            continue
+        if not item.get("mixed_face") and not item.get("has_atomic_inline"):
+            widest = max(widths)
+            text_len = sum(1 for ch in str(item.get("text") or "") if not ch.isspace())
+            chars_per_px = text_len / sum(widths) if sum(widths) > 0 else 0
+            if widest * chars_per_px < 20:
+                continue
+        percent = round(tail / above * 100)
+        selector = item.get("selector") or item.get("tag") or "heading"
+        findings.append(_finding(
+            "unbalanced-heading", path, 1,
+            f"{selector}: last of {len(widths)} lines is {percent}% as wide as the line above",
+            severity="advisory"))
+    return findings
+
+
 RENDERED_CHECKS = {
     "script-error": check_script_error,
     "organic-clip-path": check_organic_clip_path,
@@ -343,4 +429,5 @@ RENDERED_CHECKS = {
     "text-overflow": check_text_overflow,
     "body-text-viewport-edge": check_body_text_viewport_edge,
     "clipped-overflow-container": check_clipped_overflow_container,
+    "unbalanced-heading": check_unbalanced_heading,
 }

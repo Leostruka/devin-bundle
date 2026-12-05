@@ -72,6 +72,40 @@ def test_design_lint_rendered_pipeline_uses_snapshot_and_ignores(monkeypatch, tm
     assert findings == []
 
 
+def test_design_lint_rendered_advisory_only_exits_zero(monkeypatch, tmp_path, capsys):
+    import design_lint
+    import rendered_capture
+    target = tmp_path / "index.html"
+    target.write_text("<html><body><h1>x</h1></body></html>", encoding="utf-8")
+    heading = {
+        "index": 20, "selector": "h1", "tag": "h1",
+        "text": "Design that holds up under real content",
+        "line_rects": [
+            {"left": 40, "right": 560, "top": 20, "bottom": 50, "width": 520, "height": 30},
+            {"left": 40, "right": 160, "top": 50, "bottom": 80, "width": 120, "height": 30},
+        ],
+        "white_space": "normal", "text_wrap": "wrap", "text_wrap_style": "auto",
+        "has_break": False, "has_non_phrasing": False, "has_atomic_inline": False,
+        "mixed_face": False, "hidden": False, "clipped": False,
+    }
+    monkeypatch.setattr(rendered_capture, "capture", lambda url, timeout=10.0: {
+        "url": url, "errors": [], "clip_paths": [], "line_blocks": [heading],
+    })
+    rc = design_lint.main(["design_lint.py", str(target), "--rendered", "--json"])
+    assert rc == 0
+    import json
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["count"] == 0
+    assert payload["advisory_count"] == 1
+    assert payload["findings"] == []
+    assert payload["advisory"][0]["rule"] == "unbalanced-heading"
+
+    rc = design_lint.main(["design_lint.py", str(target), "--rendered", "--json", "--no-advisory"])
+    assert rc == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert "advisory" not in payload
+
+
 def test_rendered_capture_rejects_remote_url():
     import rendered_capture
     try:
@@ -494,3 +528,111 @@ def test_buried_raster_ignores_malformed_zero_size_and_unknown_layers():
 def test_buried_raster_registered_in_rendered_checks():
     import rendered_checks
     assert "buried-raster" in rendered_checks.RENDERED_CHECKS
+
+
+def _line_block(**overrides):
+    item = {
+        "index": 20,
+        "selector": "h2.title",
+        "tag": "h2",
+        "text": "A heading long enough to wrap across lines",
+        "line_rects": [
+            {"left": 20, "right": 420, "top": 20, "bottom": 50, "width": 400, "height": 30},
+            {"left": 20, "right": 120, "top": 50, "bottom": 80, "width": 100, "height": 30},
+        ],
+        "white_space": "normal",
+        "text_wrap": "wrap",
+        "text_wrap_style": "auto",
+        "has_break": False,
+        "has_non_phrasing": False,
+        "has_atomic_inline": False,
+        "mixed_face": False,
+        "hidden": False,
+        "clipped": False,
+    }
+    item.update(overrides)
+    return item
+
+
+def test_unbalanced_heading_flags_short_tail_line_as_advisory():
+    import rendered_checks
+    findings = rendered_checks.check_unbalanced_heading(
+        {"line_blocks": [_line_block()]}, "index.html")
+    assert len(findings) == 1
+    assert findings[0]["rule"] == "unbalanced-heading"
+    assert findings[0]["severity"] == "advisory"
+    assert findings[0]["advisory"] is True
+    assert "25% as wide" in findings[0]["evidence"]
+
+
+def test_unbalanced_heading_passes_even_single_long_and_short_text_cases():
+    import rendered_checks
+    even = _line_block(index=20, line_rects=[
+        {"left": 20, "right": 420, "top": 20, "bottom": 50, "width": 400, "height": 30},
+        {"left": 20, "right": 240, "top": 50, "bottom": 80, "width": 220, "height": 30},
+    ])
+    single = _line_block(index=21, line_rects=[
+        {"left": 20, "right": 420, "top": 20, "bottom": 50, "width": 400, "height": 30},
+    ])
+    long_statement = _line_block(index=22, line_rects=[
+        {"left": 20, "right": 420, "top": y, "bottom": y + 30, "width": 400 if y < 110 else 100, "height": 30}
+        for y in (20, 50, 80, 110)
+    ])
+    two_words = _line_block(index=23, text="Two words")
+    snapshot = {"line_blocks": [even, single, long_statement, two_words]}
+    assert rendered_checks.check_unbalanced_heading(snapshot, "index.html") == []
+
+
+def test_unbalanced_heading_passes_authored_balance_breaks_and_hidden_text():
+    import rendered_checks
+    balanced = _line_block(index=20, text_wrap_style="balance")
+    br = _line_block(index=21, has_break=True)
+    pre = _line_block(index=22, white_space="pre-wrap")
+    hidden = _line_block(index=23, hidden=True)
+    clipped = _line_block(index=24, clipped=True)
+    non_phrasing = _line_block(index=25, has_non_phrasing=True)
+    snapshot = {"line_blocks": [balanced, br, pre, hidden, clipped, non_phrasing]}
+    assert rendered_checks.check_unbalanced_heading(snapshot, "index.html") == []
+
+
+def test_unbalanced_heading_passes_narrow_columns_and_multicolumn_geometry():
+    import rendered_checks
+    narrow = _line_block(index=20, text="Tiny narrow heading words", line_rects=[
+        {"left": 20, "right": 100, "top": 20, "bottom": 40, "width": 80, "height": 20},
+        {"left": 20, "right": 40, "top": 40, "bottom": 60, "width": 20, "height": 20},
+    ])
+    multicolumn = _line_block(index=21, line_rects=[
+        {"left": 20, "right": 420, "top": 20, "bottom": 50, "width": 400, "height": 30},
+        {"left": 500, "right": 590, "top": 50, "bottom": 80, "width": 90, "height": 30},
+    ])
+    snapshot = {"line_blocks": [narrow, multicolumn]}
+    assert rendered_checks.check_unbalanced_heading(snapshot, "index.html") == []
+
+
+def test_unbalanced_heading_mixed_face_and_atomic_inline_skip_narrow_gate():
+    import rendered_checks
+    mixed = _line_block(index=20, mixed_face=True, text="Tiny narrow heading words", line_rects=[
+        {"left": 20, "right": 100, "top": 20, "bottom": 40, "width": 80, "height": 20},
+        {"left": 20, "right": 40, "top": 40, "bottom": 60, "width": 20, "height": 20},
+    ])
+    atomic = _line_block(index=21, has_atomic_inline=True)
+    snapshot = {"line_blocks": [mixed, atomic]}
+    findings = rendered_checks.check_unbalanced_heading(snapshot, "index.html")
+    assert len(findings) == 2
+    assert all(f["rule"] == "unbalanced-heading" for f in findings)
+
+
+def test_unbalanced_heading_registered_in_rendered_checks():
+    import rendered_checks
+    assert "unbalanced-heading" in rendered_checks.RENDERED_CHECKS
+
+
+def test_design_lint_partitions_advisory_findings():
+    import design_lint
+    findings = [
+        {"rule": "script-error", "evidence": "primary"},
+        {"rule": "unbalanced-heading", "severity": "advisory", "evidence": "note"},
+    ]
+    primary, advisory = design_lint.partition_advisory(findings)
+    assert [f["rule"] for f in primary] == ["script-error"]
+    assert [f["rule"] for f in advisory] == ["unbalanced-heading"]

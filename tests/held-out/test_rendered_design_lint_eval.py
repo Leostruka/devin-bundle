@@ -134,3 +134,46 @@ def test_buried_raster_layer_order_requires_image_below_opaque_wash():
         {"type": "gradient", "alpha_min": 1.0},
     ]
     assert rendered_checks.check_buried_raster(snapshot, "eval.html") == []
+
+
+def test_unbalanced_heading_is_advisory_and_never_a_primary_failure():
+    import rendered_checks
+    heading = {
+        "index": 20, "selector": "h1.head", "tag": "h1",
+        "text": "Design that holds up under real content",
+        "line_rects": [
+            {"left": 40, "right": 560, "top": 20, "bottom": 50, "width": 520, "height": 30},
+            {"left": 40, "right": 160, "top": 50, "bottom": 80, "width": 120, "height": 30},
+        ],
+        "white_space": "normal", "text_wrap": "wrap", "text_wrap_style": "auto",
+        "has_break": False, "has_non_phrasing": False, "has_atomic_inline": False,
+        "mixed_face": False, "hidden": False, "clipped": False,
+    }
+    findings = rendered_checks.check_unbalanced_heading(
+        {"line_blocks": [heading]}, "eval.html")
+    assert len(findings) == 1
+    assert findings[0]["severity"] == "advisory"
+    assert findings[0]["advisory"] is True
+
+    import design_lint
+    primary, advisory = design_lint.partition_advisory(findings)
+    assert primary == [] and len(advisory) == 1
+
+
+def test_unbalanced_heading_respects_balance_and_authored_stacked_structure():
+    import rendered_checks
+    base = {
+        "index": 21, "selector": "h2.head", "tag": "h2",
+        "text": "Release notes people actually read",
+        "line_rects": [
+            {"left": 40, "right": 500, "top": 20, "bottom": 50, "width": 460, "height": 30},
+            {"left": 40, "right": 140, "top": 50, "bottom": 80, "width": 100, "height": 30},
+        ],
+        "white_space": "normal", "text_wrap": "wrap", "text_wrap_style": "balance",
+        "has_break": False, "has_non_phrasing": False, "has_atomic_inline": False,
+        "mixed_face": False, "hidden": False, "clipped": False,
+    }
+    assert rendered_checks.check_unbalanced_heading({"line_blocks": [base]}, "eval.html") == []
+    base["text_wrap_style"] = "auto"
+    base["has_non_phrasing"] = True
+    assert rendered_checks.check_unbalanced_heading({"line_blocks": [base]}, "eval.html") == []

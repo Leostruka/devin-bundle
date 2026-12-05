@@ -2,7 +2,8 @@
 """design_lint.py - deterministic static linter for AI-UI antipatterns.
 
 Usage: design_lint.py <dir|file> [--json] [--list-rules] [--ignore FILE]
-exit 0 = clean, 1 = usage/error, 2 = findings.
+       [--rendered] [--no-advisory]
+exit 0 = clean or advisory-only, 1 = usage/error, 2 = primary findings.
 
 Ignores: a JSON file {"files": [...], "rules": [...]} persisted via
 --ignore FILE (default .designlintignore in linted dir).
@@ -58,6 +59,18 @@ def _load_ignores(ignore_file):
         return set(), set()
 
 
+def partition_advisory(findings):
+    """Split automation-blocking findings from advisory-only notes."""
+    primary = []
+    advisory = []
+    for finding in findings:
+        if finding.get("severity") == "advisory" or finding.get("advisory") is True:
+            advisory.append(finding)
+        else:
+            primary.append(finding)
+    return primary, advisory
+
+
 def run(target, ignore_file=None):
     target = Path(target)
     if ignore_file is None:
@@ -76,7 +89,10 @@ def run(target, ignore_file=None):
 
     findings = []
     for f in files:
-        rel = os.path.relpath(f)
+        try:
+            rel = os.path.relpath(f)
+        except ValueError:
+            rel = f
         if rel in ig_files or f in ig_files:
             continue
         findings.extend(f for f in lint_file(f) if f["rule"] not in ig_rules)
@@ -150,17 +166,28 @@ def main(argv):
         findings.extend(rendered_findings)
         skipped["browser"] = max(
             0, skipped["browser"] - len(rendered_checks.RENDERED_CHECKS))
+    primary_findings, advisory_findings = partition_advisory(findings)
+    if "--no-advisory" in flags:
+        advisory_findings = []
     if "--json" in flags:
-        payload = {"findings": findings, "skipped": skipped,
-                   "count": len(findings)}
+        payload = {"findings": primary_findings, "skipped": skipped,
+                   "count": len(primary_findings)}
+        if advisory_findings:
+            payload["advisory"] = advisory_findings
+            payload["advisory_count"] = len(advisory_findings)
         if rendered_meta is not None:
             payload["rendered"] = rendered_meta
         print(_dumps(payload, indent=1, ensure_ascii=False))
     else:
-        for f in findings:
+        for f in primary_findings:
             print(f"{f['file']}:{f['line']}: {f['rule']}: {f['evidence']}")
-        print(f"{len(findings)} finding(s); skipped: {skipped}")
-    return 2 if findings else 0
+        for f in advisory_findings:
+            print(f"{f['file']}:{f['line']}: advisory {f['rule']}: {f['evidence']}")
+        summary = f"{len(primary_findings)} finding(s)"
+        if advisory_findings:
+            summary += f", {len(advisory_findings)} advisory note(s)"
+        print(f"{summary}; skipped: {skipped}")
+    return 2 if primary_findings else 0
 
 
 if __name__ == "__main__":
