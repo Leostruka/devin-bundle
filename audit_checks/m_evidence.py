@@ -39,7 +39,8 @@ _EVIDENCE_LINE = re.compile(r"^\s*(?:[-*]\s*)?(?:\*\*)?EVIDENCE")
 # scripts/ledger-time-claims.py (enforced by test_method_token_lists_in_sync).
 _MEASUREMENT = re.compile(
     r"(git log|git show|\bexec\b|mtime|\bstat\b|pytest|python|audit\.py"
-    r"|\bdate\b|reconcile|powershell|pwsh|bash|output)", re.I)
+    r"|\bdate\b|reconcile|powershell|pwsh|bash|output|\bxdist\b"
+    r"|\bin\s+[0-9a-f]{7,40}\b)", re.I)
 
 
 def _strip_non_claims(text):
@@ -149,9 +150,9 @@ def c47(ctx):
 
 
 _CLAIM_WORD = re.compile(r"\b(measured|medido|medida|verified|verificado|verificada)\b", re.I)
-_METHOD_TOKEN = re.compile(
-    r"(git log|git show|\bexec\b|mtime|\bstat\b|pytest|python|audit\.py"
-    r"|\bdate\b|reconcile|powershell|pwsh|bash|output)", re.I)
+# Prose scanning must use exactly the same method evidence as the JSON/text
+# scan; a second copy previously drifted and kept emitting already-fixed FPs.
+_METHOD_TOKEN = _MEASUREMENT
 
 
 def scan_ledger_prose_claims(path):
@@ -164,16 +165,32 @@ def scan_ledger_prose_claims(path):
     findings = []
     try:
         with open(path, encoding="utf-8") as f:
-            for lineno, line in enumerate(f, 1):
-                if not _CLAIM_WORD.search(line):
-                    continue
-                if _METHOD_TOKEN.search(line):
-                    continue
-                stripped = _strip_non_claims(line)
-                for m in _TOD.finditer(stripped):
-                    findings.append((lineno, m.group(), line.strip()[:120]))
+            lines = f.readlines()
     except OSError:
-        pass
+        return findings
+    for index, line in enumerate(lines):
+        lineno = index + 1
+        if not _CLAIM_WORD.search(line):
+            continue
+        if _METHOD_TOKEN.search(line):
+            continue
+        if line.lstrip().startswith("#"):
+            # A heading is a label for its section, not a self-contained
+            # evidence field. Accept a concrete method citation in the body
+            # up to the next heading; a bodyless or methodless heading still
+            # trips the C148 fabrication pattern.
+            section_has_method = False
+            for following in lines[index + 1:]:
+                if following.lstrip().startswith("#"):
+                    break
+                if _METHOD_TOKEN.search(following):
+                    section_has_method = True
+                    break
+            if section_has_method:
+                continue
+        stripped = _strip_non_claims(line)
+        for m in _TOD.finditer(stripped):
+            findings.append((lineno, m.group(), line.strip()[:120]))
     return findings
 
 

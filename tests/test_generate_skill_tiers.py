@@ -87,3 +87,35 @@ def test_generator_is_classified_as_manual_run_script(monkeypatch):
     ctx.scripts_referenced = set()
     m_manifest.c8(ctx)
     assert "generate-skill-tiers.py not referenced in hooks.v1.json" not in ctx.warnings
+
+
+def test_audit_c24_flags_stale_generated_tiers(monkeypatch, tmp_path):
+    """The generator's --check mode must be an audit gate, not only an
+    envelope probe; otherwise skill additions can leave the escape hatch stale."""
+    import json
+    import subprocess
+    from types import SimpleNamespace
+    from audit_checks import m_scripts
+    from audit_checks._ctx import Ctx
+
+    (tmp_path / ".devin" / "docs").mkdir(parents=True)
+    (tmp_path / ".devin" / "docs" / "TOOLS-MAP.md").write_text(
+        "1 skills\n1 scripts\n8 eventos\n28 ferramentas\n9 excluídas\n",
+        encoding="utf-8")
+    (tmp_path / "README.md").write_text("1 skills\n8 events\n", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    ctx = Ctx()
+    ctx.skill_count = 1
+    ctx.script_files = ["x.py"]
+    ctx.readme = (tmp_path / "README.md").read_text(encoding="utf-8")
+
+    def fake_run(args, **kwargs):
+        assert args[-1] == "--check"
+        return SimpleNamespace(
+            returncode=1,
+            stdout=json.dumps({"changed": True}),
+            stderr="")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    m_scripts.c24(ctx)
+    assert any("SKILL-TIERS" in e and "stale" in e for e in ctx.errors)

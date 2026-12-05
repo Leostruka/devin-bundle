@@ -174,7 +174,10 @@ def main(argv=None):
         }))
         return 1 if changed else 0
     if changed:
-        doc_path.write_text(rendered, encoding="utf-8", newline="\n")
+        # newline="" is supported by open() on the 3.11 floor; Path.write_text
+        # only gained its newline parameter in 3.13.
+        with open(doc_path, "w", encoding="utf-8", newline="") as fh:
+            fh.write(rendered)
     print(_dumps({
         "ok": True,
         "changed": changed,

@@ -29,7 +29,8 @@ import _hookrun  # noqa: F401  (consistent stdio pinning pattern)
 _CLAIM_WORD = re.compile(r"\b(measured|medido|medida|verified|verificado|verificada)\b", re.I)
 _METHOD_TOKEN = re.compile(
     r"(git log|git show|\bexec\b|mtime|\bstat\b|pytest|python|audit\.py"
-    r"|\bdate\b|reconcile|powershell|pwsh|bash|output)", re.I)
+    r"|\bdate\b|reconcile|powershell|pwsh|bash|output|\bxdist\b"
+    r"|\bin\s+[0-9a-f]{7,40}\b)", re.I)
 _ISO = re.compile(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2})?")
 _HMS = re.compile(r"\d+:\d{2}:\d{2}(\.\d+)?")
 # "in 3:52" is an MM:SS duration, not a time-of-day - corpus scan 2026-11-30:
@@ -49,6 +50,18 @@ def _violations(line):
     stripped = _HMS.sub("", stripped)
     stripped = _IN_DUR.sub("", stripped)
     return [m.group() for m in _TOD.finditer(stripped)]
+
+
+def _heading_has_section_method(lines, index):
+    """Whether a heading's newly written section body cites a method."""
+    if not lines[index].lstrip().startswith("#"):
+        return False
+    for following in lines[index + 1:]:
+        if following.lstrip().startswith("#"):
+            break
+        if _METHOD_TOKEN.search(following):
+            return True
+    return False
 
 
 def _is_ledger_path(file_path):
@@ -95,8 +108,10 @@ def main():
         lines = _added_lines(file_path, content)
 
     hits = []
-    for line in lines:
+    for index, line in enumerate(lines):
         for tod in _violations(line):
+            if _heading_has_section_method(lines, index):
+                continue
             hits.append((tod, line.strip()[:100]))
     if not hits:
         return 0
@@ -105,7 +120,7 @@ def main():
         f"ledger time-of-day claim '{first[0]}' carries a claim-word without "
         "a measurement-method citation (C148 pattern: narrative time written "
         "as if measured). Measure with a clock/command NOW and cite the method "
-        f"on the same line, or drop the claim-word. Line: {first[1]!r}")
+        f"on the same line or in the section body, or drop the claim-word. Line: {first[1]!r}")
     print(json.dumps({
         "decision": "block",
         "reason": reason,

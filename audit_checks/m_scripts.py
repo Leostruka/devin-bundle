@@ -85,6 +85,31 @@ def c24(ctx):
         if not ok:
             ctx.errors.append(label + ' stale: expected ' + expected)
 
+    # The escape hatch is generated from manifest.json. Checking only prose
+    # counts would let skill additions/removals leave the mechanical index
+    # stale even when every numeric count happens to be correct.
+    try:
+        proc = subprocess.run(
+            [sys.executable, os.path.join('scripts', 'generate-skill-tiers.py'), '--check'],
+            capture_output=True, text=True, encoding='utf-8', errors='replace',
+            timeout=30)
+        try:
+            tier_out = json.loads(proc.stdout or '{}')
+        except json.JSONDecodeError:
+            tier_out = {}
+        if proc.returncode == 0 and not tier_out.get('changed'):
+            print('  OK  SKILL-TIERS.md generated index current')
+        elif proc.returncode == 1 and tier_out.get('changed'):
+            ctx.errors.append('SKILL-TIERS.md generated index stale')
+            print('  FAIL SKILL-TIERS.md generated index stale')
+        else:
+            detail = (proc.stderr or proc.stdout or 'no output')[:120]
+            ctx.errors.append('SKILL-TIERS.md generated check failed: ' + detail)
+            print('  FAIL SKILL-TIERS.md generated check failed')
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        ctx.errors.append('SKILL-TIERS.md generated check failed: ' + str(exc))
+        print('  FAIL SKILL-TIERS.md generated check failed')
+
     # 25. Refinement log ID uniqueness
     print()
 

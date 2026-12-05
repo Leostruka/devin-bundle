@@ -393,8 +393,8 @@ def c44(ctx):
                 _src44 = open(_fp, encoding='utf-8').read()
             except (OSError, UnicodeDecodeError):
                 continue
-            if 'read_text' not in _src44 and 'batched' not in _src44 \
-                    and 'walk' not in _src44:
+            if 'read_text' not in _src44 and 'write_text' not in _src44 \
+                    and 'batched' not in _src44 and 'walk' not in _src44:
                 continue
             try:
                 _t44 = _ast44.parse(_src44)
@@ -412,9 +412,9 @@ def c44(ctx):
                 _f = _n.func
                 if not isinstance(_f, _ast44.Attribute):
                     continue
-                if _f.attr == 'read_text' and any(
+                if _f.attr in ('read_text', 'write_text') and any(
                         k.arg == 'newline' for k in _n.keywords):
-                    _hit = 'read_text(newline=) is 3.13+'
+                    _hit = _f.attr + '(newline=) is 3.13+'
                     break
                 if _f.attr == 'batched' and isinstance(_f.value, _ast44.Name) \
                         and _f.value.id == 'itertools':

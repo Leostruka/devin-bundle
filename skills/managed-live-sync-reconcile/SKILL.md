@@ -12,7 +12,7 @@ Run one command from the bundle repo root:
 python scripts/managed-reconcile.py
 ```
 
-It cascades deterministically: sync-live (drifted managed files repo→live + install-ledger record) → sync-manifest (hash/count repair) → counts (anchored README/TOOLS-MAP count rewrites) → settle (re-sync what stages 2-3 mutated) → verify (zero residual drift) → audit (errors must be 0). Exit 0 means the end state is green; non-zero names the failed stage in the JSON envelope.
+It cascades deterministically: sync-live (drifted managed files repo→live + install-ledger record) → sync-manifest (hash/count repair) → skill-tiers (mechanical SKILL-TIERS escape-hatch regeneration) → counts (anchored README/TOOLS-MAP count rewrites) → settle (re-sync what stages 2-4 mutated) → verify (zero residual drift) → audit (errors must be 0). Exit 0 means the end state is green; non-zero names the failed stage in the JSON envelope.
 
 Useful flags:
 

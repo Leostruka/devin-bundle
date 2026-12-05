@@ -1,7 +1,7 @@
 """managed-reconcile.py - deterministic one-command reconcile cascade.
 
 Framing (approved proposal .devin/scratch/skill-proposals/managed-live-sync-reconcile.md):
-the wiring cascade sync-live -> sync-manifest -> counts -> re-audit was a
+the wiring cascade sync-live -> sync-manifest -> generated docs/counts -> re-audit was a
 manual multi-command sequence; forgotten steps surfaced as repo->live drift
 warnings and stale-hash audit noise. One deterministic command runs the
 cascade and verifies the end state.
@@ -35,6 +35,9 @@ def _make_repo(base, skill_body="skill body v1\n"):
         "## Hooks (8 eventos, 14 entry points, 77 scripts)\n"
         "| skills/ | `./skills/` | `~/.config/devin/skills/` | 194 skills ||\n"
         "| scripts/ | `./scripts/` | `~/.config/devin/scripts/` | 77 scripts Python + 1 JS |\n",
+        encoding="utf-8")
+    (repo / ".devin" / "docs" / "SKILL-TIERS.md").write_text(
+        "# Skill Tiers\n\no índice completo das 194 é `manifest.json`\nUse isto (~1700 tok)\n",
         encoding="utf-8")
     (repo / "README.md").write_text(
         "[![Skills](https://img.shields.io/badge/skills-194-blue.svg)](#2-skills)\n"
@@ -112,7 +115,8 @@ def test_cascade_repairs_drift_counts_and_manifest(tmp_path):
     assert payload["ok"] is True
     stages = payload["result"]["stages"]
     assert [s["name"] for s in stages] == [
-        "sync-live", "sync-manifest", "counts", "settle", "verify", "audit"]
+        "sync-live", "sync-manifest", "skill-tiers", "counts", "settle",
+        "verify", "audit"]
     # sync-live copied the drifted skill
     assert (live / "skills" / "sk-a" / "SKILL.md").read_text(
         encoding="utf-8").endswith("skill body v1\n")
@@ -282,3 +286,23 @@ def test_explicit_modified_script_is_synced_when_named(tmp_path):
     assert "scripts/x.py" not in stage["skipped_modified"]
     assert (live / "scripts" / "x.py").read_text(
         encoding="utf-8") == "print('x')\n"
+
+
+def test_cascade_regenerates_skill_tiers_after_manifest_repair(tmp_path):
+    repo = _make_repo(tmp_path)
+    live = _make_live(tmp_path)
+    tiers = repo / ".devin" / "docs" / "SKILL-TIERS.md"
+    tiers.write_text(
+        "# Skill Tiers\n\n"
+        "o índice completo das 99 é `manifest.json`\n"
+        "Use isto (~999 tok)\n",
+        encoding="utf-8")
+    proc = _run(["--repo", str(repo), "--live", str(live), "--no-audit"])
+    assert proc.returncode == 0, proc.stderr + proc.stdout
+    payload = json.loads(proc.stdout)
+    stages = payload["result"]["stages"]
+    assert "skill-tiers" in [s["name"] for s in stages]
+    text = tiers.read_text(encoding="utf-8")
+    assert "GENERATED-SKILL-ESCAPE-HATCH:START" in text
+    assert "`sk-a`" in text
+    assert "o índice completo das 1 é" in text

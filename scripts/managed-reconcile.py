@@ -15,12 +15,13 @@ invocation and verifies the end state:
                     install-ledger Outdated/Removed UNION explicit argv.
                     Ledger-Modified files are never auto-overwritten.
   2. sync-manifest  repair manifest.json counts + export hashes.
-  3. counts         rewrite anchored skill/script count mentions in
+  3. skill-tiers    regenerate the mechanical SKILL-TIERS.md escape hatch.
+  4. counts         rewrite anchored skill/script count mentions in
                     README.md and .devin/docs/TOOLS-MAP.md.
-  4. settle         stages 2-3 mutate files already copied in stage 1, so
+  5. settle         stages 2-4 mutate files already copied in stage 1, so
                     drift is rediscovered and re-synced (fixed point).
-  5. verify         residual drift must be empty.
-  6. audit          python audit.py, errors must be 0 (unless --no-audit).
+  6. verify         residual drift must be empty.
+  7. audit          python audit.py, errors must be 0 (unless --no-audit).
 
 Deterministic: same repo+live+ledger state -> same selections, same writes,
 same exit code. --dry-run mutates nothing.
@@ -191,6 +192,21 @@ def _run_sync_manifest(repo, check_only):
     return proc.returncode, out, proc.stderr[:200]
 
 
+def _run_generate_skill_tiers(repo, check_only):
+    args = [sys.executable,
+            str(Path(__file__).with_name("generate-skill-tiers.py"))]
+    args.append("--check" if check_only else "--write")
+    proc = subprocess.run(args, capture_output=True, text=True,
+                          encoding="utf-8", errors="replace", timeout=60,
+                          cwd=str(repo))
+    out = {}
+    try:
+        out = json.loads(proc.stdout)
+    except ValueError:
+        pass
+    return proc.returncode, out, proc.stderr[:200]
+
+
 def sync_counts(repo, dry_run):
     """Rewrite anchored count mentions. Returns (edits, unmatched)."""
     counts = _disk_counts(repo)
@@ -309,7 +325,25 @@ def main(argv=None):
             failed = failed or "sync-manifest"
     stages.append(stage)
 
-    # ---- stage 3: counts -------------------------------------------
+    # ---- stage 3: generated skill tiers -----------------------------
+    stage = {"name": "skill-tiers"}
+    if failed:
+        stage["status"] = "skipped"
+    else:
+        rc, out, err = _run_generate_skill_tiers(repo, check_only=args.dry_run)
+        stage["returncode"] = rc
+        stage["changed"] = bool(out.get("changed"))
+        if "missing_uncurated_count" in out:
+            stage["missing_uncurated_count"] = out["missing_uncurated_count"]
+        # In dry-run, rc 1 means the generated index is stale and would be
+        # rewritten. In apply mode --write exits 0 after a successful rewrite;
+        # rc 2 is a hard input/format failure in both modes.
+        if rc == 2 or (rc != 0 and not (args.dry_run and rc == 1)):
+            stage["detail"] = err or str(out.get("error", ""))
+            failed = failed or "skill-tiers"
+    stages.append(stage)
+
+    # ---- stage 4: counts -------------------------------------------
     stage = {"name": "counts"}
     if failed:
         stage["status"] = "skipped"
@@ -320,7 +354,7 @@ def main(argv=None):
             stage["unmatched_anchors"] = unmatched
     stages.append(stage)
 
-    # ---- stage 4: settle (fixed point) ------------------------------
+    # ---- stage 5: settle (fixed point) ------------------------------
     stage = {"name": "settle"}
     if failed:
         stage["status"] = "skipped"
@@ -341,14 +375,14 @@ def main(argv=None):
             stage["status"] = "noop"
     stages.append(stage)
 
-    # ---- stage 5: verify --------------------------------------------
+    # ---- stage 6: verify --------------------------------------------
     residual = [] if args.dry_run else \
         sorted(set(discover_tree_drift(repo, live)))
     stages.append({"name": "verify",
                    "status": "skipped" if args.dry_run else
                              ("clean" if not residual else "drift")})
 
-    # ---- stage 6: audit ----------------------------------------------
+    # ---- stage 7: audit ----------------------------------------------
     audit_errors = None
     if not args.no_audit and not args.dry_run and not failed:
         try:

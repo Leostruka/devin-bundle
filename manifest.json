@@ -978,7 +978,7 @@
       "name": "managed-live-sync-reconcile",
       "source": "created:v3.24.x self-improvement",
       "purpose": "Use when a devin-bundle edit touches managed or exported files and audits fail with repo-to-live drift, stale export hashes, or count cascades - run the deterministic one-command reconcile instead of hand-sequencing cp, ledger records, sync-manifest, and count edits.",
-      "export_hash": "e25d42358bf40af015eb3d156e117b960aba8d50ad497408622e94fe05e09117",
+      "export_hash": "8215db618575c69ee8a625f881a75d84f839eac81cddbe366843f34b382f88f3",
       "exported_at": "2026-12-03",
       "maturity": "standard",
       "trigger_phrases": [
@@ -1999,7 +1999,7 @@
     {
       "name": "generate-skill-tiers.py",
       "purpose": "Generate the marked uncurated-skill escape hatch and mechanical counts in SKILL-TIERS.md from manifest coverage; deterministic --check/--write, envelope v2",
-      "export_hash": "2cf45426a7b42ccef228c9c2abdcffb5e64b542ff31c0e897cbed8f231d3fc93",
+      "export_hash": "6874d08e4ecd6e778ddde3992e918604caed5a4a052a96b796147ffadb3d5e94",
       "exported_at": "2026-12-04"
     },
     {
@@ -2053,7 +2053,7 @@
     {
       "name": "ledger-time-claims.py",
       "purpose": "PreToolUse hook inner module (pre-write-guard) - blocks narrative time-of-day claims carrying claim-words without measurement-method citation in .devin/ledgers/**.md at write time; write scans added lines only so grandfathered content never blocks updates (C148 conversion)",
-      "export_hash": "1fda119d3042c32675b7c0a6a2351dff21f58df468bd04537b0cda46fa0455bb",
+      "export_hash": "dad4edda52e0d946adf6259f0df9f209c3bb80b9a8b36cdb4e02bba723b433bf",
       "exported_at": "2026-11-30"
     },
     {
@@ -2065,7 +2065,7 @@
     {
       "name": "managed-reconcile.py",
       "purpose": "deterministic one-command reconcile cascade - sync-live drift selection (audit-16b trees + ledger Outdated/Removed) -> sync-manifest repair -> anchored count rewrites -> settle fixed point -> verify -> audit; envelope v2",
-      "export_hash": "376e0de1f490c6cc9eda180b871aaab6f307829d87dd1a69d48d45ec7a8c8dcc",
+      "export_hash": "820e7aebbf90db254421047c648625a249f21cc889031d784e87a4eced5ed2ad",
       "exported_at": "2026-12-03"
     },
     {

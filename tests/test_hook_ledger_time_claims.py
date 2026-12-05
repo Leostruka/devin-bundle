@@ -140,3 +140,29 @@ def test_relative_ledger_path_not_bypassed(tmp_path):
     p = _run(_write(".devin/ledgers/x.md", "finished 16:55 measured"),
              cwd=str(tmp_path))
     assert p.returncode == 2
+
+
+def test_allows_heading_when_written_section_body_cites_method(tmp_path):
+    """The write hook must not block a complete measured section merely
+    because the method citation is in the body rather than the heading."""
+    target = _ledger(tmp_path)
+    content = (
+        "## 09:45 measured hook-cost baseline\n"
+        "\n"
+        "Baseline measured with python and pytest output.\n")
+    p = _run(_write(target, content), cwd=str(tmp_path))
+    assert p.returncode == 0
+
+
+def test_allows_commit_pinned_measured_time(tmp_path):
+    target = _ledger(tmp_path)
+    p = _run(_write(target, "resolved 16:00 measured in 70b02c9\n"),
+             cwd=str(tmp_path))
+    assert p.returncode == 0
+
+
+def test_allows_xdist_measured_time(tmp_path):
+    target = _ledger(tmp_path)
+    p = _run(_write(target, "measured 09:15 local xdist 3797 passed\n"),
+             cwd=str(tmp_path))
+    assert p.returncode == 0

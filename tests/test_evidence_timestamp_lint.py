@@ -196,3 +196,37 @@ def test_prebaseline_ledgers_exempt_from_both_scans(tmp_path, monkeypatch):
     ctx.warnings = []
     mev.c47(ctx)
     assert not any("15:20" in w for w in ctx.warnings), ctx.warnings
+
+
+def test_heading_claim_uses_section_body_for_method_context(tmp_path):
+    """A measured heading is not isolated prose: the section body is the
+    evidence field. Requiring the method token on the heading itself flags
+    real measured sections as permanent noise."""
+    from audit_checks.m_evidence import scan_ledger_prose_claims
+    ledger = tmp_path / "l.md"
+    ledger.write_text(
+        "## 09:45 measured hook-cost baseline\n"
+        "\n"
+        "Hook-cost baseline measured from real metrics.jsonl with python; "
+        "pytest output confirmed the regression.\n",
+        encoding="utf-8")
+    assert scan_ledger_prose_claims(str(ledger)) == []
+
+
+def test_commit_pinned_time_counts_as_reproducible_method():
+    """A claim like 'RESOLVED 16:00 in 70b02c9' is independently checkable
+    with git show; the commit pin is stronger evidence than a bare claim-word."""
+    assert scan_text_for_narrative_times(
+        "RESOLVED 16:00 in 70b02c9 - docs verified") == []
+
+
+def test_xdist_counts_as_measurement_method():
+    assert scan_text_for_narrative_times(
+        "measured 09:15 local xdist 3797 passed / 0 failed") == []
+
+
+def test_audit_prose_and_text_method_patterns_do_not_drift():
+    """The audit had two copies of the method regex; updating one left prose
+    warnings behind even when the shared hook/text pattern accepted the evidence."""
+    from audit_checks.m_evidence import _MEASUREMENT, _METHOD_TOKEN
+    assert _METHOD_TOKEN.pattern == _MEASUREMENT.pattern
