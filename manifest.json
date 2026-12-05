@@ -1923,7 +1923,7 @@
     {
       "name": "context-budget.py",
       "purpose": "SessionStart hook — reports AGENTS.md token cost",
-      "export_hash": "f8064316fbdce087fd3c59208a2fc91ef7c8c9511ef58a756da8e22b916091c2",
+      "export_hash": "ee77b29062d2b30518aa6373bb4ff6f1bb9be0643da9467dee2f499b85c87dc4",
       "exported_at": "2026-11-17"
     },
     {

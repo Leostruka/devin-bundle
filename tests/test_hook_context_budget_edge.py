@@ -358,3 +358,49 @@ def test_same_parent_subagent_model_share_reported_once(tmp_path):
     assert full.returncode == 0
     shares = json.loads(full.stdout)["window_shares"]
     assert [row["model_id"] for row in shares] == ["same-model"]
+
+
+def test_full_skills_loader_json_calibration(tmp_path):
+    """An exported `devin skills list --json` file calibrates the conservative
+    disk scan without the hook invoking the Devin CLI."""
+    skill = tmp_path / "appdata" / "devin" / "skills" / "demo"
+    skill.mkdir(parents=True)
+    (skill / "SKILL.md").write_text(
+        "---\nname: demo\ndescription: Use when demoing calibration.\n---\nbody\n",
+        encoding="utf-8")
+    rows = [
+        {"name": "demo", "description": "Use when demoing calibration.",
+         "triggers": ["user", "model"], "warnings": [], "errors": []},
+        {"name": "other", "description": "Use for other work.",
+         "triggers": ["user"], "warnings": [], "errors": []},
+    ]
+    loader = tmp_path / "skills-list.json"
+    loader.write_text(json.dumps(rows), encoding="utf-8")
+    p = _run(["--full", "--json", "--skills-loader-json", str(loader)],
+             cwd=str(tmp_path), env=_isolated_env(tmp_path))
+    assert p.returncode == 0, p.stderr
+    out = json.loads(p.stdout)
+    disk = out["skills"]["measured_estimated_tokens"]
+    cal = out["skills"]["loader_calibration"]
+    assert cal["status"] == "measured"
+    assert cal["rows"] == 2
+    assert cal["trigger_counts"] == {"user": 2, "model": 1}
+    assert cal["error_rows"] == 0
+    assert cal["warning_rows"] == 0
+    assert cal["estimated_tokens"] > 0
+    assert cal["disk_minus_loader_tokens"] == disk - cal["estimated_tokens"]
+    assert cal["source"].endswith("skills-list.json")
+    expected_total = out["total_estimated_tokens"] - disk + cal["estimated_tokens"]
+    assert out["total"]["loader_calibrated_estimated_tokens"] == expected_total
+
+
+def test_full_skills_loader_json_malformed_is_unmeasured(tmp_path):
+    loader = tmp_path / "bad.json"
+    loader.write_text('{"not":"a rows list"}', encoding="utf-8")
+    p = _run(["--full", "--json", "--skills-loader-json", str(loader)],
+             cwd=str(tmp_path), env=_isolated_env(tmp_path))
+    assert p.returncode == 0, p.stderr
+    cal = json.loads(p.stdout)["skills"]["loader_calibration"]
+    assert cal["status"] == "unmeasured"
+    assert cal["estimated_tokens"] is None
+    assert "rows list" in cal["reason"]

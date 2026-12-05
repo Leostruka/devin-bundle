@@ -667,6 +667,46 @@ def measure_mcp_tool_definitions(project, servers, inventory_errors, spec_values
     }
 
 
+def measure_loader_skill_surfaces(path):
+    """Measure an exported `devin skills list --json` rows file.
+
+    The SessionStart hook must not invoke the CLI recursively or pay its
+    latency. This optional calibration input lets a user/agent export the
+    loader surface out-of-band, then compare it with the conservative disk
+    scan offline.
+    """
+    try:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            rows = json.load(fh)
+    except (OSError, json.JSONDecodeError) as exc:
+        return {"status": "unmeasured", "estimated_tokens": None,
+                "reason": "cannot read loader JSON: " + str(exc),
+                "source": path}
+    if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
+        return {"status": "unmeasured", "estimated_tokens": None,
+                "reason": "loader JSON must be a rows list",
+                "source": path}
+    serialized = "".join(
+        "- **%s**: %s\n" % (r.get("name", ""), r.get("description", ""))
+        for r in rows)
+    trigger_counts = {}
+    for row in rows:
+        for trigger in row.get("triggers", []):
+            if isinstance(trigger, str):
+                trigger_counts[trigger] = trigger_counts.get(trigger, 0) + 1
+    return {
+        "status": "measured",
+        "estimated_tokens": estimate_tokens(serialized),
+        "chars": len(serialized),
+        "rows": len(rows),
+        "trigger_counts": trigger_counts,
+        "warning_rows": sum(1 for r in rows if r.get("warnings")),
+        "error_rows": sum(1 for r in rows if r.get("errors")),
+        "basis": "exported CLI rows serialized as '- **name**: description'; chars/4 estimate",
+        "source": path,
+    }
+
+
 def measure_skill_surfaces(project):
     """Measure locally discoverable skill metadata, not lazy skill bodies."""
     files = []
@@ -840,7 +880,8 @@ def combined_status(sections):
 
 
 
-def report_full(project, explicit_path=None, as_json=False, tool_specs=None):
+def report_full(project, explicit_path=None, as_json=False, tool_specs=None,
+                loader_json=None):
     bundle_models, context_budget = load_bundle_data()
     parent, subagent = get_default_models(bundle_models)
     smart_zone_tokens = context_budget.get("smart_zone_tokens", 100_000)
@@ -851,6 +892,15 @@ def report_full(project, explicit_path=None, as_json=False, tool_specs=None):
     mcp_tools = measure_mcp_tool_definitions(
         project, servers, inventory_errors, tool_specs)
     skills = measure_skill_surfaces(project)
+    if loader_json:
+        calibration = measure_loader_skill_surfaces(loader_json)
+    else:
+        calibration = {"status": "unmeasured", "estimated_tokens": None,
+                       "reason": "no --skills-loader-json supplied"}
+    if calibration.get("estimated_tokens") is not None:
+        calibration["disk_minus_loader_tokens"] = (
+            skills["measured_estimated_tokens"] - calibration["estimated_tokens"])
+    skills["loader_calibration"] = calibration
     plugins = measure_plugin_surfaces(project)
 
     mcp_measured = (mcp_static["measured_estimated_tokens"]
@@ -898,6 +948,17 @@ def report_full(project, explicit_path=None, as_json=False, tool_specs=None):
         "complete": not incomplete,
         "note": "estimated_tokens is the measured subtotal; unmeasured sections are additive unknowns, not zero",
     }
+    if calibration.get("estimated_tokens") is not None:
+        calibrated_total = (measured_total
+                            - skills["measured_estimated_tokens"]
+                            + calibration["estimated_tokens"])
+        total["loader_calibrated_estimated_tokens"] = calibrated_total
+        total["loader_calibrated_basis"] = (
+            "measured subtotal with the conservative skill disk scan replaced "
+            "by the exported CLI loader serialization")
+        if smart_zone_tokens:
+            total["loader_calibrated_smart_zone_share_pct"] = round(
+                100.0 * calibrated_total / smart_zone_tokens, 2)
     payload = {
         "ok": True,
         "mode": "full",
@@ -949,6 +1010,10 @@ def report_full(project, explicit_path=None, as_json=False, tool_specs=None):
         + (f"; unmeasured sections: {', '.join(incomplete)}" if incomplete else ""),
         f"  smart-zone share (~{smart_zone_tokens:,}): {smart_zone_share:.2f}%",
     ]
+    if "loader_calibrated_estimated_tokens" in total:
+        lines.append(
+            "  TOTAL loader-calibrated subtotal: ~"
+            f"{total['loader_calibrated_estimated_tokens']} tokens")
     body = "\n".join(lines)
     print(body, file=sys.stderr)
     print(json.dumps({"hookSpecificOutput": {
@@ -1081,6 +1146,8 @@ def main():
                     help="measure all locally discoverable fixed prompt-cost sections")
     ap.add_argument("--mcp-tools", action="append", metavar="SERVER=PATH",
                     help="use a local mcp_list_tools dump for SERVER; repeatable")
+    ap.add_argument("--skills-loader-json", metavar="PATH",
+                    help="calibrate skill surface against an exported `devin skills list --json` rows file")
     ap.add_argument("--simulate", type=int, metavar="TOKENS",
                     help="simulate a rules file of TOKENS tokens to test the smart-zone nudge")
     args = ap.parse_args()
@@ -1095,10 +1162,14 @@ def main():
     if args.full and args.simulate is not None:
         print("context-budget: --full and --simulate are mutually exclusive", file=sys.stderr)
         sys.exit(1)
+    if args.skills_loader_json and not args.full:
+        print("context-budget: --skills-loader-json requires --full", file=sys.stderr)
+        sys.exit(1)
     if args.full:
         project = os.path.abspath(os.environ.get("DEVIN_PROJECT_DIR") or os.getcwd())
         sys.exit(report_full(project, explicit_path=args.path,
-                             as_json=args.json, tool_specs=args.mcp_tools))
+                             as_json=args.json, tool_specs=args.mcp_tools,
+                             loader_json=args.skills_loader_json))
 
     if args.simulate is not None:
         path = "<simulated>"
