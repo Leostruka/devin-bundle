@@ -141,3 +141,18 @@ def test_design_upstream_snapshot_payload_exclusion_parity():
     ps1 = read_script('install.ps1')
     assert 'phosphor-icons-upstream.json' in sh
     assert 'phosphor-icons-upstream' in ps1
+
+
+def test_historical_plans_whitelist_parity():
+    """Both installers keep every externally referenced plan and omit the rest."""
+    sh = read_script('install.sh')
+    ps1 = read_script('install.ps1')
+    for name in (
+            '2026-09-22-laya-frentes-de-acao.md',
+            '2026-09-28-project-orchestrator.prompt.md',
+            '2026-10-15-adequacao-devin-cli-3000.11.92.md',
+            '2026-11-26-video-self-improvement.md'):
+        assert name in sh, name
+        assert name in ps1, name
+    assert 'dir_hash_plans' in sh
+    assert 'copy_plans_clean' in sh

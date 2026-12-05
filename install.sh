@@ -138,6 +138,37 @@ copy_tree_clean() {
   find "$dst" -type f -name '*.pyc' -delete 2>/dev/null || true
 }
 
+# Historical plans are source documentation. Only files referenced by the
+# shipped bundle/tests are part of the installed runtime documentation set.
+PLAN_KEEP_FILES=(
+  "2026-09-22-laya-frentes-de-acao.md"
+  "2026-09-28-project-orchestrator.prompt.md"
+  "2026-10-15-adequacao-devin-cli-3000.11.92.md"
+  "2026-11-26-video-self-improvement.md"
+)
+
+dir_hash_plans() {
+  # shellcheck disable=SC2086  # SHA256_CMD carries flags; splitting is intentional
+  ( cd "$1" 2>/dev/null && for f in "${PLAN_KEEP_FILES[@]}"; do [[ -f "$f" ]] && $SHA256_CMD "$f"; done | sort | $SHA256_CMD | awk '{print $1}' )
+}
+
+copy_plans_clean() {
+  local src="$1" dst="$2" f
+  rm -rf "$dst"
+  mkdir -p "$dst"
+  for f in "${PLAN_KEEP_FILES[@]}"; do
+    if [[ -f "$src/$f" ]]; then cp "$src/$f" "$dst/$f"; fi
+  done
+}
+
+dir_hash_docs_part() {
+  if [[ "$2" == "plans" ]]; then dir_hash_plans "$1"; else dir_hash "$1"; fi
+}
+
+copy_docs_part_clean() {
+  if [[ "$3" == "plans" ]]; then copy_plans_clean "$1" "$2"; else copy_tree_clean "$1" "$2"; fi
+}
+
 # Restrict a secrets-bearing file to owner-read/write (0600).
 restrict_secret_mode() {
   local file="$1"
@@ -806,20 +837,20 @@ for part in docs plans templates; do
   [[ -d "$docs_src" ]] || continue
   docs_seen=1
   if [[ -d "$part_dst" ]]; then
-    src_h="$(dir_hash "$docs_src")"
-    dst_h="$(dir_hash "$part_dst")"
+    src_h="$(dir_hash_docs_part "$docs_src" "$part")"
+    dst_h="$(dir_hash_docs_part "$part_dst" "$part")"
     if [[ "$src_h" == "$dst_h" ]]; then
       ok "docs/$part (unchanged)"
     elif [[ $FORCE -eq 1 ]]; then
       if [[ $BACKUP -eq 1 ]]; then backup_file "$part_dst"; fi
       if [[ $DRY_RUN -eq 1 ]]; then skip "would update docs/$part"
-      else copy_tree_clean "$docs_src" "$part_dst"; ok "docs/$part updated"; fi
+      else copy_docs_part_clean "$docs_src" "$part_dst" "$part"; ok "docs/$part updated"; fi
     else
       warn "docs/$part exists and differs. Use --force to update."
     fi
   else
     if [[ $DRY_RUN -eq 1 ]]; then skip "would install docs/$part"
-    else mkdir -p "$(dirname "$part_dst")"; copy_tree_clean "$docs_src" "$part_dst"; ok "docs/$part installed"; fi
+    else mkdir -p "$(dirname "$part_dst")"; copy_docs_part_clean "$docs_src" "$part_dst" "$part"; ok "docs/$part installed"; fi
   fi
 done
 [[ $docs_seen -eq 0 ]] && warn ".devin/{docs,plans,templates} not found in bundle"

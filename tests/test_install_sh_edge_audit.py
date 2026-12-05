@@ -307,3 +307,30 @@ def test_design_upstream_snapshot_not_installed(tmp_path):
     installed = home / 'extensions' / 'design-intelligence' / 'data'
     assert (installed / 'icons.csv').exists()
     assert not (installed / 'phosphor-icons-upstream.json').exists()
+
+
+@requires_bash
+def test_historical_plans_install_whitelist_and_stay_unchanged(tmp_path):
+    """Referenced plans install; unreferenced history is omitted without perpetual drift."""
+    bundle = make_bundle(tmp_path)
+    plans = bundle / '.devin' / 'plans'
+    plans.mkdir(parents=True)
+    keep = [
+        '2026-09-22-laya-frentes-de-acao.md',
+        '2026-09-28-project-orchestrator.prompt.md',
+        '2026-10-15-adequacao-devin-cli-3000.11.92.md',
+        '2026-11-26-video-self-improvement.md',
+    ]
+    for name in keep:
+        (plans / name).write_text('# keep\n', encoding='utf-8')
+    (plans / '2020-01-01-unreferenced-history.md').write_text('# omit\n', encoding='utf-8')
+    home = tmp_path / 'home'
+    r = run_install(bundle, home)
+    assert r.returncode == 0, r.stderr
+    installed = home / 'docs' / 'plans'
+    for name in keep:
+        assert (installed / name).exists(), name
+    assert not (installed / '2020-01-01-unreferenced-history.md').exists()
+    second = run_install(bundle, home)
+    assert second.returncode == 0, second.stderr
+    assert 'docs/plans (unchanged)' in second.stdout

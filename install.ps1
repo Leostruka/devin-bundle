@@ -728,16 +728,26 @@ if (Test-Path $credsSrc) {
 
 # --- 7b. docs/ (bundle documentation; sources dissolved under .devin/) ---
 Write-Step "Install docs/ (bundle documentation)"
+# Historical plans are source documentation. Only files referenced by the
+# shipped bundle/tests are part of the installed runtime documentation set.
+$planKeep = @(
+  '2026-09-22-laya-frentes-de-acao.md',
+  '2026-09-28-project-orchestrator.prompt.md',
+  '2026-10-15-adequacao-devin-cli-3000.11.92.md',
+  '2026-11-26-video-self-improvement.md'
+)
+$planKeepPattern = ($planKeep | ForEach-Object { [regex]::Escape($_) }) -join '|'
+$planExclude = '\\(?!(' + $planKeepPattern + ')$)[^\\/]+\.md$'
 $docsParts = @(
-  @{ src = (Join-Path $devinSrc "docs");      dst = $docsDst },
-  @{ src = (Join-Path $devinSrc "plans");     dst = (Join-Path $docsDst "plans") },
-  @{ src = (Join-Path $devinSrc "templates"); dst = (Join-Path $docsDst "templates") }
+  @{ src = (Join-Path $devinSrc "docs");      dst = $docsDst;                           exclude = $null },
+  @{ src = (Join-Path $devinSrc "plans");     dst = (Join-Path $docsDst "plans");     exclude = $planExclude },
+  @{ src = (Join-Path $devinSrc "templates"); dst = (Join-Path $docsDst "templates"); exclude = $null }
 )
 $docsSeen = $false
 foreach ($part in $docsParts) {
   if (-not (Test-Path $part.src)) { continue }
   $docsSeen = $true
-  $result = Install-SkillDir -src $part.src -dst $part.dst -name ("docs/" + (Split-Path $part.src -Leaf))
+  $result = Install-SkillDir -src $part.src -dst $part.dst -name ("docs/" + (Split-Path $part.src -Leaf)) -exclude $part.exclude
   switch ($result) {
     "installed"      { Write-Ok ("docs/" + (Split-Path $part.src -Leaf) + " (installed)") }
     "updated"        { Write-Ok ("docs/" + (Split-Path $part.src -Leaf) + " (updated)") }
