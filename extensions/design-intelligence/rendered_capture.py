@@ -187,15 +187,19 @@ _SNAPSHOT_JS = r"""
     let depth = 0;
     let ancestorClip = false;
     let ancestorScroll = false;
+    const ancestors = [];
     for (let parent = el.parentElement; parent; parent = parent.parentElement) {
       const parentOverflow = getComputedStyle(parent).overflowX;
       if (isClip(parentOverflow)) ancestorClip = true;
       if (isScroll(parentOverflow)) ancestorScroll = true;
+      const parentIndex = indexOf.get(parent);
+      if (parentIndex !== undefined) ancestors.push(parentIndex);
       depth += 1;
     }
     overflow.push({
       index: indexOf.get(el),
       parent_index: indexOf.get(el.parentElement) ?? -1,
+      ancestor_indices: ancestors,
       depth,
       selector: nameOf(el),
       text: (el.innerText || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 80),

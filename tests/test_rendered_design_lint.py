@@ -186,3 +186,14 @@ def test_text_overflow_deliberate_child_scroll_explains_ancestor_spill():
 def test_text_overflow_registered_in_rendered_checks():
     import rendered_checks
     assert "text-overflow" in rendered_checks.RENDERED_CHECKS
+
+
+def test_text_overflow_uses_full_ancestor_indices_when_middle_parent_absent():
+    import rendered_checks
+    outer = _overflow_item(index=1, parent_index=0, depth=1, selector="div.outer")
+    child = _overflow_item(index=3, parent_index=2, depth=3, selector="pre.inner",
+                           self_clip_x=False, self_scroll_x=True,
+                           ancestor_indices=[2, 1, 0])
+    snapshot = {"viewport": {"width": 500},
+                "overflow_candidates": [outer, child]}
+    assert rendered_checks.check_text_overflow(snapshot, "index.html") == []

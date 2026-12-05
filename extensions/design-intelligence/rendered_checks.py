@@ -82,7 +82,11 @@ def _number(value, default=0.0):
 
 
 def _ancestor_chain(item, by_index):
-    """Best-effort ancestor index chain from parent_index links."""
+    """Ancestor indexes, preferring the capture's complete DOM chain."""
+    explicit = item.get("ancestor_indices")
+    if isinstance(explicit, list):
+        return [index for index in explicit
+                if isinstance(index, int) and index >= 0]
     chain = []
     seen = set()
     parent = item.get("parent_index")
