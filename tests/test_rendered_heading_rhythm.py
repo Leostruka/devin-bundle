@@ -517,3 +517,129 @@ def test_heading_rhythm_bottom_rule_inside_frame_is_not_separator():
             item["border_right_width"] = 1
             item["border_bottom_width"] = 1
     assert len(check(framed)) == 2
+
+
+def touching_subtitle_fixture(gap=2):
+    blocks = [_block(0, "body", 0, 1200, parent_index=None),
+              _block(1, "section", 0, 1200, parent_index=0)]
+    index = 2
+    y = 0
+    for n in range(2):
+        blocks.append(_block(index, "p", y, 20,
+                             "Intro paragraph text that runs well past forty characters and continues for prose",
+                             line_count=2, parent_index=1))
+        index += 1
+        group_top = y + 80
+        heading_top = group_top + 14 + gap
+        group_height = 14 + gap + 30
+        group = _block(index, "div", group_top, group_height, "",
+                       direct_text_len=0, parent_index=1)
+        group_index = index
+        index += 1
+        subtitle = _block(index, "p", group_top, 14, "Small subtitle",
+                          font_size=16, line_count=1, one_line=True,
+                          parent_index=group_index)
+        index += 1
+        heading = _block(index, "h2", heading_top, 30, f"Heading number {n}",
+                         parent_index=group_index)
+        index += 1
+        body_top = heading_top + 30 + 40
+        body = _block(index, "p", body_top, 20, "Body paragraph", parent_index=1)
+        index += 1
+        blocks.extend([group, subtitle, heading, body])
+        y = body_top + 100
+    return {"rhythm_blocks": _link(blocks)}
+
+
+def test_heading_rhythm_folds_touching_subtitle_only_at_touch_gap():
+    assert check(touching_subtitle_fixture(gap=2)) == []
+    assert len(check(touching_subtitle_fixture(gap=3))) == 2
+
+
+def mismatched_repeated_rows_fixture():
+    blocks = [_block(0, "body", 0, 1200, parent_index=None),
+              _block(1, "section", 0, 1200, parent_index=0)]
+    index = 2
+    for n, kind in enumerate(("simple", "complex", "simple")):
+        row_top = n * 100
+        row = _block(index, "div", row_top, 90,
+                     f"Heading number {n} Body paragraph",
+                     direct_text_len=0, parent_index=1)
+        row["background_color"] = "rgb(255, 255, 255)"
+        row_index = index
+        index += 1
+        if kind == "simple":
+            heading = _block(index, "h2", row_top, 30, f"Heading number {n}",
+                             parent_index=row_index)
+            index += 1
+            prose = _block(index, "p", row_top + 70, 20, "Body paragraph",
+                           parent_index=row_index)
+            index += 1
+            blocks.extend([row, heading, prose])
+            continue
+        wrapper = _block(index, "div", row_top, 30, "", direct_text_len=0,
+                         parent_index=row_index)
+        wrapper_index = index
+        index += 1
+        heading = _block(index, "h2", row_top, 30, f"Heading number {n}",
+                         parent_index=wrapper_index)
+        index += 1
+        content = _block(index, "div", row_top + 70, 20, "", direct_text_len=0,
+                         parent_index=row_index)
+        content_index = index
+        index += 1
+        label = _block(index, "span", row_top + 70, 8, "Meta", font_size=10,
+                       parent_index=content_index)
+        index += 1
+        prose = _block(index, "p", row_top + 70, 20, "Body paragraph",
+                       parent_index=content_index)
+        index += 1
+        blocks.extend([row, wrapper, heading, content, label, prose])
+    return {"rhythm_blocks": _link(blocks)}
+
+
+def test_heading_rhythm_repeats_require_similar_shape_and_heading_path():
+    assert len(check(mismatched_repeated_rows_fixture())) == 2
+
+
+def class_chain_repeated_rows_fixture(mismatch=False):
+    blocks = [_block(0, "body", 0, 1200, parent_index=None),
+              _block(1, "section", 0, 1200, parent_index=0)]
+    index = 2
+    for n in range(3):
+        row_top = n * 100
+        row = _block(index, "div", row_top, 90,
+                     f"Heading number {n} Body paragraph",
+                     direct_text_len=0, parent_index=1)
+        row["background_color"] = "rgb(255, 255, 255)"
+        row_index = index
+        index += 1
+        shifted = n == 1
+        pieces = [row]
+        if shifted:
+            hidden = _block(index, "div", row_top, 0, "", direct_text_len=0,
+                            parent_index=row_index)
+            hidden["rect"]["width"] = 0
+            index += 1
+            pieces.append(hidden)
+        wrapper = _block(index, "div", row_top, 30, "", direct_text_len=0,
+                         parent_index=row_index)
+        wrapper["class_name"] = ("other-wrap" if mismatch and shifted
+                                 else "heading-wrap")
+        wrapper_index = index
+        index += 1
+        heading = _block(index, "h2", row_top, 30, f"Heading number {n}",
+                         parent_index=wrapper_index)
+        heading["class_name"] = "card-heading"
+        index += 1
+        prose = _block(index, "p", row_top + 70, 20, "Body paragraph",
+                       parent_index=row_index)
+        index += 1
+        pieces.extend([wrapper, heading, prose])
+        blocks.extend(pieces)
+    return {"rhythm_blocks": _link(blocks)}
+
+
+def test_heading_rhythm_repeat_fallback_uses_tag_and_class_chain():
+    assert check(class_chain_repeated_rows_fixture()) == []
+    assert len(check(class_chain_repeated_rows_fixture(mismatch=True))) == 2

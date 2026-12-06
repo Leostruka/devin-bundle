@@ -289,32 +289,157 @@ def _side_landmark(item):
             or bool(set(role) & {"contentinfo", "navigation", "complementary", "banner"}))
 
 
-def _contains_heading(idx, tag, by_index, children, depth=0):
-    if depth > 8:
+def _class_name(item):
+    return str(item.get("class_name") or item.get("class") or "")
+
+
+def _dom_children(idx, children):
+    return sorted(children.get(idx, []))
+
+
+def _shape_children(idx, by_index, children):
+    out = []
+    for child in _dom_children(idx, children):
+        item = by_index[child]
+        rect = item.get("rect") or {}
+        if (item.get("display") != "none"
+                and item.get("position") not in {"absolute", "fixed"}
+                and _num(rect.get("width")) >= 1.0
+                and _num(rect.get("height")) >= 1.0):
+            out.append(child)
+    return out
+
+
+def _shape_tokens(idx, by_index, children):
+    tokens = []
+    budget = 24
+
+    def walk(current, depth):
+        nonlocal budget
+        tokens.append(str(by_index[current].get("tag") or "").lower())
+        if depth == 0:
+            return
+        kids = _shape_children(current, by_index, children)
+        if not kids:
+            return
+        for child in kids:
+            if budget == 0:
+                tokens.append("+")
+                break
+            budget -= 1
+            walk(child, depth - 1)
+
+    walk(idx, 3)
+    return tokens
+
+
+def _shape_similarity(a, b):
+    if not a and not b:
+        return 1.0
+    remaining = list(b)
+    shared = 0
+    for token in a:
+        try:
+            remaining.remove(token)
+            shared += 1
+        except ValueError:
+            pass
+    total = len(a) + len(b)
+    return 2.0 * shared / total if total else 0.0
+
+
+def _heading_path(row_idx, hidx, by_index, children):
+    path = []
+    current = hidx
+    for _ in range(24):
+        if current == row_idx:
+            break
+        parent = by_index[current].get("parent_index")
+        if parent is None or int(parent) not in by_index:
+            break
+        parent = int(parent)
+        siblings = _dom_children(parent, children)
+        try:
+            child_index = siblings.index(current)
+        except ValueError:
+            child_index = 0
+        item = by_index[current]
+        path.append((str(item.get("tag") or "").lower(), _class_name(item), child_index))
+        current = parent
+    return path
+
+
+def _holds_heading_alike(row_idx, path, by_index, children):
+    if not path:
         return False
-    if by_index[idx].get("tag") == tag:
+    current = row_idx
+    for tag, _class, child_index in reversed(path):
+        siblings = _dom_children(current, children)
+        if child_index >= len(siblings):
+            current = None
+            break
+        candidate = siblings[child_index]
+        if str(by_index[candidate].get("tag") or "").lower() != tag:
+            current = None
+            break
+        current = candidate
+    if current is not None:
         return True
-    return any(_contains_heading(child, tag, by_index, children, depth + 1)
-               for child in children.get(idx, []))
+    heading_tag = path[0][0]
+    expected = [(tag, class_name) for tag, class_name, _ in path]
+    for item in _subtree(row_idx, by_index, children, limit=400):
+        candidate = int(item.get("index"))
+        if candidate == row_idx or str(item.get("tag") or "").lower() != heading_tag:
+            continue
+        candidate_path = _heading_path(row_idx, candidate, by_index, children)
+        if [(tag, class_name) for tag, class_name, _ in candidate_path] == expected:
+            return True
+    return False
 
 
 def _repeats(idx, hidx, by_index, children):
     item = by_index.get(idx, {})
-    htag = by_index.get(hidx, {}).get("tag")
-    if not htag:
+    tag = str(item.get("tag") or "").lower()
+    if not tag:
         return False
+    shape_cache = {}
+
+    def shape(index):
+        if index not in shape_cache:
+            shape_cache[index] = _shape_tokens(index, by_index, children)
+        return shape_cache[index]
+
+    path = _heading_path(idx, hidx, by_index, children)
+    row_shape = shape(idx)
+
+    def lays_out(sib):
+        other = by_index[sib]
+        rect = other.get("rect") or {}
+        return (other.get("display") != "none"
+                and other.get("position") not in {"absolute", "fixed"}
+                and _num(rect.get("width")) >= 1.0
+                and _num(rect.get("height")) >= 1.0
+                and not _is_spacer(sib, by_index, children))
+
     def alike(sib):
         other = by_index.get(sib)
-        return bool(other and other.get("tag") == item.get("tag")
-                    and _contains_heading(sib, htag, by_index, children))
-    for key in ("previous_index", "next_index"):
-        sib = _sibling(idx, key, by_index)
-        while sib is not None:
-            if _visible_flow(by_index[sib]) and not _is_spacer(sib, by_index, children):
-                if alike(sib):
-                    return True
-                break
-            sib = _sibling(sib, key, by_index)
+        return bool(other
+                    and str(other.get("tag") or "").lower() == tag
+                    and _holds_heading_alike(sib, path, by_index, children)
+                    and _shape_similarity(row_shape, shape(sib)) >= 0.7)
+
+    sib = _sibling(idx, "previous_index", by_index)
+    while sib is not None:
+        if lays_out(sib):
+            if alike(sib):
+                return True
+            break
+        sib = _sibling(sib, "previous_index", by_index)
+    sib = _sibling(idx, "next_index", by_index)
+    while sib is not None:
+        if lays_out(sib):
+            return alike(sib)
+        sib = _sibling(sib, "next_index", by_index)
     return False
 
 

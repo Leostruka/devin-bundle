@@ -6,15 +6,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from test_rendered_heading_rhythm import (
     check,
     chip_eyebrow_fixture,
+    class_chain_repeated_rows_fixture,
     contents_spacer_fixture,
     hidden_minimum_fixture,
     landmark_boundary_fixture,
     media_separator_fixture,
+    mismatched_repeated_rows_fixture,
     repeated_rows_fixture,
     same_fill_spacer_fixture,
     simple_fixture,
     split_wrapper_eyebrow_fixture,
     styled_eyebrow_fixture,
+    touching_subtitle_fixture,
 )
 
 
@@ -102,3 +105,14 @@ def test_bottom_rule_inside_frame_is_not_separator_eval():
             item["border_right_width"] = 1
             item["border_bottom_width"] = 1
     assert len(check(framed)) == 2
+
+
+def test_structural_repeats_and_touching_subtitle_boundaries_eval():
+    assert len(check(mismatched_repeated_rows_fixture())) == 2
+    assert check(touching_subtitle_fixture(gap=2)) == []
+    assert len(check(touching_subtitle_fixture(gap=3))) == 2
+
+
+def test_repeat_class_chain_fallback_eval():
+    assert check(class_chain_repeated_rows_fixture()) == []
+    assert len(check(class_chain_repeated_rows_fixture(mismatch=True))) == 2

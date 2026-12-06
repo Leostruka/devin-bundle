@@ -103,6 +103,7 @@ RENDERED_SNAPSHOT_RHYTHM_JS = r"""
       next_index: indexOf.get(el.nextElementSibling) ?? null,
       tag,
       role: el.getAttribute('role') || '',
+      class_name: el.getAttribute('class') || '',
       display: style.display,
       position: style.position,
       visibility: style.visibility,
