@@ -500,3 +500,20 @@ def test_heading_rhythm_does_not_measure_to_another_landmark():
     assert len(check(landmark_boundary_fixture("footer", False))) == 2
     assert len(check(landmark_boundary_fixture("nav", False))) == 2
     assert len(check(landmark_boundary_fixture("div", True))) == 2
+
+
+def test_heading_rhythm_bottom_rule_inside_frame_is_not_separator():
+    unframed = simple_fixture(count=2)
+    for item in unframed["rhythm_blocks"]:
+        if item["tag"] == "p" and item["text"].startswith("Intro"):
+            item["border_bottom_width"] = 1
+    assert check(unframed) == []
+
+    framed = simple_fixture(count=2)
+    for item in framed["rhythm_blocks"]:
+        if item["tag"] == "p" and item["text"].startswith("Intro"):
+            item["border_top_width"] = 1
+            item["border_left_width"] = 1
+            item["border_right_width"] = 1
+            item["border_bottom_width"] = 1
+    assert len(check(framed)) == 2

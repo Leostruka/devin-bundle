@@ -372,6 +372,7 @@ def _block_separates(idx, by_index, children):
     if item.get("has_media") and not media_parts:
         return True
     current = idx
+    framed = False
     for _ in range(8):
         part = by_index.get(current)
         if part is None:
@@ -380,7 +381,10 @@ def _block_separates(idx, by_index, children):
         ptag = str(part.get("tag") or "").lower()
         width = _num(prect.get("width"))
         root_width = _num(rect.get("width"))
-        if _num(part.get("border_bottom_width")) > 0.0 and width >= root_width * 0.9:
+        framed = framed or any(_num(part.get(f"border_{side}_width")) > 0.0
+                               for side in ("top", "left", "right"))
+        if (not framed and _num(part.get("border_bottom_width")) > 0.0
+                and width >= root_width * 0.9):
             return True
         if (ptag in MEDIA_TAGS or part.get("media_self")) and width >= root_width * 0.5:
             return True
