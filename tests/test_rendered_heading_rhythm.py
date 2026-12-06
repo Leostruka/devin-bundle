@@ -676,3 +676,27 @@ def shadow_content_fixture(shadow_content=True):
 def test_heading_rhythm_shadow_content_is_not_empty_space():
     assert len(check(shadow_content_fixture(True))) == 2
     assert check(shadow_content_fixture(False)) == []
+
+
+def test_heading_rhythm_raw_border_width_counts_as_repeat_paint():
+    snapshot = repeated_rows_fixture(painted=False)
+    for item in snapshot["rhythm_blocks"]:
+        if item["tag"] == "div" and item["parent_index"] == 1:
+            item["border_top_width"] = 1
+    assert check(snapshot) == []
+
+
+def test_heading_rhythm_empty_box_raw_border_width_is_not_spacer():
+    top = shadow_content_fixture(False)
+    for item in top["rhythm_blocks"]:
+        if item["tag"] == "x-card":
+            item["border_top_width"] = 1
+    assert len(check(top)) == 2
+
+    import rendered_heading_rhythm
+    bottom = shadow_content_fixture(False)
+    by_index, children = rendered_heading_rhythm._prepare(bottom)
+    host = next(idx for idx, item in by_index.items() if item["tag"] == "x-card")
+    assert rendered_heading_rhythm._is_spacer(host, by_index, children)
+    by_index[host]["border_bottom_width"] = 1
+    assert not rendered_heading_rhythm._is_spacer(host, by_index, children)

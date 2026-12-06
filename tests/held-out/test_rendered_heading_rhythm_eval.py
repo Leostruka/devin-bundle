@@ -122,3 +122,17 @@ def test_repeat_class_chain_fallback_eval():
 def test_shadow_content_is_not_empty_space_eval():
     assert len(check(shadow_content_fixture(True))) == 2
     assert check(shadow_content_fixture(False)) == []
+
+
+def test_raw_border_width_counts_as_paint_eval():
+    repeated = repeated_rows_fixture(painted=False)
+    for item in repeated["rhythm_blocks"]:
+        if item["tag"] == "div" and item["parent_index"] == 1:
+            item["border_top_width"] = 1
+    assert check(repeated) == []
+
+    top = shadow_content_fixture(False)
+    for item in top["rhythm_blocks"]:
+        if item["tag"] == "x-card":
+            item["border_top_width"] = 1
+    assert len(check(top)) == 2

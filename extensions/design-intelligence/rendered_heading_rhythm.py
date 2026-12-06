@@ -119,15 +119,19 @@ def _paints_edge_raw(item, side):
         return True
     if item.get("edge_image_band") or item.get("edge_shadow"):
         return True
+    if _num(item.get("border_top_width" if side == "top" else "border_bottom_width")) > 0.0:
+        return True
     return bool(item.get("edge_border_top" if side == "top" else "edge_border_bottom"))
 
 
 def _draws_edge(item, side, by_index):
     if item.get("display") == "contents":
         return False
-    if side == "top" and (item.get("edge_border_top") or item.get("edge_image_band") or item.get("edge_shadow")):
+    border_width = _num(item.get(
+        "border_top_width" if side == "top" else "border_bottom_width"))
+    if side == "top" and (border_width > 0.0 or item.get("edge_border_top") or item.get("edge_image_band") or item.get("edge_shadow")):
         return True
-    if side == "bottom" and (item.get("edge_border_bottom") or item.get("edge_shadow")):
+    if side == "bottom" and (border_width > 0.0 or item.get("edge_border_bottom") or item.get("edge_shadow")):
         return True
     color = _parse_rgba(item.get("background_color"))
     if color is not None:
