@@ -44,6 +44,32 @@ RENDERED_SNAPSHOT_RHYTHM_JS = r"""
     return cssAlpha(style.backgroundColor) > 0.05 || rhythmImageBand(style) ||
       borderSideShows(el, side) || visibleShadow(style.boxShadow);
   };
+  const rhythmShadowLaysOut = (el) => {
+    const style = getComputedStyle(el);
+    const rect = el.getBoundingClientRect();
+    return style.display !== 'none' && style.position !== 'absolute' && style.position !== 'fixed' &&
+      rect.width >= 1 && rect.height >= 1;
+  };
+  const rhythmShadowEmptyBox = (el, depth) => {
+    const tag = el.tagName ? el.tagName.toLowerCase() : '';
+    const style = getComputedStyle(el);
+    if ((el.textContent || '').trim() || tag === 'hr' || parseFloat(style.borderTopWidth) > 0 ||
+        ['img', 'picture', 'video', 'canvas', 'svg', 'iframe', 'input', 'textarea', 'select', 'button', 'meter', 'progress'].includes(tag)) {
+      return false;
+    }
+    if (rhythmShadowContent(el, depth)) return false;
+    const kids = Array.from(el.children).filter(rhythmShadowLaysOut);
+    return kids.length === 0 || (depth > 0 && kids.every((kid) => rhythmShadowEmptyBox(kid, depth - 1)));
+  };
+  const rhythmShadowContent = (host, depth) => {
+    const root = host.shadowRoot;
+    if (!root) return false;
+    return Array.from(root.children).some((kid) => {
+      const tag = kid.tagName ? kid.tagName.toLowerCase() : '';
+      if (!rhythmShadowLaysOut(kid) || ['style', 'script', 'noscript', 'template'].includes(tag)) return false;
+      return !!(kid.textContent || '').trim() || !rhythmShadowEmptyBox(kid, depth);
+    });
+  };
   const rhythmBlocks = [];
   const rhythmColorScheme = document.documentElement ? getComputedStyle(document.documentElement).colorScheme : '';
   const rhythmRoots = document.body ? [document.body, ...Array.from(document.body.querySelectorAll('*')).slice(0, 1199)] : [];
@@ -142,6 +168,7 @@ RENDERED_SNAPSHOT_RHYTHM_JS = r"""
       media_self: mediaSelf,
       has_media: mediaSelf || !!descendantMedia,
       has_control: controlSelf || !!descendantControl,
+      shadow_content: rhythmShadowContent(el, 4),
     });
   }
 """

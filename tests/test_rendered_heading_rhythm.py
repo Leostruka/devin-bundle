@@ -643,3 +643,36 @@ def class_chain_repeated_rows_fixture(mismatch=False):
 def test_heading_rhythm_repeat_fallback_uses_tag_and_class_chain():
     assert check(class_chain_repeated_rows_fixture()) == []
     assert len(check(class_chain_repeated_rows_fixture(mismatch=True))) == 2
+
+
+def shadow_content_fixture(shadow_content=True):
+    blocks = [_block(0, "body", 0, 1200, parent_index=None),
+              _block(1, "section", 0, 1200, parent_index=0)]
+    index = 2
+    y = 0
+    for n in range(2):
+        blocks.append(_block(index, "p", y, 20,
+                             "Intro paragraph text that runs well past forty characters and continues for prose",
+                             line_count=2, parent_index=1))
+        index += 1
+        host_top = y + 50
+        host = _block(index, "x-card", host_top, 30, "", direct_text_len=0,
+                      parent_index=1)
+        if shadow_content:
+            host["shadow_content"] = True
+        index += 1
+        blocks.append(host)
+        heading_top = host_top + 38
+        blocks.append(_block(index, "h2", heading_top, 30, f"Heading number {n}",
+                             parent_index=1))
+        index += 1
+        blocks.append(_block(index, "p", heading_top + 70, 20, "Body paragraph",
+                             parent_index=1))
+        index += 1
+        y += 180
+    return {"rhythm_blocks": _link(blocks)}
+
+
+def test_heading_rhythm_shadow_content_is_not_empty_space():
+    assert len(check(shadow_content_fixture(True))) == 2
+    assert check(shadow_content_fixture(False)) == []

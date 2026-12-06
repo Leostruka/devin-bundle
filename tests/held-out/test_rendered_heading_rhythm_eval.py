@@ -13,6 +13,7 @@ from test_rendered_heading_rhythm import (
     media_separator_fixture,
     mismatched_repeated_rows_fixture,
     repeated_rows_fixture,
+    shadow_content_fixture,
     same_fill_spacer_fixture,
     simple_fixture,
     split_wrapper_eyebrow_fixture,
@@ -116,3 +117,8 @@ def test_structural_repeats_and_touching_subtitle_boundaries_eval():
 def test_repeat_class_chain_fallback_eval():
     assert check(class_chain_repeated_rows_fixture()) == []
     assert len(check(class_chain_repeated_rows_fixture(mismatch=True))) == 2
+
+
+def test_shadow_content_is_not_empty_space_eval():
+    assert len(check(shadow_content_fixture(True))) == 2
+    assert check(shadow_content_fixture(False)) == []

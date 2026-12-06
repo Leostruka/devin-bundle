@@ -166,6 +166,8 @@ def _is_spacer(idx, by_index, children, depth=4, seeing=None):
         return False
     if item.get("media_self") or item.get("has_media") or item.get("has_control"):
         return False
+    if item.get("shadow_content"):
+        return False
     if tag == "hr" or _paints_any(item, by_index):
         return False
     seeing = set(seeing or ()) | {idx}
