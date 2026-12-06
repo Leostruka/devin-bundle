@@ -566,6 +566,17 @@ def test_hindsight_skips_meta_transcript_payloads(tmp_path):
     assert json.loads(mine.stdout)["result"]["candidates"] == []
 
 
+def test_sessions_hindsight_counts_rather_than_correction(tmp_path):
+    db = _make_db(tmp_path, [
+        (1100, "user", "use local validation rather than guessing"),
+    ])
+    proc = _run(["sessions", "--db", db])
+    assert proc.returncode == 0, proc.stderr
+    session = json.loads(proc.stdout)["result"]["sessions"][0]
+    assert session["correction_messages"] == 1
+    assert session["hindsight_signal_messages"] == 1
+
+
 def test_hindsight_skips_harness_injected_user_payloads(tmp_path):
     messages = [
         (1100, "user", "<available_skills>\nuse candidates as extraction seeds, "

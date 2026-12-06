@@ -253,6 +253,7 @@ _CORRECTION_RES = tuple(re.compile(pattern, re.IGNORECASE) for pattern in (
     r"\bthat(?:'s| is) wrong\b",
     r"\bnot what i asked\b",
     r"\binstead\b",
+    r"\brather\s+than\b",
     r"\buse\s+.{0,80}?\bnot\b",
     r"\bcorrigir\b|\bcorrija\b|\berrado\b",
     r"\bn[aã]o\s+(?:era|é)\s+isso\b",

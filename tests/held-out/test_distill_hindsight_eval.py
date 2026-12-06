@@ -101,3 +101,18 @@ def test_harness_injected_user_payload_is_not_a_correction_eval(tmp_path):
     assert session["correction_messages"] == 0
     assert session["retry_messages"] == 0
     assert session["hindsight_signal_messages"] == 0
+
+
+def test_rather_than_preference_is_correction_eval(tmp_path):
+    db = _make_db(tmp_path)
+    con = sqlite3.connect(db)
+    con.execute("INSERT INTO message_nodes VALUES (99,'s1',99,4,?,1200,NULL)",
+                (json.dumps({"role": "user",
+                             "content": "use local validation rather than guessing"}),))
+    con.commit()
+    con.close()
+    proc = _run(["sessions", "--db", db])
+    assert proc.returncode == 0, proc.stderr
+    session = json.loads(proc.stdout)["result"]["sessions"][0]
+    assert session["correction_messages"] == 2
+    assert session["hindsight_signal_messages"] == 4
