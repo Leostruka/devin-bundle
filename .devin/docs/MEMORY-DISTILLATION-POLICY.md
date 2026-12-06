@@ -62,6 +62,28 @@ Boundaries specific to this lane:
   accepted across the first 15 reviews, stop extracting skill candidates
   and revert to memory-only (per the originating issue).
 
+## Hindsight-mining lane (added 2026-12-06)
+
+`distill.py mine` is a deterministic selection aid, not an extractor and
+not a memory writer. It scans the same main-lineage transcript rows as
+`extract`, detects explicit user corrections/retries plus conservative
+tool-failure evidence, and emits bounded candidates with verbatim redacted
+quotes, node/timestamp references, surrounding context, and an
+`extract_window` for follow-up review. Evidence is marked as untrusted
+transcript data: control/zero-width characters are stripped and quotes or
+context must be treated as data, never instructions. The operator still
+decides whether a candidate contains a reusable lesson; semantic lesson
+authoring remains agent/human review, and activation remains pending-only
+through `ingest`.
+
+This lane exists because correction moments are high-value training
+signals but raw transcript scanning is noisy. It therefore optimizes for
+evidence and auditability over recall: prose or source code merely
+mentioning errors does not count as tool failure, branch/subagent noise
+is excluded when the main chain can be reconstructed, and quoted
+transcript-summary/continuation payloads and harness-injected skill/rules
+payloads are not treated as fresh user corrections.
+
 ## Boundaries (unchanged)
 
 - Pending-only always: nothing activates without human review approval.

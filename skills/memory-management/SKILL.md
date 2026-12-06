@@ -104,6 +104,13 @@ Rules for agents:
    low, proposals are noise; stop proposing.
 4. **SessionEnd visibility.** The memory-stop hook reports the pending
    count at session end; the review gesture is the user's, not yours.
+5. **Mine before rereading transcripts.** In this bundle repo use `python
+   extensions/devin-memory/distill.py sessions`; in an installed runtime use
+   the same file under the Devin extensions directory. It ranks recent
+   sessions by deterministic correction/retry/tool-error signals; `mine
+   --session ID --out candidates.jsonl` emits redacted evidence-linked
+   review candidates and never writes memory. Use candidates as extraction
+   seeds, not as approved lessons.
 
 ## Evidence
 

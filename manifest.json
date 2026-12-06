@@ -1061,7 +1061,7 @@
       "name": "memory-management",
       "source": "devin-bundle",
       "purpose": "Use when deciding whether to persist knowledge in cross-session agent memory (MEMORY.md, auto-memory), when auto-memory seems stale or preferences leak across tasks, or capturing session outputs worth remembering (answered questions, business rules, conventions, failed approaches). Scope - memory hygiene only - improving skills/rules/hooks belongs to `self-improvement`.",
-      "export_hash": "0b04dabb3f3b3b12b2e65cfc4c7d0130aa867d7e9e6093777255cf8792c4030d",
+      "export_hash": "9112a74198d7a1097644bf63cb3923da060342030ff2845807daa847fd42d64d",
       "maturity": "standard",
       "trigger_phrases": [
         "memory candidates",

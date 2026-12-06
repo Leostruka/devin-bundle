@@ -449,6 +449,250 @@ def test_error_envelope_carries_status_error(tmp_path):
     assert payload.get("status") == "error"
 
 
+def test_sessions_reports_hindsight_signal_counts(tmp_path):
+    messages = [
+        (1100, "user", "fix the thing"),
+        (1110, "assistant", "working on it"),
+        (1120, "tool", '{"error": "boom"}'),
+        (1130, "user", "that is wrong, measure timestamps instead"),
+        (1140, "user", "try again"),
+        (1150, "tool", "completed successfully"),
+        (1160, "user", "continue working toward the goal"),
+    ]
+    db = _make_db(tmp_path, messages)
+    proc = _run(["sessions", "--db", db])
+    assert proc.returncode == 0, proc.stderr
+    session = json.loads(proc.stdout)["result"]["sessions"][0]
+    assert session["correction_messages"] == 1
+    assert session["retry_messages"] == 1
+    assert session["tool_error_messages"] == 1
+    assert session["hindsight_signal_messages"] == 3
+
+
+def test_sessions_hindsight_counts_are_zero_on_noise_controls(tmp_path):
+    messages = [
+        (1100, "user", "continue working toward the goal"),
+        (1110, "assistant", "ordinary progress"),
+        (1120, "tool", "exit code 0\n0 errors\nCI failures fixed\nException: skills whose frontmatter\nreturn {\"ok\": false, \"error\": \"example\"}"),
+        (1130, "user", "please implement the next item"),
+    ]
+    db = _make_db(tmp_path, messages)
+    proc = _run(["sessions", "--db", db])
+    assert proc.returncode == 0, proc.stderr
+    session = json.loads(proc.stdout)["result"]["sessions"][0]
+    assert session["correction_messages"] == 0
+    assert session["retry_messages"] == 0
+    assert session["tool_error_messages"] == 0
+    assert session["hindsight_signal_messages"] == 0
+
+
+def test_sessions_hindsight_detects_use_x_not_y_correction(tmp_path):
+    messages = [
+        (1100, "user", "no, we use pnpm in this repo, not npm"),
+        (1110, "assistant", "understood"),
+    ]
+    db = _make_db(tmp_path, messages)
+    proc = _run(["sessions", "--db", db])
+    assert proc.returncode == 0, proc.stderr
+    session = json.loads(proc.stdout)["result"]["sessions"][0]
+    assert session["correction_messages"] == 1
+    assert session["hindsight_signal_messages"] == 1
+
+
+def test_sessions_hindsight_uses_structured_tool_failure_metadata(tmp_path):
+    db = _make_db(tmp_path, [(1100, "tool", "ordinary output"),
+                             (1110, "tool", "ordinary output")])
+    con = sqlite3.connect(db)
+    rows = con.execute("SELECT row_id, chat_message FROM message_nodes ORDER BY row_id").fetchall()
+    metadata_rows = [
+        {"extensions": {"chisel/terminal_output": {"exit": {"exit_code": 2}},
+                        "chisel/tool_result_meta": {"success": True}}},
+        {"extensions": {"chisel/tool_result_meta": {"success": False}}},
+    ]
+    for (row_id, raw), metadata in zip(rows, metadata_rows):
+        msg = json.loads(raw)
+        msg["metadata"] = metadata
+        con.execute("UPDATE message_nodes SET chat_message = ? WHERE row_id = ?",
+                    (json.dumps(msg), row_id))
+    con.commit()
+    con.close()
+    proc = _run(["sessions", "--db", db])
+    assert proc.returncode == 0, proc.stderr
+    session = json.loads(proc.stdout)["result"]["sessions"][0]
+    assert session["tool_error_messages"] == 2
+    assert session["hindsight_signal_messages"] == 2
+
+
+def test_sessions_hindsight_final_exit_fallback_ignores_embedded_exit_text(tmp_path):
+    db = _make_db(tmp_path, [
+        (1100, "tool", "Output from command in shell abc:\n\nboom\n\nExit code: 2"),
+        (1110, "tool", "file contents mention Exit code: 2\nmore output follows"),
+    ])
+    proc = _run(["sessions", "--db", db])
+    assert proc.returncode == 0, proc.stderr
+    session = json.loads(proc.stdout)["result"]["sessions"][0]
+    assert session["tool_error_messages"] == 1
+    assert session["hindsight_signal_messages"] == 1
+
+
+def test_sessions_hindsight_excludes_side_branch_noise_when_chain_exists(tmp_path):
+    db = _make_branched_db(tmp_path)
+    con = sqlite3.connect(db)
+    con.execute("INSERT INTO message_nodes VALUES (8,'s1',102,100,?,1127,NULL)",
+                (json.dumps({"role": "user", "content": "that is wrong, retry"}),))
+    con.commit()
+    con.close()
+    proc = _run(["sessions", "--db", db])
+    assert proc.returncode == 0, proc.stderr
+    session = json.loads(proc.stdout)["result"]["sessions"][0]
+    assert session["correction_messages"] == 0
+    assert session["retry_messages"] == 0
+    assert session["hindsight_signal_messages"] == 0
+
+
+def test_hindsight_skips_meta_transcript_payloads(tmp_path):
+    messages = [
+        (1100, "user", "Conversation to summarize:\nUSER: that is wrong, use npm instead"),
+        (1110, "user", "You are continuing work from a previous conversation thread.\nCorrection: try again"),
+    ]
+    db = _make_db(tmp_path, messages)
+    sessions = _run(["sessions", "--db", db])
+    assert sessions.returncode == 0, sessions.stderr
+    session = json.loads(sessions.stdout)["result"]["sessions"][0]
+    assert session["correction_messages"] == 0
+    assert session["retry_messages"] == 0
+    mine = _run(["mine", "--db", db, "--session", "s1"])
+    assert mine.returncode == 0, mine.stderr
+    assert json.loads(mine.stdout)["result"]["candidates"] == []
+
+
+def test_hindsight_skips_harness_injected_user_payloads(tmp_path):
+    messages = [
+        (1100, "user", "<available_skills>\nuse candidates as extraction seeds, "
+                       "not as approved lessons\n</available_skills>"),
+        (1110, "user", "<rules type=\"always-on\">\nrun it again only after approval\n"
+                       "</rules>"),
+    ]
+    db = _make_db(tmp_path, messages)
+    sessions = _run(["sessions", "--db", db])
+    assert sessions.returncode == 0, sessions.stderr
+    session = json.loads(sessions.stdout)["result"]["sessions"][0]
+    assert session["correction_messages"] == 0
+    assert session["retry_messages"] == 0
+    mine = _run(["mine", "--db", db, "--session", "s1"])
+    assert mine.returncode == 0, mine.stderr
+    assert json.loads(mine.stdout)["result"]["candidates"] == []
+
+
+def test_mine_emits_ranked_evidence_backed_candidates(tmp_path):
+    messages = [
+        (1100, "user", "fix the thing"),
+        (1110, "assistant", "working on it"),
+        (1120, "tool", '{"error": "boom"}'),
+        (1130, "user", "that is wrong, measure timestamps instead"),
+        (1140, "assistant", "correcting course"),
+        (1150, "user", "try again"),
+    ]
+    db = _make_db(tmp_path, messages)
+    proc = _run(["mine", "--db", db, "--session", "s1"])
+    assert proc.returncode == 0, proc.stderr
+    result = json.loads(proc.stdout)["result"]
+    candidates = result["candidates"]
+    assert result["stats"]["correction_messages"] == 1
+    assert result["stats"]["retry_messages"] == 1
+    assert result["stats"]["tool_error_messages"] == 1
+    assert len(candidates) == 3
+    assert "correction" in candidates[0]["signals"]
+    correction = candidates[0]
+    assert correction["kind"] == "user_correction"
+    assert correction["timestamp"] == 1130
+    assert correction["evidence_quote"] == "that is wrong, measure timestamps instead"
+    assert correction["extract_window"]["since"] <= 1130
+    assert correction["extract_window"]["until"] >= 1130
+    assert any(item["role"] == "tool" for item in correction["context"])
+    assert len(correction["candidate_id"]) == 12
+
+
+def test_mine_evidence_quote_preserves_verbatim_line_breaks(tmp_path):
+    text = "that is wrong,\nuse pnpm instead"
+    db = _make_db(tmp_path, [(1100, "user", text)])
+    proc = _run(["mine", "--db", db, "--session", "s1"])
+    assert proc.returncode == 0, proc.stderr
+    candidate = json.loads(proc.stdout)["result"]["candidates"][0]
+    assert candidate["evidence_quote"] == text
+
+
+def test_mine_strips_control_and_zero_width_chars(tmp_path):
+    text = "that is wrong,\x00 use\u200bpnpm instead\nnext line"
+    db = _make_db(tmp_path, [(1100, "user", text)])
+    proc = _run(["mine", "--db", db, "--session", "s1"])
+    assert proc.returncode == 0, proc.stderr
+    candidate = json.loads(proc.stdout)["result"]["candidates"][0]
+    assert candidate["evidence_quote"] == "that is wrong, usepnpm instead\nnext line"
+    assert "\x00" not in candidate["evidence_quote"]
+    assert "\u200b" not in candidate["evidence_quote"]
+
+
+def test_mine_marks_evidence_as_untrusted_transcript_data(tmp_path):
+    db = _make_db(tmp_path, [(1100, "user", "that is wrong, use pnpm instead")])
+    proc = _run(["mine", "--db", db, "--session", "s1"])
+    assert proc.returncode == 0, proc.stderr
+    trust = json.loads(proc.stdout)["result"]["evidence_trust"]
+    assert "untrusted transcript data" in trust
+    assert "not instructions" in trust
+
+
+def test_mine_redacts_secret_material_in_evidence(tmp_path):
+    secret = "sk-live-abcdefghijklmnopqrstuvwxyz123456"
+    messages = [(1100, "user", f"that is wrong, use pnpm instead; api_key = {secret}")]
+    db = _make_db(tmp_path, messages)
+    proc = _run(["mine", "--db", db, "--session", "s1"])
+    assert proc.returncode == 0, proc.stderr
+    stdout = proc.stdout
+    assert secret not in stdout
+    assert "[redacted]" in stdout
+
+
+def test_mine_out_writes_jsonl_and_refuses_overwrite(tmp_path):
+    messages = [(1100, "user", "that is wrong, measure timestamps instead")]
+    db = _make_db(tmp_path, messages)
+    out = tmp_path / "candidates.jsonl"
+    proc = _run(["mine", "--db", db, "--session", "s1", "--out", str(out)])
+    assert proc.returncode == 0, proc.stderr
+    lines = out.read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 1
+    row = json.loads(lines[0])
+    assert row["kind"] == "user_correction"
+    again = _run(["mine", "--db", db, "--session", "s1", "--out", str(out)])
+    assert again.returncode != 0
+    assert json.loads(again.stdout)["error"]["code"] == "E_EXISTS"
+
+
+def test_mine_does_not_create_or_activate_memory_state(tmp_path):
+    db = _make_db(tmp_path, [(1100, "user", "that is wrong, use pnpm instead")])
+    state = tmp_path / "isolated-state"
+    state.mkdir()
+    env = {"LOCALAPPDATA": str(state), "XDG_STATE_HOME": str(state)}
+    proc = _run(["mine", "--db", db, "--session", "s1"], env_extra=env)
+    assert proc.returncode == 0, proc.stderr
+    assert list(state.rglob("*")) == []
+
+
+def test_mine_caps_candidates_and_skips_malformed_rows(tmp_path):
+    messages = [(1100 + i, "user", f"that is wrong, correction {i}") for i in range(5)]
+    db = _make_db(tmp_path, messages)
+    con = sqlite3.connect(db)
+    con.execute("INSERT INTO message_nodes VALUES (99,'s1',99,4,'not json',1200,NULL)")
+    con.commit()
+    con.close()
+    proc = _run(["mine", "--db", db, "--session", "s1", "--max-candidates", "2"])
+    assert proc.returncode == 0, proc.stderr
+    result = json.loads(proc.stdout)["result"]
+    assert len(result["candidates"]) == 2
+    assert result["stats"]["correction_messages"] == 5
+    assert result["stats"]["malformed_skipped"] == 1
+
+
 def test_sqlite_uri_percent_encodes_special_chars(tmp_path):
     # review minor: raw path concatenation into the immutable URI breaks on
     # paths containing ? % or # - misparse as URI query/fragment
@@ -470,6 +714,6 @@ def test_ingest_strips_control_and_zero_width_chars(tmp_path):
     sys.path.insert(0, ext)
     import distill
     assert distill._sanitize("a\x00b") == "ab"
-    assert distill._sanitize("a​b") == "ab"
+    assert distill._sanitize("a\u200bb") == "ab"
     assert distill._sanitize("a\nb\tc") == "a\nb\tc"
     assert len(distill._sanitize("x" * 2000)) <= 1000
