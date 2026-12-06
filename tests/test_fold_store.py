@@ -63,3 +63,49 @@ def test_cli(tmp_path, monkeypatch):
     p = subprocess.run([sys.executable, SCRIPT, "grep", "payload"],
                        capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
     assert "cli1" in p.stdout
+
+
+def test_grep_reports_matching_lines_and_excerpts(store):
+    store.save("lines", "session log",
+               "alpha\nneedle first\nbeta\nneedle second\nomega\n")
+    hits = store.grep("needle")
+    assert len(hits) == 1
+    assert hits[0]["match_count"] == 2
+    assert hits[0]["matches"] == [
+        {"line": 2, "excerpt": "needle first"},
+        {"line": 4, "excerpt": "needle second"},
+    ]
+
+
+def test_unfold_can_restore_inclusive_line_range(store):
+    store.save("range", "session log", "one\ntwo\nthree\nfour\n")
+    assert store.unfold("range", start_line=2, end_line=3) == "two\nthree\n"
+    assert store.unfold("range") == "one\ntwo\nthree\nfour\n"
+
+
+def test_unfold_rejects_inverted_or_nonpositive_range(store):
+    store.save("bad-range", "session log", "one\ntwo\n")
+    with pytest.raises(ValueError):
+        store.unfold("bad-range", start_line=2, end_line=1)
+    with pytest.raises(ValueError):
+        store.unfold("bad-range", start_line=0)
+
+
+def test_cli_unfold_line_range(tmp_path):
+    env = dict(os.environ, FOLD_STORE_DIR=str(tmp_path / "folds"))
+    src = tmp_path / "big.txt"
+    src.write_text("one\ntwo\nthree\nfour\n", encoding="utf-8")
+    save = subprocess.run([sys.executable, SCRIPT, "save", "cli-range",
+                           "--summary", "cli fold", "--content-file", str(src)],
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
+    assert save.returncode == 0
+    part = subprocess.run([sys.executable, SCRIPT, "unfold", "cli-range",
+                           "--start-line", "2", "--end-line", "3"],
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
+    assert part.returncode == 0
+    assert part.stdout == "two\nthree\n"
+    bad = subprocess.run([sys.executable, SCRIPT, "unfold", "cli-range",
+                          "--start-line", "3", "--end-line", "2"],
+                         capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
+    assert bad.returncode != 0
+    assert '"ok": false' in bad.stdout

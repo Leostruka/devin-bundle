@@ -98,7 +98,8 @@ the summary stays in context, the content survives on disk.
 python skills/context-hygiene/scripts/fold_store.py save <id> \
     --summary "one line" --content-file huge_log.txt   # fold away
 fold_store.py unfold <id>      # restore full text when needed
-fold_store.py grep <keyword>   # find which fold holds a detail
+fold_store.py unfold <id> --start-line 40 --end-line 60  # restore only a located range
+fold_store.py grep <keyword>   # fold id plus matching line numbers/excerpts
 fold_store.py list             # ids, summaries, est. tokens
 ```
 

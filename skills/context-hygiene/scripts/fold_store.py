@@ -99,8 +99,18 @@ def save(fid, summary, content):
     return {"id": fid, "tokens_est": rec["tokens_est"]}
 
 
-def unfold(fid):
-    return _read(fid)["content"]
+def unfold(fid, start_line=None, end_line=None):
+    content = _read(fid)["content"]
+    if start_line is None and end_line is None:
+        return content
+    lines = content.splitlines(keepends=True)
+    start = 1 if start_line is None else int(start_line)
+    end = len(lines) if end_line is None else int(end_line)
+    if start < 1 or end < 1 or end < start:
+        raise ValueError("invalid line range")
+    if start > len(lines):
+        raise ValueError("line range starts beyond end of fold")
+    return "".join(lines[start - 1:min(end, len(lines))])
 
 
 def grep(pattern):
@@ -118,8 +128,24 @@ def grep(pattern):
             continue
         blob = rec.get("id", "") + "\n" + rec.get("summary", "") + "\n" \
             + rec.get("content", "")
-        if rx.search(blob):
-            hits.append({k: rec.get(k) for k in ("id", "summary", "tokens_est")})
+        if not rx.search(blob):
+            continue
+        matches = []
+        match_count = 0
+        for line_number, line in enumerate(
+                str(rec.get("content", "")).splitlines(), 1):
+            if not rx.search(line):
+                continue
+            match_count += 1
+            if len(matches) < 5:
+                excerpt = line.strip()
+                if len(excerpt) > 120:
+                    excerpt = excerpt[:117] + "..."
+                matches.append({"line": line_number, "excerpt": excerpt})
+        hit = {k: rec.get(k) for k in ("id", "summary", "tokens_est")}
+        hit["match_count"] = match_count
+        hit["matches"] = matches
+        hits.append(hit)
     return hits
 
 
@@ -140,6 +166,28 @@ def list_folds():
 
 def delete(fid):
     os.remove(_path(fid))
+
+
+def _parse_unfold_options(args):
+    start_line = None
+    end_line = None
+    i = 2
+    while i < len(args):
+        flag = args[i]
+        if flag not in ("--start-line", "--end-line"):
+            raise ValueError("unknown unfold option: " + flag)
+        if i + 1 >= len(args):
+            raise ValueError("missing value for " + flag)
+        try:
+            value = int(args[i + 1])
+        except ValueError as exc:
+            raise ValueError("invalid integer for " + flag) from exc
+        if flag == "--start-line":
+            start_line = value
+        else:
+            end_line = value
+        i += 2
+    return start_line, end_line
 
 
 def main():
@@ -174,10 +222,15 @@ def main():
             content = sys.stdin.read()
         print(_dumps(save(fid, summary, content)))
         return 0
-    if cmd == "unfold" and len(args) == 2:
+    if cmd == "unfold" and len(args) >= 2:
         try:
-            print(unfold(args[1]), end="")
-        except (OSError, KeyError) as exc:
+            start_line, end_line = _parse_unfold_options(args)
+            print(unfold(args[1], start_line=start_line,
+                         end_line=end_line), end="")
+        except ValueError as exc:
+            print(_dumps({"ok": False, "error": str(exc)}))
+            return 2
+        except (OSError, KeyError):
             print(_dumps({"ok": False, "error": f"no such fold: {args[1]}"}))
             return 1
         return 0
