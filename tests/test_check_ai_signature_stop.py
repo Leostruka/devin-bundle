@@ -158,3 +158,84 @@ def test_gitscan_batch_returns_per_scan_exceptions(monkeypatch):
     assert getattr(results[0], "returncode", None) == 0
     assert isinstance(results[1], FileNotFoundError)
     assert getattr(results[2], "returncode", None) == 0
+
+
+def init_repo_with_upstream(tmp_path):
+    remote = tmp_path / "remote.git"
+    work = tmp_path / "work"
+    work.mkdir()
+    assert git(tmp_path, "init", "--bare", str(remote)).returncode == 0
+    init_repo(work)
+    assert git(work, "config", "user.name", "Test User").returncode == 0
+    assert git(work, "config", "user.email", "test@example.com").returncode == 0
+    (work / "note.txt").write_text("base\n", encoding="utf-8")
+    assert git(work, "add", "note.txt").returncode == 0
+    assert git(work, "commit", "-m", "base").returncode == 0
+    assert git(work, "remote", "add", "origin", str(remote)).returncode == 0
+    assert git(work, "push", "-u", "origin", "HEAD").returncode == 0
+    return work
+
+
+def commit_in(work, message, name="Test User", email="test@example.com", content="x"):
+    note = work / "note.txt"
+    note.write_text(note.read_text(encoding="utf-8") + content + "\n", encoding="utf-8")
+    assert git(work, "add", "note.txt").returncode == 0
+    assert git(work, "-c", "user.name=" + name,
+               "-c", "user.email=" + email,
+               "commit", "-m", message).returncode == 0
+    return git(work, "rev-parse", "HEAD").stdout.strip()
+
+
+def test_unpushed_scan_checks_newest_signature_first(tmp_path):
+    work = init_repo_with_upstream(tmp_path)
+    old = commit_in(work, "old\n\n" + SIG_LINE, content="old")
+    new = commit_in(work, "new\n\n" + SIG_LINE, content="new")
+    r = run_stop(work)
+    assert r.returncode == 2
+    assert new[:8] in r.stdout
+    assert old[:8] not in r.stdout
+
+
+def test_unpushed_ai_identity_blocks(tmp_path):
+    work = init_repo_with_upstream(tmp_path)
+    sha = commit_in(work, "clean message", name="Devin",
+                    email="devin@example.com", content="ident")
+    r = run_stop(work)
+    assert r.returncode == 2
+    assert sha[:8] in r.stdout
+    assert "identity" in r.stdout
+
+
+def test_unpushed_scan_remains_bounded_to_20(tmp_path):
+    work = init_repo_with_upstream(tmp_path)
+    commit_in(work, "old\n\n" + SIG_LINE, content="oldest")
+    for n in range(20):
+        commit_in(work, "clean " + str(n), content=str(n))
+    r = run_stop(work)
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_stop_scan_does_not_spawn_per_commit_git_log(tmp_path, monkeypatch):
+    work = init_repo_with_upstream(tmp_path)
+    for n in range(3):
+        commit_in(work, "clean " + str(n), content=str(n))
+    cas = load_mod("cas_batch_under_test", SCRIPT)
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    import _gitscan as gitscan
+    gitscan._cache.clear()
+    original = gitscan._invoke_git
+    calls = []
+
+    def counted(argv, cwd):
+        calls.append(list(argv))
+        return original(argv, cwd)
+
+    monkeypatch.setattr(gitscan, "_invoke_git", counted)
+    monkeypatch.setenv("DEVIN_PROJECT_DIR", str(work))
+    cas.handle_stop({})
+    per_commit = [c for c in calls if c[:3] == ["git", "log", "-1"]]
+    assert per_commit == []
+    assert any(
+        "log" in c and any(a.startswith("--format=%x1e%H%x00") for a in c)
+        for c in calls
+    )

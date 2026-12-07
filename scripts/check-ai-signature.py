@@ -203,6 +203,32 @@ def extract_commit_file(command):
     return None
 
 
+def parse_batched_unpushed_log(output):
+    """Parse the NUL-delimited batch log used for unpushed commit scans.
+
+    The legacy per-commit format placed a textual --IDENT-- marker after the
+    commit body. Reconstruct that parse exactly: if a commit body itself
+    contains the marker, the old split semantics are preserved and callers
+    can fall back to per-commit reads whenever the binary framing is not
+    unambiguous.
+    """
+    records = []
+    for rec in (output or "").split("\x1e"):
+        if not rec.strip():
+            continue
+        parts = rec.split("\x00")
+        if len(parts) != 6:
+            return None
+        sha, body, an, ae, cn, ce = parts
+        if not re.fullmatch(r"[0-9a-f]{40}", sha):
+            return None
+        ident = "\n".join((an, ae, cn, ce))
+        legacy = body + "\n--IDENT--\n" + ident
+        body, _, ident = legacy.partition("\n--IDENT--\n")
+        records.append((sha, body, ident))
+    return records
+
+
 def handle_stop(_data):
     """Scan staged and unstaged changes for AI signatures."""
     import subprocess
@@ -216,6 +242,9 @@ def handle_stop(_data):
         ["git", "diff", "--unified=0"],
         ["git", "rev-list", "@{u}..HEAD"],
         ["git", "ls-files", "--others", "--exclude-standard"],
+        ["git", "log", "-20",
+         "--format=%x1e%H%x00%B%x00%an%x00%ae%x00%cn%x00%ce",
+         "@{u}..HEAD"],
     )
     scan_results = _gitscan.run_git_batch(scan_args, cwd)
     scan_errors = (subprocess.TimeoutExpired, FileNotFoundError, OSError)
@@ -249,19 +278,30 @@ def handle_stop(_data):
     if isinstance(result, scan_errors):
         result = None
     if result is not None and result.returncode == 0:
-        for sha in result.stdout.split()[:20]:
-            try:
-                info = _run(
-                    ["git", "log", "-1",
-                     "--format=%B\n--IDENT--\n%an\n%ae\n%cn\n%ce", sha],
-                    capture_output=True, text=True, timeout=10, cwd=cwd,
-                    encoding="utf-8", errors="replace",
-                )
-            except (subprocess.TimeoutExpired, FileNotFoundError, OSError):
-                continue
-            if info.returncode != 0:
-                continue
-            body, _, ident = info.stdout.partition("\n--IDENT--\n")
+        shas = result.stdout.split()[:20]
+        commit_infos = None
+        batch = scan_results[4]
+        if not isinstance(batch, scan_errors) and batch.returncode == 0:
+            parsed = parse_batched_unpushed_log(batch.stdout)
+            if parsed is not None and [row[0] for row in parsed] == shas:
+                commit_infos = parsed
+        if commit_infos is None:
+            commit_infos = []
+            for sha in shas:
+                try:
+                    info = _run(
+                        ["git", "log", "-1",
+                         "--format=%B\n--IDENT--\n%an\n%ae\n%cn\n%ce", sha],
+                        capture_output=True, text=True, timeout=10, cwd=cwd,
+                        encoding="utf-8", errors="replace",
+                    )
+                except (subprocess.TimeoutExpired, FileNotFoundError, OSError):
+                    continue
+                if info.returncode != 0:
+                    continue
+                body, _, ident = info.stdout.partition("\n--IDENT--\n")
+                commit_infos.append((sha, body, ident))
+        for sha, body, ident in commit_infos:
             if check_text(body):
                 block(
                     "AI signature detected in unpushed commit "
