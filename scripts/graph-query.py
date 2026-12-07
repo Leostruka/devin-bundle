@@ -12,10 +12,15 @@ Sources (all optional, degrades gracefully):
 - file path substring matches in the same index
 - .devin/memory note cues (keyword/path/symbol frontmatter)
 
+Every response carries additive `freshness` metadata. The cheap probe is
+mtime-based and conservative: refresh the index when it reports `stale`.
+It does not auto-index and does not change result ranking.
+
 Exit non-zero when ok is false. UTF-8 pinned.
 """
 import argparse
 import glob
+import importlib.util
 import io
 import os
 import re
@@ -65,6 +70,72 @@ def load_graph(root, degraded):
     except Exception as e:  # sqlite failure: degrade, do not die
         degraded.append(f"code-graph open failed: {e}")
         return None
+
+
+def load_code_graph(degraded):
+    """Import the sibling code-graph core without making retrieval depend on it."""
+    bundle = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    path = os.path.join(bundle, "extensions", "code-graph", "code_graph.py")
+    try:
+        spec = importlib.util.spec_from_file_location("bundle_code_graph", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+    except Exception as e:
+        degraded.append(f"code-graph freshness unavailable: {e}")
+        return None
+
+
+def index_freshness(db, root, cg):
+    """Cheap mtime freshness probe.
+
+    This is deliberately conservative: a touched but unchanged file can be
+    reported stale, because refreshing the index is harmless. Content edits
+    preserving mtime are outside this cheap probe's contract.
+    """
+    refresh = "python extensions/code-graph/index.py"
+    if db is None:
+        return {"state": "missing", "refresh_command": refresh}
+    if cg is None:
+        return {"state": "unknown", "refresh_command": refresh}
+    try:
+        recorded = {r[0]: (r[1], r[2]) for r in db.execute(
+            "SELECT path, mtime, sha FROM files")}
+    except Exception:
+        return {"state": "unknown", "refresh_command": refresh}
+
+    live = {}
+    root_prefix = os.path.abspath(root).rstrip(os.sep) + os.sep
+    for path in cg.iter_files(root):
+        if path.startswith(root_prefix):
+            rel = path[len(root_prefix):].replace("\\", "/")
+        else:
+            rel = os.path.relpath(path, root).replace("\\", "/")
+        live[rel] = path
+    changed, new = [], []
+    for rel, path in live.items():
+        row = recorded.get(rel)
+        if row is None:
+            new.append(rel)
+            continue
+        try:
+            mtime = os.stat(path).st_mtime
+        except OSError:
+            continue
+        if mtime != row[0]:
+            changed.append(rel)
+    removed = [rel for rel in recorded if rel not in live]
+    state = "fresh" if not changed and not new and not removed else "stale"
+    return {
+        "state": state,
+        "method": "mtime",
+        "checked_files": len(live),
+        "indexed_files": len(recorded),
+        "changed_count": len(changed),
+        "new_count": len(new),
+        "removed_count": len(removed),
+        "refresh_command": refresh,
+    }
 
 
 def _add(hits, f, term, rationale):
@@ -146,6 +217,15 @@ def main():
     terms = query_terms(args.query)
     degraded = []
     db = load_graph(root, degraded)
+    cg = load_code_graph(degraded) if db is not None else None
+    freshness = index_freshness(db, root, cg)
+    if freshness["state"] == "stale":
+        degraded.append(
+            "code-graph index stale: "
+            f"{freshness['changed_count']} changed, "
+            f"{freshness['new_count']} new, "
+            f"{freshness['removed_count']} removed; run "
+            + freshness["refresh_command"])
 
     file_hits = {}
     if db is not None:
@@ -168,7 +248,7 @@ def main():
     results = results[: args.limit]
 
     out = {"ok": True, "query": args.query, "terms": terms,
-           "results": results}
+           "results": results, "freshness": freshness}
     if degraded:
         out["degraded"] = degraded
     print(_dumps(out, indent=1))

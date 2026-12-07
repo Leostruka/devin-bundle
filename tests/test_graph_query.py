@@ -3,6 +3,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, "scripts", "graph-query.py")
@@ -49,6 +50,33 @@ def test_envelope_ok_and_ranked_results(tmp_path):
     top = out["results"][0]
     assert top["file"] == "alpha.py"
     assert any("symbol" in r for r in top["rationale"])
+    assert out["freshness"]["state"] == "fresh"
+    assert out["freshness"]["changed_count"] == 0
+
+
+def test_stale_index_is_explicit(tmp_path):
+    alpha = tmp_path / "alpha.py"
+    beta = tmp_path / "beta.py"
+    alpha.write_text("def token_budget():\n    return 42\n", encoding="utf-8")
+    beta.write_text("def old_thing():\n    pass\n", encoding="utf-8")
+    _build_index(str(tmp_path))
+    alpha.write_text("def token_budget():\n    return 43\n", encoding="utf-8")
+    future = time.time() + 5
+    os.utime(alpha, (future, future))
+    beta.unlink()
+    (tmp_path / "gamma.py").write_text(
+        "def new_thing():\n    pass\n", encoding="utf-8")
+
+    p = run_gq(["token budget", "--root", str(tmp_path)])
+    assert p.returncode == 0
+    out = json.loads(p.stdout)
+    freshness = out["freshness"]
+    assert freshness["state"] == "stale"
+    assert freshness["changed_count"] == 1
+    assert freshness["removed_count"] == 1
+    assert freshness["new_count"] == 1
+    assert freshness["refresh_command"]
+    assert any("stale" in item for item in out["degraded"])
 
 
 def test_degrades_without_index(tmp_path):
