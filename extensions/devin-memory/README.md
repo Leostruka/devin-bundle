@@ -114,7 +114,8 @@ normalized evidence fingerprint collapse into one review candidate carrying
 and `occurrence_timestamps`; `total_candidates` remains the raw signal count while
 `grouped_candidates` reports the post-grouping count. `failure_class` is a
 review-only deterministic label such as `hook_ntfs_ads`, `tool_validation_error`,
-`python_traceback`, `test_failure`, `empty_exit`, or `other`, computed from the
+`python_traceback`, `python_syntax_error`, `test_failure`, `empty_exit`,
+`git_ignored_path`, `shell_syntax_error`, `command_not_found`, or `other`, computed from the
 untruncated tool message while `evidence_quote` remains bounded; stats aggregate
 these classes by occurrence count in `tool_failure_class_counts`. Emission order is
 deterministic: higher signal rank first, then higher `occurrence_count`, then

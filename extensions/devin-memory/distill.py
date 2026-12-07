@@ -731,8 +731,12 @@ def _tool_failure_fingerprint(quote):
 
 def _tool_failure_class(quote):
     """Deterministic review class for a tool-failure evidence quote."""
-    text = " ".join(str(quote or "").split())
+    raw = str(quote or "")
+    text = " ".join(raw.split())
     lower = text.lower()
+    body = _TOOL_SHELL_HEADER_RE.sub("", raw.strip(), count=1)
+    if _FINAL_EXIT_RE.search(body) and not _FINAL_EXIT_RE.sub("", body, count=1).strip():
+        return "empty_exit"
     if "browser_unavailable" in lower:
         return "browser_unavailable"
     if "ntfs alternate data stream" in lower:
@@ -747,10 +751,19 @@ def _tool_failure_class(quote):
         return "tool_validation_error"
     if "traceback (most recent call last)" in lower:
         return "python_traceback"
-    if "===== failures" in lower or "failed," in lower and "test session starts" in lower:
+    if ("test session starts" in lower or "===== failures" in lower
+            or "[redacted] failures" in lower):
         return "test_failure"
     if "exited with code" in lower and "no output" in lower:
         return "empty_exit"
+    if "paths are ignored by one of your .gitignore files" in lower:
+        return "git_ignored_path"
+    if "unexpected eof while looking for matching" in lower or "syntax error near unexpected token" in lower:
+        return "shell_syntax_error"
+    if "command not found" in lower or "is not recognized as an internal or external command" in lower:
+        return "command_not_found"
+    if re.search(r"(?m)^\s*SyntaxError:", raw):
+        return "python_syntax_error"
     if "detected dubious ownership" in lower:
         return "git_dubious_ownership"
     if "http request failed with status" in lower:

@@ -82,3 +82,40 @@ def test_mine_prioritizes_repeated_tool_failures_at_equal_rank(tmp_path):
     assert len(candidates) == 1
     assert candidates[0]["occurrence_count"] == 3
     assert "repeated marker failure" in candidates[0]["evidence_quote"]
+
+def test_mine_subclasses_deterministic_shell_failures(tmp_path):
+    newline = chr(10)
+
+    def shell(body, code=1, shell_id="abc123"):
+        return ("Output from command in shell " + shell_id + ":" + newline +
+                body + newline + newline + "Exit code: " + str(code))
+
+    empty = "Output from command in shell empty1:" + newline + newline + newline + "Exit code: 1"
+    ignored = shell("The following paths are ignored by one of your .gitignore files:" + newline + ".devin")
+    syntax = shell("/usr/bin/bash: -c: line 1: unexpected EOF while looking for matching ``'", 2)
+    missing = shell("/usr/bin/bash: line 1: jq: command not found", 127)
+    py_syntax = shell('  File "<stdin>", line 7' + newline + '    print(broken' + newline + '          ^' + newline + 'SyntaxError: unterminated string literal')
+    db = _make_db(tmp_path, [
+        (1100, "tool", empty),
+        (1110, "tool", ignored),
+        (1120, "tool", syntax),
+        (1130, "tool", missing),
+        (1140, "tool", py_syntax),
+    ])
+    proc = _run(["mine", "--db", db, "--session", "s1"])
+    assert proc.returncode == 0, proc.stderr
+    classes = {c["failure_class"] for c in json.loads(proc.stdout)["result"]["candidates"]}
+    assert {"empty_exit", "git_ignored_path", "shell_syntax_error",
+            "command_not_found", "python_syntax_error"} <= classes
+
+def test_mine_classifies_redacted_pytest_output_as_test_failure(tmp_path):
+    newline = chr(10)
+    text = ("Output from command in shell abc123:" + newline +
+            "============================= test session starts =============================" + newline +
+            "[redacted] FAILURES [redacted]" + newline +
+            "1 failed" + newline + newline + "Exit code: 1")
+    db = _make_db(tmp_path, [(1100, "tool", text)])
+    proc = _run(["mine", "--db", db, "--session", "s1"])
+    assert proc.returncode == 0, proc.stderr
+    candidate = json.loads(proc.stdout)["result"]["candidates"][0]
+    assert candidate["failure_class"] == "test_failure"
