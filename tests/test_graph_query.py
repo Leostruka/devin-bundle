@@ -79,6 +79,32 @@ def test_stale_index_is_explicit(tmp_path):
     assert any("stale" in item for item in out["degraded"])
 
 
+def test_multi_term_match_survives_per_term_limit(tmp_path):
+    ext = os.path.join(ROOT, "extensions", "code-graph")
+    sys.path.insert(0, ext)
+    import code_graph as cg  # noqa: E401
+    db_dir = tmp_path / ".devin" / "code-graph"
+    db_dir.mkdir(parents=True)
+    db = cg.open_db(str(db_dir / "index.db"))
+    rows = [
+        ("noise_pid", "noise_pid.py", "noise_pid noise pid"),
+        ("noise_alive", "noise_alive.py", "noise_alive noise alive"),
+        ("pid_alive", "target.py", "pid_alive pid alive"),
+    ]
+    for name, file, content in rows:
+        db.execute("INSERT INTO symbols VALUES(?,?,?,?)",
+                   (file, "py", name, 1))
+        db.execute("INSERT INTO fts(name, file, content) VALUES(?,?,?)",
+                   (name, file, content))
+    db.commit()
+
+    p = run_gq(["pid alive", "--root", str(tmp_path), "--limit", "1"])
+    assert p.returncode == 0
+    out = json.loads(p.stdout)
+    assert out["results"][0]["file"] == "target.py"
+    assert out["results"][0]["matched_terms"] == ["alive", "pid"]
+
+
 def test_degrades_without_index(tmp_path):
     (tmp_path / "only.py").write_text("x = 1\n", encoding="utf-8")
     p = run_gq(["anything", "--root", str(tmp_path)])

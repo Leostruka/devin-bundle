@@ -149,6 +149,21 @@ def graph_hits(db, terms, limit):
     hits = {}
     if not terms:
         return hits
+    # AND semantics first: without this, per-term LIMIT truncation can
+    # discard the only rows that satisfy the whole query before scoring.
+    if len(terms) > 1:
+        match_all = " ".join(t + "*" for t in terms)
+        try:
+            rows = db.execute(
+                "SELECT s.name, s.file, s.line FROM fts f "
+                "JOIN symbols s ON s.name=f.name AND s.file=f.file "
+                "WHERE f.content MATCH ? LIMIT ?",
+                (match_all, limit)).fetchall()
+        except Exception:
+            rows = []
+        for name, f, line in rows:
+            for t in terms:
+                _add(hits, f, t, f"symbol {name}:{line}")
     # OR semantics: each term matches symbol tokens independently
     for t in terms:
         try:
