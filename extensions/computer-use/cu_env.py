@@ -27,6 +27,8 @@ import tempfile
 import uuid
 from pathlib import Path
 
+import cu_process
+
 ACCEL_PREFERRED = {"Windows": "whpx", "Linux": "kvm", "Darwin": "hvf"}
 _ACCEL_HELP_RE = re.compile(r"^[a-z0-9_-]+$")
 _VERSION_RE = re.compile(r"version (\d+\.\d+\.\d+)")
@@ -365,18 +367,7 @@ def _sha256_file(path):
 def _pid_alive(pid):
     """Existence probe for a pid we recorded — never a name scan."""
     if os.name == "nt":
-        import ctypes
-        h = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)
-        if not h:
-            return False
-        try:
-            code = ctypes.c_ulong()
-            if not ctypes.windll.kernel32.GetExitCodeProcess(
-                    h, ctypes.byref(code)):
-                return False
-            return code.value == 259  # STILL_ACTIVE
-        finally:
-            ctypes.windll.kernel32.CloseHandle(h)
+        return cu_process.pid_alive(pid)
     try:
         os.kill(pid, 0)
         return True

@@ -17,6 +17,7 @@ if str(LAYA_DIR) not in sys.path:
     sys.path.insert(0, str(LAYA_DIR))
 
 cu_browser = cu_load.load("cu_browser")
+cu_env = cu_load.load("cu_env")
 terminal_cli = cu_load.load("terminal")
 browser_cli = cu_load.load("browser")
 session_dispatch = cu_load.load("cu_session_dispatch")
@@ -36,8 +37,8 @@ def _load_compact_gate():
 compact_gate = _load_compact_gate()
 
 
-def _exited_pid_with_open_handle():
-    proc = subprocess.Popen([sys.executable, "-c", "pass"])
+def _exited_pid_with_open_handle(code="pass"):
+    proc = subprocess.Popen([sys.executable, "-c", code])
     access = 0x1000 | 0x00100000
     handle = ctypes.windll.kernel32.OpenProcess(access, False, proc.pid)
     assert handle, "probe must hold the process object open"
@@ -140,3 +141,13 @@ def test_daemon_info_accepts_running_process(
         assert info is not None and info["pid"] == proc.pid
     finally:
         _stop_process(proc)
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows process-handle semantics")
+def test_cu_env_exit_code_259_is_not_alive():
+    pid, handle = _exited_pid_with_open_handle(
+        "import sys; sys.exit(259)")
+    try:
+        assert cu_env._pid_alive(pid) is False
+    finally:
+        _close_handle(handle)
