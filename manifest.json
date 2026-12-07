@@ -2041,7 +2041,7 @@
     {
       "name": "laya-guard.py",
       "purpose": "PreToolUse exec gate, Layer 4: deterministic feature vector + laya cmd-risk-v1 for gray-zone commands; never relaxes deterministic verdicts",
-      "export_hash": "a806dcfb0c7a227e781b6afec4a26c5b6c68f3c4389a930def65e3f92b6017c4",
+      "export_hash": "2230c38d1c772424b4952edc6f5fa12d55a9c4256eef2c56cd68c10bedcfc862",
       "exported_at": "2026-11-17"
     },
     {

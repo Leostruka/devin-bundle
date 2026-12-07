@@ -67,8 +67,26 @@ def _profile_path():
     return os.path.join(os.getcwd(), ".devin", "laya", "profile.json")
 
 
+class _LazyRegex:
+    """Compile on first use so capped shadow mode avoids dead import cost."""
+
+    def __init__(self, pattern, flags=0):
+        self.pattern = pattern
+        self.flags = flags
+        self._compiled = None
+
+    def search(self, string, *args):
+        if self._compiled is None:
+            self._compiled = re.compile(self.pattern, self.flags)
+        return self._compiled.search(string, *args)
+
+
+def _lazy_regex(pattern, flags=0):
+    return _LazyRegex(pattern, flags)
+
+
 # T0: read-only command prefixes — never reach laya.
-T0_ALLOW = re.compile(
+T0_ALLOW = _lazy_regex(
     r"^\s*(?:"
     r"git\s+(?:status|diff|log|show|rev-parse|ls-files|blame|"
     r"remote -v|stash list)\b|"
@@ -83,30 +101,30 @@ T0_ALLOW = re.compile(
     r")",
     re.IGNORECASE)
 
-META_CHARS = re.compile(r"[|&;><`$(){}[\]!*?~]")
-EGRESS = re.compile(
+META_CHARS = _lazy_regex(r"[|&;><`$(){}[\]!*?~]")
+EGRESS = _lazy_regex(
     r"\b(?:curl|wget|Invoke-WebRequest|iwr|ssh|scp|sftp|nc|ncat|netcat|"
     r"ftp|telnet|rsync\b.*[:@]|git\s+push\b|npm\s+publish|pip\s+install\b)",
     re.IGNORECASE)
-SECRET_TOUCH = re.compile(
+SECRET_TOUCH = _lazy_regex(
     r"\.env\b|credential|id_rsa|id_ed25519|\.pem\b|\.pfx\b|secret|"
     r"passwd|\.aws/|\.ssh/|keychain|token\s*=|api[_-]?key",
     re.IGNORECASE)
-ADMIN = re.compile(r"\bsudo\b|runas\b|Start-Process.*-Verb\s+RunAs|"
+ADMIN = _lazy_regex(r"\bsudo\b|runas\b|Start-Process.*-Verb\s+RunAs|"
                    r"\bsu\b\s|\bchmod\b|\bchown\b|icacls\b|takeown\b",
                    re.IGNORECASE)
-SYSTEM_SCOPE = re.compile(
+SYSTEM_SCOPE = _lazy_regex(
     r"/etc/|/usr/|/bin/|/sbin/|C:\\Windows|C:\\Program Files|"
     r"\bHKLM\b|HKEY_LOCAL_MACHINE|registry\b.*\bset\b|"
     r"launchctl|systemctl\s+(?:start|stop|enable|disable)|sc\.exe\s+"
     r"(?:create|delete|config)|taskkill|shutdown\b|reboot\b",
     re.IGNORECASE)
-OUTSIDE_REPO = re.compile(r"\.\.[\\/]|^[A-Za-z]:[\\/]|^\s*/")
+OUTSIDE_REPO = _lazy_regex(r"\.\.[\\/]|^[A-Za-z]:[\\/]|^\s*/")
 
 # Read-shaped git verbs turn into writers with these flags - mirrors
 # permission-gate's GIT_DANGEROUS_ARG (`git diff --output=f` overwrites
 # files, --exec/-O execute helpers).
-GIT_WRITE_FLAGS = re.compile(
+GIT_WRITE_FLAGS = _lazy_regex(
     r"--(?:output|ext-diff|textconv|filters|exec|receive-pack|"
     r"upload-pack|open-files-in-pager)\b|\s-O\w",
     re.IGNORECASE)

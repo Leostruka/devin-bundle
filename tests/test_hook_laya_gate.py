@@ -385,3 +385,25 @@ def test_t0_still_fast_for_clean_shapes():
     for cmd in ("ls", "pwd", "git status", "rg foo src/", "cat README.md"):
         f = guard.extract_features(cmd)
         assert guard.trivially_safe(cmd, f), cmd
+
+
+def test_guard_capped_shadow_skips_regex_compilation(tmp_path):
+    import re
+    sys.path.insert(0, SCRIPTS)
+    import _hookrun
+    prof = _guard_profile(tmp_path, "shadow")
+    (prof.parent / "shadow.jsonl").write_bytes(b"x" * 2_000_001)
+    original = re.compile
+    sizes = []
+    def probe(pattern, flags=0):
+        sizes.append(len(str(pattern)))
+        return original(pattern, flags)
+    re.compile = probe
+    try:
+        with patch.object(guard, "_profile_path", lambda: str(prof)):
+            code, out, err = _hookrun._run_one(
+                "laya-guard.py", _exec_payload("echo hello"))
+    finally:
+        re.compile = original
+    assert code == 0, err + out
+    assert not any(size >= 100 for size in sizes)
