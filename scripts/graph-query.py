@@ -106,21 +106,19 @@ def index_freshness(db, root, cg):
 
     live = {}
     root_prefix = os.path.abspath(root).rstrip(os.sep) + os.sep
-    for path in cg.iter_files(root):
+    for path, mtime in cg.iter_file_stats(root):
         if path.startswith(root_prefix):
             rel = path[len(root_prefix):].replace("\\", "/")
         else:
             rel = os.path.relpath(path, root).replace("\\", "/")
-        live[rel] = path
+        live[rel] = mtime
     changed, new = [], []
-    for rel, path in live.items():
+    for rel, mtime in live.items():
         row = recorded.get(rel)
         if row is None:
             new.append(rel)
             continue
-        try:
-            mtime = os.stat(path).st_mtime
-        except OSError:
+        if mtime is None:
             continue
         if mtime != row[0]:
             changed.append(rel)

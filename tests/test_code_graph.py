@@ -68,3 +68,17 @@ def test_incremental_reindex(corpus):
 def test_query_without_index_graphdown(tmp_path):
     r = run("query.py", str(tmp_path), "symbols", "x")
     assert r.returncode == 2 and "GRAPH-DOWN" in r.stderr
+
+
+def test_iter_file_stats_matches_iter_files(tmp_path):
+    sys.path.insert(0, os.path.abspath(EXT))
+    import code_graph as cg  # noqa: E401
+    (tmp_path / "a").mkdir()
+    (tmp_path / "a" / "one.py").write_text("x=1\n", encoding="utf-8")
+    (tmp_path / "a" / "skip.txt").write_text("x\n", encoding="utf-8")
+    (tmp_path / "b").mkdir()
+    (tmp_path / "b" / "two.py").write_text("x=2\n", encoding="utf-8")
+    expected = list(cg.iter_files(str(tmp_path)))
+    rows = list(cg.iter_file_stats(str(tmp_path)))
+    assert [r[0] for r in rows] == expected
+    assert all(mtime == os.stat(path).st_mtime for path, mtime in rows)

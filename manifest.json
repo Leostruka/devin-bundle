@@ -2017,7 +2017,7 @@
     {
       "name": "graph-query.py",
       "purpose": "graph-before-grep retrieval - fuses code-graph FTS + memory cues into ranked file results (issue #442)",
-      "export_hash": "34129b2fd0733bfe2e7aee66da459ebc6e444c9f7e5da11f7fa995fcd31fc6d4",
+      "export_hash": "da4d77405ded1b9d49b312bced867d1ced734db1709ff614a09700527abed887",
       "exported_at": "2026-11-17"
     },
     {

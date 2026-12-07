@@ -54,6 +54,44 @@ def iter_files(root):
                 yield os.path.join(dirpath, n)
 
 
+def iter_file_stats(root):
+    """Yield ``(path, st_mtime)`` with os.scandir cached metadata.
+
+    Traversal and filtering mirror ``iter_files`` (os.walk,
+    followlinks=False): symlinked directories are not descended into,
+    while symlinked files still yield the target's stat. A failed stat
+    yields ``None`` so callers can preserve the file's presence without
+    treating it as changed or removed.
+    """
+    def scan(dirpath):
+        try:
+            entries = list(os.scandir(dirpath))
+        except OSError:
+            return
+        dirs = []
+        files = []
+        for entry in entries:
+            try:
+                if entry.is_dir():
+                    if entry.name not in SKIP_DIRS and not entry.is_symlink():
+                        dirs.append(entry.path)
+                    continue
+                if os.path.splitext(entry.name)[1] in EXTS:
+                    files.append(entry)
+            except OSError:
+                continue
+        for entry in files:
+            try:
+                mtime = entry.stat().st_mtime
+            except OSError:
+                mtime = None
+            yield entry.path, mtime
+        for path in dirs:
+            yield from scan(path)
+
+    yield from scan(root)
+
+
 def extract_symbols(path):
     """([(kind, name, line)], [import targets])."""
     ext = os.path.splitext(path)[1]
