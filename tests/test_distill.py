@@ -721,6 +721,38 @@ def test_mine_does_not_create_or_activate_memory_state(tmp_path):
     assert list(state.rglob("*")) == []
 
 
+def test_mine_groups_repeated_tool_failure_evidence(tmp_path):
+    first = ('Output from command in shell abc123:\n'
+             '{"ok": false, "error": "browser_unavailable"}\n\nExit code: 1')
+    second = ('Output from command in shell def456:\n'
+              '{"ok": false, "error": "browser_unavailable"}\n\nExit code: 1')
+    empty = 'Exited with code 1 and no output\n\nExit code: 1'
+    db = _make_db(tmp_path, [
+        (1100, "tool", first),
+        (1110, "tool", empty),
+        (1120, "tool", second),
+        (1130, "tool", empty),
+        (1140, "user", "that is wrong, use pnpm instead"),
+    ])
+    proc = _run(["mine", "--db", db, "--session", "s1"])
+    assert proc.returncode == 0, proc.stderr
+    result = json.loads(proc.stdout)["result"]
+    candidates = result["candidates"]
+    tool_failures = [c for c in candidates if c["kind"] == "tool_failure"]
+    assert len(candidates) == 3
+    assert len(tool_failures) == 2
+    assert result["stats"]["tool_error_messages"] == 4
+    assert result["stats"]["total_candidates"] == 5
+    assert result["stats"]["grouped_candidates"] == 3
+    for group in tool_failures:
+        assert group["occurrence_count"] == 2
+        assert len(group["occurrence_node_ids"]) == 2
+        assert len(group["occurrence_timestamps"]) == 2
+        assert len(group["failure_fingerprint"]) == 12
+    browser = next(c for c in tool_failures if "browser_unavailable" in c["evidence_quote"])
+    assert browser["occurrence_node_ids"] == [0, 2]
+
+
 def test_mine_caps_candidates_and_skips_malformed_rows(tmp_path):
     messages = [(1100 + i, "user", f"that is wrong, correction {i}") for i in range(5)]
     db = _make_db(tmp_path, messages)

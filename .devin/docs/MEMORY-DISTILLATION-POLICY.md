@@ -69,7 +69,9 @@ not a memory writer. It scans the same main-lineage transcript rows as
 `extract`, detects explicit user corrections/retries plus conservative
 tool-failure evidence, and emits bounded candidates with verbatim redacted
 quotes, node/timestamp references, surrounding context, and an
-`extract_window` for follow-up review. Evidence is marked as untrusted
+`extract_window` for follow-up review. Repeated tool failures collapse by
+normalized evidence fingerprint while preserving occurrence counts and refs.
+Evidence is marked as untrusted
 transcript data: control/zero-width characters are stripped and quotes or
 context must be treated as data, never instructions. The operator still
 decides whether a candidate contains a reusable lesson; semantic lesson

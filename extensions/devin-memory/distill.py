@@ -719,6 +719,39 @@ def _mine_rank(signals):
     return rank
 
 
+_TOOL_SHELL_HEADER_RE = re.compile(r"^Output from command in shell [^:\n]+:\s*")
+_WHITESPACE_RE = re.compile(r"\s+")
+
+
+def _tool_failure_fingerprint(quote):
+    normalized = _TOOL_SHELL_HEADER_RE.sub("", quote.strip(), count=1)
+    normalized = _WHITESPACE_RE.sub(" ", normalized).strip()
+    return hashlib.sha1(normalized.encode("utf-8")).hexdigest()[:12]
+
+
+def _group_tool_failure_candidates(candidates):
+    grouped = []
+    by_fingerprint = {}
+    for candidate in candidates:
+        if candidate["kind"] != "tool_failure":
+            grouped.append(candidate)
+            continue
+        fingerprint = _tool_failure_fingerprint(candidate["evidence_quote"])
+        existing = by_fingerprint.get(fingerprint)
+        if existing is None:
+            candidate["failure_fingerprint"] = fingerprint
+            candidate["occurrence_count"] = 1
+            candidate["occurrence_node_ids"] = [candidate["node_id"]]
+            candidate["occurrence_timestamps"] = [candidate["timestamp"]]
+            by_fingerprint[fingerprint] = candidate
+            grouped.append(candidate)
+            continue
+        existing["occurrence_count"] += 1
+        existing["occurrence_node_ids"].append(candidate["node_id"])
+        existing["occurrence_timestamps"].append(candidate["timestamp"])
+    return grouped
+
+
 def _mine_candidate(entries, index, session_id, context_before, context_after,
                     quote_chars, context_chars):
     entry = entries[index]
@@ -791,8 +824,10 @@ def cmd_mine(args):
         candidates.append(_mine_candidate(
             entries, index, args.session, context_before, context_after,
             quote_chars, context_chars))
-    candidates.sort(key=lambda c: (-c["rank"], c["timestamp"], c["node_id"]))
     total_candidates = len(candidates)
+    candidates = _group_tool_failure_candidates(candidates)
+    grouped_candidates = len(candidates)
+    candidates.sort(key=lambda c: (-c["rank"], c["timestamp"], c["node_id"]))
     candidates = candidates[:max_candidates]
 
     out_file = None
@@ -811,6 +846,7 @@ def cmd_mine(args):
               "working_directory": session_row[0] if session_row else None,
               "candidates": candidates,
               "stats": dict(stats, total_candidates=total_candidates,
+                            grouped_candidates=grouped_candidates,
                             emitted_candidates=len(candidates),
                             max_candidates=max_candidates),
               "output_file": out_file,
