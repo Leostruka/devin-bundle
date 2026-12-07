@@ -6,6 +6,7 @@ it is not Python code.
 """
 
 from rendered_snapshot_rhythm_js import RENDERED_SNAPSHOT_RHYTHM_JS
+from rendered_snapshot_occlusion_js import RENDERED_SNAPSHOT_OCCLUSION_JS
 
 _RENDERED_SNAPSHOT_BASE_JS = r"""
 (() => {
@@ -739,12 +740,14 @@ _RENDERED_SNAPSHOT_BASE_JS = r"""
     text_blocks: textBlocks,
     positioned_children: positionedChildren,
     rhythm_blocks: rhythmBlocks,
+    occlusion_probes: occlusionProbes,
+    occlusion_structures: occlusionStructures,
   };
 })()
 """
 
 RENDERED_SNAPSHOT_JS = _RENDERED_SNAPSHOT_BASE_JS.replace(
     "  return {\n    viewport:",
-    RENDERED_SNAPSHOT_RHYTHM_JS + "  return {\n    viewport:",
+    RENDERED_SNAPSHOT_RHYTHM_JS + RENDERED_SNAPSHOT_OCCLUSION_JS + "  return {\n    viewport:",
     1,
 )

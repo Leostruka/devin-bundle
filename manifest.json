@@ -822,7 +822,7 @@
       "name": "impeccable",
       "source": "pbakaus/impeccable (Apache 2.0), adapted for Devin CLI",
       "purpose": "Use when the user asks for UI/UX work, wants to fix or polish a page/component, or when an interface looks bland, inconsistent, or like a default template.",
-      "export_hash": "e67ca6bf64febbd32a856164e03d7eff4e7d355f0aad726a66b7efd33e58fd8f",
+      "export_hash": "3a1c0f415f141233e835af50c97423d19c42994ccabefaa7b89c8a48f51e713c",
       "exported_at": "2026-11-14T17:54:35.340780",
       "maturity": "standard",
       "trigger_phrases": [

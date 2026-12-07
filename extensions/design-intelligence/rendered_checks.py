@@ -8,6 +8,7 @@ import re
 import unicodedata
 
 from rendered_heading_rhythm import check_heading_rhythm
+from rendered_text_occlusion import check_text_occlusion
 
 
 def _finding(rule, path, line, evidence, severity=None):
@@ -757,4 +758,5 @@ RENDERED_CHECKS = {
     "first-viewport-column-overflow": check_first_viewport_column_overflow,
     "edge-flush-cards": check_edge_flush_cards,
     "heading-rhythm": check_heading_rhythm,
+    "text-occlusion": check_text_occlusion,
 }

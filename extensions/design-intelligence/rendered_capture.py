@@ -246,6 +246,8 @@ def _snapshot_payload(url, errors, snapshot):
         "text_blocks": snapshot.get("text_blocks") or [],
         "positioned_children": snapshot.get("positioned_children") or [],
         "rhythm_blocks": snapshot.get("rhythm_blocks") or [],
+        "occlusion_probes": snapshot.get("occlusion_probes") or [],
+        "occlusion_structures": snapshot.get("occlusion_structures") or [],
         "viewport": snapshot.get("viewport") or {},
     }
 
