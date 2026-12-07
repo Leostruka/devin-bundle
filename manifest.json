@@ -2260,7 +2260,7 @@
     {
       "name": "stuck-detect.py",
       "purpose": "PostToolUse hook - advisory when the same exec command fails 3x consecutively (deterministic stuck-detector subset of token-economizer mechanism)",
-      "export_hash": "c335b4b9541321e24093e504519683e10d6dda9e6be3b486463f8cd914dbf880",
+      "export_hash": "6cfc91f679fc170b2be4090be016963eccc074cff68c1acd9dd23df8c7b6bbe1",
       "exported_at": "2026-11-17"
     },
     {

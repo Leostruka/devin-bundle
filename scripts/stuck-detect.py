@@ -83,6 +83,15 @@ def _save_state(path, state):
     os.replace(tmp, path)
 
 
+def _trailing_failure_streak(history, sig):
+    streak = 0
+    for event in reversed(history):
+        if event.get("sig") != sig or not event.get("failed"):
+            break
+        streak += 1
+    return streak
+
+
 def _emit(message):
     print(json.dumps({
         "hookSpecificOutput": {
@@ -113,20 +122,18 @@ def main():
         state = _load_state(state_path)
         sig = _signature(command)
         failed = _failed(data.get("tool_response"))
-        state["history"] = (
-            state["history"] + [{"sig": sig, "failed": bool(failed)}]
-        )[-HISTORY_MAX:]
-        try:
-            os.makedirs(os.path.dirname(state_path), exist_ok=True)
-            _save_state(state_path, state)
-        except OSError:
-            pass  # advisory state is best-effort; never break the hook
+        prior_streak = _trailing_failure_streak(state["history"], sig)
+        if failed or prior_streak:
+            state["history"] = (
+                state["history"] + [{"sig": sig, "failed": bool(failed)}]
+            )[-HISTORY_MAX:]
+            try:
+                os.makedirs(os.path.dirname(state_path), exist_ok=True)
+                _save_state(state_path, state)
+            except OSError:
+                pass  # advisory state is best-effort; never break the hook
 
-        streak = 0
-        for event in reversed(state["history"]):
-            if event.get("sig") != sig or not event.get("failed"):
-                break
-            streak += 1
+        streak = _trailing_failure_streak(state["history"], sig)
         if streak >= STREAK_THRESHOLD and sig not in state["warned"]:
             state["warned"] = (state["warned"] + [sig])[-WARNED_MAX:]
             try:

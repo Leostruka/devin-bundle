@@ -119,10 +119,18 @@ def test_corrupt_state_recovers(_state_dir):
 
 def test_state_file_capped(_state_dir):
     for i in range(40):
-        _run(_payload(cmd=f"unique-cmd-{i}", success=True))
+        _run(_payload(cmd=f"unique-cmd-{i}", success=False))
     state = os.path.join(_state_dir, ".stuck-detect.json")
     data = json.load(open(state, encoding="utf-8"))
     assert len(data["history"]) <= 12
+
+
+def test_success_without_prior_failure_skips_state_write(_state_dir):
+    for _ in range(5):
+        code, out = _run(_payload(success=True))
+        assert code == 0 and out == ""
+    state = os.path.join(_state_dir, ".stuck-detect.json")
+    assert not os.path.exists(state)
 
 
 def test_exit_code_variants_count_as_failures(_state_dir):
