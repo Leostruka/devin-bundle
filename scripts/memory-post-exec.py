@@ -22,6 +22,32 @@ def get_memory_dir():
 BASE = get_memory_dir()
 
 
+def iter_markdown_paths(root):
+    """Yield recursive .md paths in glob('**/*.md') order without glob/fnmatch."""
+    def dirs_preorder(path):
+        yield path
+        try:
+            entries = list(os.scandir(path))
+        except OSError:
+            return
+        for entry in entries:
+            try:
+                is_dir = entry.is_dir()
+            except OSError:
+                is_dir = False
+            if is_dir:
+                yield from dirs_preorder(entry.path)
+
+    for directory in dirs_preorder(root):
+        try:
+            entries = list(os.scandir(directory))
+        except OSError:
+            continue
+        for entry in entries:
+            if entry.name.endswith('.md'):
+                yield entry.path
+
+
 def load_note(path):
     with open(path, encoding='utf-8') as f:
         content = f.read()
@@ -106,9 +132,8 @@ def main():
     if not os.path.isdir(BASE):
         sys.exit(0)
 
-    import glob
     notes = []
-    for p in glob.glob(os.path.join(BASE, '**', '*.md'), recursive=True):
+    for p in iter_markdown_paths(BASE):
         if p.endswith('MOC.md'):
             continue
         try:

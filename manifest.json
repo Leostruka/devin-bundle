@@ -2077,7 +2077,7 @@
     {
       "name": "memory-post-exec.py",
       "purpose": "PostToolUse hook — injects .devin/memory/ notes after exec based on cues.symbol/keyword",
-      "export_hash": "d8b27e5d65024d27ed909a97eb4f13d141f9683171492e55be65ed83ef95b20c",
+      "export_hash": "41a4b0277b7bbbc12ab8b20df2a015d4af9745ee04ce4c748bb1198c127bdad5",
       "exported_at": "2026-11-17"
     },
     {
