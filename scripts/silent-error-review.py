@@ -41,6 +41,44 @@ import sys, json, re, os
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _hookrun
+
+
+class _LazyRegex:
+    def __init__(self, pattern, flags=0):
+        self.pattern = pattern
+        self.flags = flags
+        self._compiled = None
+
+    def _compile(self):
+        if self._compiled is None:
+            self._compiled = re.compile(self.pattern, self.flags)
+        return self._compiled
+
+    def __getattr__(self, name):
+        return getattr(self._compile(), name)
+
+
+def _lazy_compile(pattern, flags=0):
+    return _LazyRegex(pattern, flags)
+
+
+_ERROR_HINTS = (
+    "traceback", "fatal", "unhandled exception", "segmentation fault",
+    "core dumped", "panic:", "error", "command not found",
+    "no such file or directory", "permission denied", "fail", "exit",
+    "errorlevel", "return code", "rc", "eacces", "econnrefused",
+    "econnreset", "etimedout", "enoent", "npm err", "cargo",
+    "build failed", "not recognized", "access is denied",
+    "cannot find the file", "cannot find the path",
+    "commandnotfoundexception", "running scripts is disabled",
+    "error response from daemon", "authentication failed",
+    "403 forbidden", "context deadline exceeded", "signal:",
+)
+
+
+def _possibly_has_error(text):
+    lower = text.lower()
+    return any(hint in lower for hint in _ERROR_HINTS)
 try:
     from _hookrun import emit_metric
 except Exception:
@@ -50,65 +88,65 @@ except Exception:
 # - "error" requires a colon (avoids "error handling", "error recovery")
 # - test-failure pattern requires a non-zero count (0 failures is noise)
 ERROR_INDICATORS = (
-    re.compile(r"\btraceback\b", re.IGNORECASE),
-    re.compile(r"\bfatal(?:\s+error)?\b", re.IGNORECASE),
-    re.compile(r"\bunhandled exception\b", re.IGNORECASE),
-    re.compile(r"\bsegmentation fault\b", re.IGNORECASE),
-    re.compile(r"\bcore dumped\b", re.IGNORECASE),
-    re.compile(r"\bpanic:", re.IGNORECASE),
-    re.compile(r"^\s*error\s*:", re.IGNORECASE | re.MULTILINE),
-    re.compile(r"\b(?:command not found|no such file or directory)\b", re.IGNORECASE),
-    re.compile(r"\bpermission denied\b", re.IGNORECASE),
-    re.compile(r"\b[1-9]\d*\s+(?:tests?\s+)?fail(?:ed|ures?)?\b", re.IGNORECASE),
+    _lazy_compile(r"\btraceback\b", re.IGNORECASE),
+    _lazy_compile(r"\bfatal(?:\s+error)?\b", re.IGNORECASE),
+    _lazy_compile(r"\bunhandled exception\b", re.IGNORECASE),
+    _lazy_compile(r"\bsegmentation fault\b", re.IGNORECASE),
+    _lazy_compile(r"\bcore dumped\b", re.IGNORECASE),
+    _lazy_compile(r"\bpanic:", re.IGNORECASE),
+    _lazy_compile(r"^\s*error\s*:", re.IGNORECASE | re.MULTILINE),
+    _lazy_compile(r"\b(?:command not found|no such file or directory)\b", re.IGNORECASE),
+    _lazy_compile(r"\bpermission denied\b", re.IGNORECASE),
+    _lazy_compile(r"\b[1-9]\d*\s+(?:tests?\s+)?fail(?:ed|ures?)?\b", re.IGNORECASE),
     # Non-zero exit codes — all common renderings (exit code 1,
     # exit_code=2, exitcode: 3, rc=4, errorlevel 5, return code 7).
-    re.compile(r"\bexit[\s_]?code\s*[:=]?\s*[1-9]\d*\b", re.IGNORECASE),
-    re.compile(r"\bexited\s+with\s+(?:code\s+)?[1-9]\d*\b", re.IGNORECASE),
-    re.compile(r"\berrorlevel\s*[:=]?\s*[1-9]\d*\b", re.IGNORECASE),
-    re.compile(r"\breturn\s+code\s*[:=]?\s*[1-9]\d*\b", re.IGNORECASE),
-    re.compile(r"\brc\s*=\s*[1-9]\d*\b", re.IGNORECASE),
+    _lazy_compile(r"\bexit[\s_]?code\s*[:=]?\s*[1-9]\d*\b", re.IGNORECASE),
+    _lazy_compile(r"\bexited\s+with\s+(?:code\s+)?[1-9]\d*\b", re.IGNORECASE),
+    _lazy_compile(r"\berrorlevel\s*[:=]?\s*[1-9]\d*\b", re.IGNORECASE),
+    _lazy_compile(r"\breturn\s+code\s*[:=]?\s*[1-9]\d*\b", re.IGNORECASE),
+    _lazy_compile(r"\brc\s*=\s*[1-9]\d*\b", re.IGNORECASE),
     # Common errno names that indicate real failures
-    re.compile(r"\bEACCES\b|\bECONNREFUSED\b|\bECONNRESET\b|\bETIMEDOUT\b|\bENOENT\b"),
+    _lazy_compile(r"\bEACCES\b|\bECONNREFUSED\b|\bECONNRESET\b|\bETIMEDOUT\b|\bENOENT\b"),
     # Python exception types — active error context only:
     #   - "ValueError: ..." (exception message with colon) = real error
     #   - "Traceback ... ValueError" / "raise ValueError" = real error
     #   - "fixed TypeError" / "resolved the KeyError issue" = past-tense fix description, NOT an error
     # The bare-name pattern caused false positives on log files and documentation.
-    re.compile(r"\b(?:ValueError|TypeError|KeyError|IndexError|AttributeError|RuntimeError|ImportError|ModuleNotFoundError|OSError|IOError|FileNotFoundError|NotImplementedError|ZeroDivisionError)\b\s*:", re.IGNORECASE),
-    re.compile(r"(?:Traceback|raise\s+)\b(?:ValueError|TypeError|KeyError|IndexError|AttributeError|RuntimeError|ImportError|ModuleNotFoundError|OSError|IOError|FileNotFoundError|NotImplementedError|ZeroDivisionError)\b", re.IGNORECASE),
+    _lazy_compile(r"\b(?:ValueError|TypeError|KeyError|IndexError|AttributeError|RuntimeError|ImportError|ModuleNotFoundError|OSError|IOError|FileNotFoundError|NotImplementedError|ZeroDivisionError)\b\s*:", re.IGNORECASE),
+    _lazy_compile(r"(?:Traceback|raise\s+)\b(?:ValueError|TypeError|KeyError|IndexError|AttributeError|RuntimeError|ImportError|ModuleNotFoundError|OSError|IOError|FileNotFoundError|NotImplementedError|ZeroDivisionError)\b", re.IGNORECASE),
     # PowerShell error patterns
-    re.compile(r"\b(?:ConvertFrom-Json|Invoke-WebRequest|Get-ChildItem)\b.*\berror\b", re.IGNORECASE),
-    re.compile(r"^\s*ConvertFrom-Json\s*:\s*error", re.IGNORECASE | re.MULTILINE),
+    _lazy_compile(r"\b(?:ConvertFrom-Json|Invoke-WebRequest|Get-ChildItem)\b.*\berror\b", re.IGNORECASE),
+    _lazy_compile(r"^\s*ConvertFrom-Json\s*:\s*error", re.IGNORECASE | re.MULTILINE),
     # npm/cargo/go specific failure indicators
-    re.compile(r"\bnpm\s+ERR!", re.IGNORECASE),
-    re.compile(r"\bcargo(?::[a-z]+)*\s+(?:error|FAILED)\b", re.IGNORECASE),
-    re.compile(r"\bBUILD\s+FAILED\b", re.IGNORECASE),
-    re.compile(r"\bFAIL\s+(?:github\.com|./)", re.IGNORECASE),
+    _lazy_compile(r"\bnpm\s+ERR!", re.IGNORECASE),
+    _lazy_compile(r"\bcargo(?::[a-z]+)*\s+(?:error|FAILED)\b", re.IGNORECASE),
+    _lazy_compile(r"\bBUILD\s+FAILED\b", re.IGNORECASE),
+    _lazy_compile(r"\bFAIL\s+(?:github\.com|./)", re.IGNORECASE),
     # Windows-first failure strings (cmd.exe / PowerShell / native tools) —
     # the canonical error vocabulary on this bundle's primary platform.
     # Verified-miss list 2026-11-24: cmd "not recognized", "Access is
     # denied", "cannot find the file/path specified", PS "not recognized
     # as the name of a cmdlet", CommandNotFoundException, execution-
     # policy block, docker daemon errors, git auth, HTTP 403, go exec.
-    re.compile(r"is not recognized as (?:an internal or external command|"
+    _lazy_compile(r"is not recognized as (?:an internal or external command|"
                r"the name of a cmdlet)", re.IGNORECASE),
-    re.compile(r"\baccess is denied\b", re.IGNORECASE),
-    re.compile(r"the system cannot find the (?:file|path) specified",
+    _lazy_compile(r"\baccess is denied\b", re.IGNORECASE),
+    _lazy_compile(r"the system cannot find the (?:file|path) specified",
                re.IGNORECASE),
-    re.compile(r"\bCommandNotFoundException\b", re.IGNORECASE),
-    re.compile(r"cannot be loaded because running scripts is disabled",
+    _lazy_compile(r"\bCommandNotFoundException\b", re.IGNORECASE),
+    _lazy_compile(r"cannot be loaded because running scripts is disabled",
                re.IGNORECASE),
-    re.compile(r"\berror response from daemon\b", re.IGNORECASE),
-    re.compile(r"\bauthentication failed\b", re.IGNORECASE),
-    re.compile(r"\b403\s+forbidden\b", re.IGNORECASE),
-    re.compile(r"\bcontext deadline exceeded\b", re.IGNORECASE),
-    re.compile(r"\bsignal:\s*killed\b", re.IGNORECASE),
+    _lazy_compile(r"\berror response from daemon\b", re.IGNORECASE),
+    _lazy_compile(r"\bauthentication failed\b", re.IGNORECASE),
+    _lazy_compile(r"\b403\s+forbidden\b", re.IGNORECASE),
+    _lazy_compile(r"\bcontext deadline exceeded\b", re.IGNORECASE),
+    _lazy_compile(r"\bsignal:\s*killed\b", re.IGNORECASE),
 )
 
 # Python source-statement lines (from read/grep/sed of .py files) are not
 # runtime errors: `import traceback`, `except OSError:`, `raise ValueError`
 # all shape-match error indicators when they are just code on screen.
-SOURCE_LINE_RE = re.compile(
+SOURCE_LINE_RE = _lazy_compile(
     r"^\s*(?:\d+[-:]\s*)?[+-]*\s*(?:import\s+\w+|from\s+\w+\s+import|except\b"
     r"|raise\s+\w+|elif\s+.*:|try:|finally:|except\s+.*as\s+\w+)",
     re.IGNORECASE)
@@ -117,11 +155,11 @@ SOURCE_LINE_RE = re.compile(
 # literals, docstring bullets, and string fixtures. Those lines are data, not
 # process failures. Apply this wider filter only when several lines make the
 # output look source-shaped, so JSON/runtime output keeps full sensitivity.
-SOURCE_CONTEXT_RE = re.compile(
+SOURCE_CONTEXT_RE = _lazy_compile(
     r"^\s*(?:\d+[-:]\s*)?[+-]*\s*(?:import\s+\w+|from\s+\w+\s+import|def\s+\w+"
     r"|class\s+\w+|assert\b|re\.compile\(|#|@pytest\b|if\s+__name__)",
     re.IGNORECASE)
-SOURCE_LITERAL_LINE_RE = re.compile(
+SOURCE_LITERAL_LINE_RE = _lazy_compile(
     r"^\s*(?:\d+[-:]\s*)?[+-]*\s*(?:\w+\s*=\s*)?re\.compile\(.*$"
     r"|^\s*(?:\d+[-:]\s*)?[+-]*\s*#.*$"
     r"|^\s*(?:\d+[-:]\s*)?-\s+.*$"
@@ -131,19 +169,19 @@ SOURCE_LITERAL_LINE_RE = re.compile(
     r"|^\s*(?:\d+[-:]\s*)?[+-]*\s*[\"'].*[\"']\s*[,)]?\s*$",
     re.IGNORECASE)
 
-INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
-DOUBLE_QUOTED_RE = re.compile(r'"(?:\\.|[^"\\\n])*"')
-SINGLE_QUOTED_RE = re.compile(r"'(?:\\.|[^'\\\n])*'")
-MARKDOWN_PATH_RE = re.compile(r"(?:^|\s)\S+\.md:\d+:", re.IGNORECASE)
-SOURCE_PATH_RE = re.compile(
+INLINE_CODE_RE = _lazy_compile(r"`[^`\n]*`")
+DOUBLE_QUOTED_RE = _lazy_compile(r'"(?:\\.|[^"\\\n])*"')
+SINGLE_QUOTED_RE = _lazy_compile(r"'(?:\\.|[^'\\\n])*'")
+MARKDOWN_PATH_RE = _lazy_compile(r"(?:^|\s)\S+\.md:\d+:", re.IGNORECASE)
+SOURCE_PATH_RE = _lazy_compile(
     r"(?:^|\s)\S+\.(?:py|js|jsx|ts|tsx|java|rs|go|rb|sh|ps1):\d+:",
     re.IGNORECASE)
-RESOLVED_HISTORY_RE = re.compile(
+RESOLVED_HISTORY_RE = _lazy_compile(
     r"\b(?:fixed|resolved|corrected|restored|passed|green|complete|closed"
     r"|confirmed\s+gone)\b", re.IGNORECASE)
-FAILURE_COUNT_RE = re.compile(
+FAILURE_COUNT_RE = _lazy_compile(
     r"\b[1-9]\d*\s+(?:tests?\s+)?fail(?:ed|ures?)?\b", re.IGNORECASE)
-META_FINDING_RE = re.compile(
+META_FINDING_RE = _lazy_compile(
     r"silent-error review flagged this tool result"
     r"|(?:^|\s)exec reported success but the output contains error indicators:",
     re.IGNORECASE)
@@ -171,15 +209,15 @@ def mask_document_literals(line):
 
 # Lines to ignore (routine warnings, not failures)
 NOISE_PATTERNS = (
-    re.compile(r"deprecat", re.IGNORECASE),
-    re.compile(r"\bnpm warn\b", re.IGNORECASE),
-    re.compile(r"\bpip warn\b", re.IGNORECASE),
-    re.compile(r"\bwarning\b", re.IGNORECASE),
-    re.compile(r"\bnotice\b", re.IGNORECASE),
-    re.compile(r"\bhint:", re.IGNORECASE),
-    re.compile(r"\badvice\b", re.IGNORECASE),
-    re.compile(r"\b0\s+(?:tests?\s+)?fail(?:ed|ures?)?\b", re.IGNORECASE),
-    re.compile(r"\berrors?\s*[:=]\s*0\b", re.IGNORECASE),
+    _lazy_compile(r"deprecat", re.IGNORECASE),
+    _lazy_compile(r"\bnpm warn\b", re.IGNORECASE),
+    _lazy_compile(r"\bpip warn\b", re.IGNORECASE),
+    _lazy_compile(r"\bwarning\b", re.IGNORECASE),
+    _lazy_compile(r"\bnotice\b", re.IGNORECASE),
+    _lazy_compile(r"\bhint:", re.IGNORECASE),
+    _lazy_compile(r"\badvice\b", re.IGNORECASE),
+    _lazy_compile(r"\b0\s+(?:tests?\s+)?fail(?:ed|ures?)?\b", re.IGNORECASE),
+    _lazy_compile(r"\berrors?\s*[:=]\s*0\b", re.IGNORECASE),
 )
 
 
@@ -191,45 +229,45 @@ def signal_lines(text):
     a real error (e.g. "Warning: EACCES permission denied", "npm warn: npm ERR!").
     """
     kept = []
-    strong_errors = {re.compile(r"\btraceback\b", re.IGNORECASE),
-                     re.compile(r"\bfatal(?:\s+error)?\b", re.IGNORECASE),
-                     re.compile(r"\bunhandled exception\b", re.IGNORECASE),
-                     re.compile(r"\bsegmentation fault\b", re.IGNORECASE),
-                     re.compile(r"\bcore dumped\b", re.IGNORECASE),
-                     re.compile(r"\bpanic:", re.IGNORECASE),
-                     re.compile(r"\bEACCES\b|\bECONNREFUSED\b|\bECONNRESET\b|\bETIMEDOUT\b|\bENOENT\b"),
-                     re.compile(r"\b(?:ValueError|TypeError|KeyError|IndexError|AttributeError|RuntimeError|ImportError|ModuleNotFoundError|OSError|IOError|FileNotFoundError|NotImplementedError|ZeroDivisionError)\b\s*:", re.IGNORECASE),
-                     re.compile(r"\b(?:command not found|no such file or directory)\b", re.IGNORECASE),
-                     re.compile(r"\bpermission denied\b", re.IGNORECASE),
-                     re.compile(r"\bnpm\s+ERR!", re.IGNORECASE),
+    strong_errors = {_lazy_compile(r"\btraceback\b", re.IGNORECASE),
+                     _lazy_compile(r"\bfatal(?:\s+error)?\b", re.IGNORECASE),
+                     _lazy_compile(r"\bunhandled exception\b", re.IGNORECASE),
+                     _lazy_compile(r"\bsegmentation fault\b", re.IGNORECASE),
+                     _lazy_compile(r"\bcore dumped\b", re.IGNORECASE),
+                     _lazy_compile(r"\bpanic:", re.IGNORECASE),
+                     _lazy_compile(r"\bEACCES\b|\bECONNREFUSED\b|\bECONNRESET\b|\bETIMEDOUT\b|\bENOENT\b"),
+                     _lazy_compile(r"\b(?:ValueError|TypeError|KeyError|IndexError|AttributeError|RuntimeError|ImportError|ModuleNotFoundError|OSError|IOError|FileNotFoundError|NotImplementedError|ZeroDivisionError)\b\s*:", re.IGNORECASE),
+                     _lazy_compile(r"\b(?:command not found|no such file or directory)\b", re.IGNORECASE),
+                     _lazy_compile(r"\bpermission denied\b", re.IGNORECASE),
+                     _lazy_compile(r"\bnpm\s+ERR!", re.IGNORECASE),
                      # Non-zero failure counts and exit codes are strong even
                      # on lines that also match noise (e.g. "1 failed, 1 warning").
-                     re.compile(r"\b[1-9]\d*\s+(?:tests?\s+)?fail(?:ed|ures?)?\b", re.IGNORECASE),
-                     re.compile(r"\bexit[\s_]?code\s*[:=]?\s*[1-9]\d*\b",
+                     _lazy_compile(r"\b[1-9]\d*\s+(?:tests?\s+)?fail(?:ed|ures?)?\b", re.IGNORECASE),
+                     _lazy_compile(r"\bexit[\s_]?code\s*[:=]?\s*[1-9]\d*\b",
                                 re.IGNORECASE),
-                     re.compile(r"\bexited\s+with\s+(?:code\s+)?[1-9]\d*\b",
+                     _lazy_compile(r"\bexited\s+with\s+(?:code\s+)?[1-9]\d*\b",
                                 re.IGNORECASE),
-                     re.compile(r"\berrorlevel\s*[:=]?\s*[1-9]\d*\b",
+                     _lazy_compile(r"\berrorlevel\s*[:=]?\s*[1-9]\d*\b",
                                 re.IGNORECASE),
-                     re.compile(r"\breturn\s+code\s*[:=]?\s*[1-9]\d*\b",
+                     _lazy_compile(r"\breturn\s+code\s*[:=]?\s*[1-9]\d*\b",
                                 re.IGNORECASE),
-                     re.compile(r"\brc\s*=\s*[1-9]\d*\b", re.IGNORECASE),
-                     re.compile(r"\bBUILD\s+FAILED\b", re.IGNORECASE),
+                     _lazy_compile(r"\brc\s*=\s*[1-9]\d*\b", re.IGNORECASE),
+                     _lazy_compile(r"\bBUILD\s+FAILED\b", re.IGNORECASE),
                      # Windows/runner strings are unambiguous failures even
                      # on lines that also carry noise words.
-                     re.compile(r"is not recognized as (?:an internal or "
+                     _lazy_compile(r"is not recognized as (?:an internal or "
                                 r"external command|the name of a cmdlet)",
                                 re.IGNORECASE),
-                     re.compile(r"\baccess is denied\b", re.IGNORECASE),
-                     re.compile(r"the system cannot find the (?:file|path) "
+                     _lazy_compile(r"\baccess is denied\b", re.IGNORECASE),
+                     _lazy_compile(r"the system cannot find the (?:file|path) "
                                 r"specified", re.IGNORECASE),
-                     re.compile(r"\bCommandNotFoundException\b",
+                     _lazy_compile(r"\bCommandNotFoundException\b",
                                 re.IGNORECASE),
-                     re.compile(r"cannot be loaded because running scripts "
+                     _lazy_compile(r"cannot be loaded because running scripts "
                                 r"is disabled", re.IGNORECASE),
-                     re.compile(r"\berror response from daemon\b",
+                     _lazy_compile(r"\berror response from daemon\b",
                                 re.IGNORECASE),
-                     re.compile(r"\bauthentication failed\b",
+                     _lazy_compile(r"\bauthentication failed\b",
                                 re.IGNORECASE)}
     sourceish = looks_like_source(text)
     for ln in text.split("\n"):
@@ -261,7 +299,7 @@ def signal_lines(text):
 
 def has_real_error(text):
     """True when text contains a genuine error indicator after noise removal."""
-    if not text or not text.strip():
+    if not text or not text.strip() or not _possibly_has_error(text):
         return False
     signal = signal_lines(text)
     if not signal:
