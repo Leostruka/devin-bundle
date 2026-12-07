@@ -11,6 +11,15 @@ def test_shell_safe_documents_interpreter_stdin_ads_boundary():
     assert "write" in text
 
 
+def test_shell_safe_documents_inline_python_encoded_exec_boundary():
+    text = Path("skills/shell-safe/SKILL.md").read_text(encoding="utf-8")
+    lower = text.lower()
+    assert "python -c" in text
+    assert "encoded" in lower
+    assert "powershell|pwsh" in text
+    assert ".devin/scratch" in text
+
+
 def test_global_rules_document_no_emdash_in_new_prose():
     text = Path("AGENTS.md").read_text(encoding="utf-8").lower()
     assert "em-dash" in text

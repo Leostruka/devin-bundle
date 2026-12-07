@@ -23,6 +23,8 @@ Redirect only for disposable output (logs, dumps).
 
 `python - <<'PY'` does not bypass file-write gates: the hook scans the heredoc body because it is executable input. Innocent comparisons, CSS, or snapshots containing redirect-shaped text can be blocked as NTFS ADS. Put multiline Python in `.devin/scratch/*.py` with the `write` tool, then execute that file. Do not weaken the gate or fight shell quoting.
 
+`python -c` payloads are also scanned for encoded execution. Data strings containing words such as `decode`, `subprocess`, or `exec` can block the command even when they are not executed, and regex source such as `powershell|pwsh` can look like a piped shell. Put nontrivial inspection or rewrite code in `.devin/scratch/*.py` and execute the file instead of inline Python.
+
 ## Same file, read and written
 
 ```bash

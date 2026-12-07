@@ -1486,7 +1486,7 @@
       "source": "devin-bundle",
       "purpose": "Use whenever running shell commands or writing .sh/.bash scripts. Prevents blanked files, wrong-directory deletes, and silent failures - same-file redirect truncation, empty-variable rm -rf, unquoted expansion, pipe exit-code swallowing, cd-then-delete traps, sed -i portability, tarbombs, verify-after-write discipline.",
       "original_path": "%APPDATA%\\\\devin\\\\skills\\\\shell-safe",
-      "export_hash": "e60362fcfda27abbf27d0ee9a384ec2aed57f20e009025da77ba7e98f41fa42d",
+      "export_hash": "b1a5ca33cb934e03bdf80348c4a278fabba4711d93918cd8c974e4ed0a07b65b",
       "exported_at": "2026-10-30T14:43:55.745135",
       "maturity": "standard"
     },
