@@ -1251,6 +1251,8 @@ def _unwrap_quoted_tokens(text):
     # Empty quote pairs concatenate away in shell (st''ate == state);
     # $'...' is ANSI-C quoting ($'state' == state) - both must collapse
     # before the single-token unwrap or they defeat name anchoring.
+    if "'" not in text and '"' not in text:
+        return text
     text = _EMPTY_QUOTES.sub("", text)
     return _QUOTED_TOKEN.sub(r"\2", text)
 
@@ -1266,6 +1268,8 @@ def _deescape_shell(text):
     # Exception: `X:\` drive prefixes keep their backslash - collapsing
     # `C:\dir` to `C:dir` destroys the separator the ADS/drive lookahead
     # needs, turning every `X:\` target into a fake basename-colon match.
+    if "\\" not in text and "{" not in text and "}" not in text and "$IFS" not in text:
+        return text
     t = re.sub(r"(?<![A-Za-z]:)\\(.)", r"\1", text)
     t = t.replace("{,}", "")
     t = re.sub(r"\$IFS\b", " ", t)
@@ -1364,6 +1368,9 @@ def strip_commit_message(command):
 
     For non-commit commands, returns the original string unchanged.
     """
+    lowered = command.lower()
+    if "git" not in lowered or "commit" not in lowered:
+        return command
     if not re.search(_GIT + r"\s+commit\b", command, re.IGNORECASE):
         return command
     # Strip everything after -m (incl. clustered -am/-sm and attached

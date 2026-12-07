@@ -182,3 +182,17 @@ def test_shell_status_expansion_skips_encoded_regex():
         re.compile = original
     assert code == 0, err + out
     assert not saw_encoded_shape
+
+
+def test_simple_command_skips_normalization_regexes():
+    patterns = _compile_patterns_for("echo hello")
+    assert not any(p.startswith("\\$?([") for p in patterns)
+    assert not any(p.startswith("(''") for p in patterns)
+    assert not any("(?<![A-Za-z]:)" in p or "$IFS" in p for p in patterns)
+
+
+def test_quoted_and_escaped_shapes_still_normalize():
+    gate = _load_destructive("destructive_normalization_controls")
+    assert gate.build_scan_command("echo 'x'") == "echo x"
+    dangerous = "r\\m" " -rf /"
+    assert "rm" + " -rf /" in gate.build_scan_command(dangerous)

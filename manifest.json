@@ -1962,7 +1962,7 @@
     {
       "name": "destructive-gate.py",
       "purpose": "PreToolUse hook — gates destructive operations",
-      "export_hash": "0bd597447b00575077915648986b3e50a5105817c05498ec2a35c7d59387c0a2",
+      "export_hash": "0a6cef3493c380d43b521c1686006dd57e85ed84deac7c0d2dec0c37ee1f428c",
       "exported_at": "2026-11-17"
     },
     {
