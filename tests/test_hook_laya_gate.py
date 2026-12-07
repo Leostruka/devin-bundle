@@ -81,6 +81,21 @@ def test_guard_capped_shadow_skips_t2(monkeypatch, tmp_path):
     assert calls == []
 
 
+def test_guard_capped_shadow_skips_feature_extraction(monkeypatch, tmp_path):
+    prof = _guard_profile(tmp_path, "shadow")
+    (prof.parent / "shadow.jsonl").write_bytes(b"x" * 2_000_001)
+    _bind_guard_profile(monkeypatch, prof)
+    calls = []
+    def forbidden_features(cmd):
+        calls.append(cmd)
+        return {}
+    monkeypatch.setattr(guard, "extract_features", forbidden_features)
+    code, out = _run_main(
+        guard, _exec_payload('echo hi && python -c "print(1)"'))
+    assert code == 0 and out == ""
+    assert calls == []
+
+
 def test_guard_capped_assist_still_reaches_t2(monkeypatch, tmp_path):
     prof = _guard_profile(tmp_path, "assist")
     (prof.parent / "shadow.jsonl").write_bytes(b"x" * 2_000_001)

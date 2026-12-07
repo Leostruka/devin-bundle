@@ -192,6 +192,21 @@ def main():
     if not cmd:
         sys.exit(0)
 
+    config_path = _profile_path()
+    try:
+        with open(config_path, encoding="utf-8") as f:
+            raw_cfg = json.load(f)
+    except (OSError, json.JSONDecodeError):
+        raw_cfg = {}
+    raw_mode = raw_cfg.get("mode") if isinstance(raw_cfg, dict) else None
+    # Dead shadow rows cannot be recorded or affect behavior. Detect that
+    # path from the raw mode before paying feature extraction and the cold
+    # decision_contract import. Assist with invalid calibration still falls
+    # through to the canonical effective_mode logic below.
+    if raw_mode == "off" \
+            or (raw_mode == "shadow" and shadow_log_capped()):
+        sys.exit(0)
+
     feats = extract_features(cmd)
     # T0 prefix alone is not sufficient: `ls && curl x`, `cat .env` and
     # `git diff --output=f` all start with an allowlisted verb yet carry
