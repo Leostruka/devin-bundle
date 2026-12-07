@@ -141,6 +141,17 @@ Stop fires on a rate-limit signature (opt-in, never auto-resumed).
 4. Add caching; shorten prompts; prefer file snippets over full reads.
 5. Re-measure; report tokens/cost before and after with commands used.
 
+### Prompt-prefix caching
+
+Provider caching is prefix reuse, not semantic recall. Keep stable instructions,
+rules, tool definitions, and reference documents before volatile task state;
+preserve their byte and ordering stability; move timestamps, random IDs, and
+per-turn scratch data late. Gemini implicit caching matches from the first
+token, and the first differing token invalidates the suffix. Anthropic caches
+the ordered `tools`, `system`, and `messages` prefix up to the breakpoint.
+Treat hits as opportunistic: verify provider usage metadata such as
+`total_cached_tokens` or cache-read tokens instead of assuming savings.
+
 ## Code-formatting minification — scoped caution
 
 Stripping non-semantic whitespace cuts **input** tokens ~24.5% (arXiv:2508.13666,

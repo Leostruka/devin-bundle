@@ -348,7 +348,7 @@
       "name": "context-hygiene",
       "source": "devin-bundle",
       "purpose": "Use when context is growing large or the agent forgets earlier instructions, when deciding clear vs compact, when processing documents/logs >50k tokens, when monitoring token cost or limiting subagent fan-out, when choosing a reasoning effort level, or when reducing token/compute/MCP costs. Covers lost-in-the-middle, context folding (RLM), cost guards, and difficulty-matched effort.",
-      "export_hash": "86f6b346cd28e3e446013c531da6c029fdc1c828bff1ac19fe7b0cb59383ca6d",
+      "export_hash": "3cd9815bcb683580e5920649f7da2389ab9700caa6c7d1684edc926acf541f13",
       "maturity": "core"
     },
     {
