@@ -138,7 +138,9 @@ fresh corrections. When a tool result links back to the originating assistant
 tool call, candidates carry `tool_name` and a bounded redacted
 `tool_input_summary`; path-like target keys are serialized before bulky
 payload keys so truncation preserves the reviewed target. Stats report
-`tool_error_linked_messages`. Empty exit-1
+`tool_error_linked_messages`. `--stdout-summary` keeps stdout candidates
+compact by omitting context windows and extract ranges; `--out` JSONL retains
+the full review evidence either way. Empty exit-1
 output from a command beginning with `grep` or `rg` is treated as
 search-no-match evidence, not as a tool failure; exit 2 and nonempty output
 remain failures. This exclusion is deliberately narrow because those search

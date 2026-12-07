@@ -314,9 +314,30 @@ def cmd_mine(args):
                                         separators=(",", ":")) + "\n")
         out_file = str(out)
 
+    stdout_candidates = candidates
+    stdout_mode = "full"
+    if getattr(args, "stdout_summary", False):
+        stdout_mode = "summary"
+        stdout_candidates = []
+        for candidate in candidates:
+            compact = {}
+            for key in ("candidate_id", "session_id", "node_id", "timestamp",
+                        "kind", "rank", "failure_class", "tool_name",
+                        "occurrence_count"):
+                if key in candidate:
+                    compact[key] = candidate[key]
+            if candidate.get("evidence_quote"):
+                compact["evidence_quote"] = _mine_clip(
+                    candidate["evidence_quote"], 140)
+            if candidate.get("tool_input_summary"):
+                compact["tool_input_summary"] = _mine_clip(
+                    candidate["tool_input_summary"], 140)
+            stdout_candidates.append(compact)
+
     result = {"session": args.session,
               "working_directory": session_row[0] if session_row else None,
-              "candidates": candidates,
+              "candidates": stdout_candidates,
+              "stdout_mode": stdout_mode,
               "stats": dict(stats, total_candidates=total_candidates,
                             grouped_candidates=grouped_candidates,
                             emitted_candidates=len(candidates),

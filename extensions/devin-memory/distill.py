@@ -620,6 +620,8 @@ def main(argv=None):
     p_mine.add_argument("--until", type=_ts, default=None)
     p_mine.add_argument("--out", default=None,
                         help="optional JSONL candidate artifact; refuses overwrite")
+    p_mine.add_argument("--stdout-summary", action="store_true",
+                        help="omit context windows from stdout candidates")
     p_mine.add_argument("--max-candidates", type=int, default=20)
     p_mine.add_argument("--context-before", type=int, default=2)
     p_mine.add_argument("--context-after", type=int, default=4)

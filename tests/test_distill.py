@@ -711,6 +711,24 @@ def test_mine_out_writes_jsonl_and_refuses_overwrite(tmp_path):
     assert json.loads(again.stdout)["error"]["code"] == "E_EXISTS"
 
 
+def test_mine_stdout_summary_keeps_jsonl_full(tmp_path):
+    messages = [(1100, "user", "that is wrong, measure timestamps instead")]
+    db = _make_db(tmp_path, messages)
+    out = tmp_path / "candidates.jsonl"
+    proc = _run(["mine", "--db", db, "--session", "s1", "--out", str(out),
+                 "--stdout-summary"])
+    assert proc.returncode == 0, proc.stderr
+    result = json.loads(proc.stdout)["result"]
+    assert result["stdout_mode"] == "summary"
+    compact = result["candidates"][0]
+    assert compact["kind"] == "user_correction"
+    assert "context" not in compact
+    assert "extract_window" not in compact
+    row = json.loads(out.read_text(encoding="utf-8").splitlines()[0])
+    assert row["kind"] == "user_correction"
+    assert row["context"]
+
+
 def test_mine_does_not_create_or_activate_memory_state(tmp_path):
     db = _make_db(tmp_path, [(1100, "user", "that is wrong, use pnpm instead")])
     state = tmp_path / "isolated-state"
