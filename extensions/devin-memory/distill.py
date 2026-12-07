@@ -878,7 +878,9 @@ def cmd_mine(args):
             failure_class_counts.get(failure_class, 0)
             + int(candidate.get("occurrence_count") or 1))
     failure_class_counts = dict(sorted(failure_class_counts.items()))
-    candidates.sort(key=lambda c: (-c["rank"], c["timestamp"], c["node_id"]))
+    candidates.sort(key=lambda c: (-c["rank"],
+                                   -int(c.get("occurrence_count") or 1),
+                                   c["timestamp"], c["node_id"]))
     candidates = candidates[:max_candidates]
 
     out_file = None

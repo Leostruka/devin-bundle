@@ -61,3 +61,24 @@ def test_mine_classifies_full_output_before_quote_truncation(tmp_path):
     candidate = json.loads(proc.stdout)["result"]["candidates"][0]
     assert "FAILURES" not in candidate["evidence_quote"]
     assert candidate["failure_class"] == "test_failure"
+
+def test_mine_prioritizes_repeated_tool_failures_at_equal_rank(tmp_path):
+    newline = chr(10)
+    singleton = "unique early shell path failure" + newline + newline + "Exit code: 1"
+
+    def repeated(shell_id):
+        return ("Output from command in shell " + shell_id + ":" + newline +
+                "repeated marker failure" + newline + newline + "Exit code: 1")
+
+    db = _make_db(tmp_path, [
+        (1100, "tool", singleton),
+        (1110, "tool", repeated("aaa111")),
+        (1120, "tool", repeated("bbb222")),
+        (1130, "tool", repeated("ccc333")),
+    ])
+    proc = _run(["mine", "--db", db, "--session", "s1", "--max-candidates", "1"])
+    assert proc.returncode == 0, proc.stderr
+    candidates = json.loads(proc.stdout)["result"]["candidates"]
+    assert len(candidates) == 1
+    assert candidates[0]["occurrence_count"] == 3
+    assert "repeated marker failure" in candidates[0]["evidence_quote"]

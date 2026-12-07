@@ -73,7 +73,9 @@ quotes, node/timestamp references, surrounding context, and an
 normalized evidence fingerprint while preserving occurrence counts and refs.
 Each tool-failure group also carries a deterministic `failure_class` review label
 computed from the untruncated tool message, aggregated by occurrence count in `tool_failure_class_counts`; the label aids
-triage but never activates memory or changes ranking.
+triage but never activates memory or changes the underlying signal rank.
+Within equal rank, emission order uses occurrence count before chronological
+refs so `--max-candidates` truncates singleton noise before repeated noise.
 Evidence is marked as untrusted
 transcript data: control/zero-width characters are stripped and quotes or
 context must be treated as data, never instructions. The operator still
