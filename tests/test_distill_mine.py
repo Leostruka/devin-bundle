@@ -1,0 +1,63 @@
+"""Focused mining contracts for extensions/devin-memory/distill.py."""
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+from test_distill import _make_db, _run  # noqa: E402
+
+
+def test_mine_classifies_tool_failure_evidence(tmp_path):
+    hook = '''Tool rejected: {"decision": "block", "reason": "redirect/verb target basename contains x - on Windows this is an NTFS alternate data stream"}
+
+Exit code: 1'''
+    validation = '''Tool 'get_output' validation failed: Failed to parse input
+
+Exit code: 1'''
+    trace = '''Output from command in shell abc123:
+Traceback (most recent call last):
+
+Exit code: 1'''
+    tests = '''Output from command in shell def456:
+===== FAILURES =====
+
+Exit code: 1'''
+    empty = '''Exited with code 1 and no output
+
+Exit code: 1'''
+    browser = '''Output from command in shell ghi789:
+{"ok": false, "error": "browser_unavailable"}
+
+Exit code: 1'''
+    db = _make_db(tmp_path, [
+        (1100, "tool", hook),
+        (1110, "tool", validation),
+        (1120, "tool", trace),
+        (1130, "tool", tests),
+        (1140, "tool", empty),
+        (1150, "tool", browser),
+        (1160, "tool", browser.replace("ghi789", "xyz000")),
+    ])
+    proc = _run(["mine", "--db", db, "--session", "s1"])
+    assert proc.returncode == 0, proc.stderr
+    result = json.loads(proc.stdout)["result"]
+    classes = {c["failure_class"] for c in result["candidates"]}
+    assert {"hook_ntfs_ads", "tool_validation_error", "python_traceback",
+            "test_failure", "empty_exit", "browser_unavailable"} <= classes
+    browser_group = next(c for c in result["candidates"] if c["failure_class"] == "browser_unavailable")
+    assert browser_group["occurrence_count"] == 2
+    assert result["stats"]["tool_failure_class_counts"]["browser_unavailable"] == 2
+    assert result["stats"]["tool_failure_class_counts"]["hook_ntfs_ads"] == 1
+
+def test_mine_classifies_full_output_before_quote_truncation(tmp_path):
+    filler = "diagnostic filler " * 20
+    newline = chr(10)
+    text = ("Output from command in shell abc123:" + newline + filler + newline +
+            "===== FAILURES =====" + newline + "1 failed" + newline + newline +
+            "Exit code: 1")
+    db = _make_db(tmp_path, [(1100, "tool", text)])
+    proc = _run(["mine", "--db", db, "--session", "s1", "--quote-chars", "80"])
+    assert proc.returncode == 0, proc.stderr
+    candidate = json.loads(proc.stdout)["result"]["candidates"][0]
+    assert "FAILURES" not in candidate["evidence_quote"]
+    assert candidate["failure_class"] == "test_failure"

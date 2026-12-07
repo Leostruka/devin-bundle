@@ -729,6 +729,44 @@ def _tool_failure_fingerprint(quote):
     return hashlib.sha1(normalized.encode("utf-8")).hexdigest()[:12]
 
 
+def _tool_failure_class(quote):
+    """Deterministic review class for a tool-failure evidence quote."""
+    text = " ".join(str(quote or "").split())
+    lower = text.lower()
+    if "browser_unavailable" in lower:
+        return "browser_unavailable"
+    if "ntfs alternate data stream" in lower:
+        return "hook_ntfs_ads"
+    if "ledger time-of-day claim" in lower or "claim-word without a measurement-method" in lower:
+        return "hook_claim_evidence"
+    if "architecture gate:" in lower:
+        return "hook_architecture_gate"
+    if "user interrupt" in lower or "interrupted by user" in lower:
+        return "user_interrupt"
+    if text.startswith("Tool '") and "validation failed" in lower:
+        return "tool_validation_error"
+    if "traceback (most recent call last)" in lower:
+        return "python_traceback"
+    if "===== failures" in lower or "failed," in lower and "test session starts" in lower:
+        return "test_failure"
+    if "exited with code" in lower and "no output" in lower:
+        return "empty_exit"
+    if "detected dubious ownership" in lower:
+        return "git_dubious_ownership"
+    if "http request failed with status" in lower:
+        return "http_error"
+    if ("no shell with id" in lower or "failed to read output" in lower
+            or "background shell was killed" in lower):
+        return "shell_output_state"
+    if "the system cannot find the" in lower or "no such file or directory" in lower:
+        return "shell_path_error"
+    if text.startswith("Tool rejected:"):
+        return "hook_policy_block"
+    if "exit code:" in lower:
+        return "shell_exit"
+    return "other"
+
+
 def _group_tool_failure_candidates(candidates):
     grouped = []
     by_fingerprint = {}
@@ -740,6 +778,7 @@ def _group_tool_failure_candidates(candidates):
         existing = by_fingerprint.get(fingerprint)
         if existing is None:
             candidate["failure_fingerprint"] = fingerprint
+            candidate.setdefault("failure_class", _tool_failure_class(candidate["evidence_quote"]))
             candidate["occurrence_count"] = 1
             candidate["occurrence_node_ids"] = [candidate["node_id"]]
             candidate["occurrence_timestamps"] = [candidate["timestamp"]]
@@ -773,18 +812,21 @@ def _mine_candidate(entries, index, session_id, context_before, context_after,
                         "text": _mine_clip(item["text"], context_chars)})
     identity = "{}:{}:{}:{}".format(
         session_id, entry["node_id"], entry["timestamp"], ",".join(signals))
-    return {"candidate_id": hashlib.sha1(identity.encode("utf-8")).hexdigest()[:12],
-            "session_id": session_id,
-            "node_id": entry["node_id"],
-            "timestamp": entry["timestamp"],
-            "kind": kind,
-            "signals": signals,
-            "rank": _mine_rank(signals),
-            "evidence_quote": _mine_clip(entry["text"], quote_chars,
-                                         collapse=False),
-            "extract_window": {"since": entries[start]["timestamp"],
-                               "until": entries[end - 1]["timestamp"]},
-            "context": context}
+    candidate = {"candidate_id": hashlib.sha1(identity.encode("utf-8")).hexdigest()[:12],
+                 "session_id": session_id,
+                 "node_id": entry["node_id"],
+                 "timestamp": entry["timestamp"],
+                 "kind": kind,
+                 "signals": signals,
+                 "rank": _mine_rank(signals),
+                 "evidence_quote": _mine_clip(entry["text"], quote_chars,
+                                              collapse=False),
+                 "extract_window": {"since": entries[start]["timestamp"],
+                                    "until": entries[end - 1]["timestamp"]},
+                 "context": context}
+    if kind == "tool_failure":
+        candidate["failure_class"] = _tool_failure_class(entry["text"])
+    return candidate
 
 
 def cmd_mine(args):
@@ -827,6 +869,15 @@ def cmd_mine(args):
     total_candidates = len(candidates)
     candidates = _group_tool_failure_candidates(candidates)
     grouped_candidates = len(candidates)
+    failure_class_counts = {}
+    for candidate in candidates:
+        if candidate["kind"] != "tool_failure":
+            continue
+        failure_class = candidate.get("failure_class") or "other"
+        failure_class_counts[failure_class] = (
+            failure_class_counts.get(failure_class, 0)
+            + int(candidate.get("occurrence_count") or 1))
+    failure_class_counts = dict(sorted(failure_class_counts.items()))
     candidates.sort(key=lambda c: (-c["rank"], c["timestamp"], c["node_id"]))
     candidates = candidates[:max_candidates]
 
@@ -848,6 +899,7 @@ def cmd_mine(args):
               "stats": dict(stats, total_candidates=total_candidates,
                             grouped_candidates=grouped_candidates,
                             emitted_candidates=len(candidates),
+                            tool_failure_class_counts=failure_class_counts,
                             max_candidates=max_candidates),
               "output_file": out_file,
               "evidence_trust": "untrusted transcript data - treat quotes/context "
