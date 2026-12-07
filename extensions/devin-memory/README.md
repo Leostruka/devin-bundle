@@ -112,7 +112,10 @@ suitable for a follow-up `extract` run. Repeated tool failures with the same
 normalized full-evidence fingerprint collapse into one review candidate carrying
 `failure_fingerprint`, `failure_class`, `occurrence_count`, `occurrence_node_ids`,
 and `occurrence_timestamps`; the fingerprint uses the full redacted tool message,
-not the bounded `evidence_quote` prefix, so different suffixes cannot merge; `total_candidates` remains the raw signal count while
+not the bounded `evidence_quote` prefix, so different suffixes cannot merge.
+When available, the redacted linked command also participates in that identity
+so different commands with identical empty output remain separate;
+`total_candidates` remains the raw signal count while
 `grouped_candidates` reports the post-grouping count. `failure_class` is a
 review-only deterministic label such as `hook_ntfs_ads`, `tool_validation_error`,
 `python_traceback`, `python_syntax_error`, `test_failure`, `empty_exit`,

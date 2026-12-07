@@ -216,3 +216,34 @@ def test_mine_links_tool_failure_to_redacted_command(tmp_path):
     assert "curl" in candidate["tool_input_summary"]
     assert "supersecret" not in candidate["tool_input_summary"]
     assert result["stats"]["tool_error_linked_messages"] == 1
+
+
+def test_mine_linked_command_participates_in_failure_fingerprint(tmp_path):
+    output = _empty_shell_output(1)
+    db = _make_linked_exec_db(tmp_path, "python alpha.py", output)
+    con = sqlite3.connect(db)
+    tool_call_id = "exec:1#linked"
+    assistant = {"role": "assistant", "content": "",
+                 "tool_calls": [{"id": tool_call_id, "name": "exec",
+                                 "arguments": {"command": "python beta.py"},
+                                 "index": 0, "kind": "function"}]}
+    metadata = {"extensions": {
+        "chisel/terminal_output": {
+            "text": "", "cwd": "/x",
+            "exit": {"terminal_id": "abc123", "exit_code": 1}}}}
+    tool = {"role": "tool", "content": output,
+            "tool_call_id": tool_call_id, "metadata": metadata}
+    rows = [(3, 2, 1, assistant, 1120), (4, 3, 2, tool, 1130)]
+    for row_id, node_id, parent, msg, ts in rows:
+        con.execute("INSERT INTO message_nodes VALUES (?,?,?,?,?,?,NULL)",
+                    (row_id, "s1", node_id, parent, json.dumps(msg), ts))
+    con.commit()
+    con.close()
+
+    proc = _run(["mine", "--db", db, "--session", "s1"])
+    assert proc.returncode == 0, proc.stderr
+    result = json.loads(proc.stdout)["result"]
+    assert result["stats"]["total_candidates"] == 2
+    assert result["stats"]["grouped_candidates"] == 2
+    assert len(result["candidates"]) == 2
+    assert len({c["failure_fingerprint"] for c in result["candidates"]}) == 2

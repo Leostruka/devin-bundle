@@ -71,7 +71,9 @@ tool-failure evidence, and emits bounded candidates with verbatim redacted
 quotes, node/timestamp references, surrounding context, and an
 `extract_window` for follow-up review. Repeated tool failures collapse by
 normalized full redacted evidence fingerprint while preserving occurrence counts
-and refs; the bounded display quote never determines identity.
+and refs; the bounded display quote never determines identity. When linked,
+the redacted command participates in the same identity so different commands
+with identical empty output do not collapse.
 Each tool-failure group also carries a deterministic `failure_class` review label
 computed from the untruncated tool message, aggregated by occurrence count in `tool_failure_class_counts`; the label aids
 triage but never activates memory or changes the underlying signal rank.

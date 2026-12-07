@@ -611,6 +611,10 @@ def _mine_entries(rows):
             summary = _tool_input_summary(call)
             if summary:
                 entry["tool_input_summary"] = summary
+            command = _tool_call_command(call)
+            if command:
+                entry["_tool_fingerprint_command"] = _redact_secret_text(
+                    _strip_invisible(command))
         entries.append(entry)
     stats = {"correction_messages": correction,
              "retry_messages": retry,
@@ -636,9 +640,13 @@ _TOOL_SHELL_HEADER_RE = re.compile(r"^Output from command in shell [^:\n]+:\s*")
 _WHITESPACE_RE = re.compile(r"\s+")
 
 
-def _tool_failure_fingerprint(quote):
+def _tool_failure_fingerprint(quote, command=None):
     normalized = _TOOL_SHELL_HEADER_RE.sub("", quote.strip(), count=1)
     normalized = _WHITESPACE_RE.sub(" ", normalized).strip()
+    if command:
+        command_text = _WHITESPACE_RE.sub(" ", str(command).strip())
+        if command_text:
+            normalized = command_text + "\n" + normalized
     return hashlib.sha1(normalized.encode("utf-8")).hexdigest()[:12]
 
 
@@ -753,7 +761,8 @@ def _mine_candidate(entries, index, session_id, context_before, context_after,
                  "context": context}
     if kind == "tool_failure":
         full_evidence = _redact_secret_text(_strip_invisible(entry["text"]))
-        candidate["failure_fingerprint"] = _tool_failure_fingerprint(full_evidence)
+        candidate["failure_fingerprint"] = _tool_failure_fingerprint(
+            full_evidence, command=entry.get("_tool_fingerprint_command"))
         candidate["failure_class"] = _tool_failure_class(entry["text"])
         if entry.get("tool_name"):
             candidate["tool_name"] = entry["tool_name"]
