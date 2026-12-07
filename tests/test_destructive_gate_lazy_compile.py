@@ -112,3 +112,28 @@ def test_devin_output_redirect_without_cd_skips_state_regexes():
 def test_devin_cd_shape_still_compiles_state_regexes():
     sizes = _compile_sizes_for("cd devin && find . -delete", expected_code=2)
     assert any(size >= 5000 for size in sizes)
+
+
+def test_shell_status_expansion_skips_encoded_regex():
+    original = re.compile
+    saw_encoded_shape = False
+
+    def probe(pattern, flags=0):
+        nonlocal saw_encoded_shape
+        if "encodedcommand" in str(pattern).lower():
+            saw_encoded_shape = True
+        return original(pattern, flags)
+
+    re.compile = probe
+    try:
+        payload = {
+            "hook_event_name": "PreToolUse",
+            "tool_name": "exec",
+            "tool_input": {"command": "python audit.py > out 2>&1; echo audit_rc=$?"},
+            "session_id": "compile-probe",
+        }
+        code, out, err = _hookrun._run_one("destructive-gate.py", payload)
+    finally:
+        re.compile = original
+    assert code == 0, err + out
+    assert not saw_encoded_shape

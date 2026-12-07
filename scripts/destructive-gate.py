@@ -94,8 +94,13 @@ def _encoded_possible(text):
     a real match class.
     """
     lower = text.lower()
-    markers = ("|", "<", "$", "\\x", "-c", "-e", "-d", "-r", "--decode")
-    if not any(marker in lower for marker in markers):
+    # A bare `$`, `<`, or decode flag is not sufficient: every arm needs
+    # a real pipe, command/process substitution, ANSI-C escape, or an
+    # interpreter -c/-e payload. In particular `$?` status expansion in
+    # ordinary shell text must not compile the large encoded-exec regex.
+    markers = ("|", "$(", "$'", "\\x", "-c", "-e", "--decode")
+    if not any(marker in lower for marker in markers) \
+            and not re.search(r"<\s*\(", lower):
         return False
     return _any_fragment(lower, (
         "powershell", "pwsh", "base64", "certutil", "openssl", "xxd",
