@@ -144,7 +144,9 @@ def main(argv=None):
                 capture_output=True, text=True, encoding="utf-8",
                 errors="replace", timeout=30, cwd=str(repo), env=ledger_env)
             if proc.returncode != 0:
-                errors.append(f"{rel}: ledger record failed: {proc.stderr[:80]}")
+                detail = " ".join((proc.stderr or proc.stdout or "").split())
+                errors.append(
+                    f"{rel}: ledger record failed: {detail[:160]}")
                 continue
         synced.append(rel)
 

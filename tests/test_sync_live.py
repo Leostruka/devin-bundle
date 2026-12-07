@@ -136,3 +136,24 @@ def test_result_reports_post_sync_reconcile(tmp_path):
                 cwd=str(repo))
     payload = json.loads(proc.stdout)
     assert "reconcile" in payload["result"], payload
+
+
+def test_ledger_stdout_error_is_included_in_sync_errors(tmp_path):
+    """install-ledger reports top-level failures as JSON on stdout.
+
+    Measured 2026-12-07 when the drive filled during reconcile: sync-live
+    surfaced a blank `ledger record failed:` because it read stderr only.
+    """
+    live = tmp_path / "live"
+    (live / "scripts").mkdir(parents=True)
+    repo = tmp_path / "repo"
+    (repo / "scripts").mkdir(parents=True)
+    (repo / "scripts" / "x.py").write_text("print('v1')", encoding="utf-8")
+    (repo / ".devin" / "install-ledger" / "installs.json").mkdir(parents=True)
+    proc = _run(["scripts/x.py", "--live", str(live), "--repo", str(repo)],
+                cwd=str(repo))
+    payload = json.loads(proc.stdout)
+    assert not payload["ok"]
+    message = payload["result"]["errors"][0]
+    assert "ledger record failed" in message
+    assert '"error"' in message
