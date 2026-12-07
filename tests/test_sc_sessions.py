@@ -174,6 +174,22 @@ def test_send_to_exited_session(daemon):
     sc_sessions.close(s)
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows process-handle semantics")
+def test_pid_alive_false_for_exited_process_with_open_handle():
+    import ctypes
+    import subprocess
+
+    proc = subprocess.Popen(py("pass"))
+    access = 0x1000 | 0x00100000  # query limited info + synchronize
+    handle = ctypes.windll.kernel32.OpenProcess(access, False, proc.pid)
+    assert handle, "probe must hold the process object open"
+    try:
+        proc.wait(timeout=5)
+        assert sc_sessions._pid_alive(proc.pid) is False
+    finally:
+        ctypes.windll.kernel32.CloseHandle(handle)
+
+
 def test_close_kills_tree(daemon):
     s = _spawn_ready()
     r = sc_sessions.close(s)

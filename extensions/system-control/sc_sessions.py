@@ -617,11 +617,15 @@ def _pid_alive(pid):
     try:
         if os.name == "nt":
             import ctypes
-            h = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)
+            h = ctypes.windll.kernel32.OpenProcess(
+                0x1000 | 0x00100000, False, pid)
             if not h:
                 return False
-            ctypes.windll.kernel32.CloseHandle(h)
-            return True
+            try:
+                signaled = ctypes.windll.kernel32.WaitForSingleObject(h, 0) == 0
+            finally:
+                ctypes.windll.kernel32.CloseHandle(h)
+            return not signaled
         os.kill(pid, 0)
         # A zombie (dead child never waitpid'ed) still answers signal-0.
         # waitpid reaps it only if it is ours; ChildProcessError means a
