@@ -1,6 +1,7 @@
 """Focused mining contracts for extensions/devin-memory/distill.py."""
 import json
 import os
+import sqlite3
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -139,3 +140,79 @@ def test_mine_fingerprint_uses_full_output_not_truncated_quote(tmp_path):
     assert result["stats"]["grouped_candidates"] == 2
     assert len(result["candidates"]) == 2
     assert all(c["occurrence_count"] == 1 for c in result["candidates"])
+
+
+def _make_linked_exec_db(tmp_path, command, output, exit_code=1):
+    """Build a fixture linking one assistant exec call to its tool result."""
+    db = tmp_path / "sessions.db"
+    con = sqlite3.connect(str(db))
+    con.execute("CREATE TABLE sessions (id TEXT, working_directory TEXT, "
+                "backend_type TEXT, model TEXT, agent_mode TEXT, created_at INTEGER, "
+                "last_activity_at INTEGER, title TEXT, main_chain_id TEXT, "
+                "shell_last_seen_index INTEGER)")
+    con.execute("CREATE TABLE message_nodes (row_id INTEGER PRIMARY KEY, session_id TEXT, "
+                "node_id INTEGER, parent_node_id INTEGER, chat_message TEXT, "
+                "created_at INTEGER, metadata TEXT)")
+    con.execute("INSERT INTO sessions VALUES ('s1','/x','b','m','a',1000,2000,'t','c',0)")
+    tool_call_id = "exec:0#linked"
+    assistant = {"role": "assistant", "content": "",
+                 "tool_calls": [{"id": tool_call_id, "name": "exec",
+                                 "arguments": {"command": command},
+                                 "index": 0, "kind": "function"}]}
+    metadata = {"extensions": {
+        "chisel/terminal_output": {
+            "text": "", "cwd": "/x",
+            "exit": {"terminal_id": "abc123", "exit_code": exit_code}}}}
+    tool = {"role": "tool", "content": output,
+            "tool_call_id": tool_call_id, "metadata": metadata}
+    rows = [(1, 0, None, assistant, 1100), (2, 1, 0, tool, 1110)]
+    for row_id, node_id, parent, msg, ts in rows:
+        con.execute("INSERT INTO message_nodes VALUES (?,?,?,?,?,?,NULL)",
+                    (row_id, "s1", node_id, parent, json.dumps(msg), ts))
+    con.commit()
+    con.close()
+    return str(db)
+
+
+def _empty_shell_output(exit_code=1):
+    return ("Output from command in shell abc123:" + chr(10) + chr(10) +
+            chr(10) + "Exit code: " + str(exit_code))
+
+
+def test_mine_search_no_match_is_not_tool_failure(tmp_path):
+    db = _make_linked_exec_db(
+        tmp_path, 'rg "needle" tests | head -20', _empty_shell_output(1))
+    proc = _run(["mine", "--db", db, "--session", "s1"])
+    assert proc.returncode == 0, proc.stderr
+    result = json.loads(proc.stdout)["result"]
+    assert result["candidates"] == []
+    assert result["stats"]["total_candidates"] == 0
+    assert result["stats"]["tool_error_messages"] == 0
+
+    sessions = _run(["sessions", "--db", db])
+    assert sessions.returncode == 0, sessions.stderr
+    entry = json.loads(sessions.stdout)["result"]["sessions"][0]
+    assert entry["tool_error_messages"] == 0
+
+
+def test_mine_search_exit2_remains_tool_failure(tmp_path):
+    db = _make_linked_exec_db(
+        tmp_path, 'grep "needle" tests', _empty_shell_output(2), exit_code=2)
+    proc = _run(["mine", "--db", db, "--session", "s1"])
+    assert proc.returncode == 0, proc.stderr
+    result = json.loads(proc.stdout)["result"]
+    assert result["stats"]["tool_error_messages"] == 1
+    assert result["candidates"][0]["failure_class"] == "empty_exit"
+
+
+def test_mine_links_tool_failure_to_redacted_command(tmp_path):
+    command = "curl -H 'Authorization: Bearer supersecret' https://example.invalid"
+    db = _make_linked_exec_db(tmp_path, command, _empty_shell_output(1))
+    proc = _run(["mine", "--db", db, "--session", "s1"])
+    assert proc.returncode == 0, proc.stderr
+    result = json.loads(proc.stdout)["result"]
+    candidate = result["candidates"][0]
+    assert candidate["tool_name"] == "exec"
+    assert "curl" in candidate["tool_input_summary"]
+    assert "supersecret" not in candidate["tool_input_summary"]
+    assert result["stats"]["tool_error_linked_messages"] == 1

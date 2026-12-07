@@ -131,7 +131,13 @@ metadata, top-level JSON error envelopes, final nonzero shell exit lines,
 or leading tracebacks; source code or prose merely mentioning errors is
 not counted as a failure. User-role transcript-summary/continuation and
 harness-injected skill/rules payloads are treated as quoted data, not as
-fresh corrections.
+fresh corrections. When a tool result links back to the originating assistant
+tool call, candidates carry `tool_name` and a bounded redacted
+`tool_input_summary`; stats report `tool_error_linked_messages`. Empty exit-1
+output from a command beginning with `grep` or `rg` is treated as
+search-no-match evidence, not as a tool failure; exit 2 and nonempty output
+remain failures. This exclusion is deliberately narrow because those search
+tools use exit 1 for no matches.
 
 ### Full batch workflow (agent-driven)
 

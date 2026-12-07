@@ -99,6 +99,7 @@ _RETRY_RES = tuple(re.compile(pattern, re.IGNORECASE) for pattern in (
 _FINAL_EXIT_RE = re.compile(r"(?:^|\n)Exit\s+code:\s*([0-9]+)\s*$",
                             re.IGNORECASE)
 _LEADING_TRACEBACK_RE = re.compile(r"^\s*Traceback\s*\(")
+_SEARCH_COMMAND_RE = re.compile(r"^\s*(?:grep|rg)(?:\.exe)?\b", re.IGNORECASE)
 _META_USER_RE = re.compile(
     r"^\s*(?:conversation\s+to\s+summarize:|"
     r"you\s+are\s+continuing\s+work\s+from\s+a\s+previous\s+conversation\s+thread\b|"
@@ -137,13 +138,76 @@ def _content_text(content):
         return str(content)
 
 
-def _tool_error_hit(msg, text):
+def _register_tool_calls(msg, tool_calls):
+    if msg.get("role") != "assistant":
+        return
+    calls = msg.get("tool_calls")
+    if not isinstance(calls, list):
+        return
+    for call in calls:
+        if isinstance(call, dict) and call.get("id"):
+            tool_calls[call["id"]] = call
+
+
+def _linked_tool_call(msg, tool_calls):
+    if msg.get("role") != "tool":
+        return None
+    return tool_calls.get(msg.get("tool_call_id"))
+
+
+def _tool_call_command(call):
+    if not isinstance(call, dict):
+        return ""
+    arguments = call.get("arguments")
+    if not isinstance(arguments, dict):
+        return ""
+    command = arguments.get("command")
+    return command if isinstance(command, str) else ""
+
+
+def _tool_input_summary(call, cap=240):
+    if not isinstance(call, dict):
+        return ""
+    arguments = call.get("arguments")
+    if not isinstance(arguments, dict) or not arguments:
+        return ""
+    redacted = _redact_sensitive_data(arguments)
+    command = redacted.get("command")
+    if isinstance(command, str):
+        text = command
+    else:
+        try:
+            text = json.dumps(redacted, ensure_ascii=False, sort_keys=True)
+        except (TypeError, ValueError):
+            return ""
+    return _mine_clip(text, cap)
+
+
+def _empty_final_exit_code(text):
+    body = _TOOL_SHELL_HEADER_RE.sub("", str(text or "").strip(), count=1)
+    final_exit = _FINAL_EXIT_RE.search(body)
+    if not final_exit:
+        return None
+    if _FINAL_EXIT_RE.sub("", body, count=1).strip():
+        return None
+    return int(final_exit.group(1))
+
+
+def _search_no_match(tool_command, text):
+    if not tool_command or not _SEARCH_COMMAND_RE.search(tool_command):
+        return False
+    return _empty_final_exit_code(text) == 1
+
+
+def _tool_error_hit(msg, text, tool_command=None):
     """Conservative tool-failure detection.
 
     Raw output text is ambiguous: file views and grep results routinely
     contain strings such as ``"ok": false`` or the word ``error`` in source
     code. Prefer structured terminal/tool metadata, then a top-level JSON
     error envelope, then output-shaped terminal evidence only."""
+    if tool_command and _search_no_match(tool_command, text):
+        return False
     metadata = msg.get("metadata")
     extensions = metadata.get("extensions") if isinstance(metadata, dict) else None
     if isinstance(extensions, dict):
@@ -177,7 +241,7 @@ def _tool_error_hit(msg, text):
     return bool(_LEADING_TRACEBACK_RE.search(text))
 
 
-def _message_signal_hits(msg, text):
+def _message_signal_hits(msg, text, tool_command=None):
     role = msg.get("role")
     signals = []
     if (role == "user" and not _META_USER_RE.search(text)
@@ -186,7 +250,7 @@ def _message_signal_hits(msg, text):
             signals.append("correction")
         if any(pattern.search(text) for pattern in _RETRY_RES):
             signals.append("retry")
-    elif role == "tool" and _tool_error_hit(msg, text):
+    elif role == "tool" and _tool_error_hit(msg, text, tool_command=tool_command):
         signals.append("tool_error")
     return signals
 
@@ -200,7 +264,8 @@ def _hindsight_signals(con, session_id):
     is available so branch/subagent noise does not inflate the count."""
     try:
         rows = con.execute(
-            "SELECT node_id, chat_message FROM message_nodes WHERE session_id = ?",
+            "SELECT node_id, chat_message FROM message_nodes WHERE session_id = ?"
+            " ORDER BY row_id",
             (session_id,)).fetchall()
     except sqlite3.Error:
         rows = []
@@ -210,6 +275,7 @@ def _hindsight_signals(con, session_id):
         chain = None
     correction = retry = tool_error = 0
     signaled = set()
+    tool_calls = {}
     for nid, raw in rows:
         if chain is not None and nid not in chain:
             continue
@@ -217,8 +283,11 @@ def _hindsight_signals(con, session_id):
             msg = json.loads(raw)
         except (TypeError, ValueError):
             continue
+        _register_tool_calls(msg, tool_calls)
+        call = _linked_tool_call(msg, tool_calls)
         text = _content_text(msg.get("content"))
-        signals = _message_signal_hits(msg, text)
+        signals = _message_signal_hits(
+            msg, text, tool_command=_tool_call_command(call))
         if "correction" in signals:
             correction += 1
         if "retry" in signals:
@@ -510,30 +579,43 @@ def _bounded(value, low, high):
 def _mine_entries(rows):
     entries = []
     malformed = 0
-    correction = retry = tool_error = 0
+    correction = retry = tool_error = tool_error_linked = 0
     signaled = 0
+    tool_calls = {}
     for ts, raw, nid in rows:
         try:
             msg = json.loads(raw)
         except (TypeError, ValueError):
             malformed += 1
             continue
+        _register_tool_calls(msg, tool_calls)
+        call = _linked_tool_call(msg, tool_calls)
         text = _content_text(msg.get("content"))
-        signals = _message_signal_hits(msg, text)
+        signals = _message_signal_hits(
+            msg, text, tool_command=_tool_call_command(call))
         if "correction" in signals:
             correction += 1
         if "retry" in signals:
             retry += 1
         if "tool_error" in signals:
             tool_error += 1
+            if call is not None:
+                tool_error_linked += 1
         if signals:
             signaled += 1
-        entries.append({"timestamp": ts, "node_id": nid,
-                        "role": msg.get("role") or "unknown",
-                        "text": text, "signals": signals})
+        entry = {"timestamp": ts, "node_id": nid,
+                 "role": msg.get("role") or "unknown",
+                 "text": text, "signals": signals}
+        if call is not None:
+            entry["tool_name"] = str(call.get("name") or "unknown")
+            summary = _tool_input_summary(call)
+            if summary:
+                entry["tool_input_summary"] = summary
+        entries.append(entry)
     stats = {"correction_messages": correction,
              "retry_messages": retry,
              "tool_error_messages": tool_error,
+             "tool_error_linked_messages": tool_error_linked,
              "hindsight_signal_messages": signaled,
              "malformed_skipped": malformed}
     return entries, stats
@@ -673,6 +755,10 @@ def _mine_candidate(entries, index, session_id, context_before, context_after,
         full_evidence = _redact_secret_text(_strip_invisible(entry["text"]))
         candidate["failure_fingerprint"] = _tool_failure_fingerprint(full_evidence)
         candidate["failure_class"] = _tool_failure_class(entry["text"])
+        if entry.get("tool_name"):
+            candidate["tool_name"] = entry["tool_name"]
+        if entry.get("tool_input_summary"):
+            candidate["tool_input_summary"] = entry["tool_input_summary"]
     return candidate
 
 
