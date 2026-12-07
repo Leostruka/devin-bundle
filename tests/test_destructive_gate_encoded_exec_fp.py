@@ -48,6 +48,20 @@ def run_gate(command: str) -> tuple[int, str]:
     # decode/subprocess/eval are ordinary words outside the payload.
     "python -c 'print(1)' && echo decode eval subprocess",
     "python -c \"print(2)\" ; echo subprocess",
+    # Heredoc openers are not process substitution: `.sh <<` contains two
+    # input-redirection characters, not a shell `<(...)` producer.
+    "cat > .devin/scratch/probe.sh <<'EOF'\n"
+    "#!/usr/bin/env bash\n"
+    "echo ok\n"
+    "EOF",
+    "cat <<'PYEOF'\n"
+    "print('plain stdin payload')\n"
+    "PYEOF",
+    # Pytest nodeids may contain `-c` and the word exec inside one quoted
+    # positional argument; neither is an interpreter `-c` payload flag.
+    "python -m pytest "
+    "'tests/test_x.py::test_audit[agents-chief-of-staff.md-scripts-pre-exec-guard.py]'"
+    " -q",
 ])
 def test_encoded_exec_fp_allowed(cmd):
     rc, out = run_gate(cmd)
@@ -57,10 +71,13 @@ def test_encoded_exec_fp_allowed(cmd):
 @pytest.mark.parametrize("cmd", [
     # Positive controls: keyword inside the actual -c payload must block.
     "python -c \"import base64;base64.b64decode('eQ==')\"",
+    "python -u -c 'import subprocess'",
+    "python -X utf8 -c 'import subprocess'",
     "perl -e 'system(\"x\")'",
     "python -c 'import subprocess'",
     "python3 -c \"exec('x')\"",
     "node -e 'eval(process)'",
+    "bash <(echo x)",
 ])
 def test_encoded_exec_payload_still_blocked(cmd):
     rc, out = run_gate(cmd)

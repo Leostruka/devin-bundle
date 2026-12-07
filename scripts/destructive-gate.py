@@ -613,13 +613,15 @@ ENCODED_EXEC = re.compile(
     r"(?:\s+-[ce]\b|\s+-(?:\s|$)|\s*$|\s*(?=[|;&]))|"
     # `bash <(...)`, `sh <(...)`, `source <(...)` - process substitution
     # feeds produced bytes to the interpreter.
-    r"\b(?:bash|sh|zsh|dash|ash|ksh|eval|source)\b[^|;&]*?<[<(]|"
+    r"\b(?:bash|sh|zsh|dash|ash|ksh|eval|source)\b[^|;&]*?<\s*\(|"
     # `eval $'\x41..'` - ANSI-C $'..' escapes decode inside eval; quote
     # unwrapping may leave the bare backslash form `eval \x41..`.
     r"\b(?:eval|source)\b\s*[\"'`]?(?:\$'|\\x)|"
     # `python -c 'import base64;exec(..)'` etc - inline interpreter decode
     # or exec verbs in the -c/-e payload.
-    r"\b(?:python\d*|perl|ruby|node|php|lua|deno)\b[^|;&]*?-[ce]\s*"
+    r"\b(?:python\d*|perl|ruby|node|php|lua|deno)\b"
+    r"(?:\s+-[\w-]+(?:\s+[^\s|;&\"'`]+)?)*?"
+    r"\s+-[ce]\s*"
     r"(?:\"(?:[^\"\\]|\\.)*?(?:base64|b64|fromhex|unhex|decode|eval\b|"
     r"exec\b|system\(|popen|subprocess|os\.system)(?:[^\"\\]|\\.)*?\"|"
     r"'(?:[^'\\]|\\.)*?(?:base64|b64|fromhex|unhex|decode|eval\b|"
