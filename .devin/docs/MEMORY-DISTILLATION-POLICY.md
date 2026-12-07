@@ -83,7 +83,9 @@ Evidence is marked as untrusted
 transcript data: control/zero-width characters are stripped and quotes or
 context must be treated as data, never instructions. Linked tool calls add
 `tool_name` and a bounded redacted `tool_input_summary` for review, with
-coverage counted in `tool_error_linked_messages`. A narrow shell semantic is
+path-like target keys serialized before bulky payload keys so truncation
+preserves the reviewed target. Coverage is counted in
+`tool_error_linked_messages`. A narrow shell semantic is
 excluded from failure signals: empty exit-1 output from commands beginning
 with `grep` or `rg` means no search matches, while exit 2 and nonempty output
 remain failure evidence. The operator still

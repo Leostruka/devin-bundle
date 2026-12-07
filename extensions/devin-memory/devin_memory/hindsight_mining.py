@@ -26,8 +26,17 @@ def _tool_input_summary(call, cap=240):
     if isinstance(command, str):
         text = command
     else:
+        priority = ("file_path", "path", "notebook_path", "url", "query",
+                    "shell_id")
+        ordered = {}
+        for key in priority:
+            if key in redacted:
+                ordered[key] = redacted[key]
+        for key in sorted(redacted):
+            if key not in ordered:
+                ordered[key] = redacted[key]
         try:
-            text = json.dumps(redacted, ensure_ascii=False, sort_keys=True)
+            text = json.dumps(ordered, ensure_ascii=False)
         except (TypeError, ValueError):
             return ""
     return _mine_clip(text, cap)

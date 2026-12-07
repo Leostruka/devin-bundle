@@ -142,8 +142,9 @@ def test_mine_fingerprint_uses_full_output_not_truncated_quote(tmp_path):
     assert all(c["occurrence_count"] == 1 for c in result["candidates"])
 
 
-def _make_linked_exec_db(tmp_path, command, output, exit_code=1):
-    """Build a fixture linking one assistant exec call to its tool result."""
+def _make_linked_exec_db(tmp_path, command, output, exit_code=1,
+                         tool_name="exec", arguments=None):
+    """Build a fixture linking one assistant tool call to its tool result."""
     db = tmp_path / "sessions.db"
     con = sqlite3.connect(str(db))
     con.execute("CREATE TABLE sessions (id TEXT, working_directory TEXT, "
@@ -154,10 +155,12 @@ def _make_linked_exec_db(tmp_path, command, output, exit_code=1):
                 "node_id INTEGER, parent_node_id INTEGER, chat_message TEXT, "
                 "created_at INTEGER, metadata TEXT)")
     con.execute("INSERT INTO sessions VALUES ('s1','/x','b','m','a',1000,2000,'t','c',0)")
-    tool_call_id = "exec:0#linked"
+    if arguments is None:
+        arguments = {"command": command}
+    tool_call_id = tool_name + ":0#linked"
     assistant = {"role": "assistant", "content": "",
-                 "tool_calls": [{"id": tool_call_id, "name": "exec",
-                                 "arguments": {"command": command},
+                 "tool_calls": [{"id": tool_call_id, "name": tool_name,
+                                 "arguments": arguments,
                                  "index": 0, "kind": "function"}]}
     metadata = {"extensions": {
         "chisel/terminal_output": {
@@ -216,6 +219,22 @@ def test_mine_links_tool_failure_to_redacted_command(tmp_path):
     assert "curl" in candidate["tool_input_summary"]
     assert "supersecret" not in candidate["tool_input_summary"]
     assert result["stats"]["tool_error_linked_messages"] == 1
+
+
+def test_mine_tool_input_summary_prioritizes_target_path(tmp_path):
+    output = 'Tool rejected: {"decision": "block", "reason": "blocked"}\n\nExit code: 1'
+    arguments = {
+        "file_path": "D:/work/project/.devin/docs/target.md",
+        "content": "large payload " * 40,
+    }
+    db = _make_linked_exec_db(
+        tmp_path, "", output, tool_name="write", arguments=arguments)
+    proc = _run(["mine", "--db", db, "--session", "s1"])
+    assert proc.returncode == 0, proc.stderr
+    candidate = json.loads(proc.stdout)["result"]["candidates"][0]
+    summary = candidate["tool_input_summary"]
+    assert summary.startswith('{"file_path"')
+    assert "target.md" in summary
 
 
 def test_mine_linked_command_participates_in_failure_fingerprint(tmp_path):
