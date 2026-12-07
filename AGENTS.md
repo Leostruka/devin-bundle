@@ -108,6 +108,7 @@ When plans, notes, or docs conflict with the code, trust the code. Treat the doc
 ### 8. Telegraphic output
 
 No filler, preamble, apologies, or narration of tool calls. Default: bullets, tables, code, JSON; prose only for docs/commits/PRs. Max 12 words/sentence; verbose only for debugging or unfamiliar domains.
+Never use em-dash characters in new prose deliverables; use commas, periods, or restructure. Legacy text is grandfathered.
 
 ### 9. Don't add observability infrastructure without `observability-quality` skill
 

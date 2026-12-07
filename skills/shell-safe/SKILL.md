@@ -19,6 +19,10 @@ Use `write`/`edit` tools for real files. Never:
 
 Redirect only for disposable output (logs, dumps).
 
+## Interpreter stdin is executable on Windows
+
+`python - <<'PY'` does not bypass file-write gates: the hook scans the heredoc body because it is executable input. Innocent comparisons, CSS, or snapshots containing redirect-shaped text can be blocked as NTFS ADS. Put multiline Python in `.devin/scratch/*.py` with the `write` tool, then execute that file. Do not weaken the gate or fight shell quoting.
+
 ## Same file, read and written
 
 ```bash
