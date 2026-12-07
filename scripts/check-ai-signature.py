@@ -125,6 +125,13 @@ def __getattr__(name):
     globals()[name] = value
     return value
 
+def _lazy_attr(name):
+    value = globals().get(name)
+    if value is not None:
+        return value
+    return __getattr__(name)
+
+
 def block(reason):
     """Emit a block decision and exit with code 2 (deny)."""
     print(json.dumps({"decision": "block", "reason": reason}))
@@ -134,15 +141,15 @@ def block(reason):
 def check_text(text):
     if not text:
         return False
-    signature = re.compile("|".join(SIGNATURES), re.IGNORECASE)
+    signature = _lazy_attr("PATTERN")
     if not signature.search(text):
         return False
     # Allow descriptive contexts (e.g. "AI-assisted tooling") that are not
     # signature claims. Strip ALL allowed contexts at once, then re-check;
     # if no signature pattern remains, the text is purely descriptive.
     stripped = text
-    for ctx in _ALLOWED_CONTEXT_SRC:
-        stripped = re.compile(ctx, re.IGNORECASE).sub("", stripped)
+    for ctx in _lazy_attr("ALLOWED_CONTEXTS"):
+        stripped = ctx.sub("", stripped)
     if not signature.search(stripped):
         return False
     return True
@@ -237,18 +244,32 @@ def handle_stop(_data):
     # Self-detection skip: diffs from these files contain the detector patterns
     # themselves (SIGNATURES list, ALLOWED_CONTEXTS, comments mentioning AI).
     self_files = ("check-ai-signature.py", "validate-skill-format.py")
-    scan_args = (
+    scan_errors = (subprocess.TimeoutExpired, FileNotFoundError, OSError)
+    diff_args = (
         ["git", "diff", "--cached", "--unified=0"],
         ["git", "diff", "--unified=0"],
-        ["git", "rev-list", "@{u}..HEAD"],
-        ["git", "ls-files", "--others", "--exclude-standard"],
-        ["git", "log", "-20",
-         "--format=%x1e%H%x00%B%x00%an%x00%ae%x00%cn%x00%ce",
-         "@{u}..HEAD"],
     )
+    ls_args = ["git", "ls-files", "--others", "--exclude-standard"]
+    revlist_args = ["git", "rev-list", "@{u}..HEAD"]
+    log_args = ["git", "log", "-20",
+                "--format=%x1e%H%x00%B%x00%an%x00%ae%x00%cn%x00%ce",
+                "@{u}..HEAD"]
+
+    # The batched log already carries the newest 20 unpushed commits in
+    # order, so the normal path does not need the legacy rev-list probe.
+    # rev-list remains only as a fallback when the binary batch frame is
+    # malformed or unavailable.
+    scan_args = (*diff_args, ls_args, log_args)
     scan_results = _gitscan.run_git_batch(scan_args, cwd)
-    scan_errors = (subprocess.TimeoutExpired, FileNotFoundError, OSError)
-    for args, result in zip(scan_args[:2], scan_results[:2]):
+    diff_results = {"staged": scan_results[0],
+                    "unstaged": scan_results[1]}
+    untracked_result = scan_results[2]
+    batched_log = scan_results[3]
+    revlist_result = None
+
+    for label, args, result in (
+            ("staged", diff_args[0], diff_results.get("staged")),
+            ("unstaged", diff_args[1], diff_results.get("unstaged"))):
         if isinstance(result, scan_errors):
             return  # no git or no repo: allow
         if result.returncode != 0:
@@ -274,53 +295,53 @@ def handle_stop(_data):
     # checks above. Unpushed commits are still amendable, so scan their
     # messages + identities (bounded to @{u}..HEAD; skipped without
     # upstream, where we can't tell ours from history).
-    result = scan_results[2]
-    if isinstance(result, scan_errors):
-        result = None
-    if result is not None and result.returncode == 0:
-        shas = result.stdout.split()[:20]
-        commit_infos = None
-        batch = scan_results[4]
-        if not isinstance(batch, scan_errors) and batch.returncode == 0:
-            parsed = parse_batched_unpushed_log(batch.stdout)
-            if parsed is not None and [row[0] for row in parsed] == shas:
-                commit_infos = parsed
-        if commit_infos is None:
-            commit_infos = []
-            for sha in shas:
-                try:
-                    info = _run(
-                        ["git", "log", "-1",
-                         "--format=%B\n--IDENT--\n%an\n%ae\n%cn\n%ce", sha],
-                        capture_output=True, text=True, timeout=10, cwd=cwd,
-                        encoding="utf-8", errors="replace",
-                    )
-                except (subprocess.TimeoutExpired, FileNotFoundError, OSError):
-                    continue
-                if info.returncode != 0:
-                    continue
-                body, _, ident = info.stdout.partition("\n--IDENT--\n")
-                commit_infos.append((sha, body, ident))
-        for sha, body, ident in commit_infos:
-            if check_text(body):
-                block(
-                    "AI signature detected in unpushed commit "
-                    f"{sha[:8]} message (AGENTS.md Rule 2). Amend it to "
-                    "remove the signature before stopping."
+    commit_infos = None
+    if not isinstance(batched_log, scan_errors) \
+            and batched_log.returncode == 0:
+        parsed = parse_batched_unpushed_log(batched_log.stdout)
+        if parsed is not None:
+            commit_infos = parsed
+    if commit_infos is None:
+        revlist_result = _gitscan.run_git_batch((revlist_args,), cwd)[0]
+        shas = []
+        if not isinstance(revlist_result, scan_errors) \
+                and revlist_result.returncode == 0:
+            shas = revlist_result.stdout.split()[:20]
+        commit_infos = []
+        for sha in shas:
+            try:
+                info = _run(
+                    ["git", "log", "-1",
+                     "--format=%B\n--IDENT--\n%an\n%ae\n%cn\n%ce", sha],
+                    capture_output=True, text=True, timeout=10, cwd=cwd,
+                    encoding="utf-8", errors="replace",
                 )
-            identity_re = re.compile(AI_IDENTITY_PATTERN, re.IGNORECASE)
-            if ident and any(
-                    identity_re.search(line)
-                    for line in ident.splitlines() if line.strip()):
-                block(
-                    "AI identity in unpushed commit " + sha[:8] +
-                    " author/committer (AGENTS.md Rule 2). Amend with a "
-                    "real identity before stopping."
-                )
+            except (subprocess.TimeoutExpired, FileNotFoundError, OSError):
+                continue
+            if info.returncode != 0:
+                continue
+            body, _, ident = info.stdout.partition("\n--IDENT--\n")
+            commit_infos.append((sha, body, ident))
+    for sha, body, ident in commit_infos:
+        if check_text(body):
+            block(
+                "AI signature detected in unpushed commit "
+                f"{sha[:8]} message (AGENTS.md Rule 2). Amend it to "
+                "remove the signature before stopping."
+            )
+        identity_re = _lazy_attr("AI_IDENTITY")
+        if ident and any(
+                identity_re.search(line)
+                for line in ident.splitlines() if line.strip()):
+            block(
+                "AI identity in unpushed commit " + sha[:8] +
+                " author/committer (AGENTS.md Rule 2). Amend with a "
+                "real identity before stopping."
+            )
 
     # Untracked files never appear in a diff; a signature written via exec
     # redirect (cat > file, heredoc) would otherwise escape the Stop scan.
-    result = scan_results[3]
+    result = untracked_result
     if isinstance(result, scan_errors):
         return  # no git or no repo: allow
     if result.returncode != 0:
@@ -351,9 +372,8 @@ def check_identity(command):
     """
     if "git" not in command.lower():
         return
-    identity_re = re.compile(AI_IDENTITY_PATTERN, re.IGNORECASE)
-    for pattern in _IDENTITY_VALUE_SRC:
-        value_re = re.compile(pattern, re.IGNORECASE)
+    identity_re = _lazy_attr("AI_IDENTITY")
+    for value_re in _lazy_attr("IDENTITY_VALUE_PATTERNS"):
         for m in value_re.finditer(command):
             value = m.group(1).strip("'\"")
             if identity_re.search(value):

@@ -239,3 +239,38 @@ def test_stop_scan_does_not_spawn_per_commit_git_log(tmp_path, monkeypatch):
         "log" in c and any(a.startswith("--format=%x1e%H%x00") for a in c)
         for c in calls
     )
+
+
+def count_stop_git_calls(work, monkeypatch, name):
+    cas = load_mod(name, SCRIPT)
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    import _gitscan as gitscan
+    gitscan._cache.clear()
+    original = gitscan._invoke_git
+    calls = []
+
+    def counted(argv, cwd):
+        calls.append(list(argv))
+        return original(argv, cwd)
+
+    monkeypatch.setattr(gitscan, "_invoke_git", counted)
+    monkeypatch.setenv("DEVIN_PROJECT_DIR", str(work))
+    cas.handle_stop({})
+    return calls
+
+
+def test_clean_stop_batches_tree_scans_without_rev_list(tmp_path, monkeypatch):
+    work = init_repo_with_upstream(tmp_path)
+    calls = count_stop_git_calls(work, monkeypatch, "cas_clean_probe_under_test")
+    assert any("diff" in c for c in calls)
+    assert any("ls-files" in c for c in calls)
+    assert not any("rev-list" in c for c in calls)
+
+
+def test_normal_unpushed_scan_skips_redundant_rev_list(tmp_path, monkeypatch):
+    work = init_repo_with_upstream(tmp_path)
+    commit_in(work, "clean", content="x")
+    calls = count_stop_git_calls(work, monkeypatch, "cas_unpushed_probe_under_test")
+    assert any("log" in c and any(a.startswith("--format=%x1e%H%x00") for a in c)
+               for c in calls)
+    assert not any("rev-list" in c for c in calls)

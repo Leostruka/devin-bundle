@@ -156,3 +156,13 @@ def test_state_file_write_still_blocks():
 def test_project_state_dir_remains_allowed():
     r = run_destructive("rm -rf src/state")
     assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_check_ai_signature_repeat_scans_compile_once(monkeypatch):
+    calls = spy_compile(monkeypatch)
+    gate = load_mod("check_ai_lazy_repeat_test", "check-ai-signature.py")
+    calls.clear()
+    for _ in range(5):
+        assert not gate.check_text("ordinary text")
+    large = [p for p in calls if "Generated with" in p]
+    assert len(large) == 1

@@ -1888,7 +1888,7 @@
     {
       "name": "check-ai-signature.py",
       "purpose": "PreCommit hook — blocks AI signatures in commits",
-      "export_hash": "f6eeebe02ea1c6fb32c563124275f77af759bee1f44de6b679084c6fae650b68",
+      "export_hash": "56765d91dfba73d170d8a12e344c5e7b586499ce54ee00e8d354802b66fabdc3",
       "exported_at": "2026-11-17"
     },
     {
