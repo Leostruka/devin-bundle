@@ -29,6 +29,8 @@ print(json.dumps({
     "argparse": "argparse" in sys.modules,
     "glob": "glob" in sys.modules,
     "hashlib": "hashlib" in sys.modules,
+    "shlex": "shlex" in sys.modules,
+    "urllib.parse": "urllib.parse" in sys.modules,
 }))
 '''
 
@@ -42,6 +44,8 @@ CASES = [
     ("gh-pr-assignee.py", {"subprocess"}),
     ("git-diff-stat.py", {"subprocess"}),
     ("memory-post-exec.py", {"glob"}),
+    ("untrusted-content-gate.py",
+     {"argparse", "hashlib", "shlex", "urllib.parse"}),
 ]
 
 

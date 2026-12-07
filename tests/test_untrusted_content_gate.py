@@ -296,9 +296,6 @@ def test_every_exec_regex_keeps_a_literal_prefilter_hint():
 def test_hook_fast_path_never_constructs_argparse(monkeypatch):
     module = _load_gate_module()
 
-    def forbidden_parser(*args, **kwargs):
-        raise AssertionError("hook fast path constructed argparse")
-
-    monkeypatch.setattr(module.argparse, "ArgumentParser", forbidden_parser)
+    monkeypatch.setitem(sys.modules, "argparse", object())
     monkeypatch.setattr(sys, "stdin", io.StringIO(""))
     assert module.main([]) == 0

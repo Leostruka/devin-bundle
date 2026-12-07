@@ -2290,7 +2290,7 @@
     {
       "name": "untrusted-content-gate.py",
       "purpose": "deterministic advisory PostToolUse gate - labels web/PR/retrieved content trust=untrusted, cooldown-limited, never blocks",
-      "export_hash": "8cbcfac2b6a01e98430c3a0208bb1809dfcf08a9a596eae390a4b987d838fdf1",
+      "export_hash": "f6784da50f9e45fbeabb886c2cbd141eacb0087bb38ad4c3f28c1919e51bf21f",
       "exported_at": "2026-12-02"
     },
     {

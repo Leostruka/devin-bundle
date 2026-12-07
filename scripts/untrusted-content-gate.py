@@ -23,17 +23,13 @@ stdout: envelope-v2 advisory verdict with hookSpecificOutput.additionalContext.
 Exit 0 for valid advisories and silent non-matches; exit non-zero whenever an
 emitted envelope has ``ok: false`` (invalid CLI use or failed self-probe).
 """
-import argparse
-import hashlib
 import json
 import os
 import re
-import shlex
 import sys
 import time
 import types
 from pathlib import Path
-from urllib.parse import urlsplit
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bundle_envelope import bind  # noqa: E402
@@ -132,6 +128,7 @@ VALUE_OPTIONS = {
 
 
 def _digest(text):
+    import hashlib
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
@@ -150,6 +147,7 @@ def _strip_url_punctuation(url):
 
 def _url_without_query(raw):
     """Return a display/key URL with credentials, query, and fragment removed."""
+    from urllib.parse import urlsplit
     try:
         parts = urlsplit(raw)
     except ValueError:
@@ -170,6 +168,7 @@ def _first_url(command):
 
 
 def _split_tokens(command):
+    import shlex
     try:
         return shlex.split(command, posix=True)
     except ValueError:
@@ -601,6 +600,7 @@ def _error(message, **extra):
 
 
 def _parse_args(argv):
+    import argparse
     parser = argparse.ArgumentParser(
         description="Advisory trust-boundary gate for retrieved content")
     parser.add_argument("--probe", metavar="NAME",
