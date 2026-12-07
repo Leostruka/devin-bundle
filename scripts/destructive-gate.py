@@ -601,7 +601,16 @@ def _state_file_patterns():
 
 def _state_file_targeted(command):
     lowered = command.lower()
-    if "state" not in lowered and "devin" not in lowered:
+    if "state" in lowered:
+        pass
+    elif "devin" not in lowered:
+        return False
+    elif not any(marker in lowered for marker in
+                 ("cd", "chdir", "pushd", "set-location", "sl")):
+        # Apart from explicit state paths, the state wipe arms require a
+        # cd/chdir/pushd/Set-Location/sl into the devin home. A redirect
+        # merely under .devin cannot reach those arms; skip compiling the
+        # very large defensive regexes for that ordinary output path.
         return False
     delete_re, write_re = _state_file_patterns()
     return bool(delete_re.search(command) or write_re.search(command))

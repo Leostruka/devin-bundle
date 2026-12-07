@@ -8,7 +8,7 @@ sys.path.insert(0, "scripts")
 import _hookrun
 
 
-def _compile_sizes_for(command):
+def _compile_sizes_for(command, expected_code=0):
     original = re.compile
     sizes = []
 
@@ -27,7 +27,7 @@ def _compile_sizes_for(command):
         code, out, err = _hookrun._run_one("destructive-gate.py", payload)
     finally:
         re.compile = original
-    assert code == 0, err + out
+    assert code == expected_code, err + out
     return sizes
 
 
@@ -99,3 +99,16 @@ def test_prefilter_inventory_is_explicit_and_bounded():
         and not gate._regex_possible(value.pattern, "")
     }
     assert actual == expected
+
+
+def test_devin_output_redirect_without_cd_skips_state_regexes():
+    cmd = ("python audit.py > .devin/scratch/x.out 2>&1; "
+           "echo audit_rc=$?; pwsh -File export.ps1 -DryRun "
+           ">> .devin/scratch/x.out 2>&1")
+    sizes = _compile_sizes_for(cmd)
+    assert not any(size >= 5000 for size in sizes)
+
+
+def test_devin_cd_shape_still_compiles_state_regexes():
+    sizes = _compile_sizes_for("cd devin && find . -delete", expected_code=2)
+    assert any(size >= 5000 for size in sizes)
