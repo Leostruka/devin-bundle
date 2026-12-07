@@ -26,7 +26,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import distill_envelope as _envelope
 from devin_memory.hindsight import (
     _chunk, _condense, _default_db, _load_window, _open_ro,
-    _render_tool_calls, cmd_mine, cmd_sessions)
+    _render_tool_calls, cmd_sessions)
+from devin_memory.hindsight_mining import cmd_mine
 
 WRAPPER = _envelope.WRAPPER
 _dumps = _envelope._dumps
