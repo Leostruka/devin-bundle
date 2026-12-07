@@ -547,6 +547,13 @@ def main():
     except (AttributeError, TypeError):
         state["digest"] = {}  # corrupt state file — reset, keep going
 
+    if mode == "shadow" and _shadow_log_capped(cfg_path):
+        # A capped shadow log can neither affect behavior nor record the
+        # evaluation, so the pressure probe is pure hook latency. Digest
+        # state above still updates in case the mode/log changes later.
+        _save_json(_state_path(), state)
+        sys.exit(0)
+
     p = _pressure()
     floor, at, force = (cfgd["eval_floor"], cfgd["compact_at"],
                         cfgd["force_at"])
@@ -555,9 +562,6 @@ def main():
             and state["calls"] - state["last_eval_call"] >= cfgd["k_calls"]) \
         or p >= at
     if not due or mode == "off" or cli is None:
-        _save_json(_state_path(), state)
-        sys.exit(0)
-    if mode == "shadow" and _shadow_log_capped(cfg_path):
         _save_json(_state_path(), state)
         sys.exit(0)
 

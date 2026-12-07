@@ -263,6 +263,22 @@ def test_gate_capped_shadow_skips_daemon(gate_env, monkeypatch):
     assert _read_state(gate_env)["digest"]["tool_hist"] == {"exec": 1}
 
 
+def test_gate_capped_shadow_skips_pressure_probe(gate_env, monkeypatch):
+    _set_gate_mode(gate_env, "shadow")
+    shadow = gate_env.parent / "shadow.jsonl"
+    shadow.write_bytes(b"x" * 2_000_001)
+    _patch_gate_daemon(monkeypatch)
+    calls = []
+    def forbidden_pressure():
+        calls.append("pressure")
+        return 0.6
+    monkeypatch.setattr(gate, "_pressure", forbidden_pressure)
+    code, out = _run_main(gate, _post_payload())
+    assert code == 0 and out == ""
+    assert calls == []
+    assert _read_state(gate_env)["digest"]["tool_hist"] == {"exec": 1}
+
+
 def test_gate_uncapped_shadow_reaches_daemon_and_logs(gate_env, monkeypatch):
     _set_gate_mode(gate_env, "shadow")
     calls = _patch_gate_daemon(monkeypatch)
