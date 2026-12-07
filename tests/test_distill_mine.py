@@ -266,3 +266,25 @@ def test_mine_linked_command_participates_in_failure_fingerprint(tmp_path):
     assert result["stats"]["grouped_candidates"] == 2
     assert len(result["candidates"]) == 2
     assert len({c["failure_fingerprint"] for c in result["candidates"]}) == 2
+
+
+def test_mine_review_status_and_activation_criteria_are_explicit(tmp_path):
+    db = _make_db(tmp_path, [(1100, "user", "that is wrong, measure first")])
+    out = tmp_path / "candidates.jsonl"
+    proc = _run(["mine", "--db", db, "--session", "s1", "--out", str(out),
+                 "--stdout-summary"])
+    assert proc.returncode == 0, proc.stderr
+    result = json.loads(proc.stdout)["result"]
+    compact = result["candidates"][0]
+    assert compact["review_status"] == "pending-human-review"
+    row = json.loads(out.read_text(encoding="utf-8").splitlines()[0])
+    assert row["review_status"] == "pending-human-review"
+    criteria = result["activation_criteria"]
+    assert criteria["automatic"] is False
+    assert criteria["memory_activation"] == "manual-only"
+    assert criteria["required_steps"] == [
+        "human-review-evidence",
+        "manual-extract-or-proposal",
+        "dry-run-validation",
+        "explicit-human-approval",
+    ]
