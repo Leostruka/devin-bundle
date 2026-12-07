@@ -210,6 +210,13 @@ def _git_possible(text):
     return "git" in text.lower()
 
 
+def _write_shape_possible(text):
+    """Necessary literal shape for the reserved/ADS/dot target regexes."""
+    lower = text.lower()
+    return ">" in text or _any_fragment(lower, (
+        "tee", "touch", "mkdir", "cp", "mv", "ln", "install", "rmdir"))
+
+
 def _regex_possible(pattern, text):
     """Return False only when a required literal class is plainly absent."""
     p = str(pattern).lower()
@@ -218,6 +225,19 @@ def _regex_possible(pattern, text):
     # is a required precondition for the whole pattern.
     if len(p) > 5000 and "subagent-" in p:
         return True
+    if p.startswith("\\brm\\s+"):
+        return "rm" in text.lower()
+    if p.startswith("--exec-path"):
+        lower = text.lower()
+        return any(marker in lower for marker in
+                   ("--exec-path", "--git-dir", "--work-tree", "-c"))
+    if "find|xargs" in p and "(?:\\$\\(|`)" in p:
+        return "$(" in text or "`" in text
+    if "\\bdelete\\s+from" in p:
+        lower = text.lower()
+        return "delete" in lower or "alter" in lower
+    if "git(?:\\." in p and "command|builtin|exec|eval" in p:
+        return _git_possible(text)
     if "encodedcommand" in p:
         return _encoded_possible(text)
     if "invoke-webrequest" in p or "downloadstring" in p:
@@ -279,6 +299,11 @@ class _LazyRegex:
         if not _regex_possible(self.pattern, string):
             return None
         return self._compile().search(string, *args)
+
+    def finditer(self, string, *args):
+        if not _regex_possible(self.pattern, string):
+            return iter(())
+        return self._compile().finditer(string, *args)
 
     def __getattr__(self, name):
         return getattr(self._compile(), name)
@@ -1636,11 +1661,13 @@ def main():
     # the 'inert data' premise is false. False-positive cost accepted;
     # workaround: write the payload with the write tool to a file and
     # execute the file. Do NOT re-narrow without a real shell parser.
+    write_shape = _write_shape_possible(scan_command)
+
     # Gate 9: Windows reserved device name outside a cmd/powershell wrapper
     # (literal ghost artifact or silent discard in bash). Windows-only: on
     # POSIX, `nul`/`con`/`aux` are ordinary legal filenames.
     try:
-        if os.name == "nt" \
+        if os.name == "nt" and write_shape \
                 and (RESERVED_REDIRECT.search(scan_command)
                      or RESERVED_VERB.search(scan_command)) \
                 and not SHELL_WRAPPER.search(scan_command):
@@ -1660,8 +1687,9 @@ def main():
     # file is created 0-byte and content diverts into a hidden stream.
     # Windows-only; ':' is a legal POSIX filename char.
     try:
-        ads_match = ADS_REDIRECT.search(scan_command) \
-            or ADS_VERB.search(scan_command)
+        ads_match = write_shape and (
+            ADS_REDIRECT.search(scan_command)
+            or ADS_VERB.search(scan_command))
         if os.name == "nt" and ads_match:
             block(
                 "redirect/verb target basename contains ':' - on Windows "
@@ -1674,7 +1702,7 @@ def main():
                 "or redirect (the body is scanned because interpreter "
                 "stdin is executable code). If this is a false positive, "
                 "report it - but note the gate fails closed by design.")
-        if os.name == "nt" \
+        if os.name == "nt" and write_shape \
                 and (DOT_REDIRECT.search(scan_command)
                      or DOT_VERB.search(scan_command)):
             block(

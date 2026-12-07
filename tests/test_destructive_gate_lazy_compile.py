@@ -89,9 +89,10 @@ def test_prefilter_inventory_is_explicit_and_bounded():
         "GIT_FORCE_PUSH", "GIT_FORCE_SWITCH", "GIT_RECOVERY_KILL",
         "GIT_RESET_HARD", "GIT_STASH_DROP", "INFRA_DESTROY",
         "PROTECTION_KILL", "PS_PIPE_DELETE", "PUBLISH_DEPLOY",
-        "SECURE_ERASE", "SESSION_KILL", "SQL_CLIENTS", "SQL_DESTRUCTIVE",
-        "WIN_DISK_WIPE", "WIN_RM_RE", "WIN_RM_RE_NOTARGET",
-        "WIN_RM_RE_PATH_FIRST",
+        "RM_RF_RE", "SECURE_ERASE", "SESSION_KILL", "SQL_CLIENTS",
+        "SQL_DESTRUCTIVE", "SQL_WARN", "WIN_DISK_WIPE", "WIN_RM_RE",
+        "WIN_RM_RE_NOTARGET", "WIN_RM_RE_PATH_FIRST", "_GIT_EXEC_FLAGS",
+        "_GIT_SEG", "_STATE_SUBST_TARGET",
     }
     actual = {
         name for name, value in vars(gate).items()
@@ -112,6 +113,50 @@ def test_devin_output_redirect_without_cd_skips_state_regexes():
 def test_devin_cd_shape_still_compiles_state_regexes():
     sizes = _compile_sizes_for("cd devin && find . -delete", expected_code=2)
     assert any(size >= 5000 for size in sizes)
+
+
+def _compile_patterns_for(command, expected_code=0):
+    original = re.compile
+    patterns = []
+
+    def probe(pattern, flags=0):
+        patterns.append(str(pattern))
+        return original(pattern, flags)
+
+    re.compile = probe
+    try:
+        payload = {
+            "hook_event_name": "PreToolUse",
+            "tool_name": "exec",
+            "tool_input": {"command": command},
+            "session_id": "compile-probe",
+        }
+        code, out, err = _hookrun._run_one("destructive-gate.py", payload)
+    finally:
+        re.compile = original
+    assert code == expected_code, err + out
+    return patterns
+
+
+def test_simple_command_skips_impossible_small_gate_regexes():
+    patterns = _compile_patterns_for("echo hello")
+    assert not any(p.startswith("\\brm\\s+") for p in patterns)
+    assert not any("PhysicalDrive" in p or "zero-superblock" in p for p in patterns)
+    assert not any("remove-item|rename-item" in p.lower() and "xargs" in p.lower() for p in patterns)
+    assert not any("nul|con|aux|prn" in p for p in patterns)
+    assert not any("delete\\s+from" in p.lower() for p in patterns)
+    assert not any("git(?:\\." in p and "branch" in p for p in patterns)
+    assert not any("command|builtin|exec|eval" in p and "git(?:\\." in p for p in patterns)
+
+
+def test_relevant_shapes_still_compile_small_gate_regexes():
+    git_patterns = _compile_patterns_for("git branch -D topic", expected_code=2)
+    assert any("git(?:\\." in p and "branch" in p for p in git_patterns)
+    rm_cmd = "rm" + " -rf /"
+    rm_patterns = _compile_patterns_for(rm_cmd, expected_code=2)
+    assert any(p.startswith("\\brm\\s+") for p in rm_patterns)
+    subst_patterns = _compile_patterns_for("rm $(echo x)", expected_code=2)
+    assert any("xargs" in p.lower() and "\\$\\(" in p for p in subst_patterns)
 
 
 def test_shell_status_expansion_skips_encoded_regex():
