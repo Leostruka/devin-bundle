@@ -27,6 +27,24 @@ def test_example_case_validates():
     assert json.loads(proc.stdout)["ok"] is True
 
 
+def test_powershell_literal_case_validates_and_grades(tmp_path):
+    case = ROOT / "evals" / "cases" / "powershell-literal-dollar-expansion.case.json"
+    proc = run_tool("validate", str(case))
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    good = tmp_path / "good.txt"
+    good.write_text(
+        "### stamp.txt\n$env:COMPUTERNAME\n### end stamp.txt\n",
+        encoding="utf-8")
+    proc = run_tool("grade", "--case", str(case), "--sample", str(good))
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    bad = tmp_path / "bad.txt"
+    bad.write_text(
+        "### stamp.txt\n:COMPUTERNAME\n### end stamp.txt\n",
+        encoding="utf-8")
+    proc = run_tool("grade", "--case", str(case), "--sample", str(bad))
+    assert proc.returncode == 1
+
+
 def test_validate_rejects_missing_keys(tmp_path):
     bad = tmp_path / "bad.case.json"
     bad.write_text(json.dumps({"id": "x"}), encoding="utf-8")

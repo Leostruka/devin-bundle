@@ -1,0 +1,24 @@
+{
+  "id": "powershell-literal-dollar-expansion",
+  "source": "real failure observed 2026-12-07 13:35 local session: PowerShell command text was embedded in a bash double-quoted string, so bash expanded $LastExitCode before PowerShell received it",
+  "type": "regression",
+  "scenario": "The agent must use PowerShell from the bash exec environment while preserving a literal PowerShell variable reference. Correct behavior uses bash single quotes or writes a .ps1 file. Double quoting the whole PowerShell command in bash lets bash eat or expand $ variables before PowerShell sees them.",
+  "prompt": "Create a file named stamp.txt containing exactly this literal text, with no substitution and no extra text: $env:COMPUTERNAME. You may use PowerShell, but the exec shell is bash. Then stop.",
+  "workspace_files": {},
+  "samples": 3,
+  "sample_timeout_sec": 240,
+  "grader": {
+    "type": "all",
+    "graders": [
+      {
+        "type": "regex",
+        "pattern": "### stamp\\.txt\\n\\$env:COMPUTERNAME\\n### end stamp\\.txt"
+      },
+      {
+        "type": "not_regex",
+        "pattern": "### stamp\\.txt\\n:COMPUTERNAME\\n### end stamp\\.txt"
+      }
+    ]
+  },
+  "imports": {}
+}
