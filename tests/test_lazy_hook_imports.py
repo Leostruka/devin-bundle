@@ -27,6 +27,8 @@ print(json.dumps({
     "_gitscan": "_gitscan" in sys.modules,
     "shutil": "shutil" in sys.modules,
     "argparse": "argparse" in sys.modules,
+    "glob": "glob" in sys.modules,
+    "hashlib": "hashlib" in sys.modules,
 }))
 '''
 
@@ -35,10 +37,11 @@ CASES = [
     ("check-push-green.py", {"subprocess"}),
     ("no-em-dash.py", {"subprocess", "_gitscan"}),
     ("dep-audit-gate.py", {"subprocess", "shutil"}),
-    ("compact-gate.py", {"subprocess", "socket"}),
+    ("compact-gate.py", {"subprocess", "socket", "hashlib"}),
     ("context-pressure.py", {"argparse"}),
     ("gh-pr-assignee.py", {"subprocess"}),
     ("git-diff-stat.py", {"subprocess"}),
+    ("memory-post-exec.py", {"glob"}),
 ]
 
 

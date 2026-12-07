@@ -1911,7 +1911,7 @@
     {
       "name": "compact-gate.py",
       "purpose": "Layer 7 Smart Window trigger: session digest + pressure bands (compact-gate-v1/boundary-v1); injects one-line directive in assist, logs in shadow",
-      "export_hash": "16BBB3CCDA9D754A97B0D4CCAF67F3D31D99FD0EF7640707D437CD3981788BE2",
+      "export_hash": "0ffe5264a409ee14c0c5107313a01e33b0b25894100c31cc80343d1a13e4ff22",
       "exported_at": "2026-11-25"
     },
     {
@@ -2077,7 +2077,7 @@
     {
       "name": "memory-post-exec.py",
       "purpose": "PostToolUse hook — injects .devin/memory/ notes after exec based on cues.symbol/keyword",
-      "export_hash": "d36f9391f9166302c289dffcbba23841597e8a981cd3490f24c3c69e43a077c3",
+      "export_hash": "d8b27e5d65024d27ed909a97eb4f13d141f9683171492e55be65ed83ef95b20c",
       "exported_at": "2026-11-17"
     },
     {

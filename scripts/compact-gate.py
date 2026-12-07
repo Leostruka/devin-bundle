@@ -20,7 +20,6 @@ Policy: severity floor from p; laya only escalates (A1). task_shifted
 at pressure prefers clear/handoff over compacting dead context.
 mode=off updates the digest only — zero subprocess, zero weight reads.
 """
-import hashlib
 import json
 import os
 import sys
@@ -88,6 +87,7 @@ def _laya_cli_path():
 
 
 def _config_digest(path):
+    import hashlib
     try:
         with open(path, "rb") as f:
             return hashlib.sha256(f.read()).hexdigest()

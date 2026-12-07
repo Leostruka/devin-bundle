@@ -5,7 +5,7 @@ Evidence:
 - arXiv:2607.20972: deterministic retrieval works; voluntary recall does not.
 - arXiv:2608.15008: keep retrieved context small.
 """
-import json, os, re, sys, glob
+import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _hookrun
 
@@ -106,6 +106,7 @@ def main():
     if not os.path.isdir(BASE):
         sys.exit(0)
 
+    import glob
     notes = []
     for p in glob.glob(os.path.join(BASE, '**', '*.md'), recursive=True):
         if p.endswith('MOC.md'):
