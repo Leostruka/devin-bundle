@@ -26,6 +26,7 @@ import time
 from pathlib import Path
 
 import cu_hints
+import cu_process
 
 BINDING_TTL_S = float(os.environ.get("CU_BROWSER_TTL", "600"))
 _BINDING_OVERRIDE = None  # tests inject a path here
@@ -925,18 +926,7 @@ def _browser_pid_via_cdp(endpoint, timeout_s):
 
 
 def _pid_alive(pid):
-    if os.name == "nt":
-        import ctypes
-        h = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)
-        if not h:
-            return False
-        ctypes.windll.kernel32.CloseHandle(h)
-        return True
-    try:
-        os.kill(pid, 0)
-        return True
-    except OSError:
-        return False
+    return cu_process.pid_alive(pid)
 
 
 def launched():

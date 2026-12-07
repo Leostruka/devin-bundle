@@ -72,11 +72,15 @@ def _pid_alive(pid):
         return False
     if os.name == "nt":
         import ctypes
-        h = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)
+        h = ctypes.windll.kernel32.OpenProcess(
+            0x1000 | 0x00100000, False, pid)
         if not h:
             return False
-        ctypes.windll.kernel32.CloseHandle(h)
-        return True
+        try:
+            rc = ctypes.windll.kernel32.WaitForSingleObject(h, 0)
+        finally:
+            ctypes.windll.kernel32.CloseHandle(h)
+        return rc == 0x102
     try:
         os.kill(pid, 0)
         return True

@@ -1911,7 +1911,7 @@
     {
       "name": "compact-gate.py",
       "purpose": "Layer 7 Smart Window trigger: session digest + pressure bands (compact-gate-v1/boundary-v1); injects one-line directive in assist, logs in shadow",
-      "export_hash": "0ffe5264a409ee14c0c5107313a01e33b0b25894100c31cc80343d1a13e4ff22",
+      "export_hash": "053dcd436eb3aa312e4ec17b824dfa2726eb7c2deb601ed12e55ed37a309d518",
       "exported_at": "2026-11-25"
     },
     {

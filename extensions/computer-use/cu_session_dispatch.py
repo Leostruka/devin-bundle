@@ -14,6 +14,7 @@ import tempfile
 import time
 
 
+import cu_process
 from cu_envelope import _stamp, _dumps
 
 DAEMON_PATH = os.path.join(tempfile.gettempdir(), "devin-cu-daemon.json")
@@ -24,12 +25,8 @@ def _daemon_info():
         with open(DAEMON_PATH, encoding="utf-8") as f:
             d = json.load(f)
         # stale pidfile: process gone?
-        if os.name == "nt":
-            import ctypes
-            h = ctypes.windll.kernel32.OpenProcess(0x1000, False, d["pid"])
-            if not h:
-                return None
-            ctypes.windll.kernel32.CloseHandle(h)
+        if os.name == "nt" and not cu_process.pid_alive(d["pid"]):
+            return None
         return d
     except Exception:
         return None

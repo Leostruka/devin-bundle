@@ -15,6 +15,7 @@ import sys
 import tempfile
 
 import cu_actions
+import cu_process
 import cu_terminal
 
 
@@ -34,12 +35,8 @@ def _daemon_info():
     try:
         with open(DAEMON_PATH, encoding="utf-8") as f:
             d = json.load(f)
-        if os.name == "nt":
-            import ctypes
-            h = ctypes.windll.kernel32.OpenProcess(0x1000, False, d["pid"])
-            if not h:
-                return None
-            ctypes.windll.kernel32.CloseHandle(h)
+        if os.name == "nt" and not cu_process.pid_alive(d["pid"]):
+            return None
         return d
     except Exception:
         return None
