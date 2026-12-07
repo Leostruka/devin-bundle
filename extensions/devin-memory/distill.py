@@ -271,9 +271,22 @@ _LEADING_TRACEBACK_RE = re.compile(r"^\s*Traceback\s*\(")
 _META_USER_RE = re.compile(
     r"^\s*(?:conversation\s+to\s+summarize:|"
     r"you\s+are\s+continuing\s+work\s+from\s+a\s+previous\s+conversation\s+thread\b|"
+    r"resumo\s+para\s+continuar\s+em\s+outra\s+sess[aã]o\b|"
     r"<(?:available_skills|rules|system_guidance|user-prompt-submit-hook|"
     r"page_content_ref)\b)",
     re.IGNORECASE)
+_MARKDOWN_H1_RE = re.compile(r"^\s*#\s+\S")
+_MARKDOWN_H2_RE = re.compile(r"^##\s+\S", re.MULTILINE)
+_SYSTEM_INSTRUCTIONS_RE = re.compile(r"^\s*system\s+instructions\s*:", re.IGNORECASE)
+_SLASH_COMMAND_DOC_RE = re.compile(r"^\s*#\s*/\S+")
+
+
+def _structured_instruction_payload(text):
+    stripped = text.lstrip()
+    if _SYSTEM_INSTRUCTIONS_RE.search(stripped) or _SLASH_COMMAND_DOC_RE.search(stripped):
+        return True
+    return bool(_MARKDOWN_H1_RE.search(stripped) and len(stripped) > 200
+                and _MARKDOWN_H2_RE.search(stripped))
 
 
 def _content_text(content):
@@ -336,7 +349,8 @@ def _tool_error_hit(msg, text):
 def _message_signal_hits(msg, text):
     role = msg.get("role")
     signals = []
-    if role == "user" and not _META_USER_RE.search(text):
+    if (role == "user" and not _META_USER_RE.search(text)
+            and not _structured_instruction_payload(text)):
         if any(pattern.search(text) for pattern in _CORRECTION_RES):
             signals.append("correction")
         if any(pattern.search(text) for pattern in _RETRY_RES):

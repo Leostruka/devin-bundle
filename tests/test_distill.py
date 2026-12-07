@@ -595,6 +595,38 @@ def test_hindsight_skips_harness_injected_user_payloads(tmp_path):
     assert json.loads(mine.stdout)["result"]["candidates"] == []
 
 
+def test_hindsight_skips_structured_instruction_payloads(tmp_path):
+    messages = [
+        (1100, "user", "# /leo - Bundle-aware router\n\n## Goal\n\nUse local validation instead of guessing."),
+        (1110, "user", "# Project Setup\n\n## Principle\n\nMeasure timestamps instead of guessing.\n\n" + "Instruction context. " * 20),
+        (1120, "user", "System instructions:\nYou are opencode. Use tools instead of guessing."),
+        (1130, "user", "# phi-browser\n\n## Identity\n\nDrives Phi Browser. If blocked, run it again.\n\n" + "Instruction context. " * 20),
+    ]
+    db = _make_db(tmp_path, messages)
+    sessions = _run(["sessions", "--db", db])
+    assert sessions.returncode == 0, sessions.stderr
+    session = json.loads(sessions.stdout)["result"]["sessions"][0]
+    assert session["correction_messages"] == 0
+    assert session["retry_messages"] == 0
+    mine = _run(["mine", "--db", db, "--session", "s1"])
+    assert mine.returncode == 0, mine.stderr
+    assert json.loads(mine.stdout)["result"]["candidates"] == []
+
+
+def test_hindsight_skips_portuguese_continuation_summary_with_leading_space(tmp_path):
+    db = _make_db(tmp_path, [
+        (1100, "user", " Resumo para continuar em outra sessão\n\nEstado atual: refaça tudo"),
+    ])
+    sessions = _run(["sessions", "--db", db])
+    assert sessions.returncode == 0, sessions.stderr
+    session = json.loads(sessions.stdout)["result"]["sessions"][0]
+    assert session["correction_messages"] == 0
+    assert session["retry_messages"] == 0
+    mine = _run(["mine", "--db", db, "--session", "s1"])
+    assert mine.returncode == 0, mine.stderr
+    assert json.loads(mine.stdout)["result"]["candidates"] == []
+
+
 def test_mine_emits_ranked_evidence_backed_candidates(tmp_path):
     messages = [
         (1100, "user", "fix the thing"),
