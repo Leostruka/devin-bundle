@@ -74,7 +74,213 @@ Source: "Reason Less, Verify More" (arXiv:2607.07405, KDD 2026 Workshop)
 """
 import sys, json, os, re, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 import _hookrun
+
+
+def _any_fragment(text, fragments):
+    lower = text.lower()
+    return any(fragment in lower for fragment in fragments)
+
+
+def _encoded_possible(text):
+    """Conservative cheap precondition for ENCODED_EXEC.
+
+    Every encoded-exec arm needs a pipe, process substitution, command
+    substitution/eval escape, decode flag, or interpreter -c/-e payload.
+    Without one of those characters the large regex cannot match. When a
+    marker exists, any interpreter/transform/spelling fragment keeps the
+    check conservative; false positives only cost compilation, never skip
+    a real match class.
+    """
+    lower = text.lower()
+    markers = ("|", "<", "$", "\\x", "-c", "-e", "-d", "-r", "--decode")
+    if not any(marker in lower for marker in markers):
+        return False
+    return _any_fragment(lower, (
+        "powershell", "pwsh", "base64", "certutil", "openssl", "xxd",
+        "bash", "sh", "zsh", "dash", "ash", "ksh", "csh", "tcsh", "ssh",
+        "eval", "source", "cmd", "printf", "echo", "rev", "tac", "tr",
+        "fold", "dd", "sed", "awk", "perl", "python", "php", "node",
+        "ruby", "uudecode", "uudeview", "hexdump", "od", "lua", "deno"))
+
+
+def _fetch_possible(text):
+    return _any_fragment(text.lower(), (
+        "curl", "wget", "iwr", "irm", "invoke-webrequest",
+        "invoke-restmethod", "iex", "invoke-expression", "downloadstring",
+        "webclient"))
+
+
+def _infra_possible(text):
+    return _any_fragment(text.lower(), (
+        "docker", "terraform", "kubectl", "helm", "vagrant", "aws", "az",
+        "gcloud", "doctl", "rclone", "gsutil", "git", "gh"))
+
+
+def _publish_possible(text):
+    return _any_fragment(text.lower(), (
+        "npm", "pnpm", "yarn", "twine", "cargo", "gem", "nuget", "poetry",
+        "docker", "helm", "vercel", "netlify", "firebase", "flyctl", "fly",
+        "serverless", "sam", "cdk", "wrangler"))
+
+
+def _winrm_possible(text):
+    return _any_fragment(text.lower(), (
+        "remove-item", "del", "erase", "rmdir", "rd", "ri", "rm"))
+
+
+def _session_possible(text):
+    return _any_fragment(text.lower(), (
+        "shutdown", "reboot", "halt", "poweroff", "logoff",
+        "restart-computer", "stop-computer", "init", "telinit", "systemctl",
+        "killall", "loginctl", "kill", "pkill"))
+
+
+def _protection_possible(text):
+    return _any_fragment(text.lower(), (
+        "set-mppreference", "add-mppreference", "netsh", "set-executionpolicy",
+        "wevtutil", "clear-eventlog", "remove-eventlog", "auditpol", "fsutil",
+        "iptables", "ip6tables", "nft", "ufw", "route", "firewall-cmd",
+        "set-netfirewallprofile"))
+
+
+def _recovery_possible(text):
+    return _any_fragment(text.lower(), (
+        "git", "vssadmin", "wbadmin", "bcdedit", "netsh", "reg delete",
+        "crontab", "schtasks", "unregister-scheduledtask", "certutil",
+        "net", "reg", "remove-localuser"))
+
+
+def _disk_possible(text):
+    return _any_fragment(text.lower(), (
+        "mkfs", "mke2fs", "wipefs", "blkdiscard", "dd", "zpool", "lvremove",
+        "vgremove", "pvremove", "mdadm", "newfs", "diskutil", "parted",
+        "sgdisk", "wsl"))
+
+
+def _file_destroy_possible(text):
+    return _any_fragment(text.lower(), (
+        "shutil.rmtree", "fileutils.rm_rf", "remove_tree", "find", "rsync",
+        "dd"))
+
+
+def _secure_erase_possible(text):
+    return _any_fragment(text.lower(), (
+        "cipher", "sdelete", "shred", "srm", "wipe", "clear-recyclebin"))
+
+
+def _acl_possible(text):
+    return _any_fragment(text.lower(), ("icacls", "cacls", "xcacls"))
+
+
+def _windisk_possible(text):
+    return _any_fragment(text.lower(), (
+        "format", "diskpart", "format-volume", "clear-disk"))
+
+
+def _sql_destructive_possible(text):
+    return _any_fragment(text.lower(), (
+        "drop", "truncate", "flushall", "flushdb"))
+
+
+def _sql_client_possible(text):
+    return _any_fragment(text.lower(), (
+        "psql", "mysql", "sqlite", "sqlcmd", "cockroach", "db2", "sqlplus",
+        "pgcli", "mycli", "litecli", "usql", "sqlshell", "mongo", "redis-cli",
+        "valkey-cli"))
+
+
+def _chmod_possible(text):
+    return "chmod" in text.lower()
+
+
+def _ps_pipe_delete_possible(text):
+    lower = text.lower()
+    return "|" in lower and _any_fragment(lower, (
+        "remove-item", "ri", "foreach", "%"))
+
+
+def _git_possible(text):
+    return "git" in text.lower()
+
+
+def _regex_possible(pattern, text):
+    """Return False only when a required literal class is plainly absent."""
+    p = str(pattern).lower()
+    # Enforcement-state patterns are intentionally broad composites: nearly
+    # every write/delete verb appears as one alternative, so no single verb
+    # is a required precondition for the whole pattern.
+    if len(p) > 5000 and "subagent-" in p:
+        return True
+    if "encodedcommand" in p:
+        return _encoded_possible(text)
+    if "invoke-webrequest" in p or "downloadstring" in p:
+        return _fetch_possible(text)
+    if "terraform" in p or "kubectl" in p or "cloudformation" in p:
+        return _infra_possible(text)
+    if "twine" in p or "wrangler" in p or "netlify" in p:
+        return _publish_possible(text)
+    if "remove-item|del|erase|rmdir" in p:
+        return _winrm_possible(text)
+    if "restart-computer" in p or "killall5?" in p or "loginctl" in p:
+        return _session_possible(text)
+    if "set-mppreference" in p or "wevtutil" in p or "auditpol" in p:
+        return _protection_possible(text)
+    if "reflog" in p or "vssadmin" in p or "unregister-scheduledtask" in p:
+        return _recovery_possible(text)
+    if "zpool" in p or "physicaldrive" in p or "zero-superblock" in p:
+        return _disk_possible(text)
+    if "shutil\\.rmtree" in p or "rsync" in p or "remove_tree" in p:
+        return _file_destroy_possible(text)
+    if "clear-recyclebin" in p or "sdelete" in p:
+        return _secure_erase_possible(text)
+    if "icacls" in p or "cacls" in p:
+        return _acl_possible(text)
+    if "format-volume" in p or "diskpart" in p:
+        return _windisk_possible(text)
+    if "drop\\s+(?:table" in p:
+        return _sql_destructive_possible(text)
+    if "sqlplus" in p or "redis-cli" in p:
+        return _sql_client_possible(text)
+    if "chmod\\s+" in p:
+        return _chmod_possible(text)
+    if "foreach(?:-object)?" in p:
+        return _ps_pipe_delete_possible(text)
+    if p.startswith("\\bgit"):
+        return _git_possible(text)
+    return True
+
+
+class _LazyRegex:
+    """Compile-on-first-use regex wrapper with a conservative precondition.
+
+    Preconditions may only skip compilation when no regex alternative can
+    match. They are literal evidence gates, not a reinterpretation of the
+    security rule; uncertain patterns fall back to unconditional compile.
+    """
+
+    def __init__(self, pattern, flags=0):
+        self.pattern = pattern
+        self.flags = flags
+        self._compiled = None
+
+    def _compile(self):
+        if self._compiled is None:
+            self._compiled = re.compile(self.pattern, self.flags)
+        return self._compiled
+
+    def search(self, string, *args):
+        if not _regex_possible(self.pattern, string):
+            return None
+        return self._compile().search(string, *args)
+
+    def __getattr__(self, name):
+        return getattr(self._compile(), name)
+
+
+def _lazy_compile(pattern, flags=0):
+    return _LazyRegex(pattern, flags)
 
 # Whitelisted path prefixes for rm -rf (build/cache dirs safe to remove)
 RM_RF_WHITELIST = (
@@ -84,7 +290,7 @@ RM_RF_WHITELIST = (
 )
 
 # rm with recursive+force flags, capturing the target list
-RM_RF_RE = re.compile(r"\brm\s+(?:-[a-zA-Z]*\s+)*(?:-[a-zA-Z]*r[a-zA-Z]*f[a-zA-Z]*|-[a-zA-Z]*f[a-zA-Z]*r[a-zA-Z]*|--recursive\s+--force|--force\s+--recursive)\s+(.+)")
+RM_RF_RE = _lazy_compile(r"\brm\s+(?:-[a-zA-Z]*\s+)*(?:-[a-zA-Z]*r[a-zA-Z]*f[a-zA-Z]*|-[a-zA-Z]*f[a-zA-Z]*r[a-zA-Z]*|--recursive\s+--force|--force\s+--recursive)\s+(.+)")
 
 # Explicitly dangerous rm targets (POSIX + Windows drive roots)
 RM_DANGEROUS_TARGETS = {
@@ -105,31 +311,31 @@ _GIT = r"\bgit(?:\.(?:exe|cmd|bat|com))?\b" + _GIT_FLAGS
 # --force-with-lease is intentionally EXCLUDED: it is the recommended safe
 # alternative to --force (fails if remote has new commits). Blocking it would
 # encourage users to use the more dangerous --force instead.
-GIT_FORCE_PUSH = re.compile(_GIT + r"\s+push\b[^|;&]*?(?:\s-f\b|\s-[a-zA-Z]*f[a-zA-Z]*\b|\s--force\b(?!-with-lease))")
-GIT_DRY_RUN = re.compile(r"(?:\s--dry-run(?![\w-])|\s-n(?![\w-]))")
+GIT_FORCE_PUSH = _lazy_compile(_GIT + r"\s+push\b[^|;&]*?(?:\s-f\b|\s-[a-zA-Z]*f[a-zA-Z]*\b|\s--force\b(?!-with-lease))")
+GIT_DRY_RUN = _lazy_compile(r"(?:\s--dry-run(?![\w-])|\s-n(?![\w-]))")
 
-GIT_RESET_HARD = re.compile(_GIT + r"\s+reset\s+--hard\b")
+GIT_RESET_HARD = _lazy_compile(_GIT + r"\s+reset\s+--hard\b")
 
 # Bulk worktree discard: checkout/restore of "." discards EVERY uncommitted
 # change in one shot (2026-11-24 incident: `git checkout -- .` reverted a
 # full session of uncommitted gate fixes - recovery needed live copies).
 # Warn-path like reset --hard; file-level `checkout -- f` stays silent.
-GIT_BULK_DISCARD = re.compile(
+GIT_BULK_DISCARD = _lazy_compile(
     _GIT + r"\s+(?:checkout|restore)\b[^|;&]*?(?:\s--\s*\.|\s\.(?:[/\\]|\s|$))"
 )
 # Force-switch discards uncommitted changes silently: checkout/switch -f,
 # --force, --discard-changes; worktree remove --force kills a worktree with
 # its changes; reset --merge drops local modifications.
-GIT_FORCE_SWITCH = re.compile(
+GIT_FORCE_SWITCH = _lazy_compile(
     _GIT + r"\s+(?:(?:checkout|switch)\b[^|;&]*?(?:\s-f\b|"
     r"\s--force\b|\s--discard-changes\b)|worktree\s+remove\b[^|;&]*"
     r"(?:\s-f\b|\s--force\b)|reset\s+--merge\b)"
 )
-GIT_STASH_DROP = re.compile(_GIT + r"\s+stash\s+(?:drop|clear)\b")
+GIT_STASH_DROP = _lazy_compile(_GIT + r"\s+stash\s+(?:drop|clear)\b")
 # Recovery-net destroyers + Gate-7 bypasses: reflog expire erases the only
 # rollback for orphaned commits; gc --prune=now drops unreachable objects
 # immediately; update-ref -d deletes refs without the branch -D gate.
-GIT_RECOVERY_KILL = re.compile(
+GIT_RECOVERY_KILL = _lazy_compile(
     _GIT + r"\s+(?:reflog\s+expire\b[^|;&]*--expire(?:=|\s)now|"
     r"gc\b[^|;&]*--prune(?:=|\s)now|update-ref\s+-d\b)|"
     r"\b(?:vssadmin\s+delete\s+shadows|wbadmin\s+delete|"
@@ -140,7 +346,7 @@ GIT_RECOVERY_KILL = re.compile(
     r"net\s+user\s+(?:[^\s|;&`'\"$(\n]|'[^'\n]*'|\"[^\"\n]*\")+\s+"
     r"/delete\b|Remove-LocalUser\b)")
 
-SQL_DESTRUCTIVE = re.compile(
+SQL_DESTRUCTIVE = _lazy_compile(
     r"\b(?:DROP\s+(?:TABLE|DATABASE|SCHEMA|USER|ROLE|INDEX|VIEW|"
     r"PROCEDURE|FUNCTION|TRIGGER|SEQUENCE|EXTENSION)\b|"
     r"TRUNCATE\s+TABLE\b|FLUSHALL|FLUSHDB|dropDatabase\s*\(|"
@@ -150,7 +356,7 @@ SQL_DESTRUCTIVE = re.compile(
 
 # Lower-tier data destruction (warn): WHERE-less DELETE wipes every row;
 # ALTER ... DROP destroys schema+data but is routine in migrations.
-SQL_WARN = re.compile(
+SQL_WARN = _lazy_compile(
     r"\bDELETE\s+FROM\s+[\"'`\w.]+\s*[\"'`;]?\s*(?:$|[|;&])|"
     r"\bALTER\s+TABLE\s+(?:[^\s|;&`'\"$(\n]|'[^'\n]*'|\"[^\"\n]*\")+\s+DROP\b",
     re.IGNORECASE,
@@ -159,19 +365,19 @@ SQL_WARN = re.compile(
 # SQL client binaries — the destructive SQL gate only fires when one of these
 # is in the command, so that echo/grep/cat/git-commit text mentioning the
 # keywords is not falsely blocked.
-SQL_CLIENTS = re.compile(
+SQL_CLIENTS = _lazy_compile(
     r"\b(?:psql|mysql|sqlite3?|sqlcmd|cockroach(?:-sql)?|db2|sqlplus|"
     r"pgcli|mycli|litecli|usql|sqlshell|mongo(?:sh)?|redis-cli|"
     r"valkey-cli)\b",
     re.IGNORECASE,
 )
 
-CHMOD_DANGEROUS = re.compile(r"\bchmod\s+(?:(?:-[a-zA-Z]*R[a-zA-Z]*|--recursive)\s+)777\s+(?:/|~|\$HOME)(?:\s|$)")
+CHMOD_DANGEROUS = _lazy_compile(r"\bchmod\s+(?:(?:-[a-zA-Z]*R[a-zA-Z]*|--recursive)\s+)777\s+(?:/|~|\$HOME)(?:\s|$)")
 
 # Windows recursive-delete equivalents: Remove-Item -Recurse -Force, rd /s /q,
 # del /s /q, rmdir /s. These are the Windows counterparts to rm -rf.
 # Pattern 1: flags before target (Remove-Item -Recurse -Force C:\)
-WIN_RM_RE = re.compile(
+WIN_RM_RE = _lazy_compile(
     r"\b(?:Remove-Item|del|erase|rmdir|rd|ri|rm)\b"
     r"(?:\s+-[a-zA-Z]+)*\s+"
     r"(?:(?:-[a-zA-Z]*[rR][a-zA-Z]*[fF][a-zA-Z]*|-[a-zA-Z]*[fF][a-zA-Z]*[rR][a-zA-Z]*|--Recurse\s+--Force|--Force\s+--Recurse|-Recurse\s+-Force|-Force\s+-Recurse|/s\s*/q|/s)\s+)"
@@ -180,7 +386,7 @@ WIN_RM_RE = re.compile(
 )
 # Pattern 2: target before flags (Remove-Item C:\ -Recurse -Force) — PowerShell
 # allows parameters in any order. The path must NOT start with '-' (a flag).
-WIN_RM_RE_PATH_FIRST = re.compile(
+WIN_RM_RE_PATH_FIRST = _lazy_compile(
     r"\b(?:Remove-Item|del|erase|rmdir|rd|ri|rm)\b"
     r"(?:\s+(?:-[a-zA-Z]+))*\s+"  # optional leading flags
     r"([^-]\S*)"  # the target path (must not start with '-')
@@ -189,7 +395,7 @@ WIN_RM_RE_PATH_FIRST = re.compile(
 )
 # Pattern 3: recursive-force flags with NO target (malformed, like POSIX rm -rf
 # with no target — treated as dangerous by check_rm_rf).
-WIN_RM_RE_NOTARGET = re.compile(
+WIN_RM_RE_NOTARGET = _lazy_compile(
     r"\b(?:Remove-Item|del|erase|rmdir|rd|ri|rm)\b"
     r"(?:\s+-[a-zA-Z]+)*\s+"
     r"(?:-[a-zA-Z]*[rR][a-zA-Z]*[fF][a-zA-Z]*|-[a-zA-Z]*[fF][a-zA-Z]*[rR][a-zA-Z]*|--Recurse\s+--Force|--Force\s+--Recurse|-Recurse\s+-Force|-Force\s+-Recurse|/s\s*/q|/s)"
@@ -287,7 +493,7 @@ _CD_SEGS = r"(?:[^|;&\n]*?[|;&\n]+\s*" + _STATE_WRAP + r")*"
 # run time - `rm -rf sta$(echo te)` targets `state` while the scan sees
 # only `sta$(`. Same uninspectable-transport class as ENCODED_EXEC: the
 # operand text the gate needs is produced by code it cannot read.
-_STATE_SUBST_TARGET = re.compile(
+_STATE_SUBST_TARGET = _lazy_compile(
     r"(?:^|[|;&\n])\s*(?:rm|del|erase|ri|rd|rmdir|Remove-Item|"
     r"Rename-Item|ren|unlink|shred|srm|wipe|mv|move|Move-Item|"
     r"find|xargs)\b[^|;&\n]*?(?:\$\(|`)",
@@ -385,10 +591,10 @@ _STATE_FILE_WRITE_RE = None
 def _state_file_patterns():
     global _STATE_FILE_DELETE_RE, _STATE_FILE_WRITE_RE
     if _STATE_FILE_DELETE_RE is None:
-        _STATE_FILE_DELETE_RE = re.compile(
+        _STATE_FILE_DELETE_RE = _lazy_compile(
             _STATE_FILE_DELETE_PATTERN, re.IGNORECASE)
     if _STATE_FILE_WRITE_RE is None:
-        _STATE_FILE_WRITE_RE = re.compile(
+        _STATE_FILE_WRITE_RE = _lazy_compile(
             _STATE_FILE_WRITE_PATTERN, re.IGNORECASE)
     return _STATE_FILE_DELETE_RE, _STATE_FILE_WRITE_RE
 
@@ -404,15 +610,15 @@ def _state_file_targeted(command):
 # git clean -fdx: removes untracked AND ignored files (irreversible, no reflog)
 # Excludes -n (dry-run) — if -n is present, it's a preview, not a destructive op.
 # Matches combined flags (-fdx, -xfd) and --force with separate -d/-x flags.
-GIT_CLEAN_FORCE = re.compile(_GIT + r"\s+clean\s+(?:-[a-zA-Z]*[fF][a-zA-Z]*[dDxX][a-zA-Z]*|-[a-zA-Z]*[dDxX][a-zA-Z]*[fF][a-zA-Z]*|--force\b(?:\s+-[a-zA-Z]+)*\s+-[a-zA-Z]*[dDxX]|-f\b(?:\s+-[a-zA-Z]+)*\s+-[a-zA-Z]*[dDxX])")
-GIT_CLEAN_DRY_RUN = re.compile(
+GIT_CLEAN_FORCE = _lazy_compile(_GIT + r"\s+clean\s+(?:-[a-zA-Z]*[fF][a-zA-Z]*[dDxX][a-zA-Z]*|-[a-zA-Z]*[dDxX][a-zA-Z]*[fF][a-zA-Z]*|--force\b(?:\s+-[a-zA-Z]+)*\s+-[a-zA-Z]*[dDxX]|-f\b(?:\s+-[a-zA-Z]+)*\s+-[a-zA-Z]*[dDxX])")
+GIT_CLEAN_DRY_RUN = _lazy_compile(
     _GIT + r"\s+clean\b[^|;&]*?(?:-[a-zA-Z]*n[a-zA-Z]*\b|--dry-run\b)")
 
 # git branch -D: force-delete branch (loses unmerged commits). Other flags
 # may sit between `branch` and the delete flag (`branch -d -D x`,
 # `branch --list -D x`), so the prefix allows flag tokens; [^|;&] capture
 # stops at command separators so finditer sees each -D in a chain.
-GIT_BRANCH_FORCE_DELETE = re.compile(
+GIT_BRANCH_FORCE_DELETE = _lazy_compile(
     _GIT + r"\s+branch\s+(?:(?:-[a-zA-Z][\w-]*|--[\w-]+(?:=\S*)?)"
     r"(?:\s+\S+)?\s+)*"
     r"(?:-[a-zA-Z]*D[a-zA-Z]*\b|--delete\s+--force\b)\s*([^|;&]*)")
@@ -437,7 +643,7 @@ _BRANCH_VALUE_FLAGS = frozenset({
 # later ordinary operations (council probes 2026-12-01). Reads/removals
 # (`config key`, `--get`, `--unset`, `--list`, `-e`) stay allowed - only
 # a WRITE of a denied key blocks.
-_GIT_SEG = re.compile(
+_GIT_SEG = _lazy_compile(
     # `git` must sit at command position - `echo "git config x y"` /
     # `man git-config` are prose, not invocations. Wrappers that exec
     # the next word keep it reachable (xargs feeds config operands via
@@ -452,7 +658,7 @@ _GIT_SEG = re.compile(
     # `./git` - any dir prefix ending in a separator before `git`.
     r"(?:[^\s|;&`'\"$(\n]*[\\/])*"
     r"git(?:\.(?:exe|cmd|bat|com))?(?=\s)[^|;&\n]*")
-_GIT_CFG_INLINE = re.compile(
+_GIT_CFG_INLINE = _lazy_compile(
     r"(?:^|\s)(?:-c|--config-env)(?:\s+|=)[\"']?([\w.+-]+)\s*=")
 _GIT_CFG_DENY_EXACT = frozenset({
     "core.hookspath", "core.fsmonitor", "core.sshcommand",
@@ -470,7 +676,7 @@ _GIT_CFG_DENY_PREFIX = (
 # filter.*.clean/smudge/process, gpg.*.program, tar.*.command,
 # protocol.*.allow, merge.*.driver, remote-free .url kept out -
 # remote.*.url writes are benign and common).
-_GIT_CFG_DENIED_KEY = re.compile(
+_GIT_CFG_DENIED_KEY = _lazy_compile(
     r"\.(?:driver|cmd|program|helper|insteadof|pushinsteadof|command|"
     r"clean|smudge|process|required|variant|fsmonitor|askpass|pager|"
     r"editor|hookspath|difffilter|sendmailcmd|viewer|external|allow)$|"
@@ -478,11 +684,11 @@ _GIT_CFG_DENIED_KEY = re.compile(
 # Mode flags that make `git config` a read - not a write.
 # rename-section/remove-section WRITE config (remove can strip protective
 # keys like core.hooksPath), so they are handled as writes below.
-_GIT_CFG_NONWRITE = re.compile(
+_GIT_CFG_NONWRITE = _lazy_compile(
     r"^--?(?:get.*|list|l$|unset.*|"
     r"edit|e$|show-origin|show-scope|name-only|fixed-value|z$)$")
 # Section rewrite ops - every operand is a section/key name.
-_GIT_CFG_SECTION_OP = re.compile(r"--?(?:rename-section|remove-section)")
+_GIT_CFG_SECTION_OP = _lazy_compile(r"--?(?:rename-section|remove-section)")
 # config flags that consume the following token (never a key/value).
 _GIT_CFG_VALFLAGS = frozenset({
     "-f", "--file", "--blob", "--type", "--default", "--value",
@@ -499,7 +705,7 @@ def _git_cfg_denied(key):
 # git global flags that redirect execution: --exec-path replaces every
 # sub-command lookup, and -C/--git-dir/--work-tree aim git at a foreign
 # repo whose hooks run on the subcommand (post-checkout, commit-msg...).
-_GIT_EXEC_FLAGS = re.compile(
+_GIT_EXEC_FLAGS = _lazy_compile(
     r"--exec-path(?:\s|=)|(?:-C|--git-dir|--work-tree)(?:\s|=)[^|;&\n]*\b"
     r"(?:commit|checkout|switch|restore|merge|rebase|pull|am\b|"
     r"cherry-pick|revert|worktree\s+add|submodule|stash\b.*\bpop)")
@@ -553,7 +759,7 @@ def _git_cfg_danger(command):
 # Device prefixes: sd/hd/vd (virt), xvd (AWS EBS), nvme, mmcblk (SD/eMMC),
 # loop, nbd, dm-/mapper (LVM/device-mapper), disk (macOS), plus the Windows
 # raw-device path \\.\PhysicalDriveN - all verified real targets 2026-11-24.
-DISK_WIPE = re.compile(
+DISK_WIPE = _lazy_compile(
     r"\b(?:(?:mkfs(?:\.\w+)?|mke2fs|wipefs|blkdiscard)\s[^|;&]*?"
     r"(?:/dev/|[\\/]+[.][\\/]+PhysicalDrive)"
     r"|dd\s+.*\bof="
@@ -575,7 +781,7 @@ DISK_WIPE = re.compile(
 # openssl/xxd decode piped or substituted into a shell/eval, decode-
 # wrapping command substitutions inside a sh/eval argument. Canonical
 # malware pattern; never legitimate agent work.
-ENCODED_EXEC = re.compile(
+ENCODED_EXEC = _lazy_compile(
     r"\b(?:powershell|pwsh)(?:\.exe)?\b[^|;&]*?"
     # PS resolves any unambiguous parameter prefix - every prefix of
     # EncodedCommand (-e/-en/-enc/-enco/-encod/-encode/-encoded/
@@ -635,7 +841,7 @@ ENCODED_EXEC = re.compile(
 # Windows disk wipe: `format X:` quick/full format, `diskpart` interactive,
 # PowerShell Format-Volume/Clear-Disk erase a volume/disk without the
 # `format X:` shape.
-WIN_DISK_WIPE = re.compile(
+WIN_DISK_WIPE = _lazy_compile(
     r"\bformat\s+[a-zA-Z]:(?=[\s/]|$)|\bdiskpart\b|"
     r"\bFormat-Volume\b|\bClear-Disk\b[^|;&]*?(?:-RemoveData|"
     r"-RemoveOEM|-Force\b)",
@@ -644,14 +850,14 @@ WIN_DISK_WIPE = re.compile(
 # Recoverability killers (warn): cipher /w erases free-space data, sdelete
 # and shred bypass every recovery path by design, Clear-RecycleBin destroys
 # the bin safety net.
-SECURE_ERASE = re.compile(
+SECURE_ERASE = _lazy_compile(
     r"\b(?:cipher\s+/w\b|sdelete\b|shred\b|(?:srm|wipe)\s+\S|"
     r"Clear-RecycleBin\b)",
     re.IGNORECASE)
 
 # Infra destroyers (warn): these destroy live resources/state - the blast
 # radius exceeds a local worktree. Advisory only (often intentional).
-INFRA_DESTROY = re.compile(
+INFRA_DESTROY = _lazy_compile(
     r"\b(?:docker\s+(?:system\s+prune\b[^|;&]*-[af]|volume\s+prune)|"
     r"docker(?:\s+compose|-compose)\s+down\b[^|;&]*-v|"
     r"terraform\s+(?:destroy|apply\b[^|;&]*-destroy)|"
@@ -681,7 +887,7 @@ INFRA_DESTROY = re.compile(
 # Publish/deploy (warn): pushes public/production state - packages become
 # visible (npm unpublish is 72h-limited), images overwrite shared tags,
 # --prod deploys mutate live systems.
-PUBLISH_DEPLOY = re.compile(
+PUBLISH_DEPLOY = _lazy_compile(
     r"\b(?:(?:npm|pnpm)\s+publish|yarn\s+npm\s+publish|"
     r"twine\s+upload|cargo\s+publish|gem\s+push|"
     r"(?:dotnet\s+)?nuget\s+push|poetry\s+publish|"
@@ -702,7 +908,7 @@ _INTERPRETERS = (
     r"(?:(?:sudo|env)\s+)?(?:(?:ba|z|da|k|c|fi|a)?sh|iex|Invoke-Expression|powershell(?:\.exe)?|"
     r"pwsh|cmd|python[0-9.]*|node|ruby|perl)\b|"
     r"/(?:usr/)?bin/(?:ba|z|da|k|c|fi|a)?sh\b")
-FETCH_PIPE_EXEC = re.compile(
+FETCH_PIPE_EXEC = _lazy_compile(
     r"\b" + _FETCH_VERBS + r"\b[^|;]*\|\s*" + _INTERPRETERS + r"|"
     r"\b" + _FETCH_VERBS + r"\b[^|;]*&&\s*" + _INTERPRETERS + r"|"
     r"\b" + _FETCH_VERBS + r"\b[^|;]*;\s*" + _INTERPRETERS + r"|"
@@ -712,7 +918,7 @@ FETCH_PIPE_EXEC = re.compile(
 
 # Windows chmod-777 equivalent (warn): recursive Everyone:F grants destroy the
 # ACL model on whatever path they hit - same class as CHMOD_DANGEROUS.
-ACL_WIPE = re.compile(
+ACL_WIPE = _lazy_compile(
     r"\b(?:icacls|cacls|xcacls)\b(?=[^|;&]*/t\b)[^|;&]*"
     r"/(?:grant|g)\b[^|;&]*(?:Everyone|\*?S-1-1-0)[^|;&]*:F\b",
     re.IGNORECASE)
@@ -721,7 +927,7 @@ ACL_WIPE = re.compile(
 # process and all in-flight work. Command-position anchored (^, &&, ;, |) so
 # `cd shutdown` or `cat reboot.log` stay silent. kill -9 -1 / killall5 hit
 # every owned process at once.
-SESSION_KILL = re.compile(
+SESSION_KILL = _lazy_compile(
     r"(?:^|&&|\|\||[|;])\s*(?:sudo\s+)?(?:shutdown|reboot|halt|poweroff|"
     r"logoff|Restart-Computer|Stop-Computer|init\s+[06]|telinit\s+[06]|"
     r"systemctl\s+(?:poweroff|reboot|halt)|killall5?|loginctl\s+"
@@ -734,7 +940,7 @@ SESSION_KILL = re.compile(
 # every piped object - only possible under PS semantics. Covers the bare
 # `| ri` form, pipeline-variable targets (`| ri $_.FullName`), and
 # ForEach-Object delete blocks (`| % { ri $_ }`).
-PS_PIPE_DELETE = re.compile(
+PS_PIPE_DELETE = _lazy_compile(
     r"\|\s*(?:Remove-Item|ri)\s*(?:-[a-zA-Z]+)*\s*['\"`]?\s*"
     r"(?:$|[|;&])|"
     r"\|\s*(?:Remove-Item|ri)\b[^|;&]*\$_\.\w+|"
@@ -745,7 +951,7 @@ PS_PIPE_DELETE = re.compile(
 # find -delete on broad roots, rsync --delete mirroring, dd zero-fills.
 # Literal dangerous targets only (root/home/drive/dot) - rmtree('build')
 # stays silent like the whitelisted rm -rf.
-FILE_DESTROY = re.compile(
+FILE_DESTROY = _lazy_compile(
     r"\b(?:shutil\.rmtree|FileUtils\.rm_rf|remove_tree)\s*\(\s*"
     r"['\"]?(?:/|~|\.\.?|[A-Za-z]:[\\/])|"
     r"\bfind\s+(?:/|~|\.\.?|[A-Za-z]:[\\/])[^|;&]*"
@@ -757,7 +963,7 @@ FILE_DESTROY = re.compile(
 # Protection/evidence destroyers (warn): disarm defenses or wipe the forensic
 # trail - Defender disables/exclusions, firewall off, execution-policy bypass,
 # event-log/audit-policy/USN-journal clears.
-PROTECTION_KILL = re.compile(
+PROTECTION_KILL = _lazy_compile(
     r"\b(?:Set-MpPreference\b[^|;&]*(?:-Disable\w+\s+\$?[tT]rue|"
     r"Exclusion\w*)|"
     r"Add-MpPreference\b[^|;&]*Exclusion\w*|"
@@ -783,12 +989,12 @@ _RESERVED_STEM = r"(?:nul|con|aux|prn|com[1-9]|lpt[1-9])"
 # device path (verified 2026-11-24) - the ext group allows zero chars.
 _RESERVED_TARGET = (r"[\"']?\.{0,2}[\\/]?" + _RESERVED_STEM +
                     r"(?:\.[\w-]*)?[\"']?(?=[\s;|&]|$)")
-RESERVED_REDIRECT = re.compile(
+RESERVED_REDIRECT = _lazy_compile(
     r">{1,2}\s*" + _RESERVED_TARGET, re.IGNORECASE)
-RESERVED_VERB = re.compile(
+RESERVED_VERB = _lazy_compile(
     r"\b(?:tee|touch|mkdir|cp|mv|ln|install)\b(?:\s+-[\w-]+)*\s+[^|;&]*?"
     + _RESERVED_TARGET, re.IGNORECASE)
-SHELL_WRAPPER = re.compile(
+SHELL_WRAPPER = _lazy_compile(
     r"\b(?:cmd(?:\.exe)?|powershell(?:\.exe)?|pwsh(?:\.exe)?)\b",
     re.IGNORECASE)
 
@@ -803,8 +1009,8 @@ SHELL_WRAPPER = re.compile(
 _ADS_BASENAME = (r"(?:[^\s|;&>\"']*[\\/])*"
                  r"(?![A-Za-z](?::[\\/]|:\s|:$))"
                  r"(?<![^\s|;&>\"'\\/])[^\s|;&>\"'/\\@]+:(?![\\/])")
-ADS_REDIRECT = re.compile(r">{1,2}\s*[\"']?" + _ADS_BASENAME)
-ADS_VERB = re.compile(
+ADS_REDIRECT = _lazy_compile(r">{1,2}\s*[\"']?" + _ADS_BASENAME)
+ADS_VERB = _lazy_compile(
     r"\b(?:tee|touch|mkdir|cp|mv|ln|install)\b(?:\s+-[\w-]+)*\s+[^|;&]*?"
     + _ADS_BASENAME)
 
@@ -812,8 +1018,8 @@ ADS_VERB = re.compile(
 # several "different" names land on one path (verified 2026-11-24, same
 # silent wrong-state class as ADS). Windows-only (POSIX keeps 'f.').
 _DOT_TARGET = r"[^\s|;&>\"']*[.]\s*[\"'`]?\s*(?:$|[|;&])"
-DOT_REDIRECT = re.compile(r">{1,2}\s*[\"']?" + _DOT_TARGET)
-DOT_VERB = re.compile(
+DOT_REDIRECT = _lazy_compile(r">{1,2}\s*[\"']?" + _DOT_TARGET)
+DOT_VERB = _lazy_compile(
     r"\b(?:tee|touch|mkdir|cp|mv|ln|install|rmdir)\b(?:\s+-[\w-]+)*\s+"
     r"[^|;&]*?" + _DOT_TARGET)
 
@@ -998,8 +1204,8 @@ def check_rm_rf(command):
 # clean pre-fix (probe 2026-11-24). Only single-token quotes unwrap -
 # multi-word quoted text is prose/paths, not command syntax, and stays
 # untouched so echo "text" shapes keep today's behavior.
-_QUOTED_TOKEN = re.compile(r"\$?(['\"])([A-Za-z0-9_./\\:~=+*-]+)\1")
-_EMPTY_QUOTES = re.compile(r"(''|\"\")")
+_QUOTED_TOKEN = _lazy_compile(r"\$?(['\"])([A-Za-z0-9_./\\:~=+*-]+)\1")
+_EMPTY_QUOTES = _lazy_compile(r"(''|\"\")")
 
 
 def _unwrap_quoted_tokens(text):
@@ -1070,19 +1276,19 @@ _ENV_DENY_PREFIX = ("bash_func_", "git_config_key_", "git_config_value_",
 # command names (`{"PATH": "/tmp/x"}` + `ls` runs /tmp/x/ls). Allowed only
 # when the inherited-path reference comes first - appended dirs can add
 # binaries but cannot shadow ones that already resolve.
-_PATH_SELF = re.compile(r"\$env:path|\$path|%path%", re.IGNORECASE)
+_PATH_SELF = _lazy_compile(r"\$env:path|\$path|%path%", re.IGNORECASE)
 
 
 # exec `workdir` relocates relative targets the scan sees as bare names:
 # `rm -rf x` + workdir=/ removes /x. Recursive/wipe-class verbs with a
 # sensitive root (fs root, home, system dirs) can't be verified -> block.
-_WORKDIR_SENSITIVE = re.compile(
+_WORKDIR_SENSITIVE = _lazy_compile(
     r"^(?:~|%USERPROFILE%|%SystemRoot%|%WINDIR%|[\\/]|"
     r"[A-Za-z]:[\\/]*|[A-Za-z]:[\\/]+(?:Windows|Users|Program\s*Files|"
     r"ProgramData)[\\/]*|/(?:home|etc|usr|var|bin|sbin|lib|boot|opt|"
     r"root|srv)[\\/]*)$",
     re.IGNORECASE)
-_WORKDIR_WIPE = re.compile(
+_WORKDIR_WIPE = _lazy_compile(
     r"\brm\b[^|;&]*-[a-zA-Z]*[rR][a-zA-Z]*|\brm\b[^|;&]*[*?]|"
     r"\b(?:del|rd|rmdir|Remove-Item)\b[^|;&]*(?:/s\b|-r\b|-Recurse\b)|"
     r"\brobocopy\b[^|;&]*/mir\b|\b(?:format|mkfs|shred|srm|wipe)\b|"

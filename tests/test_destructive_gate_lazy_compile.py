@@ -1,0 +1,101 @@
+"""Regression pins for destructive-gate regex compilation cost."""
+import importlib.util
+import json
+import re
+import sys
+
+sys.path.insert(0, "scripts")
+import _hookrun
+
+
+def _compile_sizes_for(command):
+    original = re.compile
+    sizes = []
+
+    def probe(pattern, flags=0):
+        sizes.append(len(str(pattern)))
+        return original(pattern, flags)
+
+    re.compile = probe
+    try:
+        payload = {
+            "hook_event_name": "PreToolUse",
+            "tool_name": "exec",
+            "tool_input": {"command": command},
+            "session_id": "compile-probe",
+        }
+        code, out, err = _hookrun._run_one("destructive-gate.py", payload)
+    finally:
+        re.compile = original
+    assert code == 0, err + out
+    return sizes
+
+
+def test_simple_command_skips_expensive_specialty_regexes():
+    sizes = _compile_sizes_for("echo hello")
+    # Baseline 2026-12-07: the largest encoded-exec, fetch-pipe, infra,
+    # publish, Windows-rm, and protection regexes alone were roughly 6.9k
+    # pattern characters and about half of destructive-gate compile time.
+    assert sum(size for size in sizes if size >= 700) == 0
+
+
+def test_encoded_probe_still_compiles_and_blocks():
+    original = re.compile
+    saw_encoded_shape = False
+
+    def probe(pattern, flags=0):
+        nonlocal saw_encoded_shape
+        if "encodedcommand" in str(pattern).lower():
+            saw_encoded_shape = True
+        return original(pattern, flags)
+
+    re.compile = probe
+    try:
+        payload = {
+            "hook_event_name": "PreToolUse",
+            "tool_name": "exec",
+            "tool_input": {"command": "python -c 'import subprocess'"},
+            "session_id": "compile-probe",
+        }
+        code, out, err = _hookrun._run_one("destructive-gate.py", payload)
+    finally:
+        re.compile = original
+    assert code == 2
+    assert saw_encoded_shape
+    assert "encoded/obfuscated execution" in out
+
+
+def _load_destructive(name="destructive_compile_contract"):
+    spec = importlib.util.spec_from_file_location(
+        name, "scripts/destructive-gate.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_lazy_wrapper_preserves_regex_object_semantics():
+    gate = _load_destructive()
+    assert gate.SQL_DESTRUCTIVE.search("DROP TABLE users")
+    assert gate.GIT_RECOVERY_KILL.search("net  user alice /delete")
+    assert gate.GIT_RECOVERY_KILL.search("reg   delete \\\\HOST\\HKLM\\Software\\X")
+
+
+def test_prefilter_inventory_is_explicit_and_bounded():
+    gate = _load_destructive("destructive_compile_inventory")
+    expected = {
+        "ACL_WIPE", "CHMOD_DANGEROUS", "DISK_WIPE", "ENCODED_EXEC",
+        "FETCH_PIPE_EXEC", "FILE_DESTROY", "GIT_BRANCH_FORCE_DELETE",
+        "GIT_BULK_DISCARD", "GIT_CLEAN_DRY_RUN", "GIT_CLEAN_FORCE",
+        "GIT_FORCE_PUSH", "GIT_FORCE_SWITCH", "GIT_RECOVERY_KILL",
+        "GIT_RESET_HARD", "GIT_STASH_DROP", "INFRA_DESTROY",
+        "PROTECTION_KILL", "PS_PIPE_DELETE", "PUBLISH_DEPLOY",
+        "SECURE_ERASE", "SESSION_KILL", "SQL_CLIENTS", "SQL_DESTRUCTIVE",
+        "WIN_DISK_WIPE", "WIN_RM_RE", "WIN_RM_RE_NOTARGET",
+        "WIN_RM_RE_PATH_FIRST",
+    }
+    actual = {
+        name for name, value in vars(gate).items()
+        if isinstance(value, gate._LazyRegex)
+        and not gate._regex_possible(value.pattern, "")
+    }
+    assert actual == expected
