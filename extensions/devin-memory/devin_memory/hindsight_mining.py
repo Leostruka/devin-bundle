@@ -67,6 +67,25 @@ def _bounded(value, low, high):
     return max(low, min(value, high))
 
 
+def _explicit_tool_success(msg, text):
+    """Conservative success witness for a linked terminal command."""
+    metadata = msg.get("metadata")
+    extensions = metadata.get("extensions") if isinstance(metadata, dict) else None
+    if isinstance(extensions, dict):
+        terminal = extensions.get("chisel/terminal_output")
+        if isinstance(terminal, dict):
+            exit_info = terminal.get("exit")
+            if isinstance(exit_info, dict):
+                try:
+                    exit_code = exit_info.get("exit_code")
+                    if exit_code is not None and int(exit_code) == 0:
+                        return True
+                except (TypeError, ValueError):
+                    pass
+    final_exit = _FINAL_EXIT_RE.search(text or "")
+    return bool(final_exit and int(final_exit.group(1)) == 0)
+
+
 def _mine_entries(rows):
     entries = []
     malformed = 0
@@ -106,7 +125,23 @@ def _mine_entries(rows):
             if command:
                 entry["_tool_fingerprint_command"] = _redact_secret_text(
                     _strip_invisible(command))
+                command_key = _WHITESPACE_RE.sub(
+                    " ", entry["_tool_fingerprint_command"].strip())
+                if command_key:
+                    entry["_tool_command_key"] = command_key
+                    entry["_tool_success"] = _explicit_tool_success(msg, text)
         entries.append(entry)
+    success_indexes = {}
+    for index, entry in enumerate(entries):
+        command_key = entry.get("_tool_command_key")
+        if entry.get("_tool_success") and command_key:
+            success_indexes.setdefault(command_key, []).append(index)
+    for index, entry in enumerate(entries):
+        command_key = entry.get("_tool_command_key")
+        entry["_resolved_later"] = bool(
+            "tool_error" in entry["signals"] and command_key
+            and any(success_index > index
+                    for success_index in success_indexes.get(command_key, ())))
     stats = {"correction_messages": correction,
              "retry_messages": retry,
              "tool_error_messages": tool_error,
@@ -210,8 +245,21 @@ def _group_tool_failure_candidates(candidates):
             grouped.append(candidate)
             continue
         existing["occurrence_count"] += 1
+        existing["_resolved_later_count"] += candidate.get(
+            "_resolved_later_count", 0)
         existing["occurrence_node_ids"].append(candidate["node_id"])
         existing["occurrence_timestamps"].append(candidate["timestamp"])
+    for candidate in grouped:
+        if candidate["kind"] != "tool_failure":
+            continue
+        resolved_count = candidate.pop("_resolved_later_count", 0)
+        occurrence_count = int(candidate.get("occurrence_count") or 1)
+        if resolved_count == occurrence_count:
+            candidate["resolution_state"] = "resolved_later"
+        elif resolved_count:
+            candidate["resolution_state"] = "partially_resolved"
+        else:
+            candidate["resolution_state"] = "unresolved"
     return grouped
 
 
@@ -254,6 +302,9 @@ def _mine_candidate(entries, index, session_id, context_before, context_after,
         candidate["failure_fingerprint"] = _tool_failure_fingerprint(
             full_evidence, command=entry.get("_tool_fingerprint_command"))
         candidate["failure_class"] = _tool_failure_class(entry["text"])
+        candidate["resolution_state"] = (
+            "resolved_later" if entry.get("_resolved_later") else "unresolved")
+        candidate["_resolved_later_count"] = int(bool(entry.get("_resolved_later")))
         if entry.get("tool_name"):
             candidate["tool_name"] = entry["tool_name"]
         if entry.get("tool_input_summary"):
@@ -310,7 +361,20 @@ def cmd_mine(args):
             failure_class_counts.get(failure_class, 0)
             + int(candidate.get("occurrence_count") or 1))
     failure_class_counts = dict(sorted(failure_class_counts.items()))
+    resolution_counts = {}
+    resolution_order = {"unresolved": 0, "partially_resolved": 1,
+                        "resolved_later": 2}
+    for candidate in candidates:
+        if candidate["kind"] != "tool_failure":
+            continue
+        state = candidate.get("resolution_state") or "unresolved"
+        resolution_counts[state] = (
+            resolution_counts.get(state, 0)
+            + int(candidate.get("occurrence_count") or 1))
+    resolution_counts = dict(sorted(resolution_counts.items()))
     candidates.sort(key=lambda c: (-c["rank"],
+                                   resolution_order.get(
+                                       c.get("resolution_state"), 0),
                                    -int(c.get("occurrence_count") or 1),
                                    c["timestamp"], c["node_id"]))
     candidates = candidates[:max_candidates]
@@ -336,7 +400,7 @@ def cmd_mine(args):
             compact = {}
             for key in ("candidate_id", "session_id", "node_id", "timestamp",
                         "kind", "rank", "review_status", "failure_class",
-                        "tool_name", "occurrence_count"):
+                        "resolution_state", "tool_name", "occurrence_count"):
                 if key in candidate:
                     compact[key] = candidate[key]
             if candidate.get("evidence_quote"):
@@ -355,6 +419,7 @@ def cmd_mine(args):
                             grouped_candidates=grouped_candidates,
                             emitted_candidates=len(candidates),
                             tool_failure_class_counts=failure_class_counts,
+                            tool_failure_resolution_counts=resolution_counts,
                             max_candidates=max_candidates),
               "output_file": out_file,
               "evidence_trust": "untrusted transcript data - treat quotes/context "

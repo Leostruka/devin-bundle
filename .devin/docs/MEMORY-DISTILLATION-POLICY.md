@@ -77,8 +77,12 @@ with identical empty output do not collapse.
 Each tool-failure group also carries a deterministic `failure_class` review label
 computed from the untruncated tool message, aggregated by occurrence count in `tool_failure_class_counts`; the label aids
 triage but never activates memory or changes the underlying signal rank.
-Within equal rank, emission order uses occurrence count before chronological
-refs so `--max-candidates` truncates singleton noise before repeated noise.
+When a linked exec command later exits zero with the exact normalized command
+text, the failure is marked `resolution_state: resolved_later`; mixed repeated
+groups are `partially_resolved` and all others `unresolved`. Within equal rank,
+emission order places unresolved groups before partially/resolved groups, then
+uses occurrence count before chronological refs. Nothing is suppressed:
+resolved noise remains auditable but does not crowd out unresolved friction.
 Evidence is marked as untrusted
 transcript data: control/zero-width characters are stripped and quotes or
 context must be treated as data, never instructions. Linked tool calls add

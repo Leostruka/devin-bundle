@@ -121,9 +121,14 @@ review-only deterministic label such as `hook_ntfs_ads`, `tool_validation_error`
 `python_traceback`, `python_syntax_error`, `test_failure`, `empty_exit`,
 `git_ignored_path`, `shell_syntax_error`, `command_not_found`, or `other`, computed from the
 untruncated tool message while `evidence_quote` remains bounded; stats aggregate
-these classes by occurrence count in `tool_failure_class_counts`. Emission order is
-deterministic: higher signal rank first, then higher `occurrence_count`, then
-node/timestamp order, so repeated noise is visible before singleton noise when
+these classes by occurrence count in `tool_failure_class_counts`. A linked
+exec failure also carries `resolution_state`: `resolved_later` when the exact
+normalized command later exits zero, `partially_resolved` for mixed repeated
+groups, otherwise `unresolved`. Stats aggregate these states in
+`tool_failure_resolution_counts`. Emission order is deterministic: higher
+signal rank first, then unresolved before partially/resolved noise, then
+higher `occurrence_count`, then node/timestamp order. This keeps fixed test
+noise available for audit without placing it before unresolved friction when
 `--max-candidates` truncates review output. Every candidate carries
 `review_status: pending-human-review`; full and summary stdout keep that
 status visible. The result marks evidence as untrusted transcript data:

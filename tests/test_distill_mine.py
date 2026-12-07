@@ -288,3 +288,93 @@ def test_mine_review_status_and_activation_criteria_are_explicit(tmp_path):
         "dry-run-validation",
         "explicit-human-approval",
     ]
+
+
+def _append_linked_exec_result(db, node_id, command, output, exit_code,
+                               timestamp):
+    con = sqlite3.connect(db)
+    tool_call_id = "exec:{}#linked".format(node_id)
+    assistant = {"role": "assistant", "content": "",
+                 "tool_calls": [{"id": tool_call_id, "name": "exec",
+                                 "arguments": {"command": command},
+                                 "index": 0, "kind": "function"}]}
+    metadata = {"extensions": {
+        "chisel/terminal_output": {
+            "text": "", "cwd": "/x",
+            "exit": {"terminal_id": "abc123", "exit_code": exit_code}}}}
+    tool = {"role": "tool", "content": output,
+            "tool_call_id": tool_call_id, "metadata": metadata}
+    row_id = node_id * 2 + 10
+    rows = [(row_id, node_id * 2, None, assistant, timestamp),
+            (row_id + 1, node_id * 2 + 1, node_id * 2, tool, timestamp + 1)]
+    for rid, nid, parent, msg, ts in rows:
+        con.execute("INSERT INTO message_nodes VALUES (?,?,?,?,?,?,NULL)",
+                    (rid, "s1", nid, parent, json.dumps(msg), ts))
+    con.commit()
+    con.close()
+
+
+def _shell_output(body, code):
+    return ("Output from command in shell abc123:" + chr(10) + body +
+            chr(10) + chr(10) + "Exit code: " + str(code))
+
+
+def test_mine_marks_exact_command_failure_resolved_by_later_success(tmp_path):
+    command = "python -m pytest tests/test_example.py -q"
+    failing = _shell_output("===== FAILURES =====\n1 failed", 1)
+    passing = _shell_output("1 passed", 0)
+    db = _make_linked_exec_db(tmp_path, command, failing)
+    _append_linked_exec_result(db, 4, command, passing, 0, 1200)
+
+    proc = _run(["mine", "--db", db, "--session", "s1", "--stdout-summary"])
+    assert proc.returncode == 0, proc.stderr
+    result = json.loads(proc.stdout)["result"]
+    candidate = result["candidates"][0]
+    assert candidate["resolution_state"] == "resolved_later"
+    assert result["stats"]["tool_failure_resolution_counts"]["resolved_later"] == 1
+
+
+def test_mine_unresolved_failures_sort_before_resolved_noise(tmp_path):
+    resolved_command = "python -m pytest tests/test_example.py -q"
+    unresolved_command = "python scripts/failing.py"
+    resolved_fail = _shell_output("===== FAILURES =====\n1 failed", 1)
+    resolved_pass = _shell_output("1 passed", 0)
+    unresolved_fail = _shell_output("persistent failure", 1)
+    db = _make_linked_exec_db(tmp_path, resolved_command, resolved_fail)
+    _append_linked_exec_result(db, 4, resolved_command, resolved_pass, 0, 1200)
+    _append_linked_exec_result(db, 6, unresolved_command, unresolved_fail, 1, 1300)
+
+    proc = _run(["mine", "--db", db, "--session", "s1"])
+    assert proc.returncode == 0, proc.stderr
+    candidates = json.loads(proc.stdout)["result"]["candidates"]
+    assert candidates[0]["resolution_state"] == "unresolved"
+    assert candidates[0]["tool_input_summary"] == unresolved_command
+    assert candidates[1]["resolution_state"] == "resolved_later"
+
+
+def test_mine_different_command_success_does_not_resolve_failure(tmp_path):
+    command = "python -m pytest tests/test_example.py -q"
+    other_command = "python -m pytest tests/test_other.py -q"
+    failing = _shell_output("===== FAILURES =====\n1 failed", 1)
+    passing = _shell_output("1 passed", 0)
+    db = _make_linked_exec_db(tmp_path, command, failing)
+    _append_linked_exec_result(db, 4, other_command, passing, 0, 1200)
+
+    proc = _run(["mine", "--db", db, "--session", "s1"])
+    assert proc.returncode == 0, proc.stderr
+    candidate = json.loads(proc.stdout)["result"]["candidates"][0]
+    assert candidate["resolution_state"] == "unresolved"
+
+
+def test_mine_success_before_failure_does_not_hide_later_resolution(tmp_path):
+    command = "python -m pytest tests/test_example.py -q"
+    passing = _shell_output("1 passed", 0)
+    failing = _shell_output("===== FAILURES =====\n1 failed", 1)
+    db = _make_linked_exec_db(tmp_path, command, passing, exit_code=0)
+    _append_linked_exec_result(db, 4, command, failing, 1, 1200)
+    _append_linked_exec_result(db, 6, command, passing, 0, 1300)
+
+    proc = _run(["mine", "--db", db, "--session", "s1"])
+    assert proc.returncode == 0, proc.stderr
+    candidate = json.loads(proc.stdout)["result"]["candidates"][0]
+    assert candidate["resolution_state"] == "resolved_later"
