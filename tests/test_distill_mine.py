@@ -119,3 +119,23 @@ def test_mine_classifies_redacted_pytest_output_as_test_failure(tmp_path):
     assert proc.returncode == 0, proc.stderr
     candidate = json.loads(proc.stdout)["result"]["candidates"][0]
     assert candidate["failure_class"] == "test_failure"
+
+def test_mine_fingerprint_uses_full_output_not_truncated_quote(tmp_path):
+    newline = chr(10)
+    filler = "shared prefix " * 20
+
+    def output(shell_id, suffix):
+        return ("Output from command in shell " + shell_id + ":" + newline +
+                filler + suffix + newline + newline + "Exit code: 1")
+
+    db = _make_db(tmp_path, [
+        (1100, "tool", output("aaa111", "suffix alpha")),
+        (1110, "tool", output("bbb222", "suffix beta")),
+    ])
+    proc = _run(["mine", "--db", db, "--session", "s1", "--quote-chars", "120"])
+    assert proc.returncode == 0, proc.stderr
+    result = json.loads(proc.stdout)["result"]
+    assert result["stats"]["total_candidates"] == 2
+    assert result["stats"]["grouped_candidates"] == 2
+    assert len(result["candidates"]) == 2
+    assert all(c["occurrence_count"] == 1 for c in result["candidates"])

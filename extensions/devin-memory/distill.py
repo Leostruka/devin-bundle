@@ -787,7 +787,8 @@ def _group_tool_failure_candidates(candidates):
         if candidate["kind"] != "tool_failure":
             grouped.append(candidate)
             continue
-        fingerprint = _tool_failure_fingerprint(candidate["evidence_quote"])
+        fingerprint = (candidate.get("failure_fingerprint")
+                       or _tool_failure_fingerprint(candidate["evidence_quote"]))
         existing = by_fingerprint.get(fingerprint)
         if existing is None:
             candidate["failure_fingerprint"] = fingerprint
@@ -838,6 +839,8 @@ def _mine_candidate(entries, index, session_id, context_before, context_after,
                                     "until": entries[end - 1]["timestamp"]},
                  "context": context}
     if kind == "tool_failure":
+        full_evidence = _redact_secret_text(_strip_invisible(entry["text"]))
+        candidate["failure_fingerprint"] = _tool_failure_fingerprint(full_evidence)
         candidate["failure_class"] = _tool_failure_class(entry["text"])
     return candidate
 

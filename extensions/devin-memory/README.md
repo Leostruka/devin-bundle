@@ -109,9 +109,10 @@ evidence-linked candidates. Each candidate carries the verbatim quote after
 secret redaction and control/zero-width stripping, session/node/timestamp
 references, a small surrounding context window, and an `extract_window`
 suitable for a follow-up `extract` run. Repeated tool failures with the same
-normalized evidence fingerprint collapse into one review candidate carrying
+normalized full-evidence fingerprint collapse into one review candidate carrying
 `failure_fingerprint`, `failure_class`, `occurrence_count`, `occurrence_node_ids`,
-and `occurrence_timestamps`; `total_candidates` remains the raw signal count while
+and `occurrence_timestamps`; the fingerprint uses the full redacted tool message,
+not the bounded `evidence_quote` prefix, so different suffixes cannot merge; `total_candidates` remains the raw signal count while
 `grouped_candidates` reports the post-grouping count. `failure_class` is a
 review-only deterministic label such as `hook_ntfs_ads`, `tool_validation_error`,
 `python_traceback`, `python_syntax_error`, `test_failure`, `empty_exit`,
