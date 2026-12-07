@@ -29,19 +29,25 @@ import re
 import sys
 import time
 import types
-from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from bundle_envelope import bind  # noqa: E402
 
-_stamp, _dumps = bind("untrusted-content-gate")
+_ENVELOPE_DUMPS = None
+
+
+def _dumps(payload, **kwargs):
+    global _ENVELOPE_DUMPS
+    if _ENVELOPE_DUMPS is None:
+        from bundle_envelope import bind
+        _ENVELOPE_DUMPS = bind("untrusted-content-gate")[1]
+    return _ENVELOPE_DUMPS(payload, **kwargs)
 
 for _stream in (sys.stdin, sys.stdout, sys.stderr):
     if hasattr(_stream, "reconfigure"):
         _stream.reconfigure(encoding="utf-8", errors="replace")
 
 DEFAULT_COOLDOWN_SECONDS = 600.0
-STATE_RELATIVE = Path(".devin") / "scratch" / "untrusted-content-gate.json"
+STATE_RELATIVE = os.path.join(".devin", "scratch", "untrusted-content-gate.json")
 TRUST_LABEL = "untrusted"
 TRUST_ANNOTATION = "trust=untrusted"
 
@@ -430,6 +436,7 @@ def detect_payload(payload):
 
 
 def _default_state_path():
+    from pathlib import Path
     root = os.environ.get("DEVIN_PROJECT_DIR") or os.getcwd()
     return Path(root) / STATE_RELATIVE
 
@@ -650,6 +657,7 @@ def _run_hook(args):
     if not detections:
         return 0
 
+    from pathlib import Path
     state_path = Path(args.state_file) if args.state_file else _default_state_path()
     if not state_path.is_absolute():
         state_path = Path(os.getcwd()) / state_path

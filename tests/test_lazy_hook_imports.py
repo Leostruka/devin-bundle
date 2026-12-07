@@ -27,8 +27,10 @@ print(json.dumps({
     "_gitscan": "_gitscan" in sys.modules,
     "shutil": "shutil" in sys.modules,
     "argparse": "argparse" in sys.modules,
+    "bundle_envelope": "bundle_envelope" in sys.modules,
     "glob": "glob" in sys.modules,
     "hashlib": "hashlib" in sys.modules,
+    "pathlib": "pathlib" in sys.modules,
     "shlex": "shlex" in sys.modules,
     "urllib.parse": "urllib.parse" in sys.modules,
 }))
@@ -45,7 +47,8 @@ CASES = [
     ("git-diff-stat.py", {"subprocess"}),
     ("memory-post-exec.py", {"glob"}),
     ("untrusted-content-gate.py",
-     {"argparse", "hashlib", "shlex", "urllib.parse"}),
+     {"argparse", "bundle_envelope", "hashlib", "pathlib", "shlex",
+      "urllib.parse"}),
 ]
 
 
