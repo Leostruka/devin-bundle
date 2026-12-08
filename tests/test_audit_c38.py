@@ -1,0 +1,150 @@
+"""Tests for audit c38/c44/c45 enforcement checks.
+
+Companion coverage to test_audit_c36/c37 - the enforcement spine's
+encoding, stdlib-floor, and overwrite-refusal heuristics had no
+dedicated tests. Detection behavior verified empirically by mutation
+probes 2026-12-08; these tests pin it against regressions.
+"""
+import os
+import sys
+
+import pytest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+from audit_checks._ctx import Ctx  # noqa: E402
+from audit_checks import m_contract  # noqa: E402
+
+# --- c38 fixtures: file-I/O encoding pin -------------------------------
+
+C38_OPEN_VIOLATOR = '''
+def go(p):
+    return open(p).read()
+'''
+
+C38_READTEXT_VIOLATOR = '''
+from pathlib import Path
+def go(p):
+    return Path(p).read_text()
+'''
+
+C38_CORRECT = '''
+from pathlib import Path
+def go(p):
+    return Path(p).read_text(encoding="utf-8")
+'''
+
+C38_BINARY_OK = '''
+def go(p):
+    return open(p, "rb").read()
+'''
+
+# --- c44 fixtures: stdlib 3.11 floor ------------------------------------
+
+C44_BATCHED_VIOLATOR = '''
+import itertools
+def go(xs):
+    return list(itertools.batched(xs, 2))
+'''
+
+C44_CORRECT = '''
+def go(xs):
+    return [xs[i:i+2] for i in range(0, len(xs), 2)]
+'''
+
+# --- c45 fixtures: overwrite refusal ------------------------------------
+
+C45_VIOLATOR = '''
+import argparse, json
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", required=True)
+    args = ap.parse_args()
+    with open(args.out, "w", encoding="utf-8") as fh:
+        fh.write("{}")
+    print(json.dumps({"ok": True}))
+    return 0
+'''
+
+C45_CORRECT = '''
+import argparse, json, os
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", required=True)
+    args = ap.parse_args()
+    if os.path.exists(args.out):
+        print(json.dumps({"ok": False}))
+        return 1
+    with open(args.out, "w", encoding="utf-8") as fh:
+        fh.write("{}")
+    print(json.dumps({"ok": True}))
+    return 0
+'''
+
+
+def _plant(tmp_path, name, src):
+    ext = tmp_path / "extensions" / "probe"
+    ext.mkdir(parents=True)
+    (ext / name).write_text(src, encoding="utf-8")
+
+
+def _run(tmp_path, monkeypatch, check):
+    monkeypatch.chdir(tmp_path)
+    ctx = Ctx()
+    check(ctx)
+    return ctx
+
+
+def _flagged(ctx, name):
+    return any(name in w for w in ctx.warnings)
+
+
+# --- c38 tests ----------------------------------------------------------
+
+def test_c38_detects_open_without_encoding(tmp_path, monkeypatch):
+    _plant(tmp_path, "violator.py", C38_OPEN_VIOLATOR)
+    assert _flagged(_run(tmp_path, monkeypatch, m_contract.c38), "violator.py")
+
+
+def test_c38_detects_read_text_without_encoding(tmp_path, monkeypatch):
+    _plant(tmp_path, "violator.py", C38_READTEXT_VIOLATOR)
+    assert _flagged(_run(tmp_path, monkeypatch, m_contract.c38), "violator.py")
+
+
+def test_c38_passes_pinned(tmp_path, monkeypatch):
+    _plant(tmp_path, "correct.py", C38_CORRECT)
+    assert not _flagged(_run(tmp_path, monkeypatch, m_contract.c38), "correct.py")
+
+
+def test_c38_passes_binary_mode(tmp_path, monkeypatch):
+    _plant(tmp_path, "correct.py", C38_BINARY_OK)
+    assert not _flagged(_run(tmp_path, monkeypatch, m_contract.c38), "correct.py")
+
+
+# --- c44 tests ----------------------------------------------------------
+
+def test_c44_detects_itertools_batched(tmp_path, monkeypatch):
+    _plant(tmp_path, "violator.py", C44_BATCHED_VIOLATOR)
+    ctx = _run(tmp_path, monkeypatch, m_contract.c44)
+    assert _flagged(ctx, "violator.py") or any(
+        "violator.py" in e for e in ctx.errors)
+
+
+def test_c44_passes_manual_batching(tmp_path, monkeypatch):
+    _plant(tmp_path, "correct.py", C44_CORRECT)
+    ctx = _run(tmp_path, monkeypatch, m_contract.c44)
+    assert not _flagged(ctx, "correct.py")
+    assert not any("correct.py" in e for e in ctx.errors)
+
+
+# --- c45 tests ----------------------------------------------------------
+
+def test_c45_detects_overwrite_without_refusal(tmp_path, monkeypatch):
+    _plant(tmp_path, "violator.py", C45_VIOLATOR)
+    assert _flagged(_run(tmp_path, monkeypatch, m_contract.c45), "violator.py")
+
+
+def test_c45_passes_exists_refusal(tmp_path, monkeypatch):
+    _plant(tmp_path, "correct.py", C45_CORRECT)
+    assert not _flagged(_run(tmp_path, monkeypatch, m_contract.c45), "correct.py")
