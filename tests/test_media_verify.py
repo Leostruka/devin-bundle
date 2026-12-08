@@ -306,3 +306,94 @@ def test_narration_no_audio_uncertain(silent_clip, tmp_path):
     checks = {c["name"]: c for c in payload["result"]["checks"]}
     if "narration_match" in checks:
         assert checks["narration_match"]["status"] != "pass"
+
+
+# --- adversarial fixtures: partial failures, not just total ones ---
+
+@pytest.fixture
+def mid_black_clip(tmp_path):
+    """red 1s -> black 1s -> red 1s: partial dead render."""
+    return _gen(tmp_path / "midblack.mp4", [
+        "-f", "lavfi", "-i", "color=c=red:size=64x64:duration=1:rate=10",
+        "-f", "lavfi", "-i", "color=c=black:size=64x64:duration=1:rate=10",
+        "-f", "lavfi", "-i", "color=c=red:size=64x64:duration=1:rate=10",
+        "-f", "lavfi", "-i", "sine=frequency=440:duration=3",
+        "-filter_complex", "[0:v][1:v][2:v]concat=n=3:v=1:a=0[v]",
+        "-map", "[v]", "-map", "3:a",
+        "-shortest", "-pix_fmt", "yuv420p"])
+
+
+@pytest.fixture
+def dropout_clip(tmp_path):
+    """loud sine, silent middle 2.5s, loud again: broken narration track."""
+    return _gen(tmp_path / "dropout.mp4", [
+        "-f", "lavfi", "-i", "color=c=blue:size=64x64:duration=6:rate=10",
+        "-f", "lavfi", "-i", "sine=frequency=440:duration=6",
+        "-af", "volume=volume=0:enable='between(t,2,4.5)'",
+        "-pix_fmt", "yuv420p", "-shortest"])
+
+
+def test_mid_video_black_segment_detected(mid_black_clip, tmp_path):
+    proc = _run([mid_black_clip, "--plan",
+                 _plan(tmp_path, expected_duration_s=3.0), "--json"])
+    payload = json.loads(proc.stdout)
+    checks = {c["name"]: c for c in payload["result"]["checks"]}
+    assert checks["black_frames"]["status"] == "fail", \
+        "partial black segment mid-render must be caught"
+
+
+def test_audio_dropout_detected(dropout_clip, tmp_path):
+    """a loud file with a long silent hole must not pass dead-air checks -
+    max_volume alone is blind to dropouts (adversarial red-team case)."""
+    proc = _run([dropout_clip, "--plan",
+                 _plan(tmp_path, expected_duration_s=6.0), "--json"])
+    payload = json.loads(proc.stdout)
+    checks = {c["name"]: c for c in payload["result"]["checks"]}
+    audio_checks = {n: c for n, c in checks.items()
+                    if n in ("dead_air", "audio_dropouts")}
+    assert any(c["status"] == "fail" for c in audio_checks.values()), \
+        {n: c.get("detail") for n, c in audio_checks.items()}
+
+
+def test_continuous_audio_no_false_dropout(good_clip, tmp_path):
+    proc = _run([good_clip, "--plan", _plan(tmp_path), "--json"])
+    payload = json.loads(proc.stdout)
+    checks = {c["name"]: c for c in payload["result"]["checks"]}
+    if "audio_dropouts" in checks:
+        assert checks["audio_dropouts"]["status"] == "pass", \
+            checks["audio_dropouts"].get("detail")
+
+
+# --- evidence frames: escalation carries visual proof ---
+
+def test_evidence_frames_on_black_failure(mid_black_clip, tmp_path):
+    ev = tmp_path / "evidence"
+    proc = _run([mid_black_clip, "--plan",
+                 _plan(tmp_path, expected_duration_s=3.0),
+                 "--evidence-dir", str(ev), "--json"])
+    payload = json.loads(proc.stdout)
+    assert payload["result"]["verdict"] == "fail"
+    evidence = payload["result"].get("evidence") or []
+    assert evidence, "failing checks with temporal info must emit evidence"
+    black_ev = [e for e in evidence if e.get("check") == "black_frames"]
+    assert black_ev, evidence
+    for e in black_ev:
+        assert Path(e["path"]).is_file(), e
+        assert e["path"].lower().endswith((".jpg", ".jpeg", ".png"))
+        assert "timestamp_s" in e
+
+
+def test_evidence_frames_none_on_pass(good_clip, tmp_path):
+    ev = tmp_path / "evidence"
+    proc = _run([good_clip, "--plan", _plan(tmp_path),
+                 "--evidence-dir", str(ev), "--json"])
+    payload = json.loads(proc.stdout)
+    assert payload["result"]["verdict"] == "pass"
+    assert not payload["result"].get("evidence")
+
+
+def test_evidence_dir_not_created_without_flag(good_clip, tmp_path):
+    proc = _run([good_clip, "--plan", _plan(tmp_path), "--json"])
+    assert proc.returncode == 0
+    stray = list(tmp_path.glob("**/evidence*"))
+    assert not stray

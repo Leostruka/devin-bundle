@@ -29,6 +29,8 @@ from media_envelope import _dumps, _stamp
 BLACK_MIN_SEGMENT_S = 0.5
 SCENE_THRESHOLD = 0.3
 DEAD_AIR_MAX_DB = -45.0
+DROPOUT_MIN_S = 2.0
+DROPOUT_EDGE_S = 0.5
 
 
 def find_tool(name):
@@ -173,31 +175,32 @@ def _check(name, status, detail, failure_class=None):
     return row
 
 
-def verify(video, plan, ffmpeg=None, ffprobe=None):
+def verify(video, plan, ffmpeg=None, ffprobe=None, evidence_dir=None):
     ffmpeg = ffmpeg or find_tool("ffmpeg")
     ffprobe = ffprobe or find_tool("ffprobe")
     checks = []
+    evidence_requests = []
 
     path = Path(video)
     if not path.is_file():
         checks.append(_check("artifact_exists", "fail",
                              "file not found: " + str(video),
                              "infra-failure"))
-        return checks, {}
+        return checks, {}, []
     checks.append(_check("artifact_exists", "pass", str(video)))
 
     if not ffmpeg or not ffprobe:
         checks.append(_check("toolchain", "uncertain",
                              "ffmpeg/ffprobe not on PATH",
                              "perception-uncertainty"))
-        return checks, {}
+        return checks, {}, []
 
     probe = _ffprobe_json(ffprobe, video)
     if probe is None:
         checks.append(_check("probe", "fail",
                              "ffprobe could not parse artifact",
                              "infra-failure"))
-        return checks, {}
+        return checks, {}, []
     checks.append(_check("probe", "pass", "ffprobe ok"))
 
     meta = {"streams": probe.get("streams") or []}
@@ -262,6 +265,46 @@ def verify(video, plan, ffmpeg=None, ffprobe=None):
                     checks.append(_check(
                         "dead_air", "pass", "max volume %.1f dB" % peak))
 
+    if has_audio and duration > 0:
+        stderr = _ffmpeg_filter(
+            ffmpeg, video,
+            af="silencedetect=noise=-45dB:d=%.1f" % DROPOUT_MIN_S)
+        if stderr is None:
+            checks.append(_check("audio_dropouts", "uncertain",
+                                 "silencedetect timed out",
+                                 "perception-uncertainty"))
+        else:
+            starts = [float(x) for x in
+                      re.findall(r"silence_start:\s*([\d.]+)", stderr)]
+            ends = re.findall(
+                r"silence_end:\s*([\d.]+)\s*\|\s*silence_duration:\s*"
+                r"([\d.]+)", stderr)
+            interior = []
+            for idx, (end_s, dur_s) in enumerate(ends):
+                start_s = starts[idx] if idx < len(starts) else 0.0
+                end_v = float(end_s)
+                dur_v = float(dur_s)
+                # edge silence (lead-in/out padding) is normal in
+                # narration; only interior holes indicate a broken track
+                if start_s < DROPOUT_EDGE_S or end_v > duration - DROPOUT_EDGE_S:
+                    continue
+                interior.append((start_s, end_v, dur_v))
+            meta["dropout_segments"] = len(interior)
+            if interior:
+                worst = max(interior, key=lambda s: s[2])
+                checks.append(_check(
+                    "audio_dropouts", "fail",
+                    "%d interior silent hole(s), worst %.2fs at %.2fs"
+                    % (len(interior), worst[2], worst[0]),
+                    "intent-failure"))
+                for start_v, end_v, _d in interior[:3]:
+                    evidence_requests.append(
+                        ("audio_dropouts", (start_v + end_v) / 2.0))
+            else:
+                checks.append(_check("audio_dropouts", "pass",
+                                     "no interior silent holes >= %.1fs"
+                                     % DROPOUT_MIN_S))
+
     narration = plan.get("expected_narration")
     if isinstance(narration, str) and narration.strip() and has_audio:
         checks.append(_narration_check(video, narration))
@@ -285,6 +328,9 @@ def verify(video, plan, ffmpeg=None, ffprobe=None):
                 "%d black segment(s), %.2fs total"
                 % (len(segments), total_black),
                 "intent-failure"))
+            for s, e in segments[:3]:
+                evidence_requests.append(
+                    ("black_frames", (float(s) + float(e)) / 2.0))
         else:
             checks.append(_check("black_frames", "pass",
                                  "no black segments"))
@@ -310,7 +356,26 @@ def verify(video, plan, ffmpeg=None, ffprobe=None):
                     % (scenes, expected_scenes),
                     "intent-failure"))
 
-    return checks, meta
+    evidence = []
+    if evidence_dir and evidence_requests:
+        ev_dir = Path(evidence_dir)
+        try:
+            ev_dir.mkdir(parents=True, exist_ok=True)
+            for check_name, ts in evidence_requests:
+                out = ev_dir / ("%s_%.2fs.jpg" % (check_name, ts))
+                cap = subprocess.run(
+                    [ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
+                     "-ss", "%.2f" % ts, "-i", video,
+                     "-frames:v", "1", "-q:v", "3", str(out)],
+                    capture_output=True, timeout=30)
+                if cap.returncode == 0 and out.is_file():
+                    evidence.append({"check": check_name,
+                                     "timestamp_s": round(ts, 2),
+                                     "path": str(out)})
+        except OSError:
+            pass
+
+    return checks, meta, evidence
 
 
 def verdict_of(checks):
@@ -333,6 +398,9 @@ def main(argv=None):
                              "audio expectations from audio_duration_s")
     parser.add_argument("--json", action="store_true",
                         help="print envelope JSON (default true)")
+    parser.add_argument("--evidence-dir",
+                        help="capture frames at failure timestamps into "
+                             "this directory (escalation evidence)")
     args = parser.parse_args(argv)
 
     def _fail_plan(exc):
@@ -373,11 +441,14 @@ def main(argv=None):
     except (OSError, ValueError) as exc:
         return _fail_plan(exc)
 
-    checks, meta = verify(args.video, plan)
+    checks, meta, evidence = verify(args.video, plan,
+                                    evidence_dir=args.evidence_dir)
     verdict = verdict_of(checks)
-    payload = {"ok": verdict == "pass",
-               "result": {"verdict": verdict, "checks": checks,
-                          "artifact": str(args.video), **meta}}
+    result = {"verdict": verdict, "checks": checks,
+              "artifact": str(args.video), **meta}
+    if evidence:
+        result["evidence"] = evidence
+    payload = {"ok": verdict == "pass", "result": result}
     payload = _stamp(payload)
     print(_dumps(payload))
     return 0 if verdict == "pass" else 1
