@@ -4,13 +4,21 @@
 Contrasts with the regex/FTS baseline in code_graph.py: tokens are only
 recorded from real syntactic positions, never from comments, docstrings,
 or string literals. Definitions carry qualified names (class nesting);
-usage edges come from actual call/attribute positions, so `refs` means
-"files that use the symbol in code" instead of "files whose import text
-mentions it" - the precision gap the benchmark measures.
+usage edges come from syntactic reference positions: calls, attribute
+access, callback arguments, return values, assignment aliases, and
+decorator references. Import statements are excluded (import-level
+noise is the baseline disease), as are definition names and keyword-
+argument left sides. `refs` means "files that use the symbol in code"
+instead of "files whose import text mentions it" - the precision gap
+the benchmark measures. Known noise boundary: parameter names are
+indistinguishable from references without scope resolution, a
+documented non-goal (name-based retrieval, not semantic).
 
 Stdlib + tree_sitter only. Python scope for the first increment; the
 bundle tree is predominantly Python.
 """
+import hashlib
+import inspect
 import json
 import os
 import sys
@@ -137,16 +145,44 @@ def _extract_file(path):
 
     walk_defs(root, [])
 
-    # usages: call positions only (identifier or attribute calls)
+    # usages: call positions PLUS bare references (adversarial-probe
+    # driven broadening). Refactoring safety requires seeing callbacks
+    # passed as arguments, functions returned as values, assignment
+    # aliases, and decorator references - calls-only blinded all four.
+    # Exclusions keep the noise contract: import statements (module-
+    # level noise is the baseline disease), definition names themselves,
+    # and keyword-argument left-side names.
+    def excluded(node):
+        # climb ancestors: inside import statement, or is a def name,
+        # or is keyword-argument left side
+        cur = node
+        while cur is not None:
+            if cur.type in ("import_statement", "import_from_statement"):
+                return True
+            if cur.type in ("function_definition", "class_definition"):
+                # only the NAME child is excluded, body references count
+                name_child = cur.child_by_field_name("name")
+                if name_child is not None and name_child == node:
+                    return True
+                return False
+            cur = cur.parent
+        return False
+
     for node in _walk(root):
-        if node.type != "call" or not node.children:
+        if node.type == "keyword_argument":
+            # left-side name is not a usage; right side still counts
             continue
-        func = node.children[0]
-        if func.type == "identifier":
-            usages.add(_text(func, src))
-        elif func.type == "attribute":
-            attr = func.children[-1]
-            if attr.type == "identifier":
+        if node.type == "identifier":
+            parent = node.parent
+            if parent is not None and parent.type == "keyword_argument":
+                if parent.children and parent.children[0] == node:
+                    continue  # keyword left side
+            if excluded(node):
+                continue
+            usages.add(_text(node, src))
+        elif node.type == "attribute":
+            attr = node.children[-1]
+            if attr.type == "identifier" and not excluded(attr):
                 usages.add(_text(attr, src))
 
     return definitions, usages, error
@@ -178,6 +214,18 @@ def index_root(root):
             "files": files, "errors": errors}
 
 
+def _extractor_version():
+    """Cache-invalidation key for the extraction logic itself.
+
+    mtime+size keying covers edited files but NOT extractor upgrades:
+    adversarial probing showed a stale cache silently serving old
+    extraction after precise.py changed. Hashing the extraction source
+    makes invalidation automatic - no manual version-bump discipline
+    to forget."""
+    src = inspect.getsource(_extract_file) + inspect.getsource(_name_of)
+    return hashlib.sha256(src.encode("utf-8")).hexdigest()[:12]
+
+
 def build_or_load(root, db_path):
     """Persistent incremental index: JSON cache keyed by relpath with
     mtime+size invalidation, mirroring the baseline's incremental
@@ -190,7 +238,11 @@ def build_or_load(root, db_path):
                 cache = json.load(fh)
         except (OSError, ValueError):
             cache = {}
-    old_files = cache.get("files") or {}
+    version = _extractor_version()
+    if cache.get("extractor_version") != version:
+        old_files = {}
+    else:
+        old_files = cache.get("files") or {}
     new_files = {}
     for path in _iter_py(root):
         rel = os.path.relpath(path, root)
@@ -208,7 +260,7 @@ def build_or_load(root, db_path):
             "mtime": st.st_mtime, "size": st.st_size,
             "definitions": defs, "usages": sorted(usages),
             "error": err}
-    payload = {"files": new_files}
+    payload = {"extractor_version": version, "files": new_files}
     tmp = db_path + ".tmp"
     try:
         with open(tmp, "w", encoding="utf-8") as fh:

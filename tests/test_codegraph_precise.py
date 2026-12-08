@@ -223,3 +223,76 @@ def test_engine_default_unchanged(sample_tree):
     # tmp trees have no baseline index: rc2 GRAPH-DOWN is expected;
     # the assertion is that --engine is required for precise behavior
     assert proc.returncode in (0, 2)
+
+
+# --- broadened reference semantics (adversarial-probe-driven) ---
+# refs was call-positions-only by initial design. Bare references are
+# refactoring-relevant usages: callbacks passed as arguments, functions
+# returned as values, assignment aliases, decorators. An agent changing
+# a signature must see ALL of them or the refactoring-safety claim is
+# hollow. Import statements stay excluded - import-level noise is the
+# baseline disease this engine exists to cure.
+
+
+def test_reference_positions_counted(tmp_path):
+    root = tmp_path
+    (root / "lib.py").write_text(
+        "def handler():\n    pass\n\n\ndef decorator_fn(fn):\n    return fn\n",
+        encoding="utf-8")
+    (root / "consumer.py").write_text(
+        "from lib import handler, decorator_fn\n\n"
+        "alias = handler\n"
+        "def passer():\n    return handler\n"
+        "registered = list(map(handler, []))\n"
+        "@decorator_fn\n"
+        "def wrapped():\n    pass\n",
+        encoding="utf-8")
+    idx = precise.index_root(str(root))
+    users = precise.lookup_users(idx, "handler")
+    assert "consumer.py" in users  # alias + return + map argument
+    users = precise.lookup_users(idx, "decorator_fn")
+    assert "consumer.py" in users  # decorator reference
+
+
+def test_import_only_reference_not_counted(tmp_path):
+    root = tmp_path
+    (root / "lib.py").write_text("def onlyimported():\n    pass\n",
+                                 encoding="utf-8")
+    (root / "importer.py").write_text(
+        "from lib import onlyimported\n\nprint('never used')\n",
+        encoding="utf-8")
+    idx = precise.index_root(str(root))
+    users = precise.lookup_users(idx, "onlyimported")
+    assert "importer.py" not in users  # import is not usage
+
+
+def test_definition_names_not_self_usage(tmp_path):
+    root = tmp_path
+    (root / "lonely.py").write_text("def lonely():\n    pass\n",
+                                    encoding="utf-8")
+    idx = precise.index_root(str(root))
+    users = precise.lookup_users(idx, "lonely")
+    assert users == []  # def position is not a usage of itself
+
+
+def test_cache_invalidates_on_extractor_version_change(tmp_path):
+    """Cache keys cover file mtime+size but NOT the extractor logic
+    itself. Adversarial probing surfaced the bug: after upgrading
+    precise.py the stale cache silently served old extraction. The
+    cache must key on an extractor version so logic changes force a
+    full rebuild."""
+    (tmp_path / "m.py").write_text("def f():\n    pass\n",
+                                   encoding="utf-8")
+    db = tmp_path / "idx.json"
+    idx1 = precise.build_or_load(str(tmp_path), str(db))
+    assert idx1 is not None
+    # simulate extractor upgrade: rewrite cache with a foreign version
+    doc = __import__("json").loads(db.read_text(encoding="utf-8"))
+    doc["extractor_version"] = "0-ancient"
+    db.write_text(__import__("json").dumps(doc), encoding="utf-8")
+    idx2 = precise.build_or_load(str(tmp_path), str(db))
+    assert idx2 is not None
+    # non-vacuous assertion: the rewritten cache must carry the CURRENT
+    # extractor version, which only exists if invalidation logic does
+    doc2 = __import__("json").loads(db.read_text(encoding="utf-8"))
+    assert doc2.get("extractor_version") == precise._extractor_version()

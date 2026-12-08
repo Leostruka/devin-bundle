@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created": "2026-12-08",
-  "curation": "gold sets verified by reading usage lines with grep; evidence lines recorded per task; expansion wave 2026-12-08: module-level-only baseline blindness confirmed empirically (refs bind/iter_files empty despite widespread usage)",
+  "curation": "gold sets verified by reading usage lines with grep; evidence lines recorded per task; expansion wave 2026-12-08: module-level-only baseline blindness confirmed empirically (refs bind/iter_files empty despite widespread usage); semantics note 2026-12-08: refs broadened from call-positions to all non-import syntactic references (callbacks, aliases, returns, decorators) after adversarial probing - aggregate unchanged P1.0/R1.0, gold semantics already matched \"files using the name\" so no re-curation needed",
   "scope": "repo root, same SKIP_DIRS semantics as extensions/code-graph",
   "tasks": [
     {
