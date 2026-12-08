@@ -16,9 +16,14 @@ Qwen3.5/3.8 bases behind a TypeSafe System One API).
 Verified facts shaping the decision:
 
 - Host hardware: RTX 3050 Laptop 4GB VRAM. Vendor table: only Kev-0.8B
-  fits ("any 4 GB GPU"); Kev-4B needs L40S/H100-class GPUs, and CPU
-  serving a 4B transformer is incompatible with interactive hook latency
-  (laya serves 33ms GPU / 200-460ms CPU today).
+  fits ("any 4 GB GPU"); Kev-4B needs L40S/H100-class GPUs. Whether CPU
+  serving a 4B model meets interactive hook latency is unmeasured
+  (single forward pass, so plausibly sub-second for short states, but
+  8-16GB weight memory pressure on a laptop and no published CPU
+  numbers; laya serves 33ms GPU / 200-460ms CPU today with a model
+  purpose-built small). The hardware blocker stands on the GPU-viable
+  size being vendor-disclaimed for tool routing, independent of the
+  CPU latency question.
 - Vendor limitation disclosure (kev-1.0 release notes): Kev-0.8B When2Call
   accuracy fell below chance (0.133) after its documents-and-skills stage;
   "do not use it for tool-call routing". Tool routing is the bundle's
