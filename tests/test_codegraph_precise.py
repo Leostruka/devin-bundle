@@ -316,3 +316,40 @@ def test_precise_missing_root_fails_loud(tmp_path):
         assert doc.get("ok") is False
     else:
         raise AssertionError("no error envelope at all: %r" % out[:80])
+
+
+def test_parameter_name_declaration_not_usage(tmp_path):
+    """Adversarial probe catch: a parameter declaration shadows but does
+    not use a same-named outer function; counting it leaks precision."""
+    (tmp_path / "lib.py").write_text(
+        "def move(direction):\n    return direction\n", encoding="utf-8")
+    (tmp_path / "shadow.py").write_text(
+        "def shadow_only(move):\n        pass\n", encoding="utf-8")
+    idx = precise.index_root(str(tmp_path))
+    users = idx["usages_by_name"].get("move", set())
+    assert "shadow.py" not in users, (
+        f"param declaration leaked into usage: {sorted(users)}")
+
+
+def test_parameter_default_value_is_usage(tmp_path):
+    """Default values genuinely reference outer names and must count."""
+    (tmp_path / "lib.py").write_text(
+        "def move(direction):\n    return direction\n", encoding="utf-8")
+    (tmp_path / "defaulter.py").write_text(
+        "def f(x=move):\n    return x\n", encoding="utf-8")
+    idx = precise.index_root(str(tmp_path))
+    users = idx["usages_by_name"].get("move", set())
+    assert "defaulter.py" in users, (
+        f"default-value reference missed: {sorted(users)}")
+
+
+def test_typed_parameter_name_not_usage(tmp_path):
+    """Typed parameter names are declarations, not usages."""
+    (tmp_path / "lib.py").write_text(
+        "def move(direction):\n    return direction\n", encoding="utf-8")
+    (tmp_path / "typed.py").write_text(
+        "def handler(move: str) -> None:\n        pass\n", encoding="utf-8")
+    idx = precise.index_root(str(tmp_path))
+    users = idx["usages_by_name"].get("move", set())
+    assert "typed.py" not in users, (
+        f"typed param declaration leaked into usage: {sorted(users)}")

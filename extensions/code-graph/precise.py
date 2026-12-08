@@ -168,6 +168,24 @@ def _extract_file(path):
             cur = cur.parent
         return False
 
+    def is_param_name(node):
+        # parameter-name declarations shadow outer names; counting them
+        # as usages leaks precision (adversarial probe: def f(move) marked
+        # the file as a user of move). Default values and type annotations
+        # still count - they genuinely reference outer names.
+        parent = node.parent
+        if parent is None:
+            return False
+        if parent.type in ("parameters", "lambda_parameters",
+                           "list_splat_pattern", "dictionary_splat_pattern"):
+            return True
+        if parent.type == "typed_parameter":
+            return bool(parent.children) and parent.children[0] == node
+        if parent.type in ("default_parameter", "typed_default_parameter"):
+            name_child = parent.child_by_field_name("name")
+            return name_child is not None and name_child == node
+        return False
+
     for node in _walk(root):
         if node.type == "keyword_argument":
             # left-side name is not a usage; right side still counts
@@ -177,6 +195,8 @@ def _extract_file(path):
             if parent is not None and parent.type == "keyword_argument":
                 if parent.children and parent.children[0] == node:
                     continue  # keyword left side
+            if is_param_name(node):
+                continue
             if excluded(node):
                 continue
             usages.add(_text(node, src))
