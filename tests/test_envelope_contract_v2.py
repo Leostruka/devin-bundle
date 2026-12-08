@@ -25,6 +25,12 @@ MANIFEST_VERSION = json.loads(
 #  expected answered_by.wrapper)
 PROBES = [
     ("scripts/check-export-regression.py", [], "check-export-regression"),
+    ("scripts/validate-skill-intake.py", ["nonexistent-probe.json", "--json"],
+     "validate-skill-intake"),
+    ("scripts/ops-status.py", ["--json"], "ops-status"),
+    ("scripts/validate-eval-manifest.py", ["nonexistent-probe.json", "--json"],
+     "validate-eval-manifest"),
+    ("scripts/build-capability-index.py", ["--json"], "build-capability-index"),
     ("scripts/sync-live.py", ["x", "--dry-run", "--live", "z"], "sync-live"),
     ("scripts/hook-cost-report.py",
      ["--metrics", "nonexistent-metrics.jsonl", "--json"],
@@ -114,6 +120,9 @@ PROBES = [
      ["--check-only"], "ai-tools"),
     ("extensions/ai-tools/weight_patch.py", [], "ai-tools"),
     ("extensions/media-tools/ascii_mancer.py", [], "media-tools"),
+    ("extensions/media-tools/ansi_wallpaper.py",
+     ["--input", "nonexistent-probe.png", "--out", "probe.ansi"],
+     "media-tools"),
     ("extensions/media-tools/grainrad.py", [], "media-tools"),
     ("extensions/media-tools/jxl.py",
      ["identify", "nope"], "media-tools"),
