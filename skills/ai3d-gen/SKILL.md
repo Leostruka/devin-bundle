@@ -72,6 +72,14 @@ fetches each via `/view`.
 Prefer TRELLIS/TripoSG for permissive licensing; Hunyuan3D-2 when PBR
 texture quality matters; Stable Fast 3D for speed.
 
+**Machine-checkable preflight** - before any multi-GB weights download
+or long generation run, write the preflight manifest and validate it:
+`python extensions/media-tools/media_preflight.py preflight.json --json
+--host-free-disk-gb <n> --host-vram-gb <n> --host-ram-gb <n>`. Verdict
+block means do not start: insufficient disk (3x weights headroom),
+resource shortfall, license/provenance gaps, or output overwrite risk.
+The table above supplies the license fields; the run supplies the rest.
+
 ## Intake preflight (photo-sourced pipelines)
 
 Before spending a reconstruction/splat run on user photos:
