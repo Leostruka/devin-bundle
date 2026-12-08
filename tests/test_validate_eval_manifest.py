@@ -25,6 +25,7 @@ def _run(argv):
 def _valid_manifest():
     return {
         "schema_version": 1,
+        "eval_type": "generative",
         "model": {
             "name": "example-model",
             "checkpoint_sha256": "a" * 64,
@@ -170,3 +171,81 @@ def test_text_output_nonzero(tmp_path):
     p.write_text(json.dumps(data), encoding="utf-8")
     proc = _run([str(p)])
     assert proc.returncode != 0
+
+
+# --- eval_type amendment (dogfood-driven, R2 schema iteration) ---
+# Schema v1 assumed LLM-generation evals. Dogfooding against the real
+# frozen laya encoder-classifier artifacts surfaced the mismatch:
+# decoding.seed/worst_case and context.num_ctx are generation concepts
+# that do not exist for deterministic discriminative inference, and the
+# approved-local-weights policy means no canonical weights URL exists.
+
+def _discriminative_manifest():
+    m = _valid_manifest()
+    m["eval_type"] = "discriminative"
+    del m["decoding"]
+    del m["context"]
+    m["model"]["weights_url"] = "local-only"
+    m["model"]["quantization"] = "none"
+    return m
+
+
+def test_generative_manifest_requires_eval_type(tmp_path):
+    m = _valid_manifest()
+    del m["eval_type"]
+    p = tmp_path / "m.json"
+    p.write_text(json.dumps(m), encoding="utf-8")
+    proc = _run([str(p), "--json"])
+    assert proc.returncode != 0
+    assert "eval_type" in proc.stdout
+
+
+def test_generative_still_requires_decoding_and_context(tmp_path):
+    m = _valid_manifest()
+    m["eval_type"] = "generative"
+    del m["decoding"]
+    del m["context"]
+    p = tmp_path / "m.json"
+    p.write_text(json.dumps(m), encoding="utf-8")
+    proc = _run([str(p), "--json"])
+    assert proc.returncode != 0
+    out = proc.stdout
+    assert "decoding" in out and "context" in out
+
+
+def test_discriminative_valid_without_decoding_context(tmp_path):
+    m = _discriminative_manifest()
+    p = tmp_path / "m.json"
+    p.write_text(json.dumps(m), encoding="utf-8")
+    proc = _run([str(p), "--json"])
+    assert proc.returncode == 0, proc.stdout
+
+
+def test_discriminative_missing_decoding_not_an_error(tmp_path):
+    m = _discriminative_manifest()
+    # drop even more generation-only remnants: no temperature anywhere
+    assert "decoding" not in m
+    p = tmp_path / "m.json"
+    p.write_text(json.dumps(m), encoding="utf-8")
+    proc = _run([str(p)])
+    assert proc.returncode == 0
+
+
+def test_unknown_eval_type_rejected(tmp_path):
+    m = _valid_manifest()
+    m["eval_type"] = "mystery"
+    p = tmp_path / "m.json"
+    p.write_text(json.dumps(m), encoding="utf-8")
+    proc = _run([str(p), "--json"])
+    assert proc.returncode != 0
+    assert "eval_type" in proc.stdout
+
+
+def test_local_only_weights_url_accepted(tmp_path):
+    m = _valid_manifest()
+    m["eval_type"] = "generative"
+    m["model"]["weights_url"] = "local-only"
+    p = tmp_path / "m.json"
+    p.write_text(json.dumps(m), encoding="utf-8")
+    proc = _run([str(p), "--json"])
+    assert proc.returncode == 0, proc.stdout

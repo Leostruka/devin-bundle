@@ -41,6 +41,66 @@ import decision_contract as dc  # noqa: E402
 
 from laya_envelope import _stamp, _dumps
 
+try:
+    import psutil as _psutil
+except ImportError:  # optional: memory degrades to None, wall always works
+    _psutil = None
+
+
+def wall_elapsed_s(t0):
+    """Seconds elapsed since a perf_counter baseline."""
+    return round(time.perf_counter() - t0, 3)
+
+
+class MemorySampler:
+    """Peak RSS sampler for the worker subprocess.
+
+    Reproducibility manifests (validate-eval-manifest) require
+    memory_peak_gb; capture never recorded it. Polling thread at a
+    fixed interval; model-load spikes dominate so 100ms cadence
+    catches the peak in practice. Degrades to None when psutil is
+    absent rather than fabricating a number."""
+
+    def __init__(self, pid, interval_s=0.1):
+        self._pid = pid
+        self._interval = interval_s
+        self._peak = 0
+        self._stop = threading.Event()
+        self._thread = None
+
+    def _poll(self):
+        if _psutil is None:
+            return
+        try:
+            proc = _psutil.Process(self._pid)
+        except Exception:
+            return
+        while not self._stop.is_set():
+            try:
+                rss = proc.memory_info().rss
+                if rss > self._peak:
+                    self._peak = rss
+            except Exception:
+                break
+            self._stop.wait(self._interval)
+
+    def start(self):
+        if _psutil is None:
+            return
+        self._thread = threading.Thread(target=self._poll, daemon=True)
+        self._thread.start()
+
+    def stop(self):
+        self._stop.set()
+        if self._thread is not None:
+            self._thread.join(timeout=2)
+
+    @property
+    def peak_gb(self):
+        if _psutil is None or not self._peak:
+            return None
+        return round(self._peak / (1024 ** 3), 3)
+
 
 
 def note(msg):
@@ -102,10 +162,13 @@ def main(argv=None):
     cmd = [sys.executable, str(HERE / "laya_cli.py"), "serve-stdio",
            "--config", str(Path(args.config).resolve())]
     note("spawning worker (cold engine load ~1min on CPU) ...")
+    wall_t0 = time.perf_counter()
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE,
                             stdout=subprocess.PIPE, stderr=sys.stderr,
                             text=True, encoding="utf-8", errors="replace",
                             bufsize=1, cwd=HERE, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    sampler = MemorySampler(proc.pid)
+    sampler.start()
     q = queue.Queue()
     threading.Thread(target=_reader, args=(proc.stdout, q),
                      daemon=True).start()
@@ -145,6 +208,7 @@ def main(argv=None):
             proc.stdin.close()
         except OSError:
             pass
+        sampler.stop()
         proc.wait(timeout=15)
         if proc.poll() is None:
             proc.kill()
@@ -156,6 +220,10 @@ def main(argv=None):
         "profile": draft.get("profile"),
         "captured_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "config_sha256": _sha256(args.config),
+        "run": {"wall_time_s": wall_elapsed_s(wall_t0),
+                "memory_peak_gb": sampler.peak_gb,
+                "memory_source": "psutil-rss-poll" if sampler.peak_gb
+                                 is not None else "unavailable"},
         "cases": out_cases,
     }
     if Path(args.out).exists():

@@ -52,6 +52,19 @@ REQUIRED = [
     ("run", "memory_peak_gb", "number"),
 ]
 
+# eval_type amendment (dogfood-driven): schema v1 assumed LLM-generation
+# evals - decoding seed/worst-case and context allocation are generation
+# concepts. Discriminative/encoder evals (deterministic forward pass) have
+# neither; requiring them forced fabrication. Generative keeps full strictness.
+GENERATIVE_ONLY = [
+    ("context", "num_ctx", "int"),
+    ("decoding", "seed", "int"),
+    ("decoding", "worst_case", "str"),
+]
+REQUIRED_ALWAYS = [r for r in REQUIRED if r not in GENERATIVE_ONLY]
+
+VALID_EVAL_TYPES = ("generative", "discriminative")
+
 TOP_SECTIONS = sorted({s for s, _, _ in REQUIRED})
 
 
@@ -78,10 +91,18 @@ def validate(data):
     warnings = []
     if not isinstance(data, dict):
         return ["manifest root must be a JSON object"], warnings
-    for section in TOP_SECTIONS:
+    eval_type = data.get("eval_type")
+    if eval_type not in VALID_EVAL_TYPES:
+        errors.append("eval_type missing or invalid (expected one of %s)"
+                      % "/".join(VALID_EVAL_TYPES))
+    generative = eval_type == "generative"
+    required = list(REQUIRED_ALWAYS) + (list(GENERATIVE_ONLY)
+                                        if generative else [])
+    sections = sorted({s for s, _, _ in required})
+    for section in sections:
         if not isinstance(data.get(section), dict):
             errors.append("missing or non-object section: " + section)
-    for section, field, kind in REQUIRED:
+    for section, field, kind in required:
         sec = data.get(section)
         if not isinstance(sec, dict):
             continue  # section error already reported
