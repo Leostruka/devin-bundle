@@ -113,6 +113,59 @@ def _count_scene_cuts(ffmpeg, video):
     return cuts
 
 
+ASR_TIMEOUT_S = 300
+NARRATION_OVERLAP_MIN = 0.7
+
+
+def _tokens(text):
+    return [t for t in re.sub(r"[^a-z0-9 ]+", " ", str(text).lower())
+            .split() if t]
+
+
+def _narration_check(video, expected):
+    """Independent oracle: transcribe the artifact's audio with the local
+    whisper.cpp pipeline (extensions/asr) and compare against the
+    expected narration tokens. Never trusts the renderer's claims."""
+    asr_cli = Path(__file__).resolve().parents[1] / "asr" / "transcribe.py"
+    if not asr_cli.is_file():
+        return _check("narration_match", "uncertain",
+                      "asr extension missing",
+                      "perception-uncertainty")
+    try:
+        proc = subprocess.run(
+            [sys.executable, str(asr_cli), video, "--model", "base"],
+            capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=ASR_TIMEOUT_S)
+    except subprocess.TimeoutExpired:
+        return _check("narration_match", "uncertain",
+                      "asr transcription timed out",
+                      "perception-uncertainty")
+    try:
+        payload = json.loads(proc.stdout)
+    except ValueError:
+        return _check("narration_match", "uncertain",
+                      "asr output unparsed (rc %d)" % proc.returncode,
+                      "perception-uncertainty")
+    result = payload.get("result") or {}
+    transcript = result.get("text") or payload.get("text") or ""
+    if not payload.get("ok") or not transcript.strip():
+        return _check("narration_match", "uncertain",
+                      "no transcript produced",
+                      "perception-uncertainty")
+    expected_tokens = set(_tokens(expected))
+    if not expected_tokens:
+        return _check("narration_match", "uncertain",
+                      "expected narration has no content tokens",
+                      "perception-uncertainty")
+    heard = set(_tokens(transcript))
+    overlap = len(expected_tokens & heard) / len(expected_tokens)
+    detail = ("token overlap %.2f (need %.2f); heard: %.80s"
+              % (overlap, NARRATION_OVERLAP_MIN, transcript))
+    if overlap >= NARRATION_OVERLAP_MIN:
+        return _check("narration_match", "pass", detail)
+    return _check("narration_match", "fail", detail, "intent-failure")
+
+
 def _check(name, status, detail, failure_class=None):
     row = {"name": name, "status": status, "detail": detail}
     if failure_class:
@@ -208,6 +261,10 @@ def verify(video, plan, ffmpeg=None, ffprobe=None):
                 else:
                     checks.append(_check(
                         "dead_air", "pass", "max volume %.1f dB" % peak))
+
+    narration = plan.get("expected_narration")
+    if isinstance(narration, str) and narration.strip() and has_audio:
+        checks.append(_narration_check(video, narration))
 
     stderr = _ffmpeg_filter(
         ffmpeg, video, vf="blackdetect=d=%.2f:pix_th=0.10"

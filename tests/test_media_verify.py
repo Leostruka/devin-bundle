@@ -235,3 +235,74 @@ def test_from_scene_plan_missing_duration_fails(good_clip, tmp_path):
 def test_no_plan_source_fails(good_clip):
     proc = _run([good_clip, "--json"])
     assert proc.returncode != 0
+
+
+def _tts_wav(out_wav, text):
+    """Windows SAPI speech synthesis - offline narration fixture."""
+    ps = shutil.which("powershell")
+    if ps is None:
+        pytest.skip("powershell unavailable")
+    script = (
+        "Add-Type -AssemblyName System.Speech; "
+        "$s = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
+        "$s.Rate = 0; $s.SetOutputToWaveFile('{}'); "
+        "$s.Speak('{}'); $s.Dispose()".format(
+            str(out_wav).replace("\\", "\\\\"), text.replace("'", "''")))
+    proc = subprocess.run([ps, "-NoProfile", "-Command", script],
+                          capture_output=True, timeout=60)
+    if proc.returncode != 0 or not Path(out_wav).is_file():
+        pytest.skip("SAPI synthesis unavailable")
+
+
+@pytest.fixture
+def narrated_clip(tmp_path):
+    """blue video + SAPI narration of the quick-brown-fox sentence."""
+    wav = tmp_path / "speech.wav"
+    _tts_wav(wav, "the quick brown fox jumps over the lazy dog")
+    return _gen(tmp_path / "narrated.mp4", [
+        "-f", "lavfi", "-i", "color=c=blue:size=64x64:duration=4:rate=10",
+        "-i", str(wav), "-pix_fmt", "yuv420p", "-shortest"])
+
+
+FOX = "the quick brown fox jumps over the lazy dog"
+
+
+def test_narration_match_pass(narrated_clip, tmp_path):
+    proc = _run([narrated_clip, "--plan",
+                 _plan(tmp_path, expected_duration_s=3.4,
+                       expected_narration=FOX), "--json"])
+    payload = json.loads(proc.stdout)
+    checks = {c["name"]: c for c in payload["result"]["checks"]}
+    assert "narration_match" in checks
+    assert checks["narration_match"]["status"] == "pass", \
+        checks["narration_match"].get("detail")
+    assert proc.returncode == 0
+
+
+def test_narration_mismatch_fails(narrated_clip, tmp_path):
+    proc = _run([narrated_clip, "--plan",
+                 _plan(tmp_path, expected_duration_s=3.4,
+                       expected_narration="quantum entanglement "
+                                          "decoherence measurement"),
+                 "--json"])
+    payload = json.loads(proc.stdout)
+    checks = {c["name"]: c for c in payload["result"]["checks"]}
+    assert checks["narration_match"]["status"] == "fail"
+    assert checks["narration_match"]["failure_class"] == "intent-failure"
+    assert proc.returncode != 0
+
+
+def test_narration_check_absent_without_key(good_clip, tmp_path):
+    proc = _run([good_clip, "--plan", _plan(tmp_path), "--json"])
+    names = [c["name"] for c in
+             json.loads(proc.stdout)["result"]["checks"]]
+    assert "narration_match" not in names
+
+
+def test_narration_no_audio_uncertain(silent_clip, tmp_path):
+    proc = _run([silent_clip, "--plan",
+                 _plan(tmp_path, expected_narration=FOX), "--json"])
+    payload = json.loads(proc.stdout)
+    checks = {c["name"]: c for c in payload["result"]["checks"]}
+    if "narration_match" in checks:
+        assert checks["narration_match"]["status"] != "pass"
