@@ -283,12 +283,17 @@ def verify(video, plan, ffmpeg=None, ffprobe=None, evidence_dir=None):
             for idx, (end_s, dur_s) in enumerate(ends):
                 start_s = starts[idx] if idx < len(starts) else 0.0
                 end_v = float(end_s)
-                dur_v = float(dur_s)
                 # edge silence (lead-in/out padding) is normal in
-                # narration; only interior holes indicate a broken track
-                if start_s < DROPOUT_EDGE_S or end_v > duration - DROPOUT_EDGE_S:
-                    continue
-                interior.append((start_s, end_v, dur_v))
+                # narration; only interior holes indicate a broken track.
+                # Edge-connected silences are CLIPPED, not skipped: a
+                # hole touching the edge but extending deep into the
+                # interior is still a broken track (probe catch: silence
+                # 0.3-4s in a 6s clip escaped detection entirely).
+                clip_start = max(start_s, DROPOUT_EDGE_S)
+                clip_end = min(end_v, duration - DROPOUT_EDGE_S)
+                interior_len = clip_end - clip_start
+                if interior_len >= DROPOUT_MIN_S:
+                    interior.append((clip_start, clip_end, interior_len))
             meta["dropout_segments"] = len(interior)
             if interior:
                 worst = max(interior, key=lambda s: s[2])

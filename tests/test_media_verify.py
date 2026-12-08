@@ -397,3 +397,46 @@ def test_evidence_dir_not_created_without_flag(good_clip, tmp_path):
     assert proc.returncode == 0
     stray = list(tmp_path.glob("**/evidence*"))
     assert not stray
+
+
+@pytest.fixture
+def edge_dropout_clip(tmp_path):
+    """silent 0-4s then loud 4-6s: dropout merged into lead-in padding.
+    Edge tolerance must not hide holes extending deep into the interior."""
+    return _gen(tmp_path / "edgedropout.mp4", [
+        "-f", "lavfi", "-i", "color=c=blue:size=64x64:duration=6:rate=10",
+        "-f", "lavfi", "-i", "sine=frequency=440:duration=6",
+        "-af", "volume=volume=0:enable='lt(t,4)'",
+        "-pix_fmt", "yuv420p", "-shortest"])
+
+
+def test_edge_connected_dropout_detected(edge_dropout_clip, tmp_path):
+    """a silence starting inside lead-in tolerance but extending 3.5s
+    into the interior must be flagged - clipping, not skipping."""
+    proc = _run([edge_dropout_clip, "--plan",
+                 _plan(tmp_path, expected_duration_s=6.0), "--json"])
+    payload = json.loads(proc.stdout)
+    checks = {c["name"]: c for c in payload["result"]["checks"]}
+    if "audio_dropouts" not in checks:
+        pytest.skip("no audio checks emitted")
+    assert checks["audio_dropouts"]["status"] == "fail",         "edge-connected interior hole must be caught: %s" %         checks["audio_dropouts"].get("detail")
+
+
+@pytest.fixture
+def normal_leadin_clip(tmp_path):
+    """brief lead-in silence (0.3s) then continuous loud audio:
+    must NOT false-positive."""
+    return _gen(tmp_path / "leadin.mp4", [
+        "-f", "lavfi", "-i", "color=c=blue:size=64x64:duration=6:rate=10",
+        "-f", "lavfi", "-i", "sine=frequency=440:duration=6",
+        "-af", "volume=volume=0:enable='lt(t,0.3)'",
+        "-pix_fmt", "yuv420p", "-shortest"])
+
+
+def test_normal_leadin_no_false_positive(normal_leadin_clip, tmp_path):
+    proc = _run([normal_leadin_clip, "--plan",
+                 _plan(tmp_path, expected_duration_s=6.0), "--json"])
+    payload = json.loads(proc.stdout)
+    checks = {c["name"]: c for c in payload["result"]["checks"]}
+    if "audio_dropouts" in checks:
+        assert checks["audio_dropouts"]["status"] == "pass",             "normal lead-in padding must not fail: %s" %             checks["audio_dropouts"].get("detail")
