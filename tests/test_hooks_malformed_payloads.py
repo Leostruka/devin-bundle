@@ -18,6 +18,16 @@ PY = sys.executable
 
 ARGV_CLIS = {"render-user-hooks.py", "_hookrun.py"}  # not stdin hooks
 
+# Tools whose stdin input contract is flag-gated rather than hook-style:
+# invoked bare they ignore stdin entirely, so a piped malformed payload
+# tests nothing while the tool runs its full (expensive) default lane.
+# fleet-monitor's bare lane costs ~3s (subagent-trace + devin ls
+# subprocesses) versus ~0.1s flag-gated, and under xdist worker load the
+# bare invocations stacked past the 20s timeout (flaky failures
+# 2026-12-08). Passing the flags makes the malformed payload exercise
+# the real parse path - strictly more coverage at ~27x lower cost.
+TOOL_ARGV = {"fleet-monitor.py": ["--summary-file", "-", "--no-devin-ls"]}
+
 
 def _stdin_hooks():
     out = []
@@ -56,7 +66,8 @@ FIELD_PAYLOADS = [
 
 
 def _run(path, payload):
-    return subprocess.run([PY, path], input=payload, capture_output=True,
+    argv = [PY, path, *TOOL_ARGV.get(os.path.basename(path), [])]
+    return subprocess.run(argv, input=payload, capture_output=True,
                           text=True, encoding="utf-8", errors="replace",
                           timeout=20)
 
