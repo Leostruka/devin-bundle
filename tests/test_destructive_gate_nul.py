@@ -212,4 +212,3 @@ def test_ads_prose_tokenend_colon_allowed(cmd):
 ])
 def test_ads_true_positives_still_blocked(cmd):
     assert run_gate(cmd).returncode == 2
-

@@ -346,3 +346,4 @@ tmp/ci-sim/tests/validation/test_youtube_fetcher.py
 # test_load_ops_map_invalid_json_typed,
 # test_ops_map_file_matches_defaults,
 # test_filmcraft_live_razor_splits_clip.
+tests/test_hook_laya_gate.py::test_guard_capped_shadow_skips_regex_compilation - signature change (+monkeypatch, DEVIN_PROJECT_DIR real resolution), not a deletion; CI root-cause repair 2026-12-08

@@ -387,12 +387,21 @@ def test_t0_still_fast_for_clean_shapes():
         assert guard.trivially_safe(cmd, f), cmd
 
 
-def test_guard_capped_shadow_skips_regex_compilation(tmp_path):
+def test_guard_capped_shadow_skips_regex_compilation(monkeypatch, tmp_path):
+    """CI failure 2026-12-07/08 root-caused: _run_one execs a FRESH module
+    instance, so patching guard._profile_path in the test never reaches it.
+    The test passed on dev machines only because the repo working copy has
+    a real capped .devin/laya/shadow.jsonl resolved via cwd; clean CI
+    checkouts do not, so compilation happened and the probe failed.
+    Fix: configure the real resolution path - DEVIN_PROJECT_DIR is the
+    first base _profile_path tries, so the exec'd module resolves the
+    fixture profile exactly as production does."""
     import re
     sys.path.insert(0, SCRIPTS)
     import _hookrun
-    prof = _guard_profile(tmp_path, "shadow")
+    prof = _guard_profile(tmp_path / ".devin", "shadow")
     (prof.parent / "shadow.jsonl").write_bytes(b"x" * 2_000_001)
+    monkeypatch.setenv("DEVIN_PROJECT_DIR", str(tmp_path))
     original = re.compile
     sizes = []
     def probe(pattern, flags=0):
@@ -400,9 +409,8 @@ def test_guard_capped_shadow_skips_regex_compilation(tmp_path):
         return original(pattern, flags)
     re.compile = probe
     try:
-        with patch.object(guard, "_profile_path", lambda: str(prof)):
-            code, out, err = _hookrun._run_one(
-                "laya-guard.py", _exec_payload("echo hello"))
+        code, out, err = _hookrun._run_one(
+            "laya-guard.py", _exec_payload("echo hello"))
     finally:
         re.compile = original
     assert code == 0, err + out
