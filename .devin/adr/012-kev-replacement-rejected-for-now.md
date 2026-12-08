@@ -23,12 +23,19 @@ Verified facts shaping the decision:
   accuracy fell below chance (0.133) after its documents-and-skills stage;
   "do not use it for tool-call routing". Tool routing is the bundle's
   central laya use (skill-family-v1, skill-pick-v1).
-- Abstention: kev has no first-class abstention primitive (verified by
-  source scan of kev/serve.py and model cards: zero hits for
-  abstain/abstention/unsure; the only refusals are 422 state-length).
-  The bundle contract treats abstention as a typed first-class outcome
-  (`__none__` reserved, echo verification); emulation as an extra
-  candidate or post-hoc threshold is not semantics-equivalent.
+- Abstention: kev HAS abstention machinery, but not as a typed
+  first-class outcome. Verified by repo-wide scan: training data
+  includes none-of-the-above style options (kev/data.py NONE_OPTIONS:
+  "Something else", "Not listed here", "none_of_these"), evaluate.py
+  has a dedicated test_none_of_the_above, and metrics.py implements
+  threshold-based selective abstention ("None for abstain-all"). What
+  is missing vs. the bundle contract is the typed reserved-candidate
+  semantics with echo verification (`__none__` may never be a real
+  candidate; recommendation echoes request_id/context). Whether kev's
+  trained none-of-the-above plus thresholding reproduces that contract
+  faithfully is exactly what shadow-eval kill criterion #5 adjudicates;
+  equivalence must not be assumed. (Correction of the initial scan,
+  which covered too few files and overclaimed absence.)
 - laya is Apache-2.0, actively maintained (0.5.13 latest vs. pin 0.5.10),
   requires_python >=3.10 (covers the bundle's 3.14), ~1GB download,
   non-autoregressive by design. No evidence of deficiency in production
@@ -46,7 +53,7 @@ Do not replace laya with kev now. The evidence path stays open:
    (.devin/scratch/media-driven-improvements/issues/06-kev-shadow-eval-design.md)
    when disk headroom allows. Its kill criteria (paired-bootstrap accuracy,
    option-order flip rate >2%, Brier delta +0.02, memory budget,
-   abstention behavior absent or non-configurable) adjudicate adoption
+   abstention contract fidelity absent or non-configurable) adjudicate adoption
    empirically on frozen profiles, per Rule 15.
 2. If shadow-eval ever shows kev superior beyond noise, the hardware
    constraint pushes serving to offload (issue 10 cloudgpu contract or
