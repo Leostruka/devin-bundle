@@ -25,6 +25,19 @@ Redirect only for disposable output (logs, dumps).
 
 `python -c` payloads are also scanned for encoded execution. Data strings containing words such as `decode`, `subprocess`, or `exec` can block the command even when they are not executed, and regex source such as `powershell|pwsh` can look like a piped shell. Put nontrivial inspection or rewrite code in `.devin/scratch/*.py` and execute the file instead of inline Python.
 
+## Transport collapses double backslashes
+
+Verified by controlled probe on this harness (2026-12-08, two independent sessions burned by it): in one-shot command bodies the transport unescapes `\\` to `\` before bash ever sees the text. Single `\` passes through unchanged; the collapse applies only to pairs. Probe evidence: a heredoc containing the four lines `A:\\double` / `B:\single` / `G:\\\\quad` arrives at `cat` as `A:\double` / `B:\single` / `G:\\quad`.
+
+Consequence for inline Python: any source that intentionally contains a backslash pair corrupts before Python parses it. `path.split('\\')` arrives as `path.split('\')` (unterminated string literal, SyntaxError); regex or escaped-backslash string literals silently change meaning; Windows paths written in doubled-backslash style lose half their separators. The failure message points at Python syntax, not at the transport, so the cause is easy to misread.
+
+Workarounds, in preference order:
+
+1. Put the code in `.devin/scratch/*.py` with the `write` tool and execute the file - the write tool does not pass through shell transport, so backslashes survive verbatim. This is the default for anything containing backslashes.
+2. Quadruple every intended pair (`\\\\` in the command arrives as `\\` in the file). Fragile and unreadable; use only for one-liners.
+
+Treat inline Python containing backslashes as a smell.
+
 ## Same file, read and written
 
 ```bash
