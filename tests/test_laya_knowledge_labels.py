@@ -120,7 +120,13 @@ def test_no_persistence_no_writes(tmp_path, span):
                 if "__pycache__" not in p.parts
                 and ".pytest_cache" not in p.parts
                 and ".git" not in p.parts
-                and p.suffix != ".pyc"}
+                and p.suffix != ".pyc"
+                # hook-trace infrastructure (subagent-trace.jsonl and its
+                # atomic-write .tmp sibling) can appear mid-run when hooks
+                # fire in the harness environment - never knowledge writes,
+                # same exclusion logic as the runner artifacts above
+                # (xdist flake observed 2026-12-08).
+                and not p.name.startswith("subagent-trace.jsonl")}
 
     before = tree()
     kl.attach(span, "concept")

@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "created": "2026-12-08",
+  "curation": "gold sets verified by reading usage lines with grep; evidence lines recorded per task; expansion wave 2026-12-08: module-level-only baseline blindness confirmed empirically (refs bind/iter_files empty despite widespread usage); semantics note 2026-12-08: refs broadened from call-positions to all non-import syntactic references (callbacks, aliases, returns, decorators) after adversarial probing - aggregate unchanged P1.0/R1.0, gold semantics already matched \"files using the name\" so no re-curation needed",
+  "scope": "repo root, same SKIP_DIRS semantics as extensions/code-graph",
+  "tasks": [
+    {
+      "id": "defs-unique-01",
+      "type": "defs",
+      "symbol": "free_window_expiry",
+      "gold_files": [
+        "scripts/context-pressure.py"
+      ],
+      "evidence": "def at scripts/context-pressure.py:169; no other def in tree"
+    },
+    {
+      "id": "refs-crossfile-01",
+      "type": "refs",
+      "symbol": "free_window_expiry",
+      "gold_files": [
+        "scripts/context-pressure.py",
+        "audit_checks/m_lifecycle.py",
+        "tests/held-out/test_swe2_flash_contract.py"
+      ],
+      "evidence": "intra-module call line 206; attribute call cp.free_window_expiry at audit_checks/m_lifecycle.py:179 and tests/held-out/test_swe2_flash_contract.py:81-91"
+    },
+    {
+      "id": "defs-single-01",
+      "type": "defs",
+      "symbol": "_count_scene_cuts",
+      "gold_files": [
+        "extensions/media-tools/media_verify.py"
+      ],
+      "evidence": "def at extensions/media-tools/media_verify.py:74; token noise: scene_count appears as a check-name string in same file and in tests"
+    },
+    {
+      "id": "defs-overload-01",
+      "type": "defs",
+      "symbol": "find_tool",
+      "gold_files": [
+        "extensions/media-tools/jxl.py",
+        "extensions/media-tools/media_verify.py"
+      ],
+      "evidence": "def at extensions/media-tools/jxl.py:55 and extensions/media-tools/media_verify.py:36; noise: scripts/context-budget.py defines _find_tool_dump"
+    },
+    {
+      "id": "defs-overload-02",
+      "type": "defs",
+      "symbol": "_tokens",
+      "gold_files": [
+        "scripts/skill-picker.py",
+        "extensions/media-tools/media_verify.py",
+        "skills/skill-docs/scripts/skill_docs.py"
+      ],
+      "evidence": "def at scripts/skill-picker.py:74 and extensions/media-tools/media_verify.py:122; noise: extensions/code-graph/code_graph.py defines tokens without underscore; CORRECTED 2026-12-08: third real def at skills/skill-docs/scripts/skill_docs.py:122 initially missed in curation, surfaced by the precise engine itself"
+    },
+    {
+      "id": "refs-intrafile-01",
+      "type": "refs",
+      "symbol": "find_tool",
+      "gold_files": [
+        "extensions/media-tools/jxl.py",
+        "extensions/media-tools/media_verify.py",
+        "tests/test_jxl.py"
+      ],
+      "evidence": "intra-module calls only: jxl.py:71-73, media_verify.py:179-180; no cross-module imports exist - the import-edge baseline is blind to this entire pattern; CORRECTED 2026-12-08: attribute calls jxl.find_tool in tests/test_jxl.py:94-107 initially missed in curation"
+    },
+    {
+      "id": "refs-intrafile-02",
+      "type": "refs",
+      "symbol": "_count_scene_cuts",
+      "gold_files": [
+        "extensions/media-tools/media_verify.py"
+      ],
+      "evidence": "single intra-module call at media_verify.py:340; tests never name the private function"
+    },
+    {
+      "id": "refs-crossfile-02",
+      "type": "refs",
+      "symbol": "iter_files",
+      "gold_files": [
+        "extensions/code-graph/index.py",
+        "extensions/code-graph/detect_changes.py",
+        "skills/dma/tools/mine.py",
+        "tests/test_code_graph.py"
+      ],
+      "evidence": "attribute calls cg.iter_files at index.py:25 and detect_changes.py:76; code_graph.py line 60 is a docstring mention, NOT usage - noise control; CORRECTED wave2: mine.py:172 uses its own same-named iter_files (name-based retrieval is correct, semantic resolution is a documented non-goal); test_code_graph.py:81 cg.iter_files real usage"
+    },
+    {
+      "id": "defs-overload-03",
+      "type": "defs",
+      "symbol": "_answered_by",
+      "gold_files": [
+        "extensions/agent-reach/wrapper.py",
+        "extensions/ai-tools/ai_envelope.py",
+        "extensions/api-bridge/bridge.py",
+        "extensions/asr/asr_envelope.py",
+        "extensions/blender-operator/camera_blocking.py",
+        "extensions/blender-operator/wrapper.py",
+        "extensions/code-graph/detect_changes.py",
+        "extensions/code-graph/query.py",
+        "extensions/comfyui-operator/wrapper.py",
+        "extensions/computer-use/cu_envelope.py",
+        "extensions/design-intelligence/design_envelope.py",
+        "extensions/devin-memory/wrapper.py",
+        "extensions/diagram-tools/plantuml_renderer.py",
+        "extensions/gcal/wrapper.py",
+        "extensions/harness-tree/ns.py",
+        "extensions/harness-tree/tree.py",
+        "extensions/hyperframes/wrapper.py",
+        "extensions/image-forensics/forensics_envelope.py",
+        "extensions/laya-compactor/compact.py",
+        "extensions/laya-tools/laya_envelope.py",
+        "extensions/media-tools/media_envelope.py",
+        "extensions/mesh-utils/meshops.py",
+        "extensions/offsec-tools/wrapper.py",
+        "extensions/ppisp-prep/photo_qc.py",
+        "extensions/ppisp-prep/ppisp_runner.py",
+        "extensions/ppisp-prep/synth_harness.py",
+        "extensions/rea-ops/wrapper.py",
+        "extensions/remotion-render/remotion_envelope.py",
+        "extensions/rz-ops/wrapper.py",
+        "extensions/scrape-tools/st_common.py",
+        "extensions/stock-footage/fetch.py",
+        "extensions/ui-dsl/ui_envelope.py",
+        "extensions/voicebox/wrapper.py",
+        "skills/context-hygiene/scripts/fold_store.py"
+      ],
+      "evidence": "33 definition files captured via grep -rln 'def _answered_by' (independent ground truth, not engine output); CORRECTED wave2: 34th def at skills/context-hygiene/scripts/fold_store.py missed by scoped grep (skills/ outside extensions+scripts sweep)"
+    },
+    {
+      "id": "refs-integration-01",
+      "type": "refs",
+      "symbol": "lookup_defs",
+      "gold_files": [
+        "extensions/code-graph/precise.py",
+        "extensions/code-graph/query.py",
+        "tests/test_codegraph_precise.py"
+      ],
+      "evidence": "intra-module call precise.py:257 + cross-module precise.lookup_defs query.py:118; bench harness usage excluded (.devin not indexed); CORRECTED wave2: test file exercises lookup_defs in real code"
+    },
+    {
+      "id": "refs-integration-02",
+      "type": "refs",
+      "symbol": "lookup_users",
+      "gold_files": [
+        "extensions/code-graph/precise.py",
+        "extensions/code-graph/query.py",
+        "tests/test_codegraph_precise.py"
+      ],
+      "evidence": "intra-module call precise.py:259 + cross-module precise.lookup_users query.py:123; CORRECTED wave2: test file exercises lookup_users in real code"
+    }
+  ]
+}

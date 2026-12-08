@@ -332,7 +332,9 @@ def test_skill_allowed_tools_exist():
 PIP_TO_IMPORT = {'pillow': 'pil', 'opencv-python': 'cv2',
                  'opencv-python-headless': 'cv2', 'pywavelets': 'pywt',
                  'websocket-client': 'websocket', 'scrapling': 'scrapling',
-                 'pywinpty': 'winpty', 'winrt-runtime': 'winrt'}
+                 'pywinpty': 'winpty', 'winrt-runtime': 'winrt',
+                 'tree-sitter': 'tree_sitter',
+                 'tree-sitter-python': 'tree_sitter_python'}
 
 
 def _extension_declared_imports(ext_dir):

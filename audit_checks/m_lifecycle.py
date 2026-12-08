@@ -355,29 +355,84 @@ def c36(ctx):
                         and _node.name == 'main'):
                     continue
                 _seg = _ast.get_source_segment(_src, _node) or ''
-                # Bug shape: print(json.dumps(<call>)) or print(_dumps(...))
-                # then bare return 0 while the printed envelope can carry
-                # ok:false and main shows no ok-awareness (literal "ok" key,
-                # .get("ok"), nonzero literal returns, or sys.exit paths).
-                if ('print(json.dumps(' not in _seg
-                        and 'print(_dumps(' not in _seg):
+                # Bug shape: envelope emitted via print(json.dumps(...)),
+                # print(_dumps(...)), json.dump(..., sys.stdout) or
+                # sys.stdout.write, then bare return 0 while the emitted
+                # envelope can carry ok:false and main shows no
+                # ok-awareness (ok ACCESS pattern deciding the exit,
+                # nonzero literal returns, or sys.exit paths).
+                # Mutation-probe tightening 2026-12-08 (issue 11):
+                # json.dump/stdout.write idioms added; ok-awareness now
+                # requires an access pattern - inline envelope construction
+                # alone no longer counts (the literal "ok" key in the
+                # envelope source satisfied the old substring test).
+                _emits = (
+                    'print(json.dumps(' in _seg
+                    or 'print(_dumps(' in _seg
+                    or ('json.dump(' in _seg and 'sys.stdout' in _seg)
+                    or 'sys.stdout.write' in _seg)
+                if not _emits:
                     continue
                 _has_bare0 = any(
                     isinstance(r, _ast.Return)
                     and isinstance(r.value, _ast.Constant)
                     and r.value.value == 0
                     for r in _ast.walk(_node))
-                _ok_aware = ('"ok"' in _seg or "'ok'" in _seg
-                             or '.get(' in _seg and 'ok' in _seg)
+                _ok_aware = ('.get("ok"' in _seg or ".get('ok'" in _seg
+                             or '["ok"]' in _seg or "['ok']" in _seg)
                 _can_fail = any(
                     isinstance(r, _ast.Return)
-                    and isinstance(r.value, _ast.Constant)
-                    and isinstance(r.value.value, int)
-                    and r.value.value != 0
+                    and r.value is not None
+                    and not (isinstance(r.value, _ast.Constant)
+                             and (r.value.value == 0
+                                  or r.value.value is None))
                     for r in _ast.walk(_node))
+                # emission-payload analysis: main can only carry ok:false
+                # if some emission payload is dynamic or a dict literal
+                # holding ok False. All-literal-ok-True emissions (the
+                # rules-coverage shape) cannot violate the contract.
+                def _payloads(call):
+                    for arg in call.args:
+                        if (isinstance(arg, _ast.Call)
+                                and isinstance(arg.func, _ast.Name)
+                                and arg.func.id in ('dumps', '_dumps')
+                                and arg.args):
+                            yield arg.args[0]
+                        elif (isinstance(arg, _ast.Call)
+                                and isinstance(arg.func, _ast.Attribute)
+                                and arg.func.attr == 'dumps' and arg.args):
+                            yield arg.args[0]
+                        elif isinstance(arg, (_ast.Name, _ast.Dict)):
+                            yield arg
+
+                def _payload_dangerous(expr):
+                    if isinstance(expr, _ast.Dict):
+                        for k, v in zip(expr.keys, expr.values):
+                            if (isinstance(k, _ast.Constant)
+                                    and k.value == 'ok'
+                                    and isinstance(v, _ast.Constant)
+                                    and v.value is False):
+                                return True
+                        return False  # literal without ok False cannot emit it
+                    return True  # dynamic payload: unprovable, conservative
+
+                _dangerous_emission = False
+                for _c in _ast.walk(_node):
+                    if not isinstance(_c, _ast.Call):
+                        continue
+                    _fname = ''
+                    if isinstance(_c.func, _ast.Name):
+                        _fname = _c.func.id
+                    elif isinstance(_c.func, _ast.Attribute):
+                        _fname = _c.func.attr
+                    if _fname in ('print', 'dump', 'write'):
+                        for _pl in _payloads(_c):
+                            if _payload_dangerous(_pl):
+                                _dangerous_emission = True
                 _exits = ('sys.exit' in _seg or 'SystemExit' in _seg
                           or '_fail(' in _seg or '_out(' in _seg)
-                if _has_bare0 and not (_ok_aware or _can_fail or _exits):
+                if (_has_bare0 and _dangerous_emission
+                        and not (_ok_aware or _can_fail or _exits)):
                     _suspects.append(_fp + ':' + str(_node.lineno))
         if _suspects:
             ctx.warnings.append('cli mains may exit 0 on ok:false: '

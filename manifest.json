@@ -102,14 +102,14 @@
       "name": "ai3d-gen",
       "source": "devin-bundle",
       "purpose": "Use when the user asks for generative 3D assets (text-to-3D, image-to-3D, mesh synthesis) via self-hosted open models. Routes to extensions/comfyui-operator/wrapper.py against a local ComfyUI server, with direct-model fallbacks (TRELLIS, TripoSG, InstantMesh, Hunyuan3D). All free/open weights, no paid SaaS.",
-      "export_hash": "13f243d0c76c1fcf35c4497ec9a4316e5d01e8fb3cadefb0deaf4e984b4d2cd1",
+      "export_hash": "436f640f6ae56dc8c93f033b461c77b09dac43911fc315594db13d96c93fe747",
       "maturity": "standard"
     },
     {
       "name": "animation-direction",
       "source": "devin-bundle",
       "purpose": "Use when turning narrated video/audio into synced code-rendered motion graphics — narration -> timestamped transcript -> scene plan -> approval gate -> Remotion render -> ffmpeg composite. Covers the motion vocabulary, beat-to-visual mapping, scene-plan v2 schema, and the mandatory plan gate via extensions/asr + extensions/remotion-render.",
-      "export_hash": "8e2992df302d38c0424eab675197cb54ecbd1a1223150417e6fc20f82e78e22f",
+      "export_hash": "297df2e86d5168bb2ee818919e55cc9f43588443b30b8f8c89c23a8a36f7e777",
       "maturity": "standard",
       "trigger_phrases": [
         "intentional motion",
@@ -1486,7 +1486,7 @@
       "source": "devin-bundle",
       "purpose": "Use whenever running shell commands or writing .sh/.bash scripts. Prevents blanked files, wrong-directory deletes, and silent failures - same-file redirect truncation, empty-variable rm -rf, unquoted expansion, pipe exit-code swallowing, cd-then-delete traps, sed -i portability, tarbombs, verify-after-write discipline.",
       "original_path": "%APPDATA%\\\\devin\\\\skills\\\\shell-safe",
-      "export_hash": "b1a5ca33cb934e03bdf80348c4a278fabba4711d93918cd8c974e4ed0a07b65b",
+      "export_hash": "8aec1af94e2ed15db2f9a0e3a7de6db34da3a593f50139e3999eaba3cf35f819",
       "exported_at": "2026-10-30T14:43:55.745135",
       "maturity": "standard"
     },
@@ -1503,7 +1503,7 @@
       "name": "skill-discovery",
       "source": "devin-bundle",
       "purpose": "Use when starting any non-trivial task, before taking any action a skill might apply to, when the user asks how to do something, when no skill seems to match, or when discovering, installing, or evaluating a new skill for Devin CLI.",
-      "export_hash": "9DB96B40CFD20864EDB45C28FE365E2F12DA261AD08772CFB5E5C6C57F57C18F",
+      "export_hash": "42acd800d6884efa59745886ae02c7fa8ea6bf9bde258a4f8ce867608ca29c63",
       "exported_at": "2026-11-13T09:25:17.324362",
       "maturity": "core",
       "trigger_phrases": [
@@ -2318,6 +2318,11 @@
       "exported_at": "2026-11-17"
     },
     {
+      "name": "validate-skill-intake.py",
+      "purpose": "Third-party skill intake contract validator - provenance, trust class, permission surface, review decision (media-driven-improvements issue 04, synthesis R11)",
+      "export_hash": "ba1b2495226d39afff0ca64f80ed223b1d035f213fda13aeab1949a3e0354341"
+    },
+    {
       "name": "validate-tool-args.py",
       "purpose": "Validator — checks tool argument schemas",
       "export_hash": "1aac82e893a54aa2e97f2d8d5d2c2a014352e5ea0a682e2b99210507f46fc816",
@@ -2328,9 +2333,24 @@
       "purpose": "machine-readable worktree lane lifecycle registry - branch occupancy, dirty drift, handoff and cleanup-protection inspection",
       "export_hash": "df0ff7fcd9afae1dd0ef65158b97c54f01d4633ef218bde287eafe302f0eca0b",
       "exported_at": "2026-12-02"
+    },
+    {
+      "name": "ops-status.py",
+      "purpose": "Read-only agent operations workbench - issues, efforts, git state, ledger activity in one glanceable report (media-driven-improvements issue 03, synthesis R8)",
+      "export_hash": "ce56d122857be33272a09729e4f1a60d1e57a8a49419ab4f34863e6006d16643"
+    },
+    {
+      "name": "validate-eval-manifest.py",
+      "purpose": "Model-eval reproducibility manifest validator - hashes, seeds, backend, context, decoding, hardware, license provenance (media-driven-improvements issue 02, synthesis R2+R7)",
+      "export_hash": "26a1decd61adc975757d9682f5a6d8598f5185d217b4d4eee5e1ab37fbf00d27"
+    },
+    {
+      "name": "build-capability-index.py",
+      "purpose": "Deterministic machine-readable capability index over skills/scripts/extensions with cost+permission metadata - input layer for progressive activation (media-driven-improvements issue 05, synthesis R3)",
+      "export_hash": "fc3b6cd9f29610874341e280f7203af8555661a80be6500a71482db50783507e"
     }
   ],
-  "script_count": 80,
+  "script_count": 84,
   "mcp_count": 1,
   "agent_count": 22,
   "tool_count": 28,

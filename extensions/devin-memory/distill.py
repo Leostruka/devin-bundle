@@ -433,7 +433,7 @@ def cmd_ingest(args):
         if not isinstance(item, dict):
             errors.append(f"item {i}: not an object")
             continue
-        if "skill_candidate" in item:
+        if item.get("skill_candidate"):
             if _validate_skill_item(i, item, errors):
                 valid_skills.append(item)
         elif _validate_memory_item(i, item, errors):
@@ -636,6 +636,12 @@ def main(argv=None):
         "ingest",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
+            "extraction JSON schema (bare array of lesson objects):\n"
+            "  required per item: lesson, type, evidence_quote, confidence\n"
+            "  valid types: correction, decision, incident-learning,\n"
+            "    convention, pattern, anti-pattern\n"
+            "  skill-candidate items use: skill_candidate, trigger_description,\n"
+            "    evidence_quote, confidence, suggested_target\n"
             "project-scope safety:\n"
             "  extract stamps transcript windows with '# session_project_root:'. "
             "When the extraction JSON is beside those windows, ingest verifies "

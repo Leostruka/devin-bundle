@@ -1045,9 +1045,17 @@ SHELL_WRAPPER = _lazy_compile(
 # ':' is a legal POSIX filename char. Remote/URI forms are not ADS: ':' not
 # followed by a path separator (ctr:/x, s3://b) and '@' tokens (user@host:)
 # are excluded - docker cp/scp/rsync destinations stay allowed.
+# The colon must be followed by at least one stream-name character: every
+# real diversion writes to 'name:stream', while a token-END colon carries
+# no stream name and cannot divert anything. Without this, prose colons in
+# heredoc/stdin bodies ('Note:', 'Trust:', 'Warning:') false-positive when
+# an install-family verb appears earlier in the same command segment
+# (empirically the dominant ADS-gate friction class, 2026-12-08 probe:
+# 3 prose shapes blocked, all cleared by this tightening with zero
+# true-positive loss across 5 stream shapes incl. '::$DATA').
 _ADS_BASENAME = (r"(?:[^\s|;&>\"']*[\\/])*"
                  r"(?![A-Za-z](?::[\\/]|:\s|:$))"
-                 r"(?<![^\s|;&>\"'\\/])[^\s|;&>\"'/\\@]+:(?![\\/])")
+                 r"(?<![^\s|;&>\"'\\/])[^\s|;&>\"'/\\@]+:[^\s|;&>\"'/\\:`]")
 ADS_REDIRECT = _lazy_compile(r">{1,2}\s*[\"']?" + _ADS_BASENAME)
 ADS_VERB = _lazy_compile(
     r"\b(?:tee|touch|mkdir|cp|mv|ln|install)\b(?:\s+-[\w-]+)*\s+[^|;&]*?"

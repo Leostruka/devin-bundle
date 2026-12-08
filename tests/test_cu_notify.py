@@ -1,6 +1,5 @@
 """Tests for the composite cu notification dispatch."""
 
-import importlib.util
 import json
 import os
 import subprocess
@@ -12,11 +11,13 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NOTIFY = os.path.join(REPO, "extensions", "computer-use", "cu_notify.py")
 
 
+sys.path.insert(0, os.path.dirname(__file__))
+import cu_load  # noqa: E402
+
+
 @pytest.fixture
 def mod(monkeypatch, tmp_path):
-    spec = importlib.util.spec_from_file_location("cu_notify", NOTIFY)
-    m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
+    m = cu_load.load("cu_notify")
     monkeypatch.setattr(m, "LOG", str(tmp_path / "cu_notifications.jsonl"))
     monkeypatch.delenv("CU_NOTIFY_WEBHOOK", raising=False)
     monkeypatch.delenv("CU_NOTIFY_HOOK", raising=False)

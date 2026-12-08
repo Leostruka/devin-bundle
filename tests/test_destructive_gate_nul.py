@@ -183,3 +183,32 @@ def test_plain_python_heredoc_passes(cmd):
 ])
 def test_nul_redirect_allowed(cmd):
     assert run_gate(cmd).returncode == 0
+
+@pytest.mark.skipif(os.name != 'nt', reason='ADS gate is Windows-only')
+@pytest.mark.parametrize("cmd", [
+    # prose token-end colons after install-family verbs: heredoc bodies and
+    # python stdin carrying documentation text hit these repeatedly in
+    # practice (2026-12-08: three blocks in one session on ledger/issue
+    # amendment content). No stream name follows the colon, so no NTFS
+    # diversion is possible - the token is prose, not a target.
+    'pip install kev (different package). Trust: vendor source',
+    'install discipline per docs. Note: see above',
+    'cp the file as documented. Warning: destructive',
+    'tee output log. Important: rotate weekly',
+])
+def test_ads_prose_tokenend_colon_allowed(cmd):
+    assert run_gate(cmd).returncode == 0
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='ADS gate is Windows-only')
+@pytest.mark.parametrize("cmd", [
+    # tightening must not weaken true positives: every real ADS diversion
+    # has a non-empty stream name after the colon.
+    'cp a.txt b.txt:hidden',
+    'echo x > out.txt:stream',
+    'install -D a.bin dest:ads',
+    'cp x y::$DATA',
+    'mv f.txt f.txt:secret',
+])
+def test_ads_true_positives_still_blocked(cmd):
+    assert run_gate(cmd).returncode == 2
