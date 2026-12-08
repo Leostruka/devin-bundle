@@ -109,7 +109,7 @@
       "name": "animation-direction",
       "source": "devin-bundle",
       "purpose": "Use when turning narrated video/audio into synced code-rendered motion graphics — narration -> timestamped transcript -> scene plan -> approval gate -> Remotion render -> ffmpeg composite. Covers the motion vocabulary, beat-to-visual mapping, scene-plan v2 schema, and the mandatory plan gate via extensions/asr + extensions/remotion-render.",
-      "export_hash": "8e2992df302d38c0424eab675197cb54ecbd1a1223150417e6fc20f82e78e22f",
+      "export_hash": "17b46fc85b9c354542c9fb493ff1162e5e058d0e659fc07553331229379404a2",
       "maturity": "standard",
       "trigger_phrases": [
         "intentional motion",
