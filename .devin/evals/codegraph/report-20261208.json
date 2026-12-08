@@ -540,8 +540,8 @@
   }
  },
  "cost": {
-  "baseline_index_build_s": 0.33,
-  "precise_index_build_s": 2.26,
+  "baseline_index_build_s": 0.34,
+  "precise_index_build_s": 2.27,
   "precise_files": 755,
   "precise_definitions": 9408,
   "precise_errors": {}

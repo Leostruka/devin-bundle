@@ -47,10 +47,26 @@ def run_baseline(repo, task):
 
 
 def run_precise(idx, task):
-    if task["type"] == "defs":
-        rows = idx["defs_lookup"](task["symbol"])
-        return {_norm(d["file"]) for d in rows}, None
-    return {_norm(f) for f in idx["users_lookup"](task["symbol"])}, None
+    """Parity discipline: the precise arm drives the SAME consumer path
+    agents use - query.py --engine precise subprocess - so the bench
+    measures what production usage gets, not library internals."""
+    query_cli = REPO_ROOT / "extensions" / "code-graph" / "query.py"
+    cmd = "symbols" if task["type"] == "defs" else "refs"
+    proc = subprocess.run(
+        [sys.executable, str(query_cli), str(idx["repo"]), cmd,
+         task["symbol"], "--engine", "precise", "--json",
+         "--limit", "200"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        timeout=120)
+    if proc.returncode != 0:
+        return set(), "precise rc %d" % proc.returncode
+    try:
+        rows = json.loads(proc.stdout)
+    except ValueError:
+        return set(), "precise output unparsed"
+    files = {_norm(r.get("file", "")) for r in rows if r.get("file")}
+    files.discard("")
+    return files, None
 
 
 def score(returned, gold):
@@ -79,8 +95,7 @@ def main(argv=None):
     t0 = time.time()
     pidx = precise.index_root(args.repo)
     precise_build_s = round(time.time() - t0, 2)
-    idx = {"defs_lookup": lambda s: precise.lookup_defs(pidx, s),
-           "users_lookup": lambda s: precise.lookup_users(pidx, s)}
+    idx = {"repo": args.repo}
 
     # baseline index freshness: rebuild so both arms see the same tree
     t0 = time.time()
