@@ -56,6 +56,9 @@ anti-pattern is not ready.
    re-enter the loop at the responsible stage. Pass `--evidence-dir`
    so failing checks capture frames at the failure timestamps - the
    human reviewer starts from visual proof, not ffmpeg archaeology.
+   ASR cost measured 2026-12-08: whisper ggml-base on CPU transcribes
+   at ~0.17x realtime (18s audio in 3.1s) - a 10-minute render costs
+   under two minutes of verification, acceptable for the gate.
 
 ## Motion vocabulary
 
