@@ -125,6 +125,8 @@ PROBES = [
      "media-tools"),
     ("extensions/media-tools/media_verify.py",
      ["nope.mp4", "--plan", "nope.json"], "media-tools"),
+    ("extensions/media-tools/media_preflight.py",
+     ["nope.json"], "media-tools"),
     ("extensions/code-graph/precise.py",
      ["nonexistent-root-probe"], "code-graph"),
     ("extensions/media-tools/grainrad.py", [], "media-tools"),
