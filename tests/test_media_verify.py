@@ -188,3 +188,50 @@ def test_readonly_input_unchanged(good_clip, tmp_path):
     proc = _run([good_clip, "--plan", _plan(tmp_path), "--json"])
     assert proc.returncode == 0
     assert Path(good_clip).read_bytes() == before
+
+
+def _scene_plan(tmp_path, **kw):
+    plan = {"version": 2, "audio_duration_s": 2.0, "fps": 30,
+            "beats": []}
+    plan.update(kw)
+    p = tmp_path / "sceneplan.json"
+    p.write_text(json.dumps(plan), encoding="utf-8")
+    return str(p)
+
+
+def test_from_scene_plan_pass(good_clip, tmp_path):
+    proc = _run([good_clip, "--from-scene-plan",
+                 _scene_plan(tmp_path), "--json"])
+    assert proc.returncode == 0, proc.stderr + proc.stdout
+    payload = json.loads(proc.stdout)
+    assert payload["result"]["verdict"] == "pass"
+
+
+def test_from_scene_plan_missing_audio_fails(silent_clip, tmp_path):
+    proc = _run([silent_clip, "--from-scene-plan",
+                 _scene_plan(tmp_path), "--json"])
+    assert proc.returncode != 0
+    checks = {c["name"]: c for c in
+              json.loads(proc.stdout)["result"]["checks"]}
+    assert checks["audio_stream"]["status"] == "fail"
+
+
+def test_from_scene_plan_duration_mismatch(good_clip, tmp_path):
+    proc = _run([good_clip, "--from-scene-plan",
+                 _scene_plan(tmp_path, audio_duration_s=9.0), "--json"])
+    assert proc.returncode != 0
+    checks = {c["name"]: c for c in
+              json.loads(proc.stdout)["result"]["checks"]}
+    assert checks["duration"]["status"] == "fail"
+
+
+def test_from_scene_plan_missing_duration_fails(good_clip, tmp_path):
+    proc = _run([good_clip, "--from-scene-plan",
+                 _scene_plan(tmp_path, audio_duration_s=None), "--json"])
+    assert proc.returncode != 0
+    assert json.loads(proc.stdout)["ok"] is False
+
+
+def test_no_plan_source_fails(good_clip):
+    proc = _run([good_clip, "--json"])
+    assert proc.returncode != 0

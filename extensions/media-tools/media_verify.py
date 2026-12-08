@@ -269,27 +269,52 @@ def main(argv=None):
     parser = argparse.ArgumentParser(
         description="Post-render verification harness (R6)")
     parser.add_argument("video", help="rendered artifact path")
-    parser.add_argument("--plan", required=True,
-                        help="scene plan JSON (declared intent)")
+    parser.add_argument("--plan",
+                        help="verify plan JSON (declared intent)")
+    parser.add_argument("--from-scene-plan",
+                        help="scene-plan v2 (motion): derive duration and "
+                             "audio expectations from audio_duration_s")
     parser.add_argument("--json", action="store_true",
                         help="print envelope JSON (default true)")
     args = parser.parse_args(argv)
 
-    try:
-        plan = json.loads(
-            Path(args.plan).read_text(encoding="utf-8"))
-        if not isinstance(plan, dict):
-            raise ValueError("plan must be a JSON object")
-    except (OSError, ValueError) as exc:
+    def _fail_plan(exc):
         payload = {"ok": False,
                    "error": {"code": "E_PLAN", "message": str(exc)},
                    "result": {"verdict": "fail",
                               "checks": [_check(
                                   "plan", "fail", str(exc),
                                   "infra-failure")]}}
-        payload = _stamp(payload)
-        print(_dumps(payload))
+        print(_dumps(_stamp(payload)))
         return 2
+
+    if bool(args.plan) == bool(args.from_scene_plan):
+        return _fail_plan(
+            "exactly one of --plan or --from-scene-plan is required")
+
+    try:
+        if args.from_scene_plan:
+            scene = json.loads(
+                Path(args.from_scene_plan).read_text(encoding="utf-8"))
+            if not isinstance(scene, dict):
+                raise ValueError("scene plan must be a JSON object")
+            dur = scene.get("audio_duration_s")
+            if (not isinstance(dur, (int, float))
+                    or isinstance(dur, bool) or dur <= 0):
+                raise ValueError(
+                    "scene plan audio_duration_s missing or non-positive")
+            plan = {"schema_version": 1,
+                    "expected_duration_s": float(dur),
+                    "duration_tolerance_s": 0.75,
+                    "require_audio": True,
+                    "derived_from": "scene-plan-v2"}
+        else:
+            plan = json.loads(
+                Path(args.plan).read_text(encoding="utf-8"))
+            if not isinstance(plan, dict):
+                raise ValueError("plan must be a JSON object")
+    except (OSError, ValueError) as exc:
+        return _fail_plan(exc)
 
     checks, meta = verify(args.video, plan)
     verdict = verdict_of(checks)
