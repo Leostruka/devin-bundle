@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "created": "2026-12-08",
+  "curation": "gold sets verified by reading usage lines with grep; evidence lines recorded per task",
+  "scope": "repo root, same SKIP_DIRS semantics as extensions/code-graph",
+  "tasks": [
+    {
+      "id": "defs-unique-01",
+      "type": "defs",
+      "symbol": "free_window_expiry",
+      "gold_files": [
+        "scripts/context-pressure.py"
+      ],
+      "evidence": "def at scripts/context-pressure.py:169; no other def in tree"
+    },
+    {
+      "id": "refs-crossfile-01",
+      "type": "refs",
+      "symbol": "free_window_expiry",
+      "gold_files": [
+        "scripts/context-pressure.py",
+        "audit_checks/m_lifecycle.py",
+        "tests/held-out/test_swe2_flash_contract.py"
+      ],
+      "evidence": "intra-module call line 206; attribute call cp.free_window_expiry at audit_checks/m_lifecycle.py:179 and tests/held-out/test_swe2_flash_contract.py:81-91"
+    },
+    {
+      "id": "defs-single-01",
+      "type": "defs",
+      "symbol": "_count_scene_cuts",
+      "gold_files": [
+        "extensions/media-tools/media_verify.py"
+      ],
+      "evidence": "def at extensions/media-tools/media_verify.py:74; token noise: scene_count appears as a check-name string in same file and in tests"
+    },
+    {
+      "id": "defs-overload-01",
+      "type": "defs",
+      "symbol": "find_tool",
+      "gold_files": [
+        "extensions/media-tools/jxl.py",
+        "extensions/media-tools/media_verify.py"
+      ],
+      "evidence": "def at extensions/media-tools/jxl.py:55 and extensions/media-tools/media_verify.py:36; noise: scripts/context-budget.py defines _find_tool_dump"
+    },
+    {
+      "id": "defs-overload-02",
+      "type": "defs",
+      "symbol": "_tokens",
+      "gold_files": [
+        "scripts/skill-picker.py",
+        "extensions/media-tools/media_verify.py",
+        "skills/skill-docs/scripts/skill_docs.py"
+      ],
+      "evidence": "def at scripts/skill-picker.py:74 and extensions/media-tools/media_verify.py:122; noise: extensions/code-graph/code_graph.py defines tokens without underscore; CORRECTED 2026-12-08: third real def at skills/skill-docs/scripts/skill_docs.py:122 initially missed in curation, surfaced by the precise engine itself"
+    },
+    {
+      "id": "refs-intrafile-01",
+      "type": "refs",
+      "symbol": "find_tool",
+      "gold_files": [
+        "extensions/media-tools/jxl.py",
+        "extensions/media-tools/media_verify.py",
+        "tests/test_jxl.py"
+      ],
+      "evidence": "intra-module calls only: jxl.py:71-73, media_verify.py:179-180; no cross-module imports exist - the import-edge baseline is blind to this entire pattern; CORRECTED 2026-12-08: attribute calls jxl.find_tool in tests/test_jxl.py:94-107 initially missed in curation"
+    },
+    {
+      "id": "refs-intrafile-02",
+      "type": "refs",
+      "symbol": "_count_scene_cuts",
+      "gold_files": [
+        "extensions/media-tools/media_verify.py"
+      ],
+      "evidence": "single intra-module call at media_verify.py:340; tests never name the private function"
+    }
+  ]
+}
