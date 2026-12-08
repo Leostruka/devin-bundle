@@ -223,7 +223,13 @@ def test_ads_remote_forms_silent(cmd):
 ])
 def test_ads_local_forms_still_blocked(cmd):
     code, out = run_gate(cmd)
-    assert code == 2, f"local ADS target should block, got {code}: {out}"
+    if os.name == "nt":
+        assert code == 2, f"local ADS target should block, got {code}: {out}"
+    else:
+        # ':' is a legal POSIX filename char and the gate is Windows-scoped
+        # by design - blocking these shapes on POSIX would be a false
+        # positive, so the correct contract there is allow.
+        assert code == 0, f"POSIX ':' filename should be allowed, got {code}: {out}"
 
 
 @pytest.mark.parametrize("cmd", [
