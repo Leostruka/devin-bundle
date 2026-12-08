@@ -150,3 +150,23 @@ def test_missing_files_fail_loud(tmp_path):
     assert proc.returncode != 0
     out = json.loads(proc.stdout)
     assert out["ok"] is False
+
+
+def test_abstained_cases_excluded_from_scoring(tmp_path):
+    """Adversarial probe finding: abstained records were scored as wrong
+    answers (decision None != gold), penalizing abstention in accuracy
+    and Brier. An abstaining engine would look worse than a guessing
+    one - corrupting the kill verdict on a P0 adoption decision."""
+    import sys as _sys
+    _sys.path.insert(0, "extensions/laya-tools")
+    import shadow_compare as sc
+    rows = [
+        {"case_id": "c1", "decision": "yes", "confidence": 0.9,
+         "abstain": False, "latency_ms": 1, "prompt_variant": "original"},
+        {"case_id": "c2", "decision": None, "confidence": 0.1,
+         "abstain": True, "latency_ms": 1, "prompt_variant": "original"},
+    ]
+    stats = sc._engine_stats(rows, {"c1": "yes", "c2": "no"})
+    assert stats["cases_scored"] == 1  # abstain excluded
+    assert stats["accuracy"] == 1.0    # the answered case was correct
+    assert stats["abstain_rate"] == 0.5

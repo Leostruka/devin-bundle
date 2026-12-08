@@ -73,7 +73,10 @@ def _engine_stats(rows, goldmap):
     """Metrics over original-variant non-abstain records joined to gold."""
     originals = [r for r in rows
                  if r.get("prompt_variant", "original") == "original"]
-    scored = [r for r in originals if r.get("case_id") in goldmap]
+    # abstained records are not answers: scoring them as wrong would
+    # penalize abstention and corrupt the adoption verdict (probe fix)
+    scored = [r for r in originals if r.get("case_id") in goldmap
+              and not r.get("abstain")]
     correct = {r["case_id"]: r.get("decision") == goldmap[r["case_id"]]
                for r in scored}
     n = len(scored)
