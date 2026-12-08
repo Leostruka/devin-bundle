@@ -178,6 +178,61 @@ def index_root(root):
             "files": files, "errors": errors}
 
 
+def build_or_load(root, db_path):
+    """Persistent incremental index: JSON cache keyed by relpath with
+    mtime+size invalidation, mirroring the baseline's incremental
+    discipline. Only edited/added files are re-parsed; deleted files
+    drop out. Sets serialize as sorted lists."""
+    cache = {}
+    if os.path.isfile(db_path):
+        try:
+            with open(db_path, encoding="utf-8") as fh:
+                cache = json.load(fh)
+        except (OSError, ValueError):
+            cache = {}
+    old_files = cache.get("files") or {}
+    new_files = {}
+    for path in _iter_py(root):
+        rel = os.path.relpath(path, root)
+        try:
+            st = os.stat(path)
+        except OSError:
+            continue
+        prev = old_files.get(rel)
+        if (prev and prev.get("mtime") == st.st_mtime
+                and prev.get("size") == st.st_size):
+            new_files[rel] = prev
+            continue
+        defs, usages, err = _extract_file(path)
+        new_files[rel] = {
+            "mtime": st.st_mtime, "size": st.st_size,
+            "definitions": defs, "usages": sorted(usages),
+            "error": err}
+    payload = {"files": new_files}
+    tmp = db_path + ".tmp"
+    try:
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump(payload, fh)
+        os.replace(tmp, db_path)
+    except OSError:
+        pass
+
+    definitions = []
+    usages_by_name = {}
+    errors = {}
+    for rel, entry in new_files.items():
+        for d in entry.get("definitions") or []:
+            d = dict(d)
+            d["file"] = rel
+            definitions.append(d)
+        for name in entry.get("usages") or []:
+            usages_by_name.setdefault(name, set()).add(rel)
+        if entry.get("error"):
+            errors[rel] = entry["error"]
+    return {"definitions": definitions, "usages_by_name": usages_by_name,
+            "files": sorted(new_files), "errors": errors}
+
+
 def lookup_defs(idx, name):
     """Exact simple-name or qualified-name definition lookup."""
     return [d for d in idx["definitions"]

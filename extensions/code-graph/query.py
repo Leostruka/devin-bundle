@@ -92,6 +92,12 @@ def main():
     s = sub.add_parser("outline"); s.add_argument("file")
     s = sub.add_parser("refs"); s.add_argument("symbol")
     s = sub.add_parser("files"); s.add_argument("substr")
+    for name in ("symbols", "refs"):
+        sub.choices[name].add_argument(
+            "--engine", choices=["regex", "precise"], default="regex",
+            help="precise = tree-sitter syntactic backend (exact names, "
+                 "real usage edges; symbols becomes exact/qualified match "
+                 "instead of fuzzy token search)")
     for name in ("symbols", "outline", "refs", "files"):
         sub.choices[name].add_argument("--limit", type=int, default=20)
         sub.choices[name].add_argument("--json", action="store_true")
@@ -99,8 +105,34 @@ def main():
             "--envelope", action="store_true",
             help="wrap --json output in the contract v2 envelope")
     args = ap.parse_args()
-    db = _db(args)
     limit = args.limit
+
+    if getattr(args, "engine", "regex") == "precise":
+        import precise
+        root = os.path.abspath(args.root)
+        db_path = os.path.join(root, ".devin", "code-graph",
+                               "precise-index.json")
+        os.makedirs(os.path.dirname(db_path), exist_ok=True)
+        idx = precise.build_or_load(root, db_path)
+        if args.cmd == "symbols":
+            rows = precise.lookup_defs(idx, args.q)[:limit]
+            out = [{"name": d["name"], "qualified": d["qualified"],
+                    "file": d["file"].replace(os.sep, "/"),
+                    "line": d["line"]} for d in rows]
+        else:  # refs
+            files = precise.lookup_users(idx, args.symbol)[:limit]
+            out = [{"file": f.replace(os.sep, "/")} for f in files]
+        if args.envelope:
+            _emit({"ok": True, "result": out})
+        elif args.json:
+            sys.stdout.write(json.dumps(out, indent=1) + "\n")
+        else:
+            for r in out:
+                print(" ".join(f"{k}={v}" for k, v in r.items()))
+            print(f"-- {len(out)} result(s)")
+        return 0
+
+    db = _db(args)
 
     if args.cmd == "symbols":
         terms = " ".join(t + "*" for t in re.findall(r"\w+", args.q))

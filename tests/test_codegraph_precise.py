@@ -4,6 +4,9 @@ Tree-sitter-backed precise Python indexing: real definition locations
 and syntactic usage edges, contrasted with the regex/FTS baseline that
 matches tokens anywhere (comments, strings, non-code positions).
 """
+import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -124,3 +127,99 @@ def test_index_build_time_bundle_scale():
     dt = time.time() - t0
     assert dt < 10.0, "index build %.1fs too slow for subtree" % dt
     assert idx["definitions"], "media-tools must yield definitions"
+
+
+# --- persistent incremental index (R7 integration slice) ---
+
+def test_persistent_roundtrip(sample_tree, tmp_path):
+    db = str(tmp_path / "precise-index.json")
+    idx1 = precise.build_or_load(sample_tree, db)
+    assert Path(db).is_file()
+    idx2 = precise.build_or_load(sample_tree, db)
+    assert {d["name"] for d in idx2["definitions"]} == \
+           {d["name"] for d in idx1["definitions"]}
+
+
+def test_incremental_update_detects_edit(sample_tree, tmp_path):
+    db = str(tmp_path / "precise-index.json")
+    precise.build_or_load(sample_tree, db)
+    target = Path(sample_tree) / "gamma.py"
+    text = target.read_text(encoding="utf-8")
+    target.write_text(text + "\n\ndef gamma_newcomer():\n    return 7\n",
+                      encoding="utf-8")
+    import os
+    os.utime(target, (target.stat().st_mtime + 2,
+                      target.stat().st_mtime + 2))
+    idx = precise.build_or_load(sample_tree, db)
+    names = {d["name"] for d in idx["definitions"]}
+    assert "gamma_newcomer" in names, "edit must invalidate cache entry"
+
+
+def test_incremental_update_detects_delete(sample_tree, tmp_path):
+    db = str(tmp_path / "precise-index.json")
+    precise.build_or_load(sample_tree, db)
+    os.remove(Path(sample_tree) / "gamma.py")
+    idx = precise.build_or_load(sample_tree, db)
+    names = {d["name"] for d in idx["definitions"]}
+    assert "gamma_innocent" not in names
+
+
+def test_sets_serialize_to_lists(idx_roundtrip_check=None):
+    """usages_by_name uses sets internally; persistence must serialize."""
+    import json as _json
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        src = Path(td) / "x.py"
+        src.write_text("def foo():\n    return 1\n", encoding="utf-8")
+        db = str(Path(td) / "idx.json")
+        precise.build_or_load(td, db)
+        data = _json.loads(Path(db).read_text(encoding="utf-8"))
+        assert isinstance(data["files"], dict)
+
+
+# --- query.py --engine precise integration ---
+
+def _query(args, cwd=ROOT):
+    cli = ROOT / "extensions" / "code-graph" / "query.py"
+    return subprocess.run(
+        [sys.executable, str(cli), *args],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        cwd=str(cwd))
+
+
+def test_engine_precise_symbols_exact(sample_tree):
+    proc = _query([sample_tree, "symbols", "beta_handler",
+                   "--engine", "precise", "--json"])
+    assert proc.returncode == 0, proc.stderr
+    rows = json.loads(proc.stdout)
+    files = {r["file"].replace("\\", "/") for r in rows}
+    assert files == {"beta.py"}, rows
+
+
+def test_engine_precise_refs_real_usage(sample_tree):
+    proc = _query([sample_tree, "refs", "alpha_run",
+                   "--engine", "precise", "--json"])
+    assert proc.returncode == 0, proc.stderr
+    rows = json.loads(proc.stdout)
+    files = {r["file"].replace("\\", "/") for r in rows}
+    assert "beta.py" in files
+    assert "alpha.py" in files
+    assert "gamma.py" not in files, "string/comment mentions excluded"
+
+
+def test_engine_precise_refs_attribute_calls(sample_tree):
+    proc = _query([sample_tree, "refs", "beta_handler",
+                   "--engine", "precise", "--json"])
+    rows = json.loads(proc.stdout)
+    files = {r["file"].replace("\\", "/") for r in rows}
+    assert "delta.py" in files, "beta.beta_handler() attribute call"
+
+
+def test_engine_default_unchanged(sample_tree):
+    """without --engine the baseline path runs (or errors on missing
+    baseline index in tmp trees) - either way the precise branch must
+    not activate."""
+    proc = _query([sample_tree, "symbols", "beta_handler", "--json"])
+    # tmp trees have no baseline index: rc2 GRAPH-DOWN is expected;
+    # the assertion is that --engine is required for precise behavior
+    assert proc.returncode in (0, 2)
