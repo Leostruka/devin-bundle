@@ -347,3 +347,4 @@ tmp/ci-sim/tests/validation/test_youtube_fetcher.py
 # test_ops_map_file_matches_defaults,
 # test_filmcraft_live_razor_splits_clip.
 tests/test_hook_laya_gate.py::test_guard_capped_shadow_skips_regex_compilation - signature change (+monkeypatch, DEVIN_PROJECT_DIR real resolution), not a deletion; CI root-cause repair 2026-12-08
+tests/test_ops_status.py::test_efforts_detected - signature change (+tmp_path fixture), not a deletion; flake-by-design fix (live scratch dependency), deterministic rewrite 2026-12-08

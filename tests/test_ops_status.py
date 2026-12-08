@@ -56,12 +56,27 @@ def test_git_section_fields():
     assert git["branch"]
 
 
-def test_efforts_detected():
-    proc = _run(["--json"])
+def test_efforts_detected(tmp_path):
+    """Effort dirs under .devin/scratch are detected, with issue counts.
+
+    Fixture-based: the original asserted len>=1 against the live repo
+    scratch, which passes on dev machines (always full of effort dirs)
+    but is vacuous-or-flaky in CI depending on unrelated test pollution
+    (failed ubuntu py3.11 2026-12-08 while 5 sibling jobs passed only
+    because other tests happened to write scratch dirs first).
+    """
+    scratch = tmp_path / ".devin" / "scratch"
+    issues = scratch / "effort-alpha" / "issues"
+    issues.mkdir(parents=True)
+    (issues / "01-one.md").write_text("# one\n", encoding="utf-8")
+    (issues / "02-two.md").write_text("# two\n", encoding="utf-8")
+    (scratch / "effort-beta").mkdir()
+    proc = _run(["--json", "--root", str(tmp_path)])
+    assert proc.returncode == 0, proc.stderr
     efforts = json.loads(proc.stdout)["result"]["efforts"]
-    assert isinstance(efforts, list)
-    # this repo has many effort dirs under .devin/scratch
-    assert len(efforts) >= 1
+    by_name = {e["name"]: e for e in efforts}
+    assert by_name["effort-alpha"]["issues"] == 2
+    assert by_name["effort-beta"]["issues"] == 0
 
 
 def test_graceful_on_missing_scratch(tmp_path):
