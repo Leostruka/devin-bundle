@@ -1503,7 +1503,7 @@
       "name": "skill-discovery",
       "source": "devin-bundle",
       "purpose": "Use when starting any non-trivial task, before taking any action a skill might apply to, when the user asks how to do something, when no skill seems to match, or when discovering, installing, or evaluating a new skill for Devin CLI.",
-      "export_hash": "9DB96B40CFD20864EDB45C28FE365E2F12DA261AD08772CFB5E5C6C57F57C18F",
+      "export_hash": "42acd800d6884efa59745886ae02c7fa8ea6bf9bde258a4f8ce867608ca29c63",
       "exported_at": "2026-11-13T09:25:17.324362",
       "maturity": "core",
       "trigger_phrases": [
