@@ -249,3 +249,29 @@ def test_local_only_weights_url_accepted(tmp_path):
     p.write_text(json.dumps(m), encoding="utf-8")
     proc = _run([str(p), "--json"])
     assert proc.returncode == 0, proc.stdout
+
+
+def test_null_memory_peak_valid_with_warning(tmp_path):
+    """Probe-found inconsistency: capture_eval degrades memory_peak_gb
+    to None when psutil is absent (honest degradation over fabrication),
+    but the validator rejected null - the pipeline produced output its
+    own validator refused. Null memory is valid-with-warning; wall_time
+    stays strict because it is always measurable."""
+    m = _discriminative_manifest()
+    m["run"]["memory_peak_gb"] = None
+    p = tmp_path / "m.json"
+    p.write_text(json.dumps(m), encoding="utf-8")
+    proc = _run([str(p), "--json"])
+    assert proc.returncode == 0, proc.stdout
+    out = json.loads(proc.stdout)
+    warnings = out.get("result", {}).get("warnings") or []
+    assert any("memory" in w for w in warnings)
+
+
+def test_null_wall_time_still_invalid(tmp_path):
+    m = _discriminative_manifest()
+    m["run"]["wall_time_s"] = None
+    p = tmp_path / "m.json"
+    p.write_text(json.dumps(m), encoding="utf-8")
+    proc = _run([str(p), "--json"])
+    assert proc.returncode != 0

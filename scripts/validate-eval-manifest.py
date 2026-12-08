@@ -114,8 +114,19 @@ def validate(data):
             errors.append("missing required field: %s.%s" % (section, field))
             continue
         if not _type_ok(sec[field], kind):
+            if (section, field) == ("run", "memory_peak_gb")                     and sec[field] is None:
+                continue  # honest null handled below with warning
             errors.append("invalid type/format: %s.%s (expected %s)"
                           % (section, field, kind))
+    # null memory_peak_gb is valid-with-warning: capture pipelines
+    # degrade to null when memory is honestly unmeasurable (no psutil),
+    # and fabrication is worse than an explicit hole. wall_time stays
+    # strict - it is always measurable.
+    run = data.get("run")
+    if isinstance(run, dict) and "memory_peak_gb" in run             and run.get("memory_peak_gb") is None:
+        warnings.append(
+            "run.memory_peak_gb is null - memory honestly unmeasurable "
+            "in this capture; acceptable but limits reproducibility")
     model = data.get("model")
     if isinstance(model, dict) and model.get("commercial_use_allowed") is False:
         warnings.append(
