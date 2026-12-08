@@ -232,3 +232,65 @@ def test_accuracy_below_triggers_on_worse_challenger(tmp_path):
     trig, delta = _kill_state(proc)
     assert delta < 0
     assert trig is True
+
+
+def _calib_fixture(tmp_path, chal_err_conf, inc_err_conf):
+    """Both engines identical decisions (34/40 correct); confidence differs
+    only on errors - isolates calibration. Abstention present."""
+    cases = [{"case_id": "c%02d" % i, "gold": "yes" if i % 2 == 0 else "no"}
+             for i in range(40)]
+    gold = tmp_path / "cases.json"
+    _gold(gold, cases)
+    correct_ids = {"c%02d" % i for i in range(34)}
+
+    def mk(engine, err_conf):
+        rows = []
+        for c in cases:
+            cid = c["case_id"]
+            ok = cid in correct_ids
+            dec = c["gold"] if ok else ("no" if c["gold"] == "yes" else "yes")
+            rows.append({"case_id": cid, "profile": "test-v1",
+                         "decision": dec,
+                         "confidence": 0.9 if ok else err_conf,
+                         "abstain": cid == "c00",
+                         "latency_ms": 10,
+                         "prompt_variant": "original",
+                         "model_id": engine})
+        return rows
+
+    inc = tmp_path / "inc.jsonl"
+    chal = tmp_path / "chal.jsonl"
+    _records(inc, mk("incumbent", inc_err_conf))
+    _records(chal, mk("challenger", chal_err_conf))
+    return gold, inc, chal
+
+
+def _brier_kill(proc):
+    payload = json.loads(proc.stdout)
+    for k in payload["result"]["kill_criteria"]:
+        if k["criterion"] == "brier_delta":
+            return k["triggered"], payload["result"]["brier_delta"]
+    raise AssertionError("brier_delta missing")
+
+
+def test_brier_delta_triggers_on_worse_calibrated_challenger(tmp_path):
+    # mutation-test hole 2026-12-08: inverted brier sign passed 10/10.
+    # Challenger overconfident on errors (1.0) vs incumbent hedged (0.5):
+    # brier delta approx +0.11, far past the +0.02 threshold.
+    gold, inc, chal = _calib_fixture(tmp_path, 1.0, 0.5)
+    proc = _run(["--incumbent", str(inc), "--challenger", str(chal),
+                 "--cases", str(gold)])
+    assert proc.returncode == 0, proc.stderr[-300:]
+    trig, delta = _brier_kill(proc)
+    assert delta > 0.02
+    assert trig is True
+
+
+def test_brier_delta_not_triggered_on_better_calibrated_challenger(tmp_path):
+    gold, inc, chal = _calib_fixture(tmp_path, 0.5, 1.0)
+    proc = _run(["--incumbent", str(inc), "--challenger", str(chal),
+                 "--cases", str(gold)])
+    assert proc.returncode == 0, proc.stderr[-300:]
+    trig, delta = _brier_kill(proc)
+    assert delta < 0
+    assert trig is False
