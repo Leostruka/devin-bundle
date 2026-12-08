@@ -123,6 +123,8 @@ PROBES = [
     ("extensions/media-tools/ansi_wallpaper.py",
      ["--input", "nonexistent-probe.png", "--out", "probe.ansi"],
      "media-tools"),
+    ("extensions/media-tools/media_verify.py",
+     ["nope.mp4", "--plan", "nope.json"], "media-tools"),
     ("extensions/media-tools/grainrad.py", [], "media-tools"),
     ("extensions/media-tools/jxl.py",
      ["identify", "nope"], "media-tools"),

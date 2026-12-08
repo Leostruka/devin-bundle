@@ -110,8 +110,12 @@ too: `cu_motion.py` (JsonParser usage errors), `cu_target.py`
 JSON-on-stdout surface now carries v2.
 
 Skill-referenced extension CLIs (wave 8, #604): `ai-tools` (9 files),
-`media-tools` (6), `remotion-render` (3), `design-intelligence` (3),
-`image-forensics` (3) - same `_dumps` funnel. Non-stdout `json.dumps`
+`media-tools` (8), `remotion-render` (3), `design-intelligence` (3),
+`image-forensics` (3) - same `_dumps` funnel. Wave-8 media-tools count
+was 6; `media-tools/ansi_wallpaper.py` (terminal ANSI/ASCII wallpaper
+objective, media-driven-improvements issue 01) is the seventh and
+`media-tools/media_verify.py` (post-render verification harness, issue
+08) the eighth, both using the shared `media_envelope` funnel. Non-stdout `json.dumps`
 (e.g. `look_ledger` jsonl ledger writes) is intentionally NOT stamped;
 only stdout JSON is the agent contract. Three crash-on-missing-arg bugs
 were fixed in passing (`metadata.py`, `plan_check.py` no-args IndexError,
