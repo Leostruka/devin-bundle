@@ -80,7 +80,10 @@ def _db(args):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(
+        epilog="symbols/refs accept --engine precise (tree-sitter syntactic "
+               "backend: exact/qualified defs, real non-import reference edges). "
+               "See per-subcommand --help.")
     ap.add_argument("root", nargs="?", default=".")
     ap.add_argument("--db", default=None)
     ap.add_argument("--limit", type=int, default=20)
