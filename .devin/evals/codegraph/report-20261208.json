@@ -264,12 +264,275 @@
     "missed": [],
     "noise": []
    }
+  },
+  {
+   "id": "refs-crossfile-02",
+   "type": "refs",
+   "symbol": "iter_files",
+   "baseline": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "returned": [],
+    "hits": [],
+    "missed": [
+     "extensions/code-graph/detect_changes.py",
+     "extensions/code-graph/index.py",
+     "skills/dma/tools/mine.py",
+     "tests/test_code_graph.py"
+    ],
+    "noise": []
+   },
+   "precise": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "returned": [
+     "extensions/code-graph/detect_changes.py",
+     "extensions/code-graph/index.py",
+     "skills/dma/tools/mine.py",
+     "tests/test_code_graph.py"
+    ],
+    "hits": [
+     "extensions/code-graph/detect_changes.py",
+     "extensions/code-graph/index.py",
+     "skills/dma/tools/mine.py",
+     "tests/test_code_graph.py"
+    ],
+    "missed": [],
+    "noise": []
+   }
+  },
+  {
+   "id": "defs-overload-03",
+   "type": "defs",
+   "symbol": "_answered_by",
+   "baseline": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "returned": [
+     "extensions/agent-reach/wrapper.py",
+     "extensions/ai-tools/ai_envelope.py",
+     "extensions/api-bridge/bridge.py",
+     "extensions/asr/asr_envelope.py",
+     "extensions/blender-operator/camera_blocking.py",
+     "extensions/blender-operator/wrapper.py",
+     "extensions/code-graph/detect_changes.py",
+     "extensions/code-graph/query.py",
+     "extensions/comfyui-operator/wrapper.py",
+     "extensions/computer-use/cu_envelope.py",
+     "extensions/design-intelligence/design_envelope.py",
+     "extensions/devin-memory/wrapper.py",
+     "extensions/diagram-tools/plantuml_renderer.py",
+     "extensions/gcal/wrapper.py",
+     "extensions/harness-tree/ns.py",
+     "extensions/harness-tree/tree.py",
+     "extensions/hyperframes/wrapper.py",
+     "extensions/image-forensics/forensics_envelope.py",
+     "extensions/laya-compactor/compact.py",
+     "extensions/laya-tools/laya_envelope.py",
+     "extensions/media-tools/media_envelope.py",
+     "extensions/mesh-utils/meshops.py",
+     "extensions/offsec-tools/wrapper.py",
+     "extensions/ppisp-prep/photo_qc.py",
+     "extensions/ppisp-prep/ppisp_runner.py",
+     "extensions/ppisp-prep/synth_harness.py",
+     "extensions/rea-ops/wrapper.py",
+     "extensions/remotion-render/remotion_envelope.py",
+     "extensions/rz-ops/wrapper.py",
+     "extensions/scrape-tools/st_common.py",
+     "extensions/stock-footage/fetch.py",
+     "extensions/ui-dsl/ui_envelope.py",
+     "extensions/voicebox/wrapper.py",
+     "skills/context-hygiene/scripts/fold_store.py"
+    ],
+    "hits": [
+     "extensions/agent-reach/wrapper.py",
+     "extensions/ai-tools/ai_envelope.py",
+     "extensions/api-bridge/bridge.py",
+     "extensions/asr/asr_envelope.py",
+     "extensions/blender-operator/camera_blocking.py",
+     "extensions/blender-operator/wrapper.py",
+     "extensions/code-graph/detect_changes.py",
+     "extensions/code-graph/query.py",
+     "extensions/comfyui-operator/wrapper.py",
+     "extensions/computer-use/cu_envelope.py",
+     "extensions/design-intelligence/design_envelope.py",
+     "extensions/devin-memory/wrapper.py",
+     "extensions/diagram-tools/plantuml_renderer.py",
+     "extensions/gcal/wrapper.py",
+     "extensions/harness-tree/ns.py",
+     "extensions/harness-tree/tree.py",
+     "extensions/hyperframes/wrapper.py",
+     "extensions/image-forensics/forensics_envelope.py",
+     "extensions/laya-compactor/compact.py",
+     "extensions/laya-tools/laya_envelope.py",
+     "extensions/media-tools/media_envelope.py",
+     "extensions/mesh-utils/meshops.py",
+     "extensions/offsec-tools/wrapper.py",
+     "extensions/ppisp-prep/photo_qc.py",
+     "extensions/ppisp-prep/ppisp_runner.py",
+     "extensions/ppisp-prep/synth_harness.py",
+     "extensions/rea-ops/wrapper.py",
+     "extensions/remotion-render/remotion_envelope.py",
+     "extensions/rz-ops/wrapper.py",
+     "extensions/scrape-tools/st_common.py",
+     "extensions/stock-footage/fetch.py",
+     "extensions/ui-dsl/ui_envelope.py",
+     "extensions/voicebox/wrapper.py",
+     "skills/context-hygiene/scripts/fold_store.py"
+    ],
+    "missed": [],
+    "noise": []
+   },
+   "precise": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "returned": [
+     "extensions/agent-reach/wrapper.py",
+     "extensions/ai-tools/ai_envelope.py",
+     "extensions/api-bridge/bridge.py",
+     "extensions/asr/asr_envelope.py",
+     "extensions/blender-operator/camera_blocking.py",
+     "extensions/blender-operator/wrapper.py",
+     "extensions/code-graph/detect_changes.py",
+     "extensions/code-graph/query.py",
+     "extensions/comfyui-operator/wrapper.py",
+     "extensions/computer-use/cu_envelope.py",
+     "extensions/design-intelligence/design_envelope.py",
+     "extensions/devin-memory/wrapper.py",
+     "extensions/diagram-tools/plantuml_renderer.py",
+     "extensions/gcal/wrapper.py",
+     "extensions/harness-tree/ns.py",
+     "extensions/harness-tree/tree.py",
+     "extensions/hyperframes/wrapper.py",
+     "extensions/image-forensics/forensics_envelope.py",
+     "extensions/laya-compactor/compact.py",
+     "extensions/laya-tools/laya_envelope.py",
+     "extensions/media-tools/media_envelope.py",
+     "extensions/mesh-utils/meshops.py",
+     "extensions/offsec-tools/wrapper.py",
+     "extensions/ppisp-prep/photo_qc.py",
+     "extensions/ppisp-prep/ppisp_runner.py",
+     "extensions/ppisp-prep/synth_harness.py",
+     "extensions/rea-ops/wrapper.py",
+     "extensions/remotion-render/remotion_envelope.py",
+     "extensions/rz-ops/wrapper.py",
+     "extensions/scrape-tools/st_common.py",
+     "extensions/stock-footage/fetch.py",
+     "extensions/ui-dsl/ui_envelope.py",
+     "extensions/voicebox/wrapper.py",
+     "skills/context-hygiene/scripts/fold_store.py"
+    ],
+    "hits": [
+     "extensions/agent-reach/wrapper.py",
+     "extensions/ai-tools/ai_envelope.py",
+     "extensions/api-bridge/bridge.py",
+     "extensions/asr/asr_envelope.py",
+     "extensions/blender-operator/camera_blocking.py",
+     "extensions/blender-operator/wrapper.py",
+     "extensions/code-graph/detect_changes.py",
+     "extensions/code-graph/query.py",
+     "extensions/comfyui-operator/wrapper.py",
+     "extensions/computer-use/cu_envelope.py",
+     "extensions/design-intelligence/design_envelope.py",
+     "extensions/devin-memory/wrapper.py",
+     "extensions/diagram-tools/plantuml_renderer.py",
+     "extensions/gcal/wrapper.py",
+     "extensions/harness-tree/ns.py",
+     "extensions/harness-tree/tree.py",
+     "extensions/hyperframes/wrapper.py",
+     "extensions/image-forensics/forensics_envelope.py",
+     "extensions/laya-compactor/compact.py",
+     "extensions/laya-tools/laya_envelope.py",
+     "extensions/media-tools/media_envelope.py",
+     "extensions/mesh-utils/meshops.py",
+     "extensions/offsec-tools/wrapper.py",
+     "extensions/ppisp-prep/photo_qc.py",
+     "extensions/ppisp-prep/ppisp_runner.py",
+     "extensions/ppisp-prep/synth_harness.py",
+     "extensions/rea-ops/wrapper.py",
+     "extensions/remotion-render/remotion_envelope.py",
+     "extensions/rz-ops/wrapper.py",
+     "extensions/scrape-tools/st_common.py",
+     "extensions/stock-footage/fetch.py",
+     "extensions/ui-dsl/ui_envelope.py",
+     "extensions/voicebox/wrapper.py",
+     "skills/context-hygiene/scripts/fold_store.py"
+    ],
+    "missed": [],
+    "noise": []
+   }
+  },
+  {
+   "id": "refs-integration-01",
+   "type": "refs",
+   "symbol": "lookup_defs",
+   "baseline": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "returned": [],
+    "hits": [],
+    "missed": [
+     "extensions/code-graph/precise.py",
+     "extensions/code-graph/query.py",
+     "tests/test_codegraph_precise.py"
+    ],
+    "noise": []
+   },
+   "precise": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "returned": [
+     "extensions/code-graph/precise.py",
+     "extensions/code-graph/query.py",
+     "tests/test_codegraph_precise.py"
+    ],
+    "hits": [
+     "extensions/code-graph/precise.py",
+     "extensions/code-graph/query.py",
+     "tests/test_codegraph_precise.py"
+    ],
+    "missed": [],
+    "noise": []
+   }
+  },
+  {
+   "id": "refs-integration-02",
+   "type": "refs",
+   "symbol": "lookup_users",
+   "baseline": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "returned": [],
+    "hits": [],
+    "missed": [
+     "extensions/code-graph/precise.py",
+     "extensions/code-graph/query.py",
+     "tests/test_codegraph_precise.py"
+    ],
+    "noise": []
+   },
+   "precise": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "returned": [
+     "extensions/code-graph/precise.py",
+     "extensions/code-graph/query.py",
+     "tests/test_codegraph_precise.py"
+    ],
+    "hits": [
+     "extensions/code-graph/precise.py",
+     "extensions/code-graph/query.py",
+     "tests/test_codegraph_precise.py"
+    ],
+    "missed": [],
+    "noise": []
+   }
   }
  ],
  "aggregate": {
   "baseline": {
-   "macro_precision": 0.331,
-   "macro_recall": 0.571
+   "macro_precision": 0.302,
+   "macro_recall": 0.455
   },
   "precise": {
    "macro_precision": 1.0,
@@ -277,10 +540,10 @@
   }
  },
  "cost": {
-  "baseline_index_build_s": 0.32,
-  "precise_index_build_s": 2.14,
-  "precise_files": 754,
-  "precise_definitions": 9392,
+  "baseline_index_build_s": 0.33,
+  "precise_index_build_s": 2.26,
+  "precise_files": 755,
+  "precise_definitions": 9408,
   "precise_errors": {}
  }
 }

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created": "2026-12-08",
-  "curation": "gold sets verified by reading usage lines with grep; evidence lines recorded per task",
+  "curation": "gold sets verified by reading usage lines with grep; evidence lines recorded per task; expansion wave 2026-12-08: module-level-only baseline blindness confirmed empirically (refs bind/iter_files empty despite widespread usage)",
   "scope": "repo root, same SKIP_DIRS semantics as extensions/code-graph",
   "tasks": [
     {
@@ -73,6 +73,82 @@
         "extensions/media-tools/media_verify.py"
       ],
       "evidence": "single intra-module call at media_verify.py:340; tests never name the private function"
+    },
+    {
+      "id": "refs-crossfile-02",
+      "type": "refs",
+      "symbol": "iter_files",
+      "gold_files": [
+        "extensions/code-graph/index.py",
+        "extensions/code-graph/detect_changes.py",
+        "skills/dma/tools/mine.py",
+        "tests/test_code_graph.py"
+      ],
+      "evidence": "attribute calls cg.iter_files at index.py:25 and detect_changes.py:76; code_graph.py line 60 is a docstring mention, NOT usage - noise control; CORRECTED wave2: mine.py:172 uses its own same-named iter_files (name-based retrieval is correct, semantic resolution is a documented non-goal); test_code_graph.py:81 cg.iter_files real usage"
+    },
+    {
+      "id": "defs-overload-03",
+      "type": "defs",
+      "symbol": "_answered_by",
+      "gold_files": [
+        "extensions/agent-reach/wrapper.py",
+        "extensions/ai-tools/ai_envelope.py",
+        "extensions/api-bridge/bridge.py",
+        "extensions/asr/asr_envelope.py",
+        "extensions/blender-operator/camera_blocking.py",
+        "extensions/blender-operator/wrapper.py",
+        "extensions/code-graph/detect_changes.py",
+        "extensions/code-graph/query.py",
+        "extensions/comfyui-operator/wrapper.py",
+        "extensions/computer-use/cu_envelope.py",
+        "extensions/design-intelligence/design_envelope.py",
+        "extensions/devin-memory/wrapper.py",
+        "extensions/diagram-tools/plantuml_renderer.py",
+        "extensions/gcal/wrapper.py",
+        "extensions/harness-tree/ns.py",
+        "extensions/harness-tree/tree.py",
+        "extensions/hyperframes/wrapper.py",
+        "extensions/image-forensics/forensics_envelope.py",
+        "extensions/laya-compactor/compact.py",
+        "extensions/laya-tools/laya_envelope.py",
+        "extensions/media-tools/media_envelope.py",
+        "extensions/mesh-utils/meshops.py",
+        "extensions/offsec-tools/wrapper.py",
+        "extensions/ppisp-prep/photo_qc.py",
+        "extensions/ppisp-prep/ppisp_runner.py",
+        "extensions/ppisp-prep/synth_harness.py",
+        "extensions/rea-ops/wrapper.py",
+        "extensions/remotion-render/remotion_envelope.py",
+        "extensions/rz-ops/wrapper.py",
+        "extensions/scrape-tools/st_common.py",
+        "extensions/stock-footage/fetch.py",
+        "extensions/ui-dsl/ui_envelope.py",
+        "extensions/voicebox/wrapper.py",
+        "skills/context-hygiene/scripts/fold_store.py"
+      ],
+      "evidence": "33 definition files captured via grep -rln 'def _answered_by' (independent ground truth, not engine output); CORRECTED wave2: 34th def at skills/context-hygiene/scripts/fold_store.py missed by scoped grep (skills/ outside extensions+scripts sweep)"
+    },
+    {
+      "id": "refs-integration-01",
+      "type": "refs",
+      "symbol": "lookup_defs",
+      "gold_files": [
+        "extensions/code-graph/precise.py",
+        "extensions/code-graph/query.py",
+        "tests/test_codegraph_precise.py"
+      ],
+      "evidence": "intra-module call precise.py:257 + cross-module precise.lookup_defs query.py:118; bench harness usage excluded (.devin not indexed); CORRECTED wave2: test file exercises lookup_defs in real code"
+    },
+    {
+      "id": "refs-integration-02",
+      "type": "refs",
+      "symbol": "lookup_users",
+      "gold_files": [
+        "extensions/code-graph/precise.py",
+        "extensions/code-graph/query.py",
+        "tests/test_codegraph_precise.py"
+      ],
+      "evidence": "intra-module call precise.py:259 + cross-module precise.lookup_users query.py:123; CORRECTED wave2: test file exercises lookup_users in real code"
     }
   ]
 }
