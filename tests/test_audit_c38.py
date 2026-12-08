@@ -148,3 +148,62 @@ def test_c45_detects_overwrite_without_refusal(tmp_path, monkeypatch):
 def test_c45_passes_exists_refusal(tmp_path, monkeypatch):
     _plant(tmp_path, "correct.py", C45_CORRECT)
     assert not _flagged(_run(tmp_path, monkeypatch, m_contract.c45), "correct.py")
+
+
+# --- c39 fixtures: stdio utf-8 pin ---------------------------------------
+
+C39_VIOLATOR = '''
+import sys, json
+def go():
+    for line in sys.stdin:
+        json.loads(line)
+'''
+
+C39_READ_VIOLATOR = '''
+import sys
+def go():
+    return sys.stdin.read()
+'''
+
+C39_RECONFIGURE_OK = '''
+import sys
+sys.stdin.reconfigure(encoding="utf-8")
+def go():
+    return sys.stdin.read()
+'''
+
+C39_BUFFER_OK = '''
+import sys
+def go():
+    return sys.stdin.buffer.read()
+'''
+
+C39_NO_STDIN = '''
+def go(p):
+    return open(p, "rb").read()
+'''
+
+
+def test_c39_detects_stdin_iteration(tmp_path, monkeypatch):
+    _plant(tmp_path, "violator.py", C39_VIOLATOR)
+    assert _flagged(_run(tmp_path, monkeypatch, m_contract.c39), "violator.py")
+
+
+def test_c39_detects_stdin_read(tmp_path, monkeypatch):
+    _plant(tmp_path, "violator.py", C39_READ_VIOLATOR)
+    assert _flagged(_run(tmp_path, monkeypatch, m_contract.c39), "violator.py")
+
+
+def test_c39_passes_reconfigure_pin(tmp_path, monkeypatch):
+    _plant(tmp_path, "correct.py", C39_RECONFIGURE_OK)
+    assert not _flagged(_run(tmp_path, monkeypatch, m_contract.c39), "correct.py")
+
+
+def test_c39_passes_binary_buffer(tmp_path, monkeypatch):
+    _plant(tmp_path, "correct.py", C39_BUFFER_OK)
+    assert not _flagged(_run(tmp_path, monkeypatch, m_contract.c39), "correct.py")
+
+
+def test_c39_passes_no_stdin_usage(tmp_path, monkeypatch):
+    _plant(tmp_path, "correct.py", C39_NO_STDIN)
+    assert not _flagged(_run(tmp_path, monkeypatch, m_contract.c39), "correct.py")
