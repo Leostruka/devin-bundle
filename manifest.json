@@ -102,7 +102,7 @@
       "name": "ai3d-gen",
       "source": "devin-bundle",
       "purpose": "Use when the user asks for generative 3D assets (text-to-3D, image-to-3D, mesh synthesis) via self-hosted open models. Routes to extensions/comfyui-operator/wrapper.py against a local ComfyUI server, with direct-model fallbacks (TRELLIS, TripoSG, InstantMesh, Hunyuan3D). All free/open weights, no paid SaaS.",
-      "export_hash": "13f243d0c76c1fcf35c4497ec9a4316e5d01e8fb3cadefb0deaf4e984b4d2cd1",
+      "export_hash": "436f640f6ae56dc8c93f033b461c77b09dac43911fc315594db13d96c93fe747",
       "maturity": "standard"
     },
     {
@@ -2342,7 +2342,7 @@
     {
       "name": "validate-eval-manifest.py",
       "purpose": "Model-eval reproducibility manifest validator - hashes, seeds, backend, context, decoding, hardware, license provenance (media-driven-improvements issue 02, synthesis R2+R7)",
-      "export_hash": "1fb037373e84533be76836e5813697453b5848c86fa28930165d2343dff404df"
+      "export_hash": "26a1decd61adc975757d9682f5a6d8598f5185d217b4d4eee5e1ab37fbf00d27"
     },
     {
       "name": "build-capability-index.py",
