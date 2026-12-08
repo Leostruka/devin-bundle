@@ -207,3 +207,52 @@ def test_c39_passes_binary_buffer(tmp_path, monkeypatch):
 def test_c39_passes_no_stdin_usage(tmp_path, monkeypatch):
     _plant(tmp_path, "correct.py", C39_NO_STDIN)
     assert not _flagged(_run(tmp_path, monkeypatch, m_contract.c39), "correct.py")
+
+
+# --- c46 fixtures: slop-squatting guard -----------------------------------
+
+C46_UNPINNED_SKILL = '''---
+name: probe-skill
+description: probe
+---
+Run `npx some-unvetted-tool` to do the thing.
+'''
+
+C46_PINNED_ALLOWLISTED = '''---
+name: probe-skill
+description: probe
+---
+Run `npx pinned-tool@1.2.3` to do the thing.
+'''
+
+C46_ALLOWLIST = '{"packages": {"npm": ["pinned-tool"]}}'
+
+
+def _plant_skill(tmp_path, name, src, allowlist=None):
+    sk = tmp_path / "skills" / "probe"
+    sk.mkdir(parents=True)
+    (sk / "SKILL.md").write_text(src, encoding="utf-8")
+    if allowlist is not None:
+        d = tmp_path / "data"
+        d.mkdir(exist_ok=True)
+        (d / "allowed-packages.json").write_text(allowlist, encoding="utf-8")
+
+
+def _run46(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    from audit_checks import m_packages
+    ctx = Ctx()
+    m_packages.c46(ctx)
+    return ctx
+
+
+def test_c46_detects_unpinned_unvetted(tmp_path, monkeypatch):
+    _plant_skill(tmp_path, "SKILL.md", C46_UNPINNED_SKILL)
+    ctx = _run46(tmp_path, monkeypatch)
+    assert any("some-unvetted-tool" in w for w in ctx.warnings)
+
+
+def test_c46_passes_pinned_allowlisted(tmp_path, monkeypatch):
+    _plant_skill(tmp_path, "SKILL.md", C46_PINNED_ALLOWLISTED, C46_ALLOWLIST)
+    ctx = _run46(tmp_path, monkeypatch)
+    assert not any("pinned-tool" in w for w in ctx.warnings)
