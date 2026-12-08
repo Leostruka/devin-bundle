@@ -296,3 +296,23 @@ def test_cache_invalidates_on_extractor_version_change(tmp_path):
     # extractor version, which only exists if invalidation logic does
     doc2 = __import__("json").loads(db.read_text(encoding="utf-8"))
     assert doc2.get("extractor_version") == precise._extractor_version()
+
+
+def test_precise_missing_root_fails_loud(tmp_path):
+    """Probe-found inconsistency: the regex engine errors loudly when
+    the root is missing (ok:false status:missing) but the precise
+    engine silently returned [], indistinguishable from legitimate
+    empty results. Agents cannot tell no-index from no-usage."""
+    import subprocess
+    missing = str(tmp_path / "no-such-dir")
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "extensions" / "code-graph" / "query.py"),
+         missing, "refs", "anything", "--engine", "precise", "--json"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace")
+    out = proc.stdout.strip()
+    assert out != "[]", "silent empty list on missing root"
+    if out.startswith("{"):
+        doc = __import__("json").loads(out)
+        assert doc.get("ok") is False
+    else:
+        raise AssertionError("no error envelope at all: %r" % out[:80])

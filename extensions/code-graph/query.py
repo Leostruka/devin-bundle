@@ -110,6 +110,16 @@ def main():
     if getattr(args, "engine", "regex") == "precise":
         import precise
         root = os.path.abspath(args.root)
+        if not os.path.isdir(root):
+            # fail loud like the regex path: silent [] is indistinguishable
+            # from legitimate empty results, and makedirs below would
+            # otherwise CREATE the typo'd path (probe finding)
+            if args.envelope or args.json:
+                _emit({"ok": False, "status": "missing",
+                       "error": "root not found: " + root})
+                return 1
+            print("error: root not found: " + root, file=sys.stderr)
+            return 1
         db_path = os.path.join(root, ".devin", "code-graph",
                                "precise-index.json")
         os.makedirs(os.path.dirname(db_path), exist_ok=True)
