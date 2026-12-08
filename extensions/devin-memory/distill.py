@@ -433,7 +433,7 @@ def cmd_ingest(args):
         if not isinstance(item, dict):
             errors.append(f"item {i}: not an object")
             continue
-        if "skill_candidate" in item:
+        if item.get("skill_candidate"):
             if _validate_skill_item(i, item, errors):
                 valid_skills.append(item)
         elif _validate_memory_item(i, item, errors):

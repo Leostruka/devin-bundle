@@ -810,3 +810,23 @@ def test_ingest_strips_control_and_zero_width_chars(tmp_path):
     assert distill._sanitize("a\u200bb") == "ab"
     assert distill._sanitize("a\nb\tc") == "a\nb\tc"
     assert len(distill._sanitize("x" * 2000)) <= 1000
+
+
+def test_ingest_skill_candidate_explicit_false_routes_as_memory_item(tmp_path):
+    # probe 2026-12-08: skill_candidate:false (explicit non-candidate) must
+    # route as a memory item - key-presence routing misrouted it into
+    # candidate validation and rejected the ingest
+    import subprocess, sys as _sys, json as _json
+    script = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                          "extensions", "devin-memory", "distill.py")
+    item = {"lesson": "false-flag routing lesson", "type": "pattern",
+            "evidence_quote": "q", "confidence": "high", "skill_candidate": False}
+    f = tmp_path / "extraction.json"
+    f.write_text(_json.dumps([item]), encoding="utf-8")
+    proc = subprocess.run([_sys.executable, script, "ingest", "--json", str(f), "--dry-run"],
+                          capture_output=True, text=True, encoding="utf-8", errors="replace",
+                          timeout=30, cwd=str(tmp_path))
+    assert proc.returncode == 0, proc.stdout[-300:]
+    payload = _json.loads(proc.stdout)
+    assert payload["ok"] is True, payload
+    assert payload["result"]["would_propose"] == 1
