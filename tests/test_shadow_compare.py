@@ -170,3 +170,65 @@ def test_abstained_cases_excluded_from_scoring(tmp_path):
     assert stats["cases_scored"] == 1  # abstain excluded
     assert stats["accuracy"] == 1.0    # the answered case was correct
     assert stats["abstain_rate"] == 0.5
+
+
+def _big_fixture(tmp_path, challenger_correct):
+    """n=40 cases, challenger correct on exactly challenger_correct ids.
+    Incumbent correct on first 34. Abstentions present so abstention_absent
+    does not mask the accuracy verdict."""
+    cases = [{"case_id": "c%02d" % i, "gold": "yes" if i % 2 == 0 else "no"}
+             for i in range(40)]
+    gold = tmp_path / "cases.json"
+    _gold(gold, cases)
+
+    def mk(engine, correct_ids):
+        rows = []
+        for c in cases:
+            cid = c["case_id"]
+            dec = c["gold"] if cid in correct_ids else (
+                "no" if c["gold"] == "yes" else "yes")
+            rows.append({"case_id": cid, "profile": "test-v1",
+                         "decision": dec, "confidence": 0.9,
+                         "abstain": cid == "c00",  # one abstain: keeps
+                         "latency_ms": 10,          # abstention_absent off
+                         "prompt_variant": "original",
+                         "model_id": engine})
+        return rows
+
+    inc_ids = {"c%02d" % i for i in range(34)}
+    chal_ids = {"c%02d" % i for i in range(challenger_correct)}
+    inc = tmp_path / "inc.jsonl"
+    chal = tmp_path / "chal.jsonl"
+    _records(inc, mk("incumbent", inc_ids))
+    _records(chal, mk("challenger", chal_ids))
+    return gold, inc, chal
+
+
+def _kill_state(proc):
+    payload = json.loads(proc.stdout)
+    for k in payload["result"]["kill_criteria"]:
+        if k["criterion"] == "accuracy_below":
+            return k["triggered"], payload["result"]["accuracy_delta"]
+    raise AssertionError("accuracy_below missing")
+
+
+def test_accuracy_below_does_not_trigger_on_better_challenger(tmp_path):
+    # mutation-test hole 2026-12-08: inverted accuracy sign passed 8/8 -
+    # direction was never pinned. Winner must survive accuracy_below.
+    gold, inc, chal = _big_fixture(tmp_path, 38)  # chal 38/40 vs inc 34/40
+    proc = _run(["--incumbent", str(inc), "--challenger", str(chal),
+                 "--cases", str(gold)])
+    assert proc.returncode == 0, proc.stderr[-300:]
+    trig, delta = _kill_state(proc)
+    assert delta > 0
+    assert trig is False
+
+
+def test_accuracy_below_triggers_on_worse_challenger(tmp_path):
+    gold, inc, chal = _big_fixture(tmp_path, 28)  # chal 28/40 vs inc 34/40
+    proc = _run(["--incumbent", str(inc), "--challenger", str(chal),
+                 "--cases", str(gold)])
+    assert proc.returncode == 0, proc.stderr[-300:]
+    trig, delta = _kill_state(proc)
+    assert delta < 0
+    assert trig is True
