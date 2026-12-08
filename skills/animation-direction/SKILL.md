@@ -53,7 +53,9 @@ anti-pattern is not ready.
    Verdict `fail` or `needs_review` blocks delivery: classify the
    failure (intent-failure = render diverged, infra-failure = pipeline
    broken, perception-uncertainty = escalate to human review) and
-   re-enter the loop at the responsible stage.
+   re-enter the loop at the responsible stage. Pass `--evidence-dir`
+   so failing checks capture frames at the failure timestamps - the
+   human reviewer starts from visual proof, not ffmpeg archaeology.
 
 ## Motion vocabulary
 
