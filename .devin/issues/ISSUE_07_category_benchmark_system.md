@@ -102,4 +102,3 @@ Status proposto: design pronto para revisao humana; piloto recomendado `code-gra
 Pilotos estruturais implementados para `code-graph` e `video-render`. O registry cobre as extensions nao vazias instalaveis, possui calendario local de revisao em 180 dias, valida scorecards vinculados e impede autoaprovacao de corpus-ouro pelo agente. O CLI `tool-category-curation.py` lista evidencia suficiente para arbitragem e exige `--evidence` mais `--user-notes` para aprovar ou rejeitar.
 
 Bloqueio humano atual: aprovar ou rejeitar os artifacts pendentes de `code-graph` e `video-render`. `raea` permanece alternativa pendente de avaliacao local; nada foi instalado ou adotado.
-
