@@ -2154,6 +2154,12 @@
       "exported_at": "2026-11-17"
     },
     {
+      "name": "probe-host-capabilities.py",
+      "purpose": "Read-only host capability matrix for arbitration-gated benchmarks; probes tools, disk, dependencies, GPU visibility, and opt-in network state without inferring license or telemetry policy",
+      "export_hash": "13c8c149ff6fe0604aa9f9a640550188ba7c763021888e271b4958fb9027f3a2",
+      "exported_at": "2026-12-09"
+    },
+    {
       "name": "pulse.py",
       "purpose": "Manual-run - drains due .devin/rts/intents/*.json into one afk-loop frontier step (refuses auto:false)",
       "export_hash": "f447195df94f5534bdac40f0a38f59410e0f881410314ca1a0d477346bf69c08",
@@ -2366,7 +2372,7 @@
       "export_hash": "aa1426c384e27f24850c4444e4e2443419bf78e28ff7dae0654f28ce024361d4"
     }
   ],
-  "script_count": 87,
+  "script_count": 88,
   "mcp_count": 1,
   "agent_count": 22,
   "tool_count": 28,

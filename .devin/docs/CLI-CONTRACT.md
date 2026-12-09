@@ -166,6 +166,8 @@ through its missing-summary-file stamped error path;
 error path (`--live nonexistent-probe-live --no-audit`).
 `scripts/tool-category-curation.py` is probed through `pending` on a
 missing registry, a deterministic stamped error path with no writes.
+`scripts/probe-host-capabilities.py` is probed through `--json`, which is
+read-only and offline by default because network probing is explicit opt-in.
 `tests/held-out/test_envelope_completeness.py`
 now scans every CLI in extensions/scripts/skills: stamped files must be
 in PROBES or explicitly excluded; unmarked JSON emitters must be

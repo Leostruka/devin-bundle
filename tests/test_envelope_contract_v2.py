@@ -31,6 +31,7 @@ PROBES = [
     ("scripts/validate-eval-manifest.py", ["nonexistent-probe.json", "--json"],
      "validate-eval-manifest"),
     ("scripts/build-capability-index.py", ["--json"], "build-capability-index"),
+    ("scripts/probe-host-capabilities.py", ["--json"], "probe-host-capabilities"),
     ("scripts/tool-category-curation.py",
      ["pending", "--registry", "nonexistent-probe.json"],
      "tool-category-curation"),
