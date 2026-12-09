@@ -1,4 +1,5 @@
 import importlib.util
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -97,3 +98,13 @@ def test_every_manual_chapter_has_verifiable_artifact_trail():
         "site/build.py",
     ]:
         assert marker in text
+
+
+def test_manual_artifact_trails_reference_existing_paths():
+    text = (ROOT / "site" / "src" / "manual.md").read_text(encoding="utf-8")
+    lines = [line for line in text.splitlines()
+             if line.startswith("**Trilha de evidencia.**")]
+    assert len(lines) == 12
+    for line in lines:
+        for token in re.findall(r"`([^`]+)`", line):
+            assert (ROOT / token).exists(), token
