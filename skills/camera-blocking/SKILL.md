@@ -39,6 +39,23 @@ contact sheet. It samples decoded frames, rejects blank black/white or
 undecodable video, stores exposure metrics and contact-sheet provenance in the
 handoff, then validates the result as a media-tools job descriptor.
 
+For a sequence of shots, pass `--shotlist shots.json`:
+
+```json
+{"version": 1, "shots": [
+  {"name": "orbit-wide", "frames": 48, "path": "orbit"},
+  {"name": "dolly-close", "frames": 36, "path": "dolly", "lens": 50}
+]}
+```
+
+Shot names must be unique, including case-insensitive collisions. Shots may
+override only camera and render fields, not output location, port, executable,
+force, or server lifecycle. The runner validates the full list before starting
+Blender, refuses artifact clobber across all shots, executes sequentially,
+stops at the first failure, and writes `shotlist.summary.json` atomically with
+`ok`, `failed`, and `not_run` rows. Use `--force` only when overwriting the
+whole sequence output is intended.
+
 Manual step-by-step (when the orchestrator is too coarse): presets live in
 `extensions/blender-operator/presets/` and take a `PARAMS` dict injected
 before exec:
