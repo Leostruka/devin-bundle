@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "template_type": "gold_artifact",
+  "source": "",
+  "why_exemplary": "",
+  "target_outcome": "",
+  "techniques": [],
+  "subgoals": [],
+  "agent_rank": null,
+  "agent_notes": "",
+  "user_rank": null,
+  "user_notes": "",
+  "approved": false,
+  "negative_constraints": []
+}
