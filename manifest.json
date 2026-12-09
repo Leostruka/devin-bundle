@@ -2354,9 +2354,14 @@
       "name": "build-capability-index.py",
       "purpose": "Deterministic machine-readable capability index over skills/scripts/extensions with cost+permission metadata - input layer for progressive activation (media-driven-improvements issue 05, synthesis R3)",
       "export_hash": "fc3b6cd9f29610874341e280f7203af8555661a80be6500a71482db50783507e"
+    },
+    {
+      "name": "check-tool-categories.py",
+      "purpose": "Tool-category registry validator - extension coverage, schema, and code-graph pilot benchmark references (ISSUE-07 P1)",
+      "export_hash": "8a56f97e05fcc1d5a70cbef548d840e1c235bb2e61cba4f3b8eac8c404854785"
     }
   ],
-  "script_count": 85,
+  "script_count": 86,
   "mcp_count": 1,
   "agent_count": 22,
   "tool_count": 28,

@@ -1,6 +1,7 @@
 import sys
 import re
 from audit_checks._ctx import Ctx
+from audit_checks import m_categories
 from audit_checks import m_contract
 from audit_checks import m_evidence
 from audit_checks import m_integrity
@@ -191,6 +192,9 @@ m_evidence.c47(ctx)
 
 print('[48] Independent-review provenance (report-only)')
 m_evidence.c48(ctx)
+
+print('[49] Tool-category registry')
+m_categories.c49(ctx)
 
 print()
 print('=== SUMMARY ===')

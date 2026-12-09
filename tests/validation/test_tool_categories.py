@@ -1,0 +1,77 @@
+"""data/tool-categories.json registry and validator contract."""
+import copy
+import importlib.util
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+DATA = ROOT / "data" / "tool-categories.json"
+SCRIPT = ROOT / "scripts" / "check-tool-categories.py"
+
+
+def load_validator():
+    spec = importlib.util.spec_from_file_location("check_tool_categories", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def registry():
+    return json.loads(DATA.read_text(encoding="utf-8"))
+
+
+def extension_dirs():
+    return sorted(p.name for p in (ROOT / "extensions").iterdir() if p.is_dir())
+
+
+def test_registry_covers_every_extension_exactly_once():
+    module = load_validator()
+    errors = module.validate(registry(), extension_dirs(), ROOT)
+    assert errors == []
+
+
+def test_code_graph_pilot_has_reproducible_benchmark():
+    data = registry()["categories"]["code-graph"]
+    assert data["status"] == "pilot"
+    assert data["extensions"] == ["code-graph"]
+    bench = data["benchmark"]
+    for key in ("path", "harness", "latest_report"):
+        assert (ROOT / bench[key]).is_file(), key
+    assert "tests/test_codegraph_bench.py" in bench["tests"]
+    assert data["review_cadence_days"] == 180
+    assert data["verdict"] == "incumbent-pending-review"
+
+
+def test_validator_detects_missing_extension_coverage():
+    module = load_validator()
+    data = copy.deepcopy(registry())
+    data["categories"]["terminal-ui"]["extensions"] = []
+    errors = module.validate(data, extension_dirs(), ROOT)
+    assert any("missing category coverage" in error for error in errors)
+
+
+def test_validator_detects_duplicate_extension_coverage():
+    module = load_validator()
+    data = copy.deepcopy(registry())
+    data["categories"]["misc-pending"]["extensions"].append("code-graph")
+    errors = module.validate(data, extension_dirs(), ROOT)
+    assert any("duplicate category coverage" in error for error in errors)
+
+
+def test_validator_detects_invalid_pilot_review_dates():
+    module = load_validator()
+    data = copy.deepcopy(registry())
+    data["categories"]["code-graph"]["next_review_at"] = data["categories"]["code-graph"]["last_review_at"]
+    errors = module.validate(data, extension_dirs(), ROOT)
+    assert any("next_review_at must be after last_review_at" in error for error in errors)
+
+
+def test_cli_contract_green():
+    proc = subprocess.run(
+        [sys.executable, str(SCRIPT)], cwd=ROOT,
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30,
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert proc.stdout.startswith("OK tool-categories:")

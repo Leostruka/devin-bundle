@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "categories": {
+    "agent-runtime": {
+      "purpose": "Local agent runtime, model tooling, compaction, and performance infrastructure.",
+      "status": "provisional",
+      "extensions": [
+        "ai-tools",
+        "api-bridge",
+        "harness-tree",
+        "laya-compactor",
+        "laya-tools",
+        "rust-core"
+      ],
+      "verdict": "unreviewed"
+    },
+    "audio-voice": {
+      "purpose": "Speech recognition, voice synthesis, and audio interaction.",
+      "status": "provisional",
+      "extensions": [
+        "asr",
+        "voicebox"
+      ],
+      "verdict": "unreviewed"
+    },
+    "code-graph": {
+      "purpose": "Precise code navigation and reference lookup for agentic software work.",
+      "status": "pilot",
+      "extensions": [
+        "code-graph"
+      ],
+      "incumbents": [
+        "extensions/code-graph"
+      ],
+      "alternatives": [
+        {
+          "id": "tree-sitter-precise-backend",
+          "path": "extensions/code-graph/precise.py",
+          "source": "local",
+          "notes": "Precise syntactic backend measured against the regex/FTS baseline by the pilot benchmark; adoption remains undecided."
+        }
+      ],
+      "food_sources": [
+        {
+          "id": "local-upstream",
+          "source": "extensions/code-graph",
+          "notes": "Current incumbent and benchmark harness."
+        }
+      ],
+      "gold_corpus": [
+        {
+          "source": ".devin/evals/codegraph/bench.json",
+          "why_exemplary": "Curated definition and reference tasks carry explicit gold files and evidence.",
+          "approved": true
+        }
+      ],
+      "benchmark": {
+        "path": ".devin/evals/codegraph/bench.json",
+        "harness": ".devin/evals/codegraph/bench_codegraph.py",
+        "latest_report": ".devin/evals/codegraph/report-20261208.json",
+        "tests": [
+          "tests/test_codegraph_bench.py",
+          "tests/test_codegraph_precise.py"
+        ],
+        "oracle": "Gold-file precision/recall tasks; harness mechanics pinned by tests."
+      },
+      "review_cadence_days": 180,
+      "last_review_at": "2026-12-09",
+      "next_review_at": "2027-06-07",
+      "verdict": "incumbent-pending-review",
+      "human_arbitration": {
+        "pending": [],
+        "criterion_lessons": [],
+        "decisions": []
+      }
+    },
+    "computer-use": {
+      "purpose": "Local desktop observation and control with safety boundaries.",
+      "status": "provisional",
+      "extensions": [
+        "computer-use"
+      ],
+      "verdict": "unreviewed"
+    },
+    "design-intelligence": {
+      "purpose": "Design critique, interface quality checks, and UI DSL generation.",
+      "status": "provisional",
+      "extensions": [
+        "design-intelligence",
+        "ui-dsl"
+      ],
+      "verdict": "unreviewed"
+    },
+    "document-render": {
+      "purpose": "Structured document and diagram rendering.",
+      "status": "provisional",
+      "extensions": [
+        "diagram-tools"
+      ],
+      "verdict": "unreviewed"
+    },
+    "image-gen": {
+      "purpose": "Local generative image and 3D asset workflows.",
+      "status": "provisional",
+      "extensions": [
+        "comfyui-operator"
+      ],
+      "verdict": "unreviewed"
+    },
+    "media-3d": {
+      "purpose": "3D scene construction, mesh operations, and Blender automation.",
+      "status": "provisional",
+      "extensions": [
+        "blender-operator",
+        "mesh-utils"
+      ],
+      "verdict": "unreviewed"
+    },
+    "media-processing": {
+      "purpose": "Media transformation, verification, preparation, frames, and stock assets.",
+      "status": "provisional",
+      "extensions": [
+        "hyperframes",
+        "media-tools",
+        "ppisp-prep",
+        "stock-footage"
+      ],
+      "verdict": "unreviewed"
+    },
+    "memory": {
+      "purpose": "Explicit local memory curation, provenance, transfer, and recall.",
+      "status": "provisional",
+      "extensions": [
+        "devin-memory"
+      ],
+      "verdict": "unreviewed"
+    },
+    "productivity-calendar": {
+      "purpose": "Calendar access, agenda planning, and time-blocked routines.",
+      "status": "provisional",
+      "extensions": [
+        "gcal"
+      ],
+      "verdict": "unreviewed"
+    },
+    "scrape-research": {
+      "purpose": "Credential-light research, scraping, feed access, and web evidence collection.",
+      "status": "provisional",
+      "extensions": [
+        "agent-reach",
+        "scrape-tools"
+      ],
+      "verdict": "unreviewed"
+    },
+    "security-forensics": {
+      "purpose": "Defensive security analysis, image provenance, reverse engineering, and authorized operations tooling.",
+      "status": "provisional",
+      "extensions": [
+        "image-forensics",
+        "offsec-tools",
+        "rea-ops",
+        "rz-ops"
+      ],
+      "verdict": "unreviewed"
+    },
+    "system-control": {
+      "purpose": "Local system inspection and controlled operating-system actions.",
+      "status": "provisional",
+      "extensions": [
+        "system-control"
+      ],
+      "verdict": "unreviewed"
+    },
+    "terminal-ui": {
+      "purpose": "Terminal and ambient user-interface feedback.",
+      "status": "provisional",
+      "extensions": [
+        "busybar"
+      ],
+      "verdict": "unreviewed"
+    },
+    "video-render": {
+      "purpose": "Code-rendered motion graphics and video composition.",
+      "status": "provisional",
+      "extensions": [
+        "remotion-render"
+      ],
+      "verdict": "unreviewed"
+    },
+    "misc-pending": {
+      "purpose": "Explicit temporary bucket for extensions not yet assigned to a precise category.",
+      "status": "provisional",
+      "extensions": [],
+      "verdict": "unreviewed"
+    }
+  }
+}
