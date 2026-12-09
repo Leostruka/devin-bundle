@@ -110,6 +110,21 @@ def _gold_corpus_errors(items, root):
             continue
         if not _text(item.get("why_exemplary")):
             errors.append(f"{item_label}.why_exemplary must be non-empty text")
+        if not _text(item.get("target_outcome")):
+            errors.append(f"{item_label}.target_outcome must be non-empty text")
+        for key in ("techniques", "subgoals"):
+            if not _strings(item.get(key)) or not item.get(key):
+                errors.append(f"{item_label}.{key} must be a non-empty list of strings")
+        if not _strings(item.get("negative_constraints")):
+            errors.append(f"{item_label}.negative_constraints must be a list of strings")
+        for key in ("agent_rank", "user_rank"):
+            value = item.get(key)
+            if value is not None and (isinstance(value, bool) or not isinstance(value, int)):
+                errors.append(f"{item_label}.{key} must be null or an integer")
+        if not isinstance(item.get("agent_notes"), str):
+            errors.append(f"{item_label}.agent_notes must be text")
+        if not isinstance(item.get("user_notes"), str):
+            errors.append(f"{item_label}.user_notes must be text")
         approved = item.get("approved")
         if not isinstance(approved, bool):
             errors.append(f"{item_label}.approved must be a boolean")

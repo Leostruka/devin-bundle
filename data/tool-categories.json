@@ -57,13 +57,37 @@
         {
           "source": ".devin/evals/codegraph/bench.json",
           "why_exemplary": "Curated definition and reference tasks carry explicit gold files and evidence.",
+          "target_outcome": "For definition and reference queries, return exactly the independently curated gold files with measured precision, recall, latency, and index cost.",
+          "techniques": [
+            "independently curated gold file sets",
+            "held-out circularity-free tasks",
+            "oracle mutation probes",
+            "paired baseline and alternative benchmark arms",
+            "query latency and index-build measurement"
+          ],
+          "subgoals": [
+            "definition lookup returns the declared defining files",
+            "reference lookup returns files with real references",
+            "noise files outside the gold set are excluded",
+            "latency and index-build cost are reported for each arm",
+            "oracle mutations reduce measured recall or precision"
+          ],
+          "agent_rank": 1,
+          "agent_notes": "Only pilot artifact currently registered; rank is an ordering, not a quality verdict. Objective benchmark evidence exists, but user curation remains pending.",
+          "user_rank": null,
+          "user_notes": "",
           "approved": false,
           "approval": {
             "status": "pending_user",
             "approved_by": null,
             "approved_at": null,
             "evidence": ""
-          }
+          },
+          "negative_constraints": [
+            "Do not treat this pending artifact as a user-approved gold standard.",
+            "Do not adopt or replace tools from this artifact without human arbitration.",
+            "Do not use externally claimed benchmark results without local reproduction."
+          ]
         }
       ],
       "benchmark": {

@@ -186,3 +186,29 @@ def test_validator_detects_agent_self_approval_of_gold_corpus():
     }
     errors = module.validate(data, extension_dirs(), ROOT)
     assert any("approved_by must be user" in error for error in errors)
+
+
+def test_pilot_gold_artifact_has_evaluable_contract():
+    entry = registry()["categories"]["code-graph"]["gold_corpus"][0]
+    for key in (
+        "target_outcome", "techniques", "subgoals", "agent_rank",
+        "agent_notes", "user_rank", "user_notes", "negative_constraints",
+    ):
+        assert key in entry
+    assert entry["target_outcome"]
+    assert entry["techniques"]
+    assert entry["subgoals"]
+    assert entry["agent_notes"]
+    assert entry["user_rank"] is None
+
+
+def test_validator_detects_missing_gold_artifact_contract_fields():
+    module = load_validator()
+    data = copy.deepcopy(registry())
+    entry = data["categories"]["code-graph"]["gold_corpus"][0]
+    for key in ("target_outcome", "techniques", "subgoals"):
+        entry.pop(key, None)
+    errors = module.validate(data, extension_dirs(), ROOT)
+    assert any("target_outcome" in error for error in errors)
+    assert any("techniques" in error for error in errors)
+    assert any("subgoals" in error for error in errors)
