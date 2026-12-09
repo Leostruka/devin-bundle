@@ -1,0 +1,109 @@
+"""Human curation CLI for ISSUE-07 gold artifacts."""
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SCRIPT = ROOT / "scripts" / "tool-category-curation.py"
+SOURCE = ROOT / "data" / "tool-categories.json"
+
+
+def _registry(tmp_path):
+    target = tmp_path / "tool-categories.json"
+    target.write_text(SOURCE.read_text(encoding="utf-8"), encoding="utf-8")
+    return target
+
+
+def _run(*args):
+    return subprocess.run(
+        [sys.executable, str(SCRIPT), *args], cwd=ROOT,
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        timeout=30)
+
+
+def _payload(proc):
+    return json.loads(proc.stdout)
+
+
+def test_pending_lists_gold_artifact_waiting_for_user(tmp_path):
+    reg = _registry(tmp_path)
+    proc = _run("pending", "--registry", str(reg))
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    payload = _payload(proc)
+    assert payload["ok"] is True
+    assert payload["api_version"] == 2
+    assert payload["meta"]["answered_by"]["wrapper"] == "tool-category-curation"
+    rows = payload["result"]["pending"]
+    assert any(
+        row["category"] == "code-graph" and row["index"] == 0
+        and row["approval"]["status"] == "pending_user"
+        for row in rows)
+
+
+def test_approve_requires_evidence(tmp_path):
+    reg = _registry(tmp_path)
+    proc = _run("approve", "code-graph", "--index", "0", "--registry", str(reg))
+    assert proc.returncode != 0
+    payload = _payload(proc)
+    assert payload["ok"] is False
+    assert "evidence" in payload["error"]["message"]
+
+
+def test_approve_records_user_provenance_and_notes(tmp_path):
+    reg = _registry(tmp_path)
+    proc = _run(
+        "approve", "code-graph", "--index", "0", "--registry", str(reg),
+        "--evidence", "user approval in conversation 2026-12-09",
+        "--user-rank", "1", "--user-notes", "matches the quality bar")
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    data = json.loads(reg.read_text(encoding="utf-8"))
+    entry = data["categories"]["code-graph"]["gold_corpus"][0]
+    assert entry["approved"] is True
+    assert entry["approval"]["status"] == "approved"
+    assert entry["approval"]["approved_by"] == "user"
+    assert entry["approval"]["approved_at"]
+    assert entry["approval"]["evidence"] == "user approval in conversation 2026-12-09"
+    assert entry["user_rank"] == 1
+    assert entry["user_notes"] == "matches the quality bar"
+
+
+def test_decision_is_not_overwritten_without_explicit_reset(tmp_path):
+    reg = _registry(tmp_path)
+    first = _run(
+        "approve", "code-graph", "--index", "0", "--registry", str(reg),
+        "--evidence", "user approval in conversation")
+    assert first.returncode == 0
+    second = _run(
+        "reject", "code-graph", "--index", "0", "--registry", str(reg),
+        "--evidence", "attempted overwrite")
+    assert second.returncode != 0
+    data = json.loads(reg.read_text(encoding="utf-8"))
+    entry = data["categories"]["code-graph"]["gold_corpus"][0]
+    assert entry["approved"] is True
+    assert entry["approval"]["evidence"] == "user approval in conversation"
+
+
+def test_reject_records_negative_user_decision(tmp_path):
+    reg = _registry(tmp_path)
+    proc = _run(
+        "reject", "code-graph", "--index", "0", "--registry", str(reg),
+        "--evidence", "user rejection in conversation",
+        "--user-notes", "benchmark is not the desired gold artifact")
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    data = json.loads(reg.read_text(encoding="utf-8"))
+    entry = data["categories"]["code-graph"]["gold_corpus"][0]
+    assert entry["approved"] is False
+    assert entry["approval"]["status"] == "rejected"
+    assert entry["approval"]["approved_by"] == "user"
+    assert entry["user_notes"] == "benchmark is not the desired gold artifact"
+
+
+def test_invalid_index_fails_without_mutation(tmp_path):
+    reg = _registry(tmp_path)
+    before = reg.read_text(encoding="utf-8")
+    proc = _run(
+        "approve", "code-graph", "--index", "99", "--registry", str(reg),
+        "--evidence", "user approval in conversation")
+    assert proc.returncode != 0
+    assert reg.read_text(encoding="utf-8") == before

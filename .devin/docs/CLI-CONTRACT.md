@@ -164,6 +164,8 @@ through its missing-summary-file stamped error path;
 `scripts/fanout-gate.py` through `--active 0 --report`;
 `scripts/managed-reconcile.py` through its missing-live-root stamped
 error path (`--live nonexistent-probe-live --no-audit`).
+`scripts/tool-category-curation.py` is probed through `pending` on a
+missing registry, a deterministic stamped error path with no writes.
 `tests/held-out/test_envelope_completeness.py`
 now scans every CLI in extensions/scripts/skills: stamped files must be
 in PROBES or explicitly excluded; unmarked JSON emitters must be

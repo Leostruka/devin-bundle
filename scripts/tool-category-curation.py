@@ -1,0 +1,210 @@
+#!/usr/bin/env python3
+"""tool-category-curation.py - human arbitration for ISSUE-07 gold artifacts.
+
+The agent may prepare and validate evidence, but final gold-standard quality
+approval belongs to the user. This CLI records that decision with explicit
+provenance instead of allowing opaque manual edits or agent self-approval.
+
+Commands:
+  pending  --registry PATH
+  approve CATEGORY --index N --evidence TEXT [--user-rank N] [--user-notes TEXT]
+  reject   CATEGORY --index N --evidence TEXT [--user-notes TEXT]
+
+Decisions are write-once: an approved or rejected artifact is never silently
+overwritten by this tool. All output is envelope v2 JSON.
+"""
+import argparse
+import datetime
+import importlib.util
+import json
+import os
+from pathlib import Path
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from bundle_envelope import bind
+
+_stamp, _dumps = bind("tool-category-curation")
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_REGISTRY = ROOT / "data" / "tool-categories.json"
+DEFAULT_CALENDAR = ROOT / "data" / "tool-category-review-calendar.json"
+
+
+def _fail(code, message, rc=2):
+    print(_dumps({"ok": False, "error": {"code": code, "message": message}}))
+    return rc
+
+
+def _load_json(path):
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"registry unreadable: {exc}") from exc
+
+
+def _write_json_atomic(path, data):
+    path = Path(path)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(
+        json.dumps(data, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def _validator_module():
+    script = ROOT / "scripts" / "check-tool-categories.py"
+    spec = importlib.util.spec_from_file_location("check_tool_categories", script)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _validate_registry(data):
+    module = _validator_module()
+    extensions = sorted(
+        path.name for path in (ROOT / "extensions").iterdir() if path.is_dir())
+    try:
+        calendar = json.loads(DEFAULT_CALENDAR.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        calendar = None
+    return module.validate(data, extensions, ROOT, calendar=calendar)
+
+
+def _category(data, cid):
+    categories = data.get("categories") if isinstance(data, dict) else None
+    category = categories.get(cid) if isinstance(categories, dict) else None
+    if not isinstance(category, dict):
+        raise KeyError(f"unknown category: {cid}")
+    return category
+
+
+def _entry(data, cid, index):
+    category = _category(data, cid)
+    corpus = category.get("gold_corpus")
+    if not isinstance(corpus, list):
+        raise IndexError(f"{cid}: gold_corpus missing")
+    if index < 0 or index >= len(corpus):
+        raise IndexError(f"{cid}: gold_corpus index out of range: {index}")
+    return corpus[index]
+
+
+def _pending_rows(data):
+    rows = []
+    categories = data.get("categories") if isinstance(data, dict) else {}
+    if not isinstance(categories, dict):
+        return rows
+    for cid, category in sorted(categories.items()):
+        corpus = category.get("gold_corpus") if isinstance(category, dict) else None
+        if not isinstance(corpus, list):
+            continue
+        for index, entry in enumerate(corpus):
+            if not isinstance(entry, dict):
+                continue
+            approval = entry.get("approval")
+            if isinstance(approval, dict) and approval.get("status") == "pending_user":
+                rows.append({
+                    "category": cid,
+                    "index": index,
+                    "source": entry.get("source") or entry.get("path") or "",
+                    "target_outcome": entry.get("target_outcome") or "",
+                    "why_exemplary": entry.get("why_exemplary") or "",
+                    "approval": approval,
+                })
+    return rows
+
+
+def _require_evidence(args):
+    evidence = str(args.evidence or "").strip()
+    if not evidence:
+        raise ValueError("--evidence is required and must cite the user decision")
+    return evidence
+
+
+def _apply_decision(data, args, decision):
+    entry = _entry(data, args.category, args.index)
+    approval = entry.get("approval")
+    if not isinstance(approval, dict):
+        raise ValueError("gold artifact has no approval object")
+    status = approval.get("status")
+    if status != "pending_user":
+        raise RuntimeError(
+            f"decision already recorded with status {status}; refusing overwrite")
+    evidence = _require_evidence(args)
+    today = datetime.date.today().isoformat()
+    approval.update({
+        "status": decision,
+        "approved_by": "user",
+        "approved_at": today,
+        "evidence": evidence,
+    })
+    entry["approved"] = decision == "approved"
+    if getattr(args, "user_rank", None) is not None:
+        entry["user_rank"] = args.user_rank
+    if getattr(args, "user_notes", None):
+        entry["user_notes"] = args.user_notes
+    return entry
+
+
+def _add_registry_arg(parser):
+    parser.add_argument("--registry", default=str(DEFAULT_REGISTRY),
+                        help="tool-categories JSON path")
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="tool-category-curation.py")
+    sub = parser.add_subparsers(dest="command", required=True)
+    pending = sub.add_parser("pending")
+    _add_registry_arg(pending)
+    for name, decision in (("approve", "approved"), ("reject", "rejected")):
+        cmd = sub.add_parser(name)
+        cmd.set_defaults(decision=decision)
+        cmd.add_argument("category")
+        cmd.add_argument("--index", type=int, required=True)
+        cmd.add_argument("--evidence")
+        cmd.add_argument("--user-rank", type=int)
+        cmd.add_argument("--user-notes")
+        _add_registry_arg(cmd)
+    args = parser.parse_args(argv)
+
+    try:
+        data = _load_json(args.registry)
+    except ValueError as exc:
+        return _fail("E_IO", str(exc))
+
+    if args.command == "pending":
+        rows = _pending_rows(data)
+        print(_dumps({"ok": True, "result": {"pending": rows, "count": len(rows)}}))
+        return 0
+
+    try:
+        entry = _apply_decision(data, args, args.decision)
+    except ValueError as exc:
+        return _fail("E_INPUT", str(exc))
+    except (KeyError, IndexError) as exc:
+        return _fail("E_INPUT", str(exc))
+    except RuntimeError as exc:
+        return _fail("E_CONFLICT", str(exc), rc=3)
+
+    errors = _validate_registry(data)
+    if errors:
+        return _fail("E_VALIDATION", "; ".join(errors[:8]))
+
+    try:
+        _write_json_atomic(args.registry, data)
+    except OSError as exc:
+        return _fail("E_IO", f"registry write failed: {exc}")
+
+    print(_dumps({"ok": True, "result": {
+        "category": args.category,
+        "index": args.index,
+        "decision": args.decision,
+        "approved": entry.get("approved"),
+        "approval": entry.get("approval"),
+        "registry": str(args.registry),
+    }}))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
