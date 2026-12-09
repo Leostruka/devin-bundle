@@ -42,6 +42,8 @@ def test_code_graph_pilot_has_reproducible_benchmark():
     assert "tests/test_codegraph_bench.py" in bench["tests"]
     assert data["review_cadence_days"] == 180
     assert data["verdict"] == "incumbent-pending-review"
+    assert any(alt.get("id") == "trail-code" for alt in data["alternatives"])
+    assert any("telemetry disabled" in item for item in data["human_arbitration"]["pending"])
 
 
 def test_validator_detects_missing_extension_coverage():

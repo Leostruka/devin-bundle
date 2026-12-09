@@ -38,6 +38,12 @@
           "path": "extensions/code-graph/precise.py",
           "source": "local",
           "notes": "Precise syntactic backend measured against the regex/FTS baseline by the pilot benchmark; adoption remains undecided."
+        },
+        {
+          "id": "trail-code",
+          "source": "https://github.com/trailhq/Trail-Code",
+          "license": "MIT",
+          "notes": "External tree-sitter code map plus team learnings. Upstream claims are self-reported; compare against the local gold benchmark before any spike or adoption. Telemetry must be disabled in any evaluation."
         }
       ],
       "food_sources": [
@@ -69,7 +75,9 @@
       "next_review_at": "2027-06-07",
       "verdict": "incumbent-pending-review",
       "human_arbitration": {
-        "pending": [],
+        "pending": [
+          "Compare Trail-Code against the local code-graph gold benchmark with telemetry disabled before any adoption decision."
+        ],
         "criterion_lessons": [],
         "decisions": []
       }
