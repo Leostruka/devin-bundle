@@ -119,6 +119,41 @@ def _pending_rows(data):
     return rows
 
 
+def _arbitration_rows(data):
+    rows = []
+    categories = data.get("categories") if isinstance(data, dict) else {}
+    if not isinstance(categories, dict):
+        return rows
+    for cid, category in sorted(categories.items()):
+        if not isinstance(category, dict):
+            continue
+        arbitration = category.get("human_arbitration")
+        if not isinstance(arbitration, dict):
+            continue
+        pending = arbitration.get("pending")
+        if not isinstance(pending, list):
+            continue
+        details = arbitration.get("pending_details")
+        if not isinstance(details, list):
+            details = []
+        by_index = {
+            item.get("pending_index"): item for item in details
+            if isinstance(item, dict)
+        }
+        for index, text in enumerate(pending):
+            detail = by_index.get(index, {})
+            rows.append({
+                "category": cid,
+                "pending_index": index,
+                "text": text,
+                "id": detail.get("id") or "",
+                "decision_options": detail.get("decision_options") or [],
+                "blocks": detail.get("blocks") or [],
+                "evidence": detail.get("evidence") or [],
+            })
+    return rows
+
+
 def _require_evidence(args):
     evidence = str(args.evidence or "").strip()
     if not evidence:
@@ -181,7 +216,13 @@ def main(argv=None):
 
     if args.command == "pending":
         rows = _pending_rows(data)
-        print(_dumps({"ok": True, "result": {"pending": rows, "count": len(rows)}}))
+        arbitration = _arbitration_rows(data)
+        print(_dumps({"ok": True, "result": {
+            "pending": rows,
+            "count": len(rows),
+            "arbitration": arbitration,
+            "arbitration_count": len(arbitration),
+        }}))
         return 0
 
     try:

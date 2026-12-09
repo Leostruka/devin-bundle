@@ -2363,7 +2363,7 @@
     {
       "name": "tool-category-curation.py",
       "purpose": "Human gold-artifact curation CLI - lists pending ISSUE-07 corpus entries and records write-once user approve/reject decisions with provenance",
-      "export_hash": "832053e989c424a38aa50acc77dedaec28a9ec7a3ef1157cf5bcdf491916e3b6"
+      "export_hash": "86cc9eebe76c06121529f5d71c8c0908938cbf5d460c72d2c0247746d66330c1"
     }
   ],
   "script_count": 87,

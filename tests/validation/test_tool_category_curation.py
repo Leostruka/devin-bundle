@@ -131,3 +131,20 @@ def test_invalid_index_fails_without_mutation(tmp_path):
         "--evidence", "user approval in conversation")
     assert proc.returncode != 0
     assert reg.read_text(encoding="utf-8") == before
+
+
+def test_pending_lists_machine_readable_arbitration_details(tmp_path):
+    reg = _registry(tmp_path)
+    proc = _run("pending", "--registry", str(reg))
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    result = _payload(proc)["result"]
+    rows = result["arbitration"]
+    assert result["arbitration_count"] == len(rows)
+    row = next(
+        row for row in rows
+        if row["category"] == "code-graph" and row["pending_index"] == 0)
+    assert row["id"] == "trail-code-reference-or-reject"
+    assert "keep_non_adopted_reference" in row["decision_options"]
+    assert "integration" in row["blocks"]
+    assert any("trail-lsp-report" in item for item in row["evidence"])
+    assert "Trail-Code" in row["text"]
