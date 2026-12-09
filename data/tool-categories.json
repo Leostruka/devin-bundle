@@ -43,7 +43,7 @@
           "id": "trail-code",
           "source": "https://github.com/trailhq/Trail-Code",
           "license": "MIT",
-          "notes": "External tree-sitter code map plus team learnings. Upstream claims are self-reported; compare against the local gold benchmark before any spike or adoption. Telemetry must be disabled in any evaluation."
+          "notes": "External tree-sitter code map plus team learnings. Measured in scratch with telemetry disabled: structural macro precision/recall 1.0/0.72; pyright LSP macro precision/recall 1.0/0.826 with refs recall 0.681. Mean query latency about 700ms. Not adopted or integrated. Default build can write repo-local files unless hygiene flags are used; LSP also needs pyright on PATH."
         }
       ],
       "food_sources": [
@@ -96,7 +96,8 @@
         "latest_report": ".devin/evals/codegraph/report-20261209.json",
         "tests": [
           "tests/test_codegraph_bench.py",
-          "tests/test_codegraph_precise.py"
+          "tests/test_codegraph_precise.py",
+          "tests/test_codegraph_trail_eval.py"
         ],
         "oracle": "Gold-file precision/recall tasks; harness mechanics pinned by tests."
       },
@@ -107,7 +108,7 @@
       "verdict": "incumbent-pending-review",
       "human_arbitration": {
         "pending": [
-          "Compare Trail-Code against the local code-graph gold benchmark with telemetry disabled before any adoption decision.",
+          "User must arbitrate whether Trail-Code is rejected or kept as a non-adopted reference given measured refs recall, latency, disk cost, LSP build cost, and integration wiring risk.",
           "User must approve or reject the pilot gold corpus entry before it can count as an approved gold standard."
         ],
         "criterion_lessons": [],

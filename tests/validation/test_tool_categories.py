@@ -40,11 +40,12 @@ def test_code_graph_pilot_has_reproducible_benchmark():
     for key in ("path", "harness", "latest_report"):
         assert (ROOT / bench[key]).is_file(), key
     assert "tests/test_codegraph_bench.py" in bench["tests"]
+    assert "tests/test_codegraph_trail_eval.py" in bench["tests"]
     assert (ROOT / data["scorecard"]).is_file()
     assert data["review_cadence_days"] == 180
     assert data["verdict"] == "incumbent-pending-review"
     assert any(alt.get("id") == "trail-code" for alt in data["alternatives"])
-    assert any("telemetry disabled" in item for item in data["human_arbitration"]["pending"])
+    assert any("Trail-Code" in item and "wiring risk" in item for item in data["human_arbitration"]["pending"])
 
 
 def test_validator_detects_missing_extension_coverage():
@@ -361,3 +362,86 @@ def test_extension_discovery_ignores_empty_directory_husks(tmp_path):
     real.mkdir()
     (real / "wrapper.py").write_text("# fixture\n", encoding="utf-8")
     assert module.extension_dirs(tmp_path) == ["real-extension"]
+
+
+def test_validator_rejects_unregistered_measured_alternative_evidence():
+    module = load_validator()
+    data = copy.deepcopy(registry())
+    scorecard_path = ROOT / data["categories"]["code-graph"]["scorecard"]
+    document = json.loads(scorecard_path.read_text(encoding="utf-8"))
+    document["alternative_evaluations"] = {
+        "not-registered": {"status": "measured", "evidence": "report.json"}
+    }
+    errors = module._scorecard_document_errors(
+        "code-graph", data["categories"]["code-graph"], document)
+    assert any("measured alternative not registered" in error for error in errors)
+
+
+def test_validator_rejects_measured_alternative_still_listed_unevaluated():
+    module = load_validator()
+    data = copy.deepcopy(registry())
+    scorecard_path = ROOT / data["categories"]["code-graph"]["scorecard"]
+    document = json.loads(scorecard_path.read_text(encoding="utf-8"))
+    document["comparison"]["unevaluated_alternatives"] = ["trail-code"]
+    document["alternative_evaluations"] = {
+        "trail-code": {
+            "status": "measured",
+            "evidence": ".devin/evals/codegraph/trail-report-20261209.json",
+        }
+    }
+    errors = module._scorecard_document_errors(
+        "code-graph", data["categories"]["code-graph"], document)
+    assert any("measured alternative must not also be unevaluated" in error
+               for error in errors)
+
+
+def test_validator_requires_measured_alternative_evidence():
+    module = load_validator()
+    data = copy.deepcopy(registry())
+    scorecard_path = ROOT / data["categories"]["code-graph"]["scorecard"]
+    document = json.loads(scorecard_path.read_text(encoding="utf-8"))
+    document["comparison"]["unevaluated_alternatives"] = []
+    document["alternative_evaluations"] = {
+        "trail-code": {"status": "measured", "evidence": ""}
+    }
+    errors = module._scorecard_document_errors(
+        "code-graph", data["categories"]["code-graph"], document)
+    assert any("alternative_evaluations.trail-code.evidence" in error
+               for error in errors)
+
+
+def test_validator_detects_missing_measured_alternative_evidence_path():
+    module = load_validator()
+    data = copy.deepcopy(registry())
+    scorecard_path = ROOT / data["categories"]["code-graph"]["scorecard"]
+    document = json.loads(scorecard_path.read_text(encoding="utf-8"))
+    document["alternative_evaluations"]["trail-code"]["evidence"] = (
+        ".devin/evals/codegraph/not-a-real-trail-report.json")
+    errors = module._scorecard_document_errors(
+        "code-graph", data["categories"]["code-graph"], document, root=ROOT)
+    assert any("alternative_evaluations.trail-code.evidence missing on disk" in error
+               for error in errors)
+
+
+def test_installed_mode_ignores_legacy_repo_only_scorecard_copy(tmp_path):
+    module = load_validator()
+    data = registry()
+    root = _installed_shape_root(tmp_path, data)
+    scorecard = root / data["categories"]["code-graph"]["scorecard"]
+    scorecard.parent.mkdir(parents=True, exist_ok=True)
+    scorecard.write_text('{"schema_version": 0, "stale": true}\n', encoding="utf-8")
+    errors = module.validate(
+        data, _registered_extension_names(data), root, strict_evidence=False)
+    assert errors == []
+
+
+def test_validator_detects_missing_supplemental_alternative_evidence_path():
+    module = load_validator()
+    data = copy.deepcopy(registry())
+    scorecard_path = ROOT / data["categories"]["code-graph"]["scorecard"]
+    document = json.loads(scorecard_path.read_text(encoding="utf-8"))
+    document["alternative_evaluations"]["trail-code"]["supplemental_evidence"] = [
+        ".devin/evals/codegraph/not-a-real-lsp-report.json"]
+    errors = module._scorecard_document_errors(
+        "code-graph", data["categories"]["code-graph"], document, root=ROOT)
+    assert any("supplemental_evidence missing on disk" in error for error in errors)

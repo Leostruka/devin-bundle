@@ -315,7 +315,10 @@ def test_evaluation_evidence_is_repo_only_not_distribution_contract():
     assert '.devin/evals' not in source
     doc = open(os.path.join(ROOT, ".devin", "docs", "EVALUATION-EVIDENCE.md"),
                encoding="utf-8").read()
-    assert "validated_by: tests/test_managed_reconcile.py" in doc.splitlines()[:4]
+    validated_by = next(line for line in doc.splitlines()[:4]
+                        if line.startswith("validated_by: "))
+    assert "tests/test_managed_reconcile.py" in validated_by
+    assert "tests/validation/test_tool_categories.py" in validated_by
     assert "development evidence" in doc
     assert "not distributed runtime resources" in doc
     assert "legacy live copies" in doc.lower()

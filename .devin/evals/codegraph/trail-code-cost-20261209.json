@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "measured_at": "2026-12-09",
+  "package_install": {
+    "method": "npm install @trailhq/trail-code@0.30.5 --ignore-scripts in an isolated scratch prefix",
+    "elapsed_s_observed": 50,
+    "node_modules_disk_mb": 310,
+    "package_disk_mb": 39,
+    "source_checkout_disk_mb": 101,
+    "source_build": "npm ci from source failed on Windows because tree-sitter-kotlin node-gyp required an MSVC toolchain; the published package was used instead"
+  },
+  "graph_build": {
+    "command_shape": "node <trail.js> --dir <scratch-graph> build -e .py --no-gitignore --no-ignore",
+    "cold_elapsed_s": 7.06,
+    "files_parsed": 772,
+    "nodes": 10455,
+    "edges": 23771,
+    "cards": 772,
+    "graph_disk_mb": 51,
+    "repo_status_after": "clean"
+  },
+  "integration_observations": [
+    "First probe build with custom --dir wrote .graft/config.json because --no-follow-nested-repos was explicit and persisted.",
+    "Default build behavior with custom --dir created .ignore and edited root .gitignore unless --no-gitignore and --no-ignore were passed.",
+    "Hygienic build with --no-gitignore and --no-ignore, and no persisted default flags, left git status clean.",
+    "trail init was not run because it wires host agent hooks and statusline configuration."
+  ],
+  "financial_cost_usd": 0.0,
+  "telemetry_status": {
+    "cli_returncode": 0,
+    "summary": "telemetry off because DO_NOT_TRACK is set",
+    "update_check": "off because DO_NOT_TRACK is set",
+    "verification_command": "DO_NOT_TRACK=1 node <trail.js> telemetry status"
+  }
+}

@@ -8,6 +8,7 @@
     "alternative_evaluation": "pending_local_evaluation",
     "unevaluated_alternatives": []
   },
+  "alternative_evaluations": {},
   "reviewed_at": "",
   "hard_constraints_first": true,
   "dimensions": [

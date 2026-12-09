@@ -18,7 +18,14 @@ def test_codegraph_scorecard_defers_until_human_review():
     assert comparison["incumbent_id"] == "regex-fts-baseline"
     assert comparison["alternative_id"] == "tree-sitter-precise-backend"
     assert comparison["alternative_evaluation"] == "measured"
-    assert comparison["unevaluated_alternatives"] == ["trail-code"]
+    assert comparison["unevaluated_alternatives"] == []
+    evaluations = data["alternative_evaluations"]
+    assert evaluations["tree-sitter-precise-backend"]["status"] == "measured"
+    assert evaluations["tree-sitter-precise-backend"]["evidence"].endswith("report-20261209.json")
+    assert evaluations["trail-code"]["status"] == "measured"
+    assert evaluations["trail-code"]["evidence"].endswith("trail-report-20261209.json")
+    assert evaluations["trail-code"]["supplemental_evidence"] == [
+        ".devin/evals/codegraph/trail-lsp-report-20261209.json"]
     latency = next(item for item in data["dimensions"] if item["id"] == "latency")
     assert isinstance(latency["incumbent"], (int, float))
     assert isinstance(latency["alternative"], (int, float))
@@ -28,3 +35,5 @@ def test_codegraph_scorecard_defers_until_human_review():
     assert "query latency" in latency["evidence"]
     assert "unmeasured" not in latency["evidence"]
     assert "telemetry disabled" in data["human_judgment"]["notes"]
+    assert "not a substitute" in data["human_judgment"]["notes"]
+    assert "LSP" in data["human_judgment"]["notes"]

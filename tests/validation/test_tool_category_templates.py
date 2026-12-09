@@ -38,6 +38,7 @@ def test_scorecard_template_contract():
     assert set(data["comparison"]) == {
         "incumbent_id", "alternative_id", "alternative_evaluation", "unevaluated_alternatives"}
     assert data["comparison"]["alternative_evaluation"] == "pending_local_evaluation"
+    assert data["alternative_evaluations"] == {}
     assert data["verdict"] == "defer"
     assert data["human_judgment"]["required"] is True
     assert data["human_judgment"]["user_decision"] is None

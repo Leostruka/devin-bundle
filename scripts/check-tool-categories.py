@@ -159,7 +159,7 @@ def _gold_corpus_errors(cid, items, root, strict_evidence=True):
     return errors
 
 
-def _scorecard_document_errors(cid, category, document):
+def _scorecard_document_errors(cid, category, document, root=None):
     label = f"{cid}: scorecard"
     if not isinstance(document, dict):
         return [f"{label} must be a JSON object"]
@@ -171,6 +171,14 @@ def _scorecard_document_errors(cid, category, document):
     if document.get("category") != cid:
         errors.append(f"{label}.category must be {cid}")
     comparison = document.get("comparison")
+    unevaluated = []
+    raw_alternatives = category.get("alternatives")
+    if not isinstance(raw_alternatives, list):
+        raw_alternatives = []
+    registered = {
+        item.get("id") for item in raw_alternatives
+        if isinstance(item, dict) and _text(item.get("id"))
+    }
     if not isinstance(comparison, dict):
         errors.append(f"{label}.comparison must be an object")
     else:
@@ -185,13 +193,6 @@ def _scorecard_document_errors(cid, category, document):
                 isinstance(item, str) and item for item in unevaluated):
             errors.append(f"{label}.comparison.unevaluated_alternatives must be a list of non-empty strings")
             unevaluated = []
-        raw_alternatives = category.get("alternatives")
-        if not isinstance(raw_alternatives, list):
-            raw_alternatives = []
-        registered = {
-            item.get("id") for item in raw_alternatives
-            if isinstance(item, dict) and _text(item.get("id"))
-        }
         measured = comparison.get("alternative_id")
         if _text(measured) and measured not in registered:
             errors.append(f"{label} comparison alternative not registered: {measured}")
@@ -200,6 +201,33 @@ def _scorecard_document_errors(cid, category, document):
         for alternative in unevaluated:
             if alternative not in registered:
                 errors.append(f"{label} unevaluated alternative not registered: {alternative}")
+    evaluations = document.get("alternative_evaluations", {})
+    if not isinstance(evaluations, dict):
+        errors.append(f"{label}.alternative_evaluations must be an object")
+    else:
+        for alternative, entry in evaluations.items():
+            entry_label = f"{label}.alternative_evaluations.{alternative}"
+            if alternative not in registered:
+                errors.append(f"{label} measured alternative not registered: {alternative}")
+            if alternative in unevaluated:
+                errors.append(f"{label} measured alternative must not also be unevaluated: {alternative}")
+            if not isinstance(entry, dict):
+                errors.append(f"{entry_label} must be an object")
+                continue
+            if entry.get("status") != "measured":
+                errors.append(f"{entry_label}.status must be measured")
+            if not _text(entry.get("evidence")):
+                errors.append(f"{entry_label}.evidence must be non-empty text")
+            elif root is not None and not (root / entry["evidence"]).is_file():
+                errors.append(f"{entry_label}.evidence missing on disk: {entry['evidence']}")
+            supplemental = entry.get("supplemental_evidence", [])
+            if not isinstance(supplemental, list) or not all(
+                    isinstance(item, str) and item for item in supplemental):
+                errors.append(f"{entry_label}.supplemental_evidence must be a list of non-empty strings")
+            elif root is not None:
+                for item in supplemental:
+                    if not (root / item).is_file():
+                        errors.append(f"{entry_label}.supplemental_evidence missing on disk: {item}")
     if document.get("hard_constraints_first") is not True:
         errors.append(f"{label}.hard_constraints_first must be true")
     dimensions = document.get("dimensions")
@@ -258,13 +286,13 @@ def _pilot_errors(cid, category, root, strict_evidence=True):
     elif not (root / scorecard).is_file():
         if strict_evidence:
             errors.append(f"{cid}: scorecard missing on disk: {scorecard}")
-    else:
+    elif strict_evidence:
         try:
             document = json.loads((root / scorecard).read_text(encoding="utf-8"))
         except (OSError, ValueError) as exc:
             errors.append(f"{cid}: scorecard unreadable: {exc}")
         else:
-            errors.extend(_scorecard_document_errors(cid, category, document))
+            errors.extend(_scorecard_document_errors(cid, category, document, root=root))
     bench = category.get("benchmark")
     if not isinstance(bench, dict):
         errors.append(f"{cid}: benchmark must be an object")
