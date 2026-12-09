@@ -62,6 +62,17 @@ def test_approve_requires_evidence(tmp_path):
     assert "evidence" in payload["error"]["message"]
 
 
+def test_decision_requires_user_notes(tmp_path):
+    reg = _registry(tmp_path)
+    proc = _run(
+        "approve", "code-graph", "--index", "0", "--registry", str(reg),
+        "--evidence", "user approval in conversation")
+    assert proc.returncode != 0
+    payload = _payload(proc)
+    assert payload["ok"] is False
+    assert "user-notes" in payload["error"]["message"]
+
+
 def test_approve_records_user_provenance_and_notes(tmp_path):
     reg = _registry(tmp_path)
     proc = _run(
@@ -84,7 +95,8 @@ def test_decision_is_not_overwritten_without_explicit_reset(tmp_path):
     reg = _registry(tmp_path)
     first = _run(
         "approve", "code-graph", "--index", "0", "--registry", str(reg),
-        "--evidence", "user approval in conversation")
+        "--evidence", "user approval in conversation",
+        "--user-notes", "initial human review")
     assert first.returncode == 0
     second = _run(
         "reject", "code-graph", "--index", "0", "--registry", str(reg),

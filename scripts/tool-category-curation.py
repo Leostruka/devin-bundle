@@ -136,6 +136,9 @@ def _apply_decision(data, args, decision):
         raise RuntimeError(
             f"decision already recorded with status {status}; refusing overwrite")
     evidence = _require_evidence(args)
+    user_notes = str(getattr(args, "user_notes", None) or "").strip()
+    if not user_notes:
+        raise ValueError("--user-notes is required so the human quality judgment is explicit")
     today = datetime.date.today().isoformat()
     approval.update({
         "status": decision,
@@ -146,8 +149,7 @@ def _apply_decision(data, args, decision):
     entry["approved"] = decision == "approved"
     if getattr(args, "user_rank", None) is not None:
         entry["user_rank"] = args.user_rank
-    if getattr(args, "user_notes", None):
-        entry["user_notes"] = args.user_notes
+    entry["user_notes"] = user_notes
     return entry
 
 
