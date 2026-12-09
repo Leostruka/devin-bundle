@@ -1850,6 +1850,12 @@
       "exported_at": "2026-11-17"
     },
     {
+      "name": "_shellmask.py",
+      "purpose": "Conservative shell data-context masker for destructive-gate literal echo/printf arguments and cat/tee heredoc bodies",
+      "export_hash": "88d43a5471efc5c8c7e708058919a81bb0b64b58b9269f889b30c19729291069",
+      "exported_at": "2026-12-09"
+    },
+    {
       "name": "architecture-gate.py",
       "purpose": "PreToolUse hook — blocks source edits in projects lacking .devin/ARCHITECTURE_MANIFEST.md",
       "export_hash": "DAF11667A81E19728CB6832AA36D559CC80FBC8B6CF9078BA893F92E8586AA18",
@@ -1962,7 +1968,7 @@
     {
       "name": "destructive-gate.py",
       "purpose": "PreToolUse hook — gates destructive operations",
-      "export_hash": "bcacd1acbbfb68b7ee500a182eab608a85ce2bf362d8694505d8f9a1a3c9be50",
+      "export_hash": "01cb765bb68c18649e52e7fa986b46b4de7a88efea53c2264cd0fd2bf5407b20",
       "exported_at": "2026-11-17"
     },
     {
@@ -2350,7 +2356,7 @@
       "export_hash": "fc3b6cd9f29610874341e280f7203af8555661a80be6500a71482db50783507e"
     }
   ],
-  "script_count": 84,
+  "script_count": 85,
   "mcp_count": 1,
   "agent_count": 22,
   "tool_count": 28,
