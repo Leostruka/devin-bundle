@@ -189,7 +189,7 @@ answer: Baseline preserva comportamento observavel e permite provar regressao an
 
 **Instancia real.** Memory lessons, refinements, ledgers, issue tracker local, ADRs e feedback humano formam memoria institucional. Desde a correcao de provenance, novas ativacoes carregam `activated_at` UTC, actor declarado, mecanismo/comando e sessao opcional.
 
-**Gap honesto.** Actor declarado nao e prova criptografica de aprovacao humana. Rows legadas continuam sem atribuicao; o sistema preserva esse desconhecido em vez de fabricar provenance retroativa.
+**Gap honesto.** Actor declarado nao e prova criptografica de aprovacao humana. Linhas legadas continuam sem atribuicao; o sistema preserva esse desconhecido em vez de fabricar provenance retroativa.
 
 **Enderecamento.** Exigir actor explicito em aprovacoes humanas futuras, auditar `unknown` como sinal de governanca e tratar criterios esteticos do usuario como memoria de gosto no benchmark de categorias.
 

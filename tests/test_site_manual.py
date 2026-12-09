@@ -57,7 +57,7 @@ def test_manual_memory_provenance_is_current_not_stale():
     assert "Memoria pode aprovar-se sem carimbo" not in text
     assert "activated_at" in text
     assert "actor declarado" in text
-    assert "rows legadas" in text.lower()
+    assert "linhas legadas" in text.lower()
 
 
 def test_manual_quiz_blocks_render_as_accessible_details():
@@ -75,3 +75,13 @@ def test_every_manual_chapter_has_an_interactive_self_check():
     for chapter in manual:
         assert chapter["html"].count('<details class="quiz">') == 1, chapter["title"]
         assert "<summary>" in chapter["html"]
+
+
+def test_manual_quiz_fields_are_html_escaped():
+    build = load_build()
+    source = "```quiz\nquestion: <script>alert(1)</script>\nanswer: <img src=x onerror=alert(1)>\n```"
+    html = build.md_to_html(source)
+    assert "<script>alert(1)</script>" not in html
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in html
+    assert "<img src=x onerror=alert(1)>" not in html
+    assert "&lt;img src=x onerror=alert(1)&gt;" in html
