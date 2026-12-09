@@ -157,3 +157,14 @@ def test_ledger_stdout_error_is_included_in_sync_errors(tmp_path):
     message = payload["result"]["errors"][0]
     assert "ledger record failed" in message
     assert '"error"' in message
+
+
+def test_repo_only_evals_are_rejected(tmp_path):
+    live = tmp_path / "live"
+    live.mkdir()
+    proc = _run([".devin/evals/codegraph/scorecard-20261209.json",
+                 "--live", str(live), "--dry-run"])
+    assert proc.returncode != 0
+    payload = json.loads(proc.stdout)
+    assert "repo-only" in json.dumps(payload)
+    assert not (live / ".devin" / "evals" / "codegraph" / "scorecard-20261209.json").exists()

@@ -93,6 +93,9 @@ def main(argv=None):
                 or any(seg == ".." for seg in norm_probe.split("/")):
             errors.append(f"{rel}: absolute/traversal paths rejected")
             continue
+        if norm_probe.startswith(".devin/evals/"):
+            errors.append(f"{rel}: repo-only evaluation evidence is not distributable")
+            continue
         src = repo / rel
         try:
             if not src.resolve().is_relative_to(repo):

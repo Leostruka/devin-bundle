@@ -2041,7 +2041,7 @@
     {
       "name": "install-ledger.py",
       "purpose": "Install drift ledger - record-all/record snapshots after install, reconcile reports Current/Outdated/Modified/Removed/Foreign (M2_06)",
-      "export_hash": "822efc07906b954a2323d9c11c06cd40ed28f03fb03cb3498c240514ead16908",
+      "export_hash": "1e0c57c67518f7c1f4a4d5cdcd2bf5a4a551917cde53847511e919ab3199c659",
       "exported_at": "2026-11-17"
     },
     {
@@ -2278,7 +2278,7 @@
     {
       "name": "sync-live.py",
       "purpose": "Utility - one-step repo-to-live sync for managed files (copy + install-ledger record + envelope v2); closes the wiring-cascade friction where forgotten sync steps surfaced as egm validation failures",
-      "export_hash": "c9f57a0080a421e3c9e97175781f14a2841852ffd38bcfaf2ac5739f27061279",
+      "export_hash": "29f93a4e86f8740562ce05ecac4f95d6398b2714e71ecee761f232f7f2c76784",
       "exported_at": "2026-11-30"
     },
     {

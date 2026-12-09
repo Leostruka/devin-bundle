@@ -159,6 +159,14 @@ def _is_artifact(rel):
     return rel.endswith((".pyc", ".pyd", ".so", ".dll"))
 
 
+_REPO_ONLY_PREFIXES = (".devin/evals/",)
+
+
+def _is_repo_only(rel):
+    """Development evidence is never a live-install distribution contract."""
+    return rel.replace("\\", "/").startswith(_REPO_ONLY_PREFIXES)
+
+
 def _iter_live_files(live):
     """Yield relative paths of files under managed live dirs."""
     for top in MANAGED_TOP:
@@ -208,6 +216,10 @@ def cmd_record(args):
     root, live = _root(), _live()
     data = _load_ledger()
     rel = args.name.replace("\\", "/")
+    if _is_repo_only(rel):
+        print(_dumps({"ok": False,
+                      "error": "repo-only evaluation evidence is not recordable: " + rel}))
+        return 1
     if not os.path.isfile(os.path.join(live, rel)):
         print(_dumps({"ok": False,
                           "error": "live file not found: " + rel}))
@@ -249,6 +261,8 @@ def reconcile():
     for rel in sorted(set(_iter_live_files(live)) | set(ledger)):
         if _is_artifact(rel):
             continue  # stale records for build artifacts don't drift
+        if _is_repo_only(rel):
+            continue  # legacy mirror residue is inert, not distribution drift
         dst = os.path.join(live, rel)
         rec = ledger.get(rel)
         if not os.path.isfile(dst):

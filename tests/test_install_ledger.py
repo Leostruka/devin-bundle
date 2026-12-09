@@ -283,3 +283,25 @@ def test_readme_is_managed_and_recorded(env):
         (root / ".devin" / "install-ledger" / "corpus-index.json")
         .read_text(encoding="utf-8"))
     assert idx["files"]["README.md"] == mod._sha256(root / "README.md")
+
+
+def test_repo_only_eval_records_are_inert_in_reconcile(env):
+    root, live = env
+    _write(root / ".devin" / "evals" / "codegraph" / "report.json", "new")
+    _write(live / ".devin" / "evals" / "codegraph" / "report.json", "old")
+    ledger = {"version": 1, "files": {
+        ".devin/evals/codegraph/report.json": {
+            "dest": "", "source_hash": None, "rendered_hash": "x",
+            "installed_at": "t", "corpus_version": "1.0.0"}}}
+    (root / ".devin" / "install-ledger" / "installs.json").write_text(
+        json.dumps(ledger), encoding="utf-8")
+    rep = mod.reconcile()
+    assert all(".devin/evals/codegraph/report.json" not in rows
+               for rows in rep.values())
+
+
+def test_repo_only_eval_record_is_refused(env):
+    root, live = env
+    _write(live / ".devin" / "evals" / "codegraph" / "report.json", "old")
+    rc = _cli(["record", ".devin/evals/codegraph/report.json"], env)
+    assert rc != 0
