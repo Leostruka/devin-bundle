@@ -317,3 +317,37 @@ def test_validation_mode_uses_repo_markers_not_tests_dir(tmp_path):
     (tmp_path / "audit.py").write_text("# marker\n", encoding="utf-8")
     (tmp_path / "pytest.ini").write_text("[pytest]\n", encoding="utf-8")
     assert module.validation_mode(tmp_path) == "repo"
+
+
+def test_validator_requires_alternative_evaluation_status():
+    module = load_validator()
+    data = copy.deepcopy(registry())
+    scorecard_path = ROOT / data["categories"]["code-graph"]["scorecard"]
+    document = json.loads(scorecard_path.read_text(encoding="utf-8"))
+    document["comparison"].pop("alternative_evaluation", None)
+    errors = module._scorecard_document_errors(
+        "code-graph", data["categories"]["code-graph"], document)
+    assert any("alternative_evaluation" in error for error in errors)
+
+
+def test_validator_rejects_pairwise_alternative_in_unevaluated_list():
+    module = load_validator()
+    data = copy.deepcopy(registry())
+    scorecard_path = ROOT / data["categories"]["code-graph"]["scorecard"]
+    document = json.loads(scorecard_path.read_text(encoding="utf-8"))
+    document["comparison"]["unevaluated_alternatives"].append(
+        document["comparison"]["alternative_id"])
+    errors = module._scorecard_document_errors(
+        "code-graph", data["categories"]["code-graph"], document)
+    assert any("must not also be unevaluated" in error for error in errors)
+
+
+def test_video_scorecard_marks_raea_pending_not_measured():
+    data = registry()["categories"]["video-render"]
+    document = json.loads((ROOT / data["scorecard"]).read_text(encoding="utf-8"))
+    comparison = document["comparison"]
+    assert comparison["alternative_id"] == "raea"
+    assert comparison["alternative_evaluation"] == "pending_local_evaluation"
+    assert comparison["unevaluated_alternatives"] == []
+    assert document["verdict"] == "defer"
+    assert document["human_judgment"]["user_decision"] is None

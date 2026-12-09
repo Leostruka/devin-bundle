@@ -17,6 +17,7 @@ def test_codegraph_scorecard_defers_until_human_review():
     comparison = data["comparison"]
     assert comparison["incumbent_id"] == "regex-fts-baseline"
     assert comparison["alternative_id"] == "tree-sitter-precise-backend"
+    assert comparison["alternative_evaluation"] == "measured"
     assert comparison["unevaluated_alternatives"] == ["trail-code"]
     latency = next(item for item in data["dimensions"] if item["id"] == "latency")
     assert isinstance(latency["incumbent"], (int, float))

@@ -176,6 +176,9 @@ def _scorecard_document_errors(cid, category, document):
         for key in ("incumbent_id", "alternative_id"):
             if not _text(comparison.get(key)):
                 errors.append(f"{label}.comparison.{key} must be non-empty text")
+        evaluation = comparison.get("alternative_evaluation")
+        if evaluation not in {"measured", "pending_local_evaluation"}:
+            errors.append(f"{label}.comparison.alternative_evaluation invalid: {evaluation}")
         unevaluated = comparison.get("unevaluated_alternatives")
         if not isinstance(unevaluated, list) or not all(
                 isinstance(item, str) and item for item in unevaluated):
@@ -191,6 +194,8 @@ def _scorecard_document_errors(cid, category, document):
         measured = comparison.get("alternative_id")
         if _text(measured) and measured not in registered:
             errors.append(f"{label} comparison alternative not registered: {measured}")
+        if _text(measured) and measured in unevaluated:
+            errors.append(f"{label} comparison alternative must not also be unevaluated: {measured}")
         for alternative in unevaluated:
             if alternative not in registered:
                 errors.append(f"{label} unevaluated alternative not registered: {alternative}")

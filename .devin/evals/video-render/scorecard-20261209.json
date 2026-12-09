@@ -5,9 +5,8 @@
   "comparison": {
     "incumbent_id": "remotion-backend",
     "alternative_id": "raea",
-    "unevaluated_alternatives": [
-      "raea"
-    ]
+    "alternative_evaluation": "pending_local_evaluation",
+    "unevaluated_alternatives": []
   },
   "reviewed_at": "2026-12-09",
   "hard_constraints_first": true,

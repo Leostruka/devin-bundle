@@ -5,6 +5,7 @@
   "comparison": {
     "incumbent_id": "",
     "alternative_id": "",
+    "alternative_evaluation": "pending_local_evaluation",
     "unevaluated_alternatives": []
   },
   "reviewed_at": "",

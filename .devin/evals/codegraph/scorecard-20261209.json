@@ -5,6 +5,7 @@
   "comparison": {
     "incumbent_id": "regex-fts-baseline",
     "alternative_id": "tree-sitter-precise-backend",
+    "alternative_evaluation": "measured",
     "unevaluated_alternatives": [
       "trail-code"
     ]
