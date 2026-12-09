@@ -85,3 +85,15 @@ def test_manual_quiz_fields_are_html_escaped():
     assert "&lt;script&gt;alert(1)&lt;/script&gt;" in html
     assert "<img src=x onerror=alert(1)>" not in html
     assert "&lt;img src=x onerror=alert(1)&gt;" in html
+
+
+def test_every_manual_chapter_has_verifiable_artifact_trail():
+    text = (ROOT / "site" / "src" / "manual.md").read_text(encoding="utf-8")
+    assert text.count("**Trilha de evidencia.**") == 12
+    for marker in [
+        "scripts/managed-reconcile.py", "manifest.json", "scripts/sync-live.py",
+        "data/bundle-models.json", "scripts/destructive-gate.py",
+        "audit.py", "AGENTS.md", "extensions/devin-memory/wrapper.py",
+        "site/build.py",
+    ]:
+        assert marker in text

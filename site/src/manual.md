@@ -23,6 +23,8 @@ flowchart LR
 
 **Enderecamento.** Use ADR para decisoes de arquitetura e substituicao; ledger para operacao; teste para invariante; memoria para licao recorrente.
 
+**Trilha de evidencia.** `.devin/adr/`, `scripts/destructive-gate.py`, `tests/held-out/`.
+
 **Laboratorio.** Abra uma ADR no atlas e responda: qual alternativa foi rejeitada, qual evidencia a derrubou e qual artifact ainda prova isso?
 
 ```quiz
@@ -39,6 +41,8 @@ answer: Ela registra contexto, alternativas rejeitadas e consequencias, permitin
 **Gap honesto.** O bundle cresceu organicamente. Ha fronteiras pragmaticas, nem sempre camadas limpas formais. Algumas ferramentas concentram parsing, policy e IO por necessidade de hook latency.
 
 **Enderecamento.** Refatorar por seams: primeiro characterization tests, depois extracao. Nao reescrever grandes superficies sem ganho observavel.
+
+**Trilha de evidencia.** `scripts/managed-reconcile.py`, `scripts/sync-live.py`, `manifest.json`.
 
 **Laboratorio.** Escolha um hook e desenhe tres circulos: policy, orchestration, transport. Onde cada linha mora?
 
@@ -57,6 +61,8 @@ answer: Vocabulario e regras do problema pertencem ao dominio; shell, filesystem
 
 **Enderecamento.** Fortalecer schemas antes de embeddings. Validacao estrutural primeiro, retrieval semantico onde houver pergunta recorrente.
 
+**Trilha de evidencia.** `manifest.json`, `data/bundle-models.json`, `.devin/docs/CLI-CONTRACT.md`.
+
 **Laboratorio.** Compare `manifest.json` com a arvore real. Que campo impede uma alucinacao de inventario?
 
 ```quiz
@@ -73,6 +79,8 @@ answer: Schemas impedem invencao estrutural e tornam erros testaveis; embeddings
 **Gap honesto.** Este e o gap estrutural mais explicito: nao ha nucleo distributed-systems com replicacao, consenso ou consistencia multi-no. O manual nao finge maturidade aqui.
 
 **Enderecamento.** Ensinar os mesmos invariantes em escala local: ownership, idempotencia, reconciliacao, ordering, falha parcial. So distribuir quando houver necessidade real.
+
+**Trilha de evidencia.** `scripts/sync-live.py`, `scripts/managed-reconcile.py`, `tests/test_managed_reconcile.py`.
 
 **Laboratorio.** Trace `sync-live` como um protocolo de replicacao: qual e o lider, qual e o follower, como detecta drift?
 
@@ -91,6 +99,8 @@ answer: Ele tem estados independentes, escritores concorrentes, drift e reconcil
 
 **Enderecamento.** Registrar provenance por claim: vendor docs, account evidence, inference. Nunca transformar ausencia de billing em suposta universalidade.
 
+**Trilha de evidencia.** `data/bundle-models.json`, `.devin/docs/MODEL-GUIDE.md`, `tests/test_envelope_contract_v2.py`.
+
 **Laboratorio.** Encontre um claim de pricing e classifique sua evidencia: vendor, conta, inferencia ou desconhecido.
 
 ```quiz
@@ -107,6 +117,8 @@ answer: Vendor docs, evidencia da conta e inferencia tem autoridade diferente; m
 **Gap honesto.** Nem todo custo e medido por invocacao real em producao local. Alguns budgets dependem de benchmarks controlados.
 
 **Enderecamento.** Medir antes de otimizar; classificar flakes; criar runbooks para falhas recorrentes.
+
+**Trilha de evidencia.** `scripts/hook-cost-report.py`, `audit.py`, `tests/held-out/`.
 
 **Laboratorio.** Pegue uma falha transient e classifique: transient, deterministic, partial, unknown ou authorization.
 
@@ -125,6 +137,8 @@ answer: Resiliencia classifica falhas, mede impacto, define recuperacao e regist
 
 **Enderecamento.** Todo relaxamento precisa de invariante executavel, corpus adversarial e regressao non-FP. Dados inertes e codigo executavel nunca sao distinguidos por vibe.
 
+**Trilha de evidencia.** `scripts/destructive-gate.py`, `scripts/validate-tool-args.py`, `tests/held-out/`.
+
 **Laboratorio.** Explique por que `cat <<EOF` pode ser dados ou codigo dependendo do recipient.
 
 ```quiz
@@ -141,6 +155,8 @@ answer: Porque seguranca depende do recipiente e do contexto de execucao, nao da
 **Gap honesto.** Nem toda melhoria possui benchmark quantitativo. Algumas decisoes sao operacionais ou esteticas e exigem arbitro humano.
 
 **Enderecamento.** Toda afirmacao forte precisa de comando reproduzivel. Benchmark natalicio para novas categorias. Oracle automatizado precisa sobreviver a mutation probe.
+
+**Trilha de evidencia.** `audit.py`, `tests/validation/`, `tests/held-out/`.
 
 **Laboratorio.** Encontre no ledger uma metrica e execute o comando que a produziu.
 
@@ -159,6 +175,8 @@ answer: Ele prova que o oracle detecta regressao real; sem isso, um score verde 
 
 **Enderecamento.** Lean context, skill tiers, discovery por dominio, pruning e medicao de uso. O melhor harness e o minimo que preserva comportamento desejado.
 
+**Trilha de evidencia.** `AGENTS.md`, `hooks.v1.json`, `manifest.json`.
+
 **Laboratorio.** Classifique tres componentes do bundle como amarra ou protese e por camada: corpo, mente ou alma.
 
 ```quiz
@@ -175,6 +193,8 @@ answer: Cada skill consome contexto e atencao; excesso vira ruido, custo e decis
 **Gap honesto.** Existem warnings antigos e drift historico. Nem todo debito e corrigido no ciclo em que e encontrado, porque escopo importa.
 
 **Enderecamento.** Baseline primeiro, strangler-fig depois. Registrar debito sem mistura-lo com a mudanca atual.
+
+**Trilha de evidencia.** `.devin/docs/CLI-CONTRACT.md`, `tests/test_envelope_contract_v2.py`, `scripts/managed-reconcile.py`.
 
 **Laboratorio.** Compare uma funcao nova com sua baseline legacy. Qual comportamento foi deliberadamente preservado?
 
@@ -193,6 +213,8 @@ answer: Baseline preserva comportamento observavel e permite provar regressao an
 
 **Enderecamento.** Exigir actor explicito em aprovacoes humanas futuras, auditar `unknown` como sinal de governanca e tratar criterios esteticos do usuario como memoria de gosto no benchmark de categorias.
 
+**Trilha de evidencia.** `extensions/devin-memory/wrapper.py`, `tests/validation/test_devin_memory_curation.py`, `.devin/ledgers/`.
+
 **Laboratorio.** Escolha uma licao ativa e responda: quando entrou, quem aprovou, que incidente a originou?
 
 ```quiz
@@ -209,6 +231,8 @@ answer: Fabricar ator ou data retroativamente destruiria a confianca da memoria;
 **Gap honesto.** Ainda nao ha narracao audiovisual completa nem simulacoes interativas para todos os capitulos. O manual comeca textual e diagramatico; motion graphics podem vir depois com media-verify.
 
 **Enderecamento.** Evoluir por capitulos: primeiro conteudo correto, depois interacao, depois midia verificada. Cada afirmacao visual deve apontar para artifact real.
+
+**Trilha de evidencia.** `site/build.py`, `site/src/manual.md`, `tests/test_site_manual.py`.
 
 **Laboratorio final.** Abra o atlas, escolha um componente e complete a frase: "isto existe porque..." Se a resposta nao tiver evidencia, voce encontrou o proximo trabalho.
 
