@@ -40,6 +40,7 @@ def test_code_graph_pilot_has_reproducible_benchmark():
     for key in ("path", "harness", "latest_report"):
         assert (ROOT / bench[key]).is_file(), key
     assert "tests/test_codegraph_bench.py" in bench["tests"]
+    assert (ROOT / data["scorecard"]).is_file()
     assert data["review_cadence_days"] == 180
     assert data["verdict"] == "incumbent-pending-review"
     assert any(alt.get("id") == "trail-code" for alt in data["alternatives"])
@@ -100,6 +101,47 @@ def test_validator_detects_empty_benchmark_oracle():
     data["categories"]["code-graph"]["benchmark"]["oracle"] = ""
     errors = module.validate(data, extension_dirs(), ROOT)
     assert any("benchmark.oracle" in error for error in errors)
+
+
+def test_validator_detects_missing_pilot_scorecard():
+    module = load_validator()
+    data = copy.deepcopy(registry())
+    del data["categories"]["code-graph"]["scorecard"]
+    errors = module.validate(data, extension_dirs(), ROOT)
+    assert any("scorecard" in error for error in errors)
+
+
+def test_validator_detects_unregistered_scorecard_alternative():
+    module = load_validator()
+    data = copy.deepcopy(registry())
+    category = data["categories"]["code-graph"]
+    category["alternatives"] = [
+        item for item in category["alternatives"]
+        if item.get("id") != "tree-sitter-precise-backend"
+    ]
+    errors = module.validate(data, extension_dirs(), ROOT)
+    assert any("scorecard comparison alternative not registered" in error
+               for error in errors)
+
+
+def test_validator_handles_null_alternatives_without_crashing():
+    module = load_validator()
+    data = copy.deepcopy(registry())
+    data["categories"]["code-graph"]["alternatives"] = None
+    errors = module.validate(data, extension_dirs(), ROOT)
+    assert any("alternatives must be a non-empty list" in error for error in errors)
+    assert any("scorecard comparison alternative not registered" in error
+               for error in errors)
+
+
+def test_scorecard_document_validator_detects_wrong_category():
+    module = load_validator()
+    data = registry()
+    category = data["categories"]["code-graph"]
+    document = json.loads((ROOT / category["scorecard"]).read_text(encoding="utf-8"))
+    document["category"] = "video-render"
+    errors = module._scorecard_document_errors("code-graph", category, document)
+    assert any("scorecard.category must be code-graph" in error for error in errors)
 
 
 def test_cli_contract_green():

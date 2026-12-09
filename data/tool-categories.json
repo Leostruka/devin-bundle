@@ -70,6 +70,7 @@
         ],
         "oracle": "Gold-file precision/recall tasks; harness mechanics pinned by tests."
       },
+      "scorecard": ".devin/evals/codegraph/scorecard-20261209.json",
       "review_cadence_days": 180,
       "last_review_at": "2026-12-09",
       "next_review_at": "2027-06-07",

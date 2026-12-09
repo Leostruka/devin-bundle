@@ -24,9 +24,15 @@ VERDICTS = {
     "substitute", "retire", "defer",
 }
 CATEGORY_REQUIRED = ("purpose", "status", "extensions", "verdict")
+SCORECARD_DIMENSIONS = (
+    "target_outcome", "technical_quality", "compute_cost", "financial_cost",
+    "latency", "local_operability", "security_privacy", "bundle_integration",
+    "upstream_maintenance",
+)
 PILOT_REQUIRED = (
     "incumbents", "alternatives", "food_sources", "gold_corpus", "benchmark",
-    "review_cadence_days", "last_review_at", "next_review_at", "human_arbitration",
+    "scorecard", "review_cadence_days", "last_review_at", "next_review_at",
+    "human_arbitration",
 )
 
 
@@ -110,6 +116,74 @@ def _gold_corpus_errors(items, root):
     return errors
 
 
+def _scorecard_document_errors(cid, category, document):
+    label = f"{cid}: scorecard"
+    if not isinstance(document, dict):
+        return [f"{label} must be a JSON object"]
+    errors = []
+    if document.get("schema_version") != 1:
+        errors.append(f"{label}.schema_version must be 1")
+    if document.get("template_type") != "category_scorecard":
+        errors.append(f"{label}.template_type must be category_scorecard")
+    if document.get("category") != cid:
+        errors.append(f"{label}.category must be {cid}")
+    comparison = document.get("comparison")
+    if not isinstance(comparison, dict):
+        errors.append(f"{label}.comparison must be an object")
+    else:
+        for key in ("incumbent_id", "alternative_id"):
+            if not _text(comparison.get(key)):
+                errors.append(f"{label}.comparison.{key} must be non-empty text")
+        unevaluated = comparison.get("unevaluated_alternatives")
+        if not isinstance(unevaluated, list) or not all(
+                isinstance(item, str) and item for item in unevaluated):
+            errors.append(f"{label}.comparison.unevaluated_alternatives must be a list of non-empty strings")
+            unevaluated = []
+        raw_alternatives = category.get("alternatives")
+        if not isinstance(raw_alternatives, list):
+            raw_alternatives = []
+        registered = {
+            item.get("id") for item in raw_alternatives
+            if isinstance(item, dict) and _text(item.get("id"))
+        }
+        measured = comparison.get("alternative_id")
+        if _text(measured) and measured not in registered:
+            errors.append(f"{label} comparison alternative not registered: {measured}")
+        for alternative in unevaluated:
+            if alternative not in registered:
+                errors.append(f"{label} unevaluated alternative not registered: {alternative}")
+    if document.get("hard_constraints_first") is not True:
+        errors.append(f"{label}.hard_constraints_first must be true")
+    dimensions = document.get("dimensions")
+    if not isinstance(dimensions, list) or not dimensions:
+        errors.append(f"{label}.dimensions must be a non-empty list")
+    else:
+        ids = [item.get("id") if isinstance(item, dict) else None for item in dimensions]
+        if ids != list(SCORECARD_DIMENSIONS):
+            errors.append(f"{label}.dimensions must follow the nine-dimension template order")
+        for index, item in enumerate(dimensions):
+            item_label = f"{label}.dimensions[{index}]"
+            if not isinstance(item, dict):
+                errors.append(f"{item_label} must be an object")
+                continue
+            if set(item) != {"id", "incumbent", "alternative", "gold_target", "evidence"}:
+                errors.append(f"{item_label} must use the template dimension keys")
+            if not _text(item.get("evidence")):
+                errors.append(f"{item_label}.evidence must be non-empty text")
+    for key in ("facts", "inferences"):
+        value = document.get(key)
+        if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
+            errors.append(f"{label}.{key} must be a list of strings")
+    judgment = document.get("human_judgment")
+    if not isinstance(judgment, dict):
+        errors.append(f"{label}.human_judgment must be an object")
+    elif judgment.get("required") is not True:
+        errors.append(f"{label}.human_judgment.required must be true")
+    if document.get("verdict") not in VERDICTS:
+        errors.append(f"{label}.verdict invalid: {document.get('verdict')}")
+    return errors
+
+
 def _pilot_errors(category, root):
     errors = []
     for field in PILOT_REQUIRED:
@@ -129,6 +203,18 @@ def _pilot_errors(category, root):
     errors.extend(_reference_list_errors("alternatives", category.get("alternatives"), root))
     errors.extend(_reference_list_errors("food_sources", category.get("food_sources"), root))
     errors.extend(_gold_corpus_errors(category.get("gold_corpus"), root))
+    scorecard = category.get("scorecard")
+    if not _text(scorecard):
+        errors.append("code-graph: scorecard must be a path string")
+    elif not (root / scorecard).is_file():
+        errors.append(f"code-graph: scorecard missing on disk: {scorecard}")
+    else:
+        try:
+            document = json.loads((root / scorecard).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            errors.append(f"code-graph: scorecard unreadable: {exc}")
+        else:
+            errors.extend(_scorecard_document_errors("code-graph", category, document))
     bench = category.get("benchmark")
     if not isinstance(bench, dict):
         errors.append("code-graph: benchmark must be an object")
