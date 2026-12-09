@@ -447,7 +447,7 @@
           "id": "mirage",
           "source": "https://github.com/Cactus-Compute/cactus",
           "license": "Apache-2.0",
-          "notes": "Cactus Mirage local vision model probed in scratch on 2026-12-09. Useful large-overlay OCR and scene labels, but object identity errors, noisy small UI/code OCR, blank-image low-confidence hallucination, and warm latency around 2.57s on this Windows CPU host. Not adopted or integrated.",
+          "notes": "Cactus Mirage local vision model probed in scratch on 2026-12-09. Useful large-overlay OCR and scene labels, but object identity errors, noisy small UI/code OCR, blank-image low-confidence hallucination, and warm latency around 2.57s on the CPU execution path used by the probe. Later host probing confirmed a visible NVIDIA GPU, but Mirage GPU acceleration support was not established, so acceleration remains an open evaluation requirement. Not adopted or integrated.",
           "evidence": [
             ".devin/evals/vision-perception/mirage-probe-20261209.json"
           ]

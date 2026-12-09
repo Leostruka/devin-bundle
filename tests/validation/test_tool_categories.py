@@ -474,6 +474,14 @@ def test_measured_external_alternatives_link_existing_evidence():
             assert (ROOT / path).is_file(), path
 
 
+def test_mirage_notes_do_not_overgeneralize_cpu_probe():
+    alt = registry()["categories"]["vision-perception"]["alternatives"][0]
+    notes = alt["notes"]
+    assert "Windows CPU host" not in notes
+    assert "CPU execution path" in notes
+    assert "GPU acceleration support was not established" in notes
+
+
 def test_validator_detects_missing_alternative_evidence_file():
     module = load_validator()
     data = copy.deepcopy(registry())
