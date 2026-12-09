@@ -709,3 +709,32 @@ def test_ingest_cli_structured_error(tmp_path, monkeypatch, capsys):
     out = json.loads(capsys.readouterr().out)
     assert rc == 1 and out["ok"] is False
     assert "overwrite" in out["error"]
+
+
+def test_wrapper_kill_scopes_to_target_port_and_rejects_stale_pid(monkeypatch):
+    wr = _load("blender_wrapper_test", BO / "wrapper.py")
+
+    class Args:
+        port = 19693
+
+    captured = {}
+    killed = []
+    monkeypatch.setattr(wr, "_load_state", lambda: {"pid": 1111})
+    monkeypatch.setattr(wr, "_alive", lambda port: (False, {}))
+
+    def fake_find_pids(image=None, cmdline_contains=None):
+        captured["image"] = image
+        captured["cmdline_contains"] = cmdline_contains
+        return [2222]
+
+    monkeypatch.setattr(wr, "_find_pids", fake_find_pids)
+    monkeypatch.setattr(wr, "_kill_pid", lambda pid: killed.append(pid))
+    monkeypatch.setattr(wr.os, "kill", lambda pid, sig: None)
+    out = wr.cmd_kill(Args())
+    needles = captured["cmdline_contains"]
+    assert captured["image"] in ("blender", "blender.exe")
+    assert "blender_server.py" in needles
+    assert "--port 19693" in needles
+    assert killed == [2222]
+    assert 1111 not in killed
+    assert out["killed_pids"] == [2222]
