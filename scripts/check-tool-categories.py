@@ -51,6 +51,62 @@ def _category_errors(cid, category):
     return errors
 
 
+def _text(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _reference_target_errors(label, item, root):
+    errors = []
+    source = item.get("source")
+    path = item.get("path")
+    if source is None and path is None:
+        errors.append(f"{label} must declare source or path")
+    for key, value in (("source", source), ("path", path)):
+        if value is not None and not _text(value):
+            errors.append(f"{label}.{key} must be non-empty text")
+    if _text(path) and not (root / path).exists():
+        errors.append(f"{label} missing on disk: {path}")
+    if path is None and _text(source) and "://" not in source and not (root / source).exists():
+        errors.append(f"{label} missing on disk: {source}")
+    return errors
+
+
+def _reference_list_errors(field, items, root):
+    label = f"code-graph: {field}"
+    if not isinstance(items, list) or not items:
+        return [f"{label} must be a non-empty list"]
+    errors = []
+    for index, item in enumerate(items):
+        item_label = f"{label}[{index}]"
+        if not isinstance(item, dict):
+            errors.append(f"{item_label} must be an object")
+            continue
+        if not _text(item.get("id")):
+            errors.append(f"{item_label}.id must be non-empty text")
+        if not _text(item.get("notes")):
+            errors.append(f"{item_label}.notes must be non-empty text")
+        errors.extend(_reference_target_errors(item_label, item, root))
+    return errors
+
+
+def _gold_corpus_errors(items, root):
+    label = "code-graph: gold_corpus"
+    if not isinstance(items, list) or not items:
+        return [f"{label} must be a non-empty list"]
+    errors = []
+    for index, item in enumerate(items):
+        item_label = f"{label}[{index}]"
+        if not isinstance(item, dict):
+            errors.append(f"{item_label} must be an object")
+            continue
+        if not _text(item.get("why_exemplary")):
+            errors.append(f"{item_label}.why_exemplary must be non-empty text")
+        if not isinstance(item.get("approved"), bool):
+            errors.append(f"{item_label}.approved must be a boolean")
+        errors.extend(_reference_target_errors(item_label, item, root))
+    return errors
+
+
 def _pilot_errors(category, root):
     errors = []
     for field in PILOT_REQUIRED:
@@ -60,6 +116,16 @@ def _pilot_errors(category, root):
         errors.append("code-graph: pilot must cover exactly the code-graph extension")
     if category.get("review_cadence_days") != 180:
         errors.append("code-graph: review_cadence_days must be 180 for the pilot")
+    incumbents = category.get("incumbents")
+    if not _strings(incumbents) or not incumbents:
+        errors.append("code-graph: incumbents must be a non-empty list of paths")
+    else:
+        for incumbent in incumbents:
+            if not (root / incumbent).exists():
+                errors.append(f"code-graph: incumbents missing on disk: {incumbent}")
+    errors.extend(_reference_list_errors("alternatives", category.get("alternatives"), root))
+    errors.extend(_reference_list_errors("food_sources", category.get("food_sources"), root))
+    errors.extend(_gold_corpus_errors(category.get("gold_corpus"), root))
     bench = category.get("benchmark")
     if not isinstance(bench, dict):
         errors.append("code-graph: benchmark must be an object")
@@ -77,6 +143,8 @@ def _pilot_errors(category, root):
         for test in tests:
             if not (root / test).is_file():
                 errors.append(f"code-graph: benchmark test missing on disk: {test}")
+    if not _text(bench.get("oracle")):
+        errors.append("code-graph: benchmark.oracle must be non-empty text")
     parsed_dates = {}
     for key in ("last_review_at", "next_review_at"):
         value = category.get(key)

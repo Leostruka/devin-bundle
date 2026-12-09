@@ -70,6 +70,38 @@ def test_validator_detects_invalid_pilot_review_dates():
     assert any("next_review_at must be after last_review_at" in error for error in errors)
 
 
+def test_validator_detects_malformed_pilot_alternative():
+    module = load_validator()
+    data = copy.deepcopy(registry())
+    data["categories"]["code-graph"]["alternatives"].append({"id": "incomplete"})
+    errors = module.validate(data, extension_dirs(), ROOT)
+    assert any("alternatives" in error and "source or path" in error for error in errors)
+
+
+def test_validator_detects_missing_pilot_incumbent_path():
+    module = load_validator()
+    data = copy.deepcopy(registry())
+    data["categories"]["code-graph"]["incumbents"] = ["extensions/not-a-real-extension"]
+    errors = module.validate(data, extension_dirs(), ROOT)
+    assert any("incumbents" in error and "missing on disk" in error for error in errors)
+
+
+def test_validator_detects_invalid_gold_corpus_approval():
+    module = load_validator()
+    data = copy.deepcopy(registry())
+    data["categories"]["code-graph"]["gold_corpus"][0]["approved"] = "yes"
+    errors = module.validate(data, extension_dirs(), ROOT)
+    assert any("gold_corpus" in error and "approved" in error for error in errors)
+
+
+def test_validator_detects_empty_benchmark_oracle():
+    module = load_validator()
+    data = copy.deepcopy(registry())
+    data["categories"]["code-graph"]["benchmark"]["oracle"] = ""
+    errors = module.validate(data, extension_dirs(), ROOT)
+    assert any("benchmark.oracle" in error for error in errors)
+
+
 def test_cli_contract_green():
     proc = subprocess.run(
         [sys.executable, str(SCRIPT)], cwd=ROOT,
