@@ -1,5 +1,6 @@
 """ISSUE-07 review calendar and protocol contract."""
 import copy
+from datetime import date
 import importlib.util
 import json
 from pathlib import Path
@@ -73,3 +74,49 @@ def test_protocol_decision_order_is_pinned():
     calendar["protocol"]["decision_order"] = ["benchmarks"]
     errors = module.validate(registry, extensions, ROOT, calendar=calendar)
     assert any("decision_order" in error for error in errors)
+
+
+def test_review_due_warnings_are_empty_before_due_date():
+    module = load_validator()
+    _, calendar, _ = inputs()
+    assert module.review_due_warnings(calendar, today=date(2027, 6, 6)) == []
+
+
+def test_review_due_warnings_report_due_review_without_blocking():
+    module = load_validator()
+    _, calendar, _ = inputs()
+    warnings = module.review_due_warnings(calendar, today=date(2027, 6, 7))
+    assert len(warnings) == 1
+    assert "code-graph" in warnings[0]
+    assert "2027-06-07" in warnings[0]
+
+
+def test_review_due_warnings_ignore_completed_reviews():
+    module = load_validator()
+    _, calendar, _ = inputs()
+    calendar = copy.deepcopy(calendar)
+    calendar["entries"][0]["status"] = "completed"
+    assert module.review_due_warnings(calendar, today=date(2027, 6, 8)) == []
+
+
+def test_audit_check_surfaces_review_due_warning(monkeypatch):
+    import audit_checks.m_categories as m_categories
+
+    class Result:
+        returncode = 0
+        stdout = (
+            "OK tool-categories: 31 extension(s), 17 categories\n"
+            "WARN tool-category review due: code-graph due_at 2027-06-07\n"
+        )
+        stderr = ""
+
+    class Ctx:
+        def __init__(self):
+            self.errors = []
+            self.warnings = []
+
+    monkeypatch.setattr(m_categories.subprocess, "run", lambda *args, **kwargs: Result())
+    ctx = Ctx()
+    m_categories.c49(ctx)
+    assert ctx.errors == []
+    assert any("code-graph" in warning for warning in ctx.warnings)

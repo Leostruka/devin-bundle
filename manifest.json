@@ -2358,7 +2358,7 @@
     {
       "name": "check-tool-categories.py",
       "purpose": "Tool-category registry validator - extension coverage, schema, and code-graph pilot benchmark references (ISSUE-07 P1)",
-      "export_hash": "c4b68658d585e5b28b8d88680aa6d21cd75bf3827cfc266eb310a95064284272"
+      "export_hash": "8796e32cbcb75517349799086aacf2d44b83a2c79a2b3b2871b565a0d267d758"
     }
   ],
   "script_count": 86,

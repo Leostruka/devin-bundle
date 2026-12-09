@@ -334,6 +334,41 @@ def _review_calendar_errors(calendar, categories):
     return errors
 
 
+def review_due_warnings(calendar, today=None):
+    """Return report-only warnings for due category reviews.
+
+    Structural invalidity is handled by validate(); this helper deliberately
+    skips malformed rows so a bad calendar fails validation without also
+    crashing the time-aware report path.
+    """
+    if today is None:
+        today = date.today()
+    if not isinstance(calendar, dict):
+        return []
+    entries = calendar.get("entries")
+    if not isinstance(entries, list):
+        return []
+    warnings = []
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        if entry.get("status") not in {"scheduled", "due"}:
+            continue
+        due_at = entry.get("due_at")
+        try:
+            due = date.fromisoformat(due_at) if isinstance(due_at, str) else None
+        except ValueError:
+            due = None
+        if due is None or due > today:
+            continue
+        cid = entry.get("category") or "unknown"
+        owner = entry.get("owner") or "unknown"
+        warnings.append(
+            f"tool-category review due: {cid} due_at {due.isoformat()} owner {owner}"
+        )
+    return warnings
+
+
 def validate(data, extension_dirs, root, calendar=None):
     """Return validation errors for parsed registry data."""
     errors = []
@@ -393,6 +428,8 @@ def main():
             print("  " + error)
         return 2
     print(f"OK tool-categories: {len(extensions)} extension(s), {len(data['categories'])} categories")
+    for warning in review_due_warnings(calendar):
+        print("WARN " + warning)
     return 0
 
 
