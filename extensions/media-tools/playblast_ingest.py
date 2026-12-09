@@ -121,6 +121,55 @@ def sample_exposure(mp4, duration, samples=5, ffmpeg=None):
     return report
 
 
+def write_contact_sheet(mp4, out, duration, samples=5, ffmpeg=None):
+    """Write a small PNG contact sheet without overwriting existing output.
+
+    ffmpeg absence is non-fatal for callers and reported as unavailable. If
+    ffmpeg exists but cannot produce a non-empty PNG, the report is an error.
+    """
+    if os.path.exists(out):
+        return {"status": "error",
+                "reason": f"refusing to overwrite {out}"}
+    if not os.path.isfile(mp4):
+        return {"status": "unavailable", "reason": "mp4 missing"}
+    exe = ffmpeg or find_ffmpeg()
+    if not exe:
+        return {"status": "unavailable", "reason": "ffmpeg missing"}
+    if (not _finite(duration) or duration <= 0
+            or not isinstance(samples, int) or isinstance(samples, bool)
+            or samples < 1 or samples > 32):
+        return {"status": "error", "reason": "invalid duration or sample count"}
+    if not isinstance(out, str) or not out.lower().endswith(".png"):
+        return {"status": "error", "reason": "contact sheet output must be .png"}
+    parent = os.path.dirname(os.path.abspath(out))
+    if not os.path.isdir(parent):
+        return {"status": "error", "reason": "contact sheet directory missing"}
+    sample_fps = max(0.1, min(30.0, samples / duration))
+    cols = 1 if samples == 1 else (2 if samples <= 4 else 3)
+    rows = max(1, math.ceil(samples / cols))
+    tile = f"{cols}x{rows}"
+    vf = ("fps=%.6g,scale=160:90:force_original_aspect_ratio=decrease,"
+          "pad=160:90:(ow-iw)/2:(oh-ih)/2,tile=" + tile) % sample_fps
+    argv = [exe, "-nostdin", "-v", "error", "-i", mp4, "-map", "0:v:0",
+            "-vf", vf, "-frames:v", "1", out]
+    try:
+        proc = subprocess.run(argv, capture_output=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return {"status": "error", "reason": str(exc)}
+    if proc.returncode != 0:
+        detail = proc.stderr.decode("utf-8", "replace").strip()[:240]
+        return {"status": "error", "reason": detail or "ffmpeg contact sheet failed"}
+    try:
+        size = os.path.getsize(out)
+    except OSError:
+        size = 0
+    if size < 1:
+        return {"status": "error", "reason": "ffmpeg wrote no contact sheet"}
+    return {"status": "ok", "path": os.path.abspath(out),
+            "samples": samples, "sample_fps": round(sample_fps, 6),
+            "tile": tile, "size_bytes": size}
+
+
 def probe(mp4, ffprobe=None):
     """Return ffprobe JSON dict for mp4, or raise ValueError."""
     exe = ffprobe or find_ffprobe()
@@ -315,7 +364,8 @@ def build_descriptor(mp4, meta, stream, info, preview=None,
 
 
 def ingest_playblast(mp4, camera_json=None, out=None, preview=None,
-                     beats_per_second=1, ffprobe=None, exposure=None):
+                     beats_per_second=1, ffprobe=None, exposure=None,
+                     contact_sheet=None):
     """Validate mp4 + camera.json, write handoff descriptor, return it."""
     if not os.path.isfile(mp4):
         raise FileNotFoundError(f"mp4 not found: {mp4}")
@@ -338,6 +388,15 @@ def ingest_playblast(mp4, camera_json=None, out=None, preview=None,
                             beats_per_second=beats_per_second)
     if exposure is not None:
         desc["exposure"] = exposure
+    if contact_sheet is not None:
+        if (not isinstance(contact_sheet, dict)
+                or contact_sheet.get("status") != "ok"):
+            raise ValueError("contact sheet report must have status ok")
+        sheet_path = contact_sheet.get("path")
+        if (not isinstance(sheet_path, str)
+                or not os.path.isfile(sheet_path)):
+            raise ValueError("contact sheet file missing")
+        desc["contact_sheet"] = contact_sheet
     desc["source"]["camera_json"] = os.path.abspath(camera_json)
     out = out or mp4[:-4] + ".handoff.json"
     if os.path.exists(out):

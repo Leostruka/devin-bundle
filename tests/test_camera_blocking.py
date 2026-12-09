@@ -242,6 +242,9 @@ def _fake_run_env(monkeypatch, tmp_path, preset_results=None):
     monkeypatch.setattr(cb.ingest, "ingest_playblast",
                         lambda *a, **k: {"video": {"fps": 24},
                                          "prompt_template": {"beats": [1]}})
+    monkeypatch.setattr(cb.ingest, "write_contact_sheet",
+                        lambda *a, **k: {"status": "unavailable",
+                                         "reason": "ffmpeg missing"})
     return sent
 
 
@@ -888,6 +891,8 @@ def test_force_removes_stale_handoff_before_blank_exposure(tmp_path, monkeypatch
     (tmp_path / "shot.mp4").write_bytes(b"mp4")
     stale = tmp_path / "shot.handoff.json"
     stale.write_text('{"stale": true}', encoding="utf-8")
+    stale_contact = tmp_path / "shot.contact.png"
+    stale_contact.write_bytes(b"stale")
     monkeypatch.setattr(
         cb.ingest, "sample_exposure",
         lambda *a, **k: {"status": "blank", "blank_kind": "black",
@@ -895,6 +900,7 @@ def test_force_removes_stale_handoff_before_blank_exposure(tmp_path, monkeypatch
     r = cb.run(_params(out=str(tmp_path), force=True))
     assert r["ok"] is False and r["stage"] == "exposure"
     assert not stale.exists()
+    assert not stale_contact.exists()
 
 
 def test_exposure_blank_white_video_is_detected(tmp_path, monkeypatch):
@@ -928,4 +934,140 @@ def test_camera_run_aborts_undecodable_exposure_before_ingest(tmp_path, monkeypa
     assert r["ok"] is False
     assert r["stage"] == "exposure"
     assert "cannot decode" in r["errors"][0]
+    assert called["ingest"] is False
+
+
+def test_contact_sheet_success_builds_tile_command(tmp_path, monkeypatch):
+    mp4 = tmp_path / "shot.mp4"
+    mp4.write_bytes(b"mp4")
+    out = tmp_path / "shot.contact.png"
+    captured = {}
+
+    def fake_run(argv, **kwargs):
+        captured["argv"] = argv
+        out.write_bytes(b"png")
+        return types.SimpleNamespace(returncode=0, stderr=b"")
+
+    monkeypatch.setattr(ingest.subprocess, "run", fake_run)
+    report = ingest.write_contact_sheet(
+        str(mp4), str(out), duration=2.0, samples=5, ffmpeg="/bin/ffmpeg")
+    assert report["status"] == "ok"
+    assert report["tile"] == "3x2"
+    assert report["size_bytes"] == 3
+    assert "-nostdin" in captured["argv"]
+    assert "-y" not in captured["argv"]
+    vf = captured["argv"][captured["argv"].index("-vf") + 1]
+    assert "scale=160:90" in vf
+    assert "tile=3x2" in vf
+
+
+def test_contact_sheet_refuses_existing_output(tmp_path, monkeypatch):
+    mp4 = tmp_path / "shot.mp4"
+    mp4.write_bytes(b"mp4")
+    out = tmp_path / "shot.contact.png"
+    out.write_bytes(b"old")
+    called = {"run": False}
+
+    def fake_run(*a, **k):
+        called["run"] = True
+        raise AssertionError("ffmpeg must not run for existing output")
+
+    monkeypatch.setattr(ingest.subprocess, "run", fake_run)
+    report = ingest.write_contact_sheet(
+        str(mp4), str(out), duration=2.0, samples=5, ffmpeg="/bin/ffmpeg")
+    assert report["status"] == "error"
+    assert "overwrite" in report["reason"]
+    assert called["run"] is False
+    assert out.read_bytes() == b"old"
+
+
+def test_contact_sheet_missing_ffmpeg_is_unavailable(tmp_path, monkeypatch):
+    mp4 = tmp_path / "shot.mp4"
+    mp4.write_bytes(b"mp4")
+    monkeypatch.delenv("FFMPEG_EXE", raising=False)
+    monkeypatch.setattr(ingest.shutil, "which", lambda name: None)
+    report = ingest.write_contact_sheet(
+        str(mp4), str(tmp_path / "sheet.png"), duration=2.0)
+    assert report["status"] == "unavailable"
+
+
+def test_ingest_descriptor_preserves_contact_sheet(tmp_path, monkeypatch):
+    mp4 = tmp_path / "shot.mp4"
+    mp4.write_bytes(b"fake-mp4")
+    (tmp_path / "shot.camera.json").write_text(
+        json.dumps(_camera_meta()), encoding="utf-8")
+    sheet = tmp_path / "shot.contact.png"
+    sheet.write_bytes(b"png")
+    monkeypatch.setattr(ingest.subprocess, "run",
+                        _fake_ffprobe(_ffprobe_json()))
+    monkeypatch.setattr(ingest, "find_ffprobe", lambda: "/bin/ffprobe")
+    contact = {"status": "ok", "path": str(sheet), "size_bytes": 3}
+    desc = ingest.ingest_playblast(str(mp4), contact_sheet=contact)
+    assert desc["contact_sheet"] == contact
+    saved = json.loads((tmp_path / "shot.handoff.json").read_text(encoding="utf-8"))
+    assert saved["contact_sheet"] == contact
+
+
+def test_ingest_rejects_missing_contact_sheet(tmp_path, monkeypatch):
+    mp4 = tmp_path / "shot.mp4"
+    mp4.write_bytes(b"fake-mp4")
+    (tmp_path / "shot.camera.json").write_text(
+        json.dumps(_camera_meta()), encoding="utf-8")
+    monkeypatch.setattr(ingest.subprocess, "run",
+                        _fake_ffprobe(_ffprobe_json()))
+    monkeypatch.setattr(ingest, "find_ffprobe", lambda: "/bin/ffprobe")
+    contact = {"status": "ok", "path": str(tmp_path / "missing.png")}
+    with pytest.raises(ValueError, match="contact sheet"):
+        ingest.ingest_playblast(str(mp4), contact_sheet=contact)
+
+
+def test_contact_sheet_existing_artifact_blocks_clobber(tmp_path):
+    (tmp_path / "shot.contact.png").write_bytes(b"png")
+    r = cb.run(_params(out=str(tmp_path)))
+    assert r["ok"] is False
+    assert r["stage"] == "clobber"
+    assert "shot.contact.png" in r["errors"][0]
+
+
+def test_camera_run_passes_contact_sheet_to_ingest(tmp_path, monkeypatch):
+    _fake_run_env(monkeypatch, tmp_path)
+    mp4 = tmp_path / "shot.mp4"
+    mp4.write_bytes(b"mp4")
+    monkeypatch.setattr(cb.ingest, "sample_exposure",
+                        lambda *a, **k: {"status": "ok"})
+    sheet = {"status": "ok", "path": str(tmp_path / "shot.contact.png")}
+    monkeypatch.setattr(cb.ingest, "write_contact_sheet",
+                        lambda *a, **k: sheet)
+    captured = {}
+
+    def fake_ingest(*args, **kwargs):
+        captured.update(kwargs)
+        return {"video": {"fps": 24}, "prompt_template": {"beats": [1]}}
+
+    monkeypatch.setattr(cb.ingest, "ingest_playblast", fake_ingest)
+    r = cb.run(_params(out=str(tmp_path), force=True))
+    assert r["ok"] is True
+    assert captured["contact_sheet"] == sheet
+    assert r["contact_sheet"] == sheet["path"]
+
+
+def test_camera_run_aborts_contact_sheet_error_before_ingest(tmp_path, monkeypatch):
+    _fake_run_env(monkeypatch, tmp_path)
+    (tmp_path / "shot.mp4").write_bytes(b"mp4")
+    monkeypatch.setattr(cb.ingest, "sample_exposure",
+                        lambda *a, **k: {"status": "ok"})
+    monkeypatch.setattr(
+        cb.ingest, "write_contact_sheet",
+        lambda *a, **k: {"status": "error", "reason": "tile failed"})
+    called = {"ingest": False}
+
+    def fail_ingest(*args, **kwargs):
+        called["ingest"] = True
+        raise AssertionError("ingest must not run after contact failure")
+
+    monkeypatch.setattr(cb.ingest, "ingest_playblast", fail_ingest)
+    r = cb.run(_params(out=str(tmp_path), force=True))
+    assert r["ok"] is False
+    assert r["stage"] == "contact_sheet"
+    assert "tile failed" in r["errors"][0]
     assert called["ingest"] is False

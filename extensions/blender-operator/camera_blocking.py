@@ -151,8 +151,16 @@ def artifacts(out, name):
             os.path.join(out, f"{name}.handoff.json"))
 
 
+def contact_sheet_artifact(out, name):
+    return os.path.join(out, f"{name}.contact.png")
+
+
+def managed_artifacts(out, name):
+    return artifacts(out, name) + (contact_sheet_artifact(out, name),)
+
+
 def check_clobber(out, name, force):
-    existing = [p for p in artifacts(out, name) if os.path.exists(p)]
+    existing = [p for p in managed_artifacts(out, name) if os.path.exists(p)]
     if existing and not force:
         return existing
     return []
@@ -315,9 +323,13 @@ def run(p):
                     return {"ok": False, "stage": "playblast",
                             "errors": ["no result_json from playblast"]}
         mp4, cam_json, preview, handoff = artifacts(out, name)
+        contact_png = contact_sheet_artifact(out, name)
         if force and os.path.exists(handoff):
             os.remove(handoff)
+        if force and os.path.exists(contact_png):
+            os.remove(contact_png)
         exposure = None
+        contact_sheet = None
         if os.path.exists(mp4):
             duration = float(p["frames"]) / float(p["fps"])
             exposure = ingest.sample_exposure(mp4, duration, samples=5)
@@ -331,16 +343,26 @@ def run(p):
                         "errors": ["cannot decode playblast for exposure validation: "
                                    + str(exposure.get("reason"))],
                         "exposure": exposure}
+            contact_report = ingest.write_contact_sheet(
+                mp4, contact_png, duration, samples=5)
+            if contact_report.get("status") == "error":
+                return {"ok": False, "stage": "contact_sheet",
+                        "errors": ["cannot write playblast contact sheet: "
+                                   + str(contact_report.get("reason"))],
+                        "contact_sheet": contact_report}
+            if contact_report.get("status") == "ok":
+                contact_sheet = contact_report
         try:
             desc = ingest.ingest_playblast(
                 mp4, camera_json=cam_json, preview=preview,
                 beats_per_second=p.get("beats_per_second", 1),
-                exposure=exposure)
+                exposure=exposure, contact_sheet=contact_sheet)
         except (OSError, ValueError) as e:
             return {"ok": False, "stage": "ingest", "errors": [str(e)],
                     "mp4": mp4, "camera_json": cam_json, "preview": preview}
         return {"ok": True, "mp4": mp4, "camera_json": cam_json,
                 "preview": preview,
+                "contact_sheet": (contact_sheet or {}).get("path"),
                 "handoff": mp4[:-4] + ".handoff.json",
                 "video": desc["video"], "beats": len(
                     desc["prompt_template"]["beats"]),

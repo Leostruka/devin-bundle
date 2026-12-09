@@ -33,10 +33,11 @@ python extensions/blender-operator/camera_blocking.py --out DIR \
     [--name shot] [--fps 24] [--frames 48] [--path orbit|dolly]
 ```
 
-Outputs: `DIR/shot.mp4` + `camera.json` + one preview PNG. The orchestrator
-samples decoded frames, rejects blank black/white or undecodable video, stores
-exposure metrics in the handoff, then validates the result as a media-tools job
-descriptor.
+Outputs: `DIR/shot.mp4` + `camera.json` + one preview PNG. When ffmpeg is
+available the orchestrator also writes `shot.contact.png`, a compact tiled
+contact sheet. It samples decoded frames, rejects blank black/white or
+undecodable video, stores exposure metrics and contact-sheet provenance in the
+handoff, then validates the result as a media-tools job descriptor.
 
 Manual step-by-step (when the orchestrator is too coarse): presets live in
 `extensions/blender-operator/presets/` and take a `PARAMS` dict injected

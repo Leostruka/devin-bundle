@@ -18,6 +18,7 @@ scenes and foreign servers are never touched):
   metadata (frame range, per-frame `matrix_world`/`location`/
   `rotation_euler`/`lens`) and a preview PNG.
 - Handoff: the result is checked for blank/undecodable exposure failure,
+  sampled into a `<name>.contact.png` contact sheet when ffmpeg is available,
   then ingested via `media-tools/playblast_ingest.py` into a
   `<name>.handoff.json` descriptor for controlled video pipelines
   (Higgsfield Katana / Seedance style). No external service is contacted.
