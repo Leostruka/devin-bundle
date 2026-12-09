@@ -14,8 +14,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "tool-categories.json"
+CALENDAR = ROOT / "data" / "tool-category-review-calendar.json"
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,63}\Z")
 STATUSES = {"pilot", "provisional", "registered"}
+REVIEW_STATUSES = {"scheduled", "due", "completed", "deferred"}
+DECISION_ORDER = ["hard_constraints", "semantic_equivalence", "benchmarks"]
 VERDICTS = {
     "unreviewed", "incumbent-pending-review", "maintain", "complement",
     "substitute", "retire", "defer",
@@ -169,7 +172,83 @@ def _pilot_errors(category, root):
     return errors
 
 
-def validate(data, extension_dirs, root):
+def _review_calendar_errors(calendar, categories):
+    errors = []
+    if not isinstance(calendar, dict):
+        return ["review-calendar: root must be an object"]
+    if calendar.get("schema_version") != 1:
+        errors.append("review-calendar: schema_version must be 1")
+    protocol = calendar.get("protocol")
+    if not isinstance(protocol, dict):
+        errors.append("review-calendar: protocol must be an object")
+    else:
+        if protocol.get("cadence_days") != 180:
+            errors.append("review-calendar: protocol.cadence_days must be 180")
+        if protocol.get("decision_order") != DECISION_ORDER:
+            errors.append("review-calendar: protocol.decision_order must pin hard constraints, semantic equivalence, then benchmarks")
+        if protocol.get("human_arbitration_required") is not True:
+            errors.append("review-calendar: protocol.human_arbitration_required must be true")
+        for key in ("required_inputs", "outputs"):
+            if not _strings(protocol.get(key)) or not protocol.get(key):
+                errors.append(f"review-calendar: protocol.{key} must be a non-empty list of strings")
+        if not _text(protocol.get("quality_doubt_rule")):
+            errors.append("review-calendar: protocol.quality_doubt_rule must be non-empty text")
+
+    entries = calendar.get("entries")
+    if not isinstance(entries, list):
+        errors.append("review-calendar: entries must be a non-empty list")
+        entries = []
+    elif not entries:
+        errors.append("review-calendar: entries must be a non-empty list")
+
+    by_category = {}
+    for index, entry in enumerate(entries):
+        label = f"review-calendar: entries[{index}]"
+        if not isinstance(entry, dict):
+            errors.append(f"{label} must be an object")
+            continue
+        cid = entry.get("category")
+        if not _text(cid):
+            errors.append(f"{label}.category must be non-empty text")
+        elif cid not in categories:
+            errors.append(f"{label}.category unknown in registry: {cid}")
+        elif cid in by_category:
+            errors.append(f"review-calendar: duplicate entry for category {cid}")
+        else:
+            by_category[cid] = entry
+        for key in ("owner", "action", "source"):
+            if not _text(entry.get(key)):
+                errors.append(f"{label}.{key} must be non-empty text")
+        if entry.get("status") not in REVIEW_STATUSES:
+            errors.append(f"{label}.status invalid: {entry.get('status')}")
+        if entry.get("human_arbitration_required") is not True:
+            errors.append(f"{label}.human_arbitration_required must be true")
+        due_at = entry.get("due_at")
+        try:
+            parsed_due = date.fromisoformat(due_at) if isinstance(due_at, str) else None
+        except ValueError:
+            parsed_due = None
+        if parsed_due is None:
+            errors.append(f"{label}.due_at must be an ISO date")
+        if entry.get("cadence_days") != 180:
+            errors.append(f"{label}.cadence_days must be 180")
+
+    for cid, category in categories.items():
+        if not isinstance(category, dict) or category.get("status") != "pilot":
+            continue
+        entry = by_category.get(cid)
+        if entry is None:
+            errors.append(f"review-calendar: missing review calendar entry for pilot category {cid}")
+            continue
+        expected_due = category.get("next_review_at")
+        if entry.get("due_at") != expected_due:
+            errors.append(f"review-calendar: {cid} due_at must match category next_review_at {expected_due}")
+        if entry.get("cadence_days") != category.get("review_cadence_days"):
+            errors.append(f"review-calendar: {cid} cadence_days must match category review_cadence_days")
+    return errors
+
+
+def validate(data, extension_dirs, root, calendar=None):
     """Return validation errors for parsed registry data."""
     errors = []
     if not isinstance(data, dict):
@@ -208,17 +287,20 @@ def validate(data, extension_dirs, root):
         errors.extend(_pilot_errors(pilot, Path(root)))
     else:
         errors.append("code-graph: status must be pilot")
+    if calendar is not None:
+        errors.extend(_review_calendar_errors(calendar, categories))
     return errors
 
 
 def main():
     try:
         data = json.loads(DATA.read_text(encoding="utf-8"))
+        calendar = json.loads(CALENDAR.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         print(f"FAIL tool-categories unreadable: {exc}")
         return 2
     extensions = sorted(path.name for path in (ROOT / "extensions").iterdir() if path.is_dir())
-    errors = validate(data, extensions, ROOT)
+    errors = validate(data, extensions, ROOT, calendar=calendar)
     if errors:
         print("FAIL tool-categories")
         for error in errors:
