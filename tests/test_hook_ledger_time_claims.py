@@ -166,3 +166,13 @@ def test_allows_xdist_measured_time(tmp_path):
     p = _run(_write(target, "measured 09:15 local xdist 3797 passed\n"),
              cwd=str(tmp_path))
     assert p.returncode == 0
+
+
+def test_allows_distant_claim_word_before_schedule_time(tmp_path):
+    target = _ledger(tmp_path)
+    filler = "verification detail " * 8
+    content = (
+        "VERIFIED NUMBERS: suite green; " + filler +
+        "final validation 16:30, report 17:30.\n")
+    p = _run(_write(target, content), cwd=str(tmp_path))
+    assert p.returncode == 0

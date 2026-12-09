@@ -47,8 +47,9 @@ def test_method_token_lists_in_sync():
     spec = importlib.util.spec_from_file_location("ledger_time_claims", hook_path)
     hook_mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(hook_mod)
-    from audit_checks.m_evidence import _MEASUREMENT
+    from audit_checks.m_evidence import _MEASUREMENT, _CLAIM_PROXIMITY_CHARS
     assert hook_mod._METHOD_TOKEN.pattern == _MEASUREMENT.pattern
+    assert hook_mod._CLAIM_PROXIMITY_CHARS == _CLAIM_PROXIMITY_CHARS
 
 
 def test_iso_timestamps_are_not_time_of_day_claims():
@@ -230,3 +231,16 @@ def test_audit_prose_and_text_method_patterns_do_not_drift():
     warnings behind even when the shared hook/text pattern accepted the evidence."""
     from audit_checks.m_evidence import _MEASUREMENT, _METHOD_TOKEN
     assert _METHOD_TOKEN.pattern == _MEASUREMENT.pattern
+
+
+def test_distant_claim_word_does_not_flag_schedule_time(tmp_path):
+    """A verification word about unrelated evidence must not turn every later
+    schedule time in a long ledger line into a narrative-time claim."""
+    from audit_checks.m_evidence import scan_ledger_prose_claims
+    ledger = tmp_path / "l.md"
+    filler = "verification detail " * 8
+    ledger.write_text(
+        "VERIFIED NUMBERS: suite green; " + filler +
+        "final validation 16:30, report 17:30.\n",
+        encoding="utf-8")
+    assert scan_ledger_prose_claims(str(ledger)) == []
