@@ -212,3 +212,31 @@ def test_validator_detects_missing_gold_artifact_contract_fields():
     assert any("target_outcome" in error for error in errors)
     assert any("techniques" in error for error in errors)
     assert any("subgoals" in error for error in errors)
+
+
+def test_video_render_second_pilot_has_reproducible_structural_benchmark():
+    data = registry()["categories"]["video-render"]
+    assert data["status"] == "pilot"
+    assert data["extensions"] == ["remotion-render"]
+    bench = data["benchmark"]
+    for key in ("path", "harness", "latest_report"):
+        assert (ROOT / bench[key]).is_file(), key
+    assert "tests/validation/test_video_render_bench.py" in bench["tests"]
+    assert (ROOT / data["scorecard"]).is_file()
+    assert data["review_cadence_days"] == 180
+    assert data["verdict"] == "incumbent-pending-review"
+    assert any(alt.get("id") == "raea" for alt in data["alternatives"])
+    assert any("raea" in item.lower() for item in data["human_arbitration"]["pending"])
+
+
+def test_validator_applies_pilot_contract_to_every_pilot_category():
+    module = load_validator()
+    data = copy.deepcopy(registry())
+    video = data["categories"]["video-render"]
+    video.pop("benchmark", None)
+    video.pop("scorecard", None)
+    errors = module.validate(data, extension_dirs(), ROOT)
+    assert any("video-render: missing pilot field benchmark" in error
+               for error in errors)
+    assert any("video-render: missing pilot field scorecard" in error
+               for error in errors)

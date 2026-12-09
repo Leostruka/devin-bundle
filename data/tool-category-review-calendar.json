@@ -26,6 +26,16 @@
   },
   "entries": [
     {
+      "category": "video-render",
+      "due_at": "2027-06-07",
+      "cadence_days": 180,
+      "owner": "user",
+      "status": "scheduled",
+      "action": "Re-evaluate the video-render incumbent and registered alternatives against the gold benchmark and scorecard; escalate visual-quality doubts and license/toolchain tradeoffs to the user.",
+      "human_arbitration_required": true,
+      "source": "data/tool-categories.json#categories.video-render.next_review_at"
+    },
+    {
       "category": "code-graph",
       "due_at": "2027-06-07",
       "cadence_days": 180,

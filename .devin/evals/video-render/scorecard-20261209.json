@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "template_type": "category_scorecard",
+  "category": "video-render",
+  "comparison": {
+    "incumbent_id": "remotion-backend",
+    "alternative_id": "raea",
+    "unevaluated_alternatives": [
+      "raea"
+    ]
+  },
+  "reviewed_at": "2026-12-09",
+  "hard_constraints_first": true,
+  "dimensions": [
+    {
+      "id": "target_outcome",
+      "incumbent": {
+        "structural_pass_rate": 1.0
+      },
+      "alternative": null,
+      "gold_target": 1.0,
+      "evidence": "report-20261209: 4/4 structural cases passed, covering valid scene-plan acceptance plus three mutant rejection controls. This measures plan validation and dry-run materialization only, not final visual render quality."
+    },
+    {
+      "id": "technical_quality",
+      "incumbent": "objective-plan-gate",
+      "alternative": "vendor-claimed-render-check",
+      "gold_target": "independent artifact verification",
+      "evidence": "Remotion pipeline has plan_check plus dry materialization. raea documentation claims a render-time check for clipped text, contrast, freezes, and loudness, but that claim is vendor-primary untrusted and locally unevaluated. media_verify exists in the bundle as an independent post-render oracle but is outside this structural benchmark arm."
+    },
+    {
+      "id": "compute_cost",
+      "incumbent": {
+        "mean_structural_task_ms": 108.582
+      },
+      "alternative": null,
+      "gold_target": null,
+      "evidence": "report-20261209 mean structural task latency 108.582ms, max 204.605ms. Full Remotion rendering, npm dependency installation, browser use, and GPU rendering cost were intentionally not measured in this offline benchmark."
+    },
+    {
+      "id": "financial_cost",
+      "incumbent": "license-tier-dependent",
+      "alternative": "source-available-fsl-1.1-alv2",
+      "gold_target": "license terms explicit before adoption",
+      "evidence": "Vendor-primary untrusted license review: Remotion is free for individuals, small teams up to 3, nonprofits, and evaluation, but company licensing can apply; raea is FSL-1.1-ALv2, free except competing use and converting to Apache-2.0 after two years. Neither license fact is an adoption decision."
+    },
+    {
+      "id": "latency",
+      "incumbent": {
+        "mean_structural_task_ms": 108.582,
+        "max_structural_task_ms": 204.605
+      },
+      "alternative": null,
+      "gold_target": null,
+      "evidence": "Latency evidence covers only CLI structural validation and dry materialization. Vendor claims that raea is 10-20x faster than Remotion are unverified marketing and were not used as measurements."
+    },
+    {
+      "id": "local_operability",
+      "incumbent": "operational-dry-run",
+      "alternative": "unevaluated-heavy-toolchain",
+      "gold_target": "local reproducible operation",
+      "evidence": "Remotion plan validation and dry-run materialization operate locally today. Full Remotion render requires Node/npm dependencies; raea requires Rust, bun, CMake, and platform dependencies according to vendor-primary documentation and has not been installed or probed."
+    },
+    {
+      "id": "security_privacy",
+      "incumbent": "local-structural-path",
+      "alternative": "claimed-local-unevaluated",
+      "gold_target": "no unexpected network egress",
+      "evidence": "The structural benchmark uses local files only. raea is presented by vendor sources as local GPU rendering, but installation behavior, telemetry, and network egress are unevaluated."
+    },
+    {
+      "id": "bundle_integration",
+      "incumbent": "integrated-animation-direction",
+      "alternative": "not-integrated",
+      "gold_target": "integrated behind explicit backend choice",
+      "evidence": "Remotion is integrated through extensions/remotion-render and animation-direction. raea is only a documented alternative; no adapter, backend flag, template, or smoke evidence exists in the bundle."
+    },
+    {
+      "id": "upstream_maintenance",
+      "incumbent": "established-upstream",
+      "alternative": "new-single-author-upstream",
+      "gold_target": "maintained with credible rollback",
+      "evidence": "Prior raea-vs-Remotion research characterizes Remotion as established and raea as a new single-author project. This is a risk assessment, not a quality verdict, and must be refreshed before any adoption decision."
+    }
+  ],
+  "facts": [
+    "report-20261209 structural benchmark pass_rate=1.0 over 4 cases",
+    "the benchmark includes three mutant negative controls and one positive dry-run materialization control",
+    "mean structural task latency was 104.245ms and max 199.734ms",
+    "no npm install, browser render, GPU render, or final video quality measurement was performed",
+    "raea remains uninstalled, unmeasured, and unintegrated"
+  ],
+  "inferences": [
+    "The structural oracle is strong enough to catch malformed plan timing and visual prop regressions, but it cannot support a render-quality substitution decision.",
+    "raea may complement the current pipeline through render-time checks or GPU speed only after a bounded local spike with license, toolchain, privacy, and output-quality evidence.",
+    "Remotion remains the incumbent because it is integrated and operationally reproducible in dry-run form today."
+  ],
+  "human_judgment": {
+    "required": true,
+    "user_decision": null,
+    "notes": "Do not adopt, complement, or substitute video-render backends until the user arbitrates the license/toolchain tradeoff and raea is evaluated locally. Visual quality remains human-arbitrated."
+  },
+  "verdict": "defer"
+}

@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "category": "video-render",
+  "scope": "structural scene-plan validation and dry-run Remotion project materialization; no heavyweight render, browser, npm install, or subjective visual scoring",
+  "oracle": "explicit expected acceptance or rejection per independently curated plan case; mutant cases prove the gate rejects malformed timing and visual props",
+  "tasks": [
+    {
+      "id": "positive-valid-plan-materializes",
+      "kind": "positive-control",
+      "plan": {
+        "version": 2,
+        "audio_duration_s": 12.0,
+        "fps": 30,
+        "size": [1920, 1080],
+        "beats": [
+          {
+            "id": "b1",
+            "sync_range": [1.0, 5.0],
+            "visual": {
+              "type": "kinetic_text",
+              "props": {"text": "filas de pedidos"}
+            },
+            "motion_spec": {"enter": "slideUp", "enter_s": 0.4}
+          },
+          {
+            "id": "b2",
+            "sync_range": [5.0, 9.0],
+            "visual": {
+              "type": "diagram_nodes",
+              "props": {"nodes": [{"label": "pedido"}, {"label": "cozinha"}]}
+            },
+            "motion_spec": {"enter": "fade"}
+          }
+        ]
+      },
+      "expect": {
+        "plan_check_ok": true,
+        "dry_materialize_ok": true
+      }
+    },
+    {
+      "id": "mutant-overlap-rejected",
+      "kind": "mutant-negative-control",
+      "plan": {
+        "version": 2,
+        "audio_duration_s": 12.0,
+        "fps": 30,
+        "beats": [
+          {
+            "id": "b1",
+            "sync_range": [1.0, 5.0],
+            "visual": {"type": "kinetic_text", "props": {"text": "primeiro"}},
+            "motion_spec": {"enter": "fade"}
+          },
+          {
+            "id": "b2",
+            "sync_range": [4.5, 9.0],
+            "visual": {"type": "kinetic_text", "props": {"text": "segundo"}},
+            "motion_spec": {"enter": "fade"}
+          }
+        ]
+      },
+      "expect": {
+        "plan_check_ok": false
+      }
+    },
+    {
+      "id": "mutant-counter-wrong-type-rejected",
+      "kind": "mutant-negative-control",
+      "plan": {
+        "version": 2,
+        "audio_duration_s": 5.0,
+        "fps": 30,
+        "beats": [
+          {
+            "id": "counter",
+            "sync_range": [0.5, 3.0],
+            "visual": {"type": "counter", "props": {"to": "42"}},
+            "motion_spec": {"enter": "fade"}
+          }
+        ]
+      },
+      "expect": {
+        "plan_check_ok": false
+      }
+    },
+    {
+      "id": "mutant-missing-kinetic-text-rejected",
+      "kind": "mutant-negative-control",
+      "plan": {
+        "version": 2,
+        "audio_duration_s": 5.0,
+        "fps": 30,
+        "beats": [
+          {
+            "id": "textless",
+            "sync_range": [0.5, 3.0],
+            "visual": {"type": "kinetic_text", "props": {}},
+            "motion_spec": {"enter": "fade"}
+          }
+        ]
+      },
+      "expect": {
+        "plan_check_ok": false
+      }
+    }
+  ]
+}

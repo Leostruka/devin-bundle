@@ -221,11 +221,93 @@
     },
     "video-render": {
       "purpose": "Code-rendered motion graphics and video composition.",
-      "status": "provisional",
+      "status": "pilot",
       "extensions": [
         "remotion-render"
       ],
-      "verdict": "unreviewed"
+      "incumbents": [
+        "extensions/remotion-render"
+      ],
+      "alternatives": [
+        {
+          "id": "raea",
+          "source": "https://github.com/shinyobjectz/raea",
+          "license": "FSL-1.1-ALv2",
+          "notes": "Render Anything Engine, React/TypeScript compositions rendered locally through a Rust/Bevy GPU path. Vendor speed and quality claims are untrusted and locally unevaluated; any spike must first pin license, toolchain, telemetry/network behavior, and output equivalence."
+        }
+      ],
+      "food_sources": [
+        {
+          "id": "remotion-upstream",
+          "source": "https://github.com/remotion-dev/remotion",
+          "notes": "Incumbent upstream. License is tier-dependent rather than conventional permissive open source; refresh terms at each review."
+        },
+        {
+          "id": "raea-upstream",
+          "source": "https://raea.io/docs/",
+          "notes": "Alternative upstream documentation and release surface. Vendor performance claims require local reproduction."
+        }
+      ],
+      "gold_corpus": [
+        {
+          "source": ".devin/evals/video-render/bench.json",
+          "why_exemplary": "Structural scene-plan oracle with positive control and mutant negative controls for the integrated Remotion pipeline.",
+          "target_outcome": "Accept coherent scene plans, dry-materialize valid Remotion projects, and reject malformed timing or visual-prop mutations before expensive rendering.",
+          "techniques": [
+            "independently curated positive and mutant plan cases",
+            "pre-render validation oracle",
+            "dry-run project materialization without npm or browser execution",
+            "per-task latency measurement",
+            "flipped-expectation mutation probe"
+          ],
+          "subgoals": [
+            "valid plan passes plan_check",
+            "valid plan dry-materializes src/plan.json",
+            "overlapping beats are rejected",
+            "wrong-typed visual props are rejected",
+            "missing required visual props are rejected",
+            "flipped oracle expectation produces benchmark failure"
+          ],
+          "agent_rank": 1,
+          "agent_notes": "Only video-render artifact currently registered; rank is an ordering, not a quality verdict. It is structural evidence only and cannot judge visual quality.",
+          "user_rank": null,
+          "user_notes": "",
+          "approved": false,
+          "approval": {
+            "status": "pending_user",
+            "approved_by": null,
+            "approved_at": null,
+            "evidence": ""
+          },
+          "negative_constraints": [
+            "Do not treat structural plan validation as visual-quality approval.",
+            "Do not use this pending artifact as a user-approved gold standard.",
+            "Do not adopt raea or replace Remotion without local render evidence and human arbitration."
+          ]
+        }
+      ],
+      "benchmark": {
+        "path": ".devin/evals/video-render/bench.json",
+        "harness": ".devin/evals/video-render/bench_video_render.py",
+        "latest_report": ".devin/evals/video-render/report-20261209.json",
+        "tests": [
+          "tests/validation/test_video_render_bench.py"
+        ],
+        "oracle": "Explicit accept/reject expectations for positive and mutant scene-plan cases; harness exits nonzero when expectations diverge."
+      },
+      "scorecard": ".devin/evals/video-render/scorecard-20261209.json",
+      "review_cadence_days": 180,
+      "last_review_at": "2026-12-09",
+      "next_review_at": "2027-06-07",
+      "verdict": "incumbent-pending-review",
+      "human_arbitration": {
+        "pending": [
+          "User must approve or reject the video-render structural gold artifact before it can count as an approved gold standard.",
+          "Evaluate raea locally only after license, toolchain, privacy, telemetry, and output-equivalence constraints are pinned; do not install or adopt it as part of this pilot."
+        ],
+        "criterion_lessons": [],
+        "decisions": []
+      }
     },
     "misc-pending": {
       "purpose": "Explicit temporary bucket for extensions not yet assigned to a precise category.",

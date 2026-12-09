@@ -2,8 +2,8 @@
 """check-tool-categories.py - validate the tool-category registry.
 
 ISSUE-07 pilot gate: the registry is data, not a tool adoption decision.
-It proves every extension has exactly one explicit category and that the
-code-graph pilot carries reproducible benchmark references. Stdlib only,
+It proves every extension has exactly one explicit category and that
+each pilot carries reproducible benchmark references. Stdlib only,
 offline, read-only. Exit 0 when valid, 2 when invalid or unreadable.
 """
 import json
@@ -80,8 +80,8 @@ def _reference_target_errors(label, item, root):
     return errors
 
 
-def _reference_list_errors(field, items, root):
-    label = f"code-graph: {field}"
+def _reference_list_errors(cid, field, items, root):
+    label = f"{cid}: {field}"
     if not isinstance(items, list) or not items:
         return [f"{label} must be a non-empty list"]
     errors = []
@@ -98,8 +98,8 @@ def _reference_list_errors(field, items, root):
     return errors
 
 
-def _gold_corpus_errors(items, root):
-    label = "code-graph: gold_corpus"
+def _gold_corpus_errors(cid, items, root):
+    label = f"{cid}: gold_corpus"
     if not isinstance(items, list) or not items:
         return [f"{label} must be a non-empty list"]
     errors = []
@@ -223,56 +223,54 @@ def _scorecard_document_errors(cid, category, document):
     return errors
 
 
-def _pilot_errors(category, root):
+def _pilot_errors(cid, category, root):
     errors = []
     for field in PILOT_REQUIRED:
         if field not in category:
-            errors.append(f"code-graph: missing pilot field {field}")
-    if category.get("extensions") != ["code-graph"]:
-        errors.append("code-graph: pilot must cover exactly the code-graph extension")
+            errors.append(f"{cid}: missing pilot field {field}")
     if category.get("review_cadence_days") != 180:
-        errors.append("code-graph: review_cadence_days must be 180 for the pilot")
+        errors.append(f"{cid}: review_cadence_days must be 180 for the pilot")
     incumbents = category.get("incumbents")
     if not _strings(incumbents) or not incumbents:
-        errors.append("code-graph: incumbents must be a non-empty list of paths")
+        errors.append(f"{cid}: incumbents must be a non-empty list of paths")
     else:
         for incumbent in incumbents:
             if not (root / incumbent).exists():
-                errors.append(f"code-graph: incumbents missing on disk: {incumbent}")
-    errors.extend(_reference_list_errors("alternatives", category.get("alternatives"), root))
-    errors.extend(_reference_list_errors("food_sources", category.get("food_sources"), root))
-    errors.extend(_gold_corpus_errors(category.get("gold_corpus"), root))
+                errors.append(f"{cid}: incumbents missing on disk: {incumbent}")
+    errors.extend(_reference_list_errors(cid, "alternatives", category.get("alternatives"), root))
+    errors.extend(_reference_list_errors(cid, "food_sources", category.get("food_sources"), root))
+    errors.extend(_gold_corpus_errors(cid, category.get("gold_corpus"), root))
     scorecard = category.get("scorecard")
     if not _text(scorecard):
-        errors.append("code-graph: scorecard must be a path string")
+        errors.append(f"{cid}: scorecard must be a path string")
     elif not (root / scorecard).is_file():
-        errors.append(f"code-graph: scorecard missing on disk: {scorecard}")
+        errors.append(f"{cid}: scorecard missing on disk: {scorecard}")
     else:
         try:
             document = json.loads((root / scorecard).read_text(encoding="utf-8"))
         except (OSError, ValueError) as exc:
-            errors.append(f"code-graph: scorecard unreadable: {exc}")
+            errors.append(f"{cid}: scorecard unreadable: {exc}")
         else:
-            errors.extend(_scorecard_document_errors("code-graph", category, document))
+            errors.extend(_scorecard_document_errors(cid, category, document))
     bench = category.get("benchmark")
     if not isinstance(bench, dict):
-        errors.append("code-graph: benchmark must be an object")
+        errors.append(f"{cid}: benchmark must be an object")
         return errors
     for key in ("path", "harness", "latest_report"):
         value = bench.get(key)
         if not isinstance(value, str) or not value:
-            errors.append(f"code-graph: benchmark.{key} must be a path string")
+            errors.append(f"{cid}: benchmark.{key} must be a path string")
         elif not (root / value).is_file():
-            errors.append(f"code-graph: benchmark.{key} missing on disk: {value}")
+            errors.append(f"{cid}: benchmark.{key} missing on disk: {value}")
     tests = bench.get("tests")
     if not _strings(tests) or not tests:
-        errors.append("code-graph: benchmark.tests must list test files")
+        errors.append(f"{cid}: benchmark.tests must list test files")
     else:
         for test in tests:
             if not (root / test).is_file():
-                errors.append(f"code-graph: benchmark test missing on disk: {test}")
+                errors.append(f"{cid}: benchmark test missing on disk: {test}")
     if not _text(bench.get("oracle")):
-        errors.append("code-graph: benchmark.oracle must be non-empty text")
+        errors.append(f"{cid}: benchmark.oracle must be non-empty text")
     parsed_dates = {}
     for key in ("last_review_at", "next_review_at"):
         value = category.get(key)
@@ -282,18 +280,18 @@ def _pilot_errors(category, root):
             parsed = None
         parsed_dates[key] = parsed
         if parsed is None:
-            errors.append(f"code-graph: {key} must be an ISO date")
+            errors.append(f"{cid}: {key} must be an ISO date")
     last = parsed_dates["last_review_at"]
     following = parsed_dates["next_review_at"]
     if last is not None and following is not None and following <= last:
-        errors.append("code-graph: next_review_at must be after last_review_at")
+        errors.append(f"{cid}: next_review_at must be after last_review_at")
     arbitration = category.get("human_arbitration")
     if not isinstance(arbitration, dict):
-        errors.append("code-graph: human_arbitration must be an object")
+        errors.append(f"{cid}: human_arbitration must be an object")
     else:
         for key in ("pending", "criterion_lessons", "decisions"):
             if not isinstance(arbitration.get(key), list):
-                errors.append(f"code-graph: human_arbitration.{key} must be a list")
+                errors.append(f"{cid}: human_arbitration.{key} must be a list")
     return errors
 
 
@@ -443,10 +441,11 @@ def validate(data, extension_dirs, root, calendar=None):
     pilot = categories.get("code-graph")
     if not isinstance(pilot, dict):
         errors.append("missing code-graph pilot category")
-    elif pilot.get("status") == "pilot":
-        errors.extend(_pilot_errors(pilot, Path(root)))
-    else:
+    elif pilot.get("status") != "pilot":
         errors.append("code-graph: status must be pilot")
+    for cid, category in categories.items():
+        if isinstance(category, dict) and category.get("status") == "pilot":
+            errors.extend(_pilot_errors(cid, category, Path(root)))
     if calendar is not None:
         errors.extend(_review_calendar_errors(calendar, categories))
     return errors

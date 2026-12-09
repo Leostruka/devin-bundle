@@ -86,16 +86,18 @@ def test_review_due_warnings_report_due_review_without_blocking():
     module = load_validator()
     _, calendar, _ = inputs()
     warnings = module.review_due_warnings(calendar, today=date(2027, 6, 7))
-    assert len(warnings) == 1
-    assert "code-graph" in warnings[0]
-    assert "2027-06-07" in warnings[0]
+    assert len(warnings) == len(calendar["entries"])
+    assert any("code-graph" in warning for warning in warnings)
+    assert any("video-render" in warning for warning in warnings)
+    assert all("2027-06-07" in warning for warning in warnings)
 
 
 def test_review_due_warnings_ignore_completed_reviews():
     module = load_validator()
     _, calendar, _ = inputs()
     calendar = copy.deepcopy(calendar)
-    calendar["entries"][0]["status"] = "completed"
+    for entry in calendar["entries"]:
+        entry["status"] = "completed"
     assert module.review_due_warnings(calendar, today=date(2027, 6, 8)) == []
 
 

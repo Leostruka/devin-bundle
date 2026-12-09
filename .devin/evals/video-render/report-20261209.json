@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "category": "video-render",
+  "benchmark_scope": "structural scene-plan validation and dry-run Remotion project materialization; no heavyweight render, browser, npm install, or subjective visual scoring",
+  "oracle": "explicit expected acceptance or rejection per independently curated plan case; mutant cases prove the gate rejects malformed timing and visual props",
+  "aggregate": {
+    "tasks_total": 4,
+    "tasks_passed": 4,
+    "tasks_failed": 0,
+    "pass_rate": 1.0,
+    "mean_task_latency_ms": 108.582,
+    "max_task_latency_ms": 204.605
+  },
+  "tasks": [
+    {
+      "id": "positive-valid-plan-materializes",
+      "kind": "positive-control",
+      "passed": true,
+      "mismatches": [],
+      "task_latency_ms": 204.605,
+      "evidence": {
+        "plan_check": {
+          "returncode": 0,
+          "ok": true,
+          "errors": []
+        },
+        "dry_materialize": {
+          "returncode": 0,
+          "ok": true,
+          "materialized": true
+        }
+      }
+    },
+    {
+      "id": "mutant-overlap-rejected",
+      "kind": "mutant-negative-control",
+      "passed": true,
+      "mismatches": [],
+      "task_latency_ms": 71.61,
+      "evidence": {
+        "plan_check": {
+          "returncode": 1,
+          "ok": false,
+          "errors": [
+            "b2: overlaps b1 [1.00,5.00]"
+          ]
+        }
+      }
+    },
+    {
+      "id": "mutant-counter-wrong-type-rejected",
+      "kind": "mutant-negative-control",
+      "passed": true,
+      "mismatches": [],
+      "task_latency_ms": 83.659,
+      "evidence": {
+        "plan_check": {
+          "returncode": 1,
+          "ok": false,
+          "errors": [
+            "counter: visual.props.to missing or wrong type for counter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "mutant-missing-kinetic-text-rejected",
+      "kind": "mutant-negative-control",
+      "passed": true,
+      "mismatches": [],
+      "task_latency_ms": 74.453,
+      "evidence": {
+        "plan_check": {
+          "returncode": 1,
+          "ok": false,
+          "errors": [
+            "textless: visual.props.text missing or wrong type for kinetic_text"
+          ]
+        }
+      }
+    }
+  ]
+}
