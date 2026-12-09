@@ -270,6 +270,69 @@ def _scorecard_document_errors(cid, category, document, root=None):
     return errors
 
 
+def _arbitration_decision_errors(cid, arbitration, root, strict_evidence, pending_ids):
+    label = f"{cid}: human_arbitration.decisions"
+    decisions = arbitration.get("decisions")
+    if not isinstance(decisions, list):
+        return []
+    errors = []
+    seen_ids = set()
+    for index, item in enumerate(decisions):
+        item_label = f"{label}[{index}]"
+        if not isinstance(item, dict):
+            errors.append(f"{item_label} must be an object")
+            continue
+        item_id = item.get("id")
+        if not _text(item_id):
+            errors.append(f"{item_label}.id must be non-empty text")
+        elif item_id in seen_ids:
+            errors.append(f"{item_label}.id must be unique")
+        else:
+            seen_ids.add(item_id)
+            if item_id in pending_ids:
+                errors.append(f"{item_label}.id duplicates pending detail id")
+        pending_index = item.get("pending_index_at_decision")
+        if (not isinstance(pending_index, int) or isinstance(pending_index, bool)
+                or pending_index < 0):
+            errors.append(f"{item_label}.pending_index_at_decision must be a non-negative integer")
+        if not _text(item.get("pending_text")):
+            errors.append(f"{item_label}.pending_text must be non-empty text")
+        options = item.get("decision_options")
+        decision = item.get("decision")
+        if not _strings(options) or not options:
+            errors.append(f"{item_label}.decision_options must be a non-empty list of strings")
+        if not _text(decision):
+            errors.append(f"{item_label}.decision must be non-empty text")
+        elif _strings(options) and options and decision not in options:
+            errors.append(f"{item_label}.decision must be one of decision_options")
+        for key in ("blocks", "supporting_evidence"):
+            value = item.get(key)
+            if not _strings(value) or not value:
+                errors.append(f"{item_label}.{key} must be a non-empty list of strings")
+        evidence = item.get("supporting_evidence")
+        if _strings(evidence) and strict_evidence:
+            for evidence_path in evidence:
+                if "://" in evidence_path:
+                    continue
+                if not (root / evidence_path).is_file():
+                    errors.append(
+                        f"{item_label}.supporting_evidence missing on disk: {evidence_path}")
+        if item.get("decided_by") != "user":
+            errors.append(f"{item_label}.decided_by must be user")
+        decided_at = item.get("decided_at")
+        try:
+            parsed_decided = date.fromisoformat(decided_at) if isinstance(decided_at, str) else None
+        except ValueError:
+            parsed_decided = None
+        if parsed_decided is None:
+            errors.append(f"{item_label}.decided_at must be an ISO date")
+        if not _text(item.get("decision_evidence")):
+            errors.append(f"{item_label}.decision_evidence must be non-empty text")
+        if not _text(item.get("user_notes")):
+            errors.append(f"{item_label}.user_notes must be non-empty text")
+    return errors
+
+
 def _human_arbitration_errors(cid, arbitration, root, strict_evidence=True):
     label = f"{cid}: human_arbitration"
     if not isinstance(arbitration, dict):
@@ -282,6 +345,7 @@ def _human_arbitration_errors(cid, arbitration, root, strict_evidence=True):
     if isinstance(pending, list) and not _strings(pending):
         errors.append(f"{label}.pending must contain only non-empty strings")
     pending_count = len(pending) if isinstance(pending, list) else 0
+    pending_ids = set()
     details = arbitration.get("pending_details")
     if pending_count and details is None:
         errors.append(f"{label}.pending_details required when pending is non-empty")
@@ -303,6 +367,7 @@ def _human_arbitration_errors(cid, arbitration, root, strict_evidence=True):
                     errors.append(f"{item_label}.id must be unique")
                 else:
                     seen_ids.add(item_id)
+                    pending_ids.add(item_id)
                 pending_index = item.get("pending_index")
                 if (not isinstance(pending_index, int)
                         or isinstance(pending_index, bool)):
@@ -326,6 +391,8 @@ def _human_arbitration_errors(cid, arbitration, root, strict_evidence=True):
             if sorted(seen_indexes) != list(range(pending_count)):
                 errors.append(
                     f"{label}.pending_details must cover each pending index exactly once")
+    errors.extend(_arbitration_decision_errors(
+        cid, arbitration, root, strict_evidence, pending_ids))
     return errors
 
 

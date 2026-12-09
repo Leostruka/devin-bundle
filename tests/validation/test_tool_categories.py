@@ -534,3 +534,47 @@ def test_validator_detects_missing_pending_detail_evidence():
     detail["evidence"] = [".devin/evals/codegraph/missing.json"]
     errors = module.validate(data, extension_dirs(), ROOT)
     assert any("pending_details[0].evidence missing on disk" in error for error in errors)
+
+
+def test_validator_detects_invalid_arbitration_decision_choice():
+    module = load_validator()
+    data = copy.deepcopy(registry())
+    decision = {
+        "id": "trail-code-reference-or-reject",
+        "pending_index_at_decision": 0,
+        "pending_text": "Trail-Code arbitration text",
+        "decision": "adopt_now",
+        "decision_options": ["reject", "keep_non_adopted_reference"],
+        "blocks": ["adoption"],
+        "supporting_evidence": [".devin/evals/codegraph/trail-report-20261209.json"],
+        "decided_by": "user",
+        "decided_at": "2026-12-09",
+        "decision_evidence": "user decision in conversation",
+        "user_notes": "human decision notes",
+    }
+    arbitration = data["categories"]["code-graph"]["human_arbitration"]
+    arbitration["decisions"].append(decision)
+    errors = module.validate(data, extension_dirs(), ROOT)
+    assert any("decision must be one of decision_options" in error for error in errors)
+
+
+def test_validator_detects_arbitration_decision_overlapping_pending_id():
+    module = load_validator()
+    data = copy.deepcopy(registry())
+    detail = data["categories"]["code-graph"]["human_arbitration"]["pending_details"][0]
+    decision = {
+        "id": detail["id"],
+        "pending_index_at_decision": detail["pending_index"],
+        "pending_text": "Trail-Code arbitration text",
+        "decision": detail["decision_options"][0],
+        "decision_options": detail["decision_options"],
+        "blocks": detail["blocks"],
+        "supporting_evidence": detail["evidence"],
+        "decided_by": "user",
+        "decided_at": "2026-12-09",
+        "decision_evidence": "user decision in conversation",
+        "user_notes": "human decision notes",
+    }
+    data["categories"]["code-graph"]["human_arbitration"]["decisions"].append(decision)
+    errors = module.validate(data, extension_dirs(), ROOT)
+    assert any("duplicates pending detail id" in error for error in errors)

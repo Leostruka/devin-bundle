@@ -148,3 +148,87 @@ def test_pending_lists_machine_readable_arbitration_details(tmp_path):
     assert "integration" in row["blocks"]
     assert any("trail-lsp-report" in item for item in row["evidence"])
     assert "Trail-Code" in row["text"]
+
+
+def test_arbitrate_rejects_option_not_declared_for_pending_item(tmp_path):
+    reg = _registry(tmp_path)
+    before = reg.read_text(encoding="utf-8")
+    proc = _run(
+        "arbitrate", "code-graph", "--id", "trail-code-reference-or-reject",
+        "--decision", "adopt_now", "--evidence", "user decision in conversation",
+        "--user-notes", "do not bypass the declared options",
+        "--registry", str(reg))
+    assert proc.returncode != 0
+    payload = _payload(proc)
+    assert payload["ok"] is False
+    assert "decision_options" in payload["error"]["message"]
+    assert reg.read_text(encoding="utf-8") == before
+
+
+def test_arbitrate_records_self_contained_decision_and_reindexes_queue(tmp_path):
+    reg = _registry(tmp_path)
+    proc = _run(
+        "arbitrate", "code-graph", "--id", "trail-code-reference-or-reject",
+        "--decision", "keep_non_adopted_reference",
+        "--evidence", "user decision in conversation 2026-12-09",
+        "--user-notes", "precision is useful but recall and integration cost are insufficient",
+        "--registry", str(reg))
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    payload = _payload(proc)
+    assert payload["ok"] is True
+    result = payload["result"]
+    assert result["decision"]["id"] == "trail-code-reference-or-reject"
+    assert result["decision"]["decision"] == "keep_non_adopted_reference"
+    assert result["decision"]["decided_by"] == "user"
+    assert result["decision"]["decision_evidence"] == "user decision in conversation 2026-12-09"
+
+    data = json.loads(reg.read_text(encoding="utf-8"))
+    arbitration = data["categories"]["code-graph"]["human_arbitration"]
+    assert len(arbitration["pending"]) == 1
+    assert not any("Trail-Code" in item for item in arbitration["pending"])
+    details = arbitration["pending_details"]
+    assert [item["id"] for item in details] == ["codegraph-gold-corpus-approval"]
+    assert details[0]["pending_index"] == 0
+    assert len(arbitration["decisions"]) == 1
+    decision = arbitration["decisions"][0]
+    assert decision["pending_index_at_decision"] == 0
+    assert "Trail-Code" in decision["pending_text"]
+    assert decision["decision"] in decision["decision_options"]
+    assert "integration" in decision["blocks"]
+    assert any("trail-lsp-report" in item for item in decision["supporting_evidence"])
+    assert decision["user_notes"].startswith("precision is useful")
+
+    pending = _run("pending", "--registry", str(reg))
+    assert pending.returncode == 0
+    assert _payload(pending)["result"]["arbitration_count"] == 5
+
+
+def test_arbitrate_is_write_once_by_stable_id(tmp_path):
+    reg = _registry(tmp_path)
+    args = (
+        "arbitrate", "code-graph", "--id", "trail-code-reference-or-reject",
+        "--decision", "keep_non_adopted_reference",
+        "--evidence", "user decision in conversation",
+        "--user-notes", "initial human arbitration",
+        "--registry", str(reg))
+    first = _run(*args)
+    assert first.returncode == 0
+    after_first = reg.read_text(encoding="utf-8")
+    second = _run(*args)
+    assert second.returncode != 0
+    payload = _payload(second)
+    assert payload["ok"] is False
+    assert "already" in payload["error"]["message"]
+    assert reg.read_text(encoding="utf-8") == after_first
+
+
+def test_arbitrate_requires_user_notes(tmp_path):
+    reg = _registry(tmp_path)
+    before = reg.read_text(encoding="utf-8")
+    proc = _run(
+        "arbitrate", "code-graph", "--id", "trail-code-reference-or-reject",
+        "--decision", "reject", "--evidence", "user decision in conversation",
+        "--registry", str(reg))
+    assert proc.returncode != 0
+    assert "user-notes" in _payload(proc)["error"]["message"]
+    assert reg.read_text(encoding="utf-8") == before

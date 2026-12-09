@@ -9,6 +9,7 @@ Commands:
   pending  --registry PATH
   approve CATEGORY --index N --evidence TEXT [--user-rank N] [--user-notes TEXT]
   reject   CATEGORY --index N --evidence TEXT [--user-notes TEXT]
+  arbitrate CATEGORY --id TEXT --decision TEXT --evidence TEXT --user-notes TEXT
 
 Decisions are write-once: an approved or rejected artifact is never silently
 overwritten by this tool. All output is envelope v2 JSON.
@@ -188,6 +189,67 @@ def _apply_decision(data, args, decision):
     return entry
 
 
+def _apply_arbitration_decision(data, args):
+    category = _category(data, args.category)
+    arbitration = category.get("human_arbitration")
+    if not isinstance(arbitration, dict):
+        raise ValueError(f"{args.category}: human_arbitration missing")
+    decisions = arbitration.get("decisions")
+    if not isinstance(decisions, list):
+        raise ValueError(f"{args.category}: human_arbitration.decisions missing")
+    if any(isinstance(item, dict) and item.get("id") == args.id for item in decisions):
+        raise RuntimeError(f"arbitration decision already recorded for {args.id}")
+    details = arbitration.get("pending_details")
+    if not isinstance(details, list):
+        raise ValueError(f"{args.category}: human_arbitration.pending_details missing")
+    detail = next(
+        (item for item in details
+         if isinstance(item, dict) and item.get("id") == args.id),
+        None)
+    if detail is None:
+        raise ValueError(f"unknown pending arbitration id: {args.id}")
+    options = detail.get("decision_options")
+    if not isinstance(options, list) or args.decision not in options:
+        raise ValueError(
+            "decision must be one of decision_options: " + ", ".join(
+                str(item) for item in options or []))
+    pending = arbitration.get("pending")
+    pending_index = detail.get("pending_index")
+    if (not isinstance(pending, list) or not isinstance(pending_index, int)
+            or isinstance(pending_index, bool)
+            or pending_index < 0 or pending_index >= len(pending)):
+        raise ValueError(f"{args.id}: pending_index is not resolvable")
+    evidence = _require_evidence(args)
+    user_notes = str(getattr(args, "user_notes", None) or "").strip()
+    if not user_notes:
+        raise ValueError("--user-notes is required so the human arbitration judgment is explicit")
+    decision = {
+        "id": detail["id"],
+        "pending_index_at_decision": pending_index,
+        "pending_text": pending[pending_index],
+        "decision": args.decision,
+        "decision_options": list(options),
+        "blocks": list(detail.get("blocks") or []),
+        "supporting_evidence": list(detail.get("evidence") or []),
+        "decided_by": "user",
+        "decided_at": datetime.date.today().isoformat(),
+        "decision_evidence": evidence,
+        "user_notes": user_notes,
+    }
+    decisions.append(decision)
+    del pending[pending_index]
+    remaining = []
+    for item in details:
+        if not isinstance(item, dict) or item.get("id") == args.id:
+            continue
+        item_index = item.get("pending_index")
+        if isinstance(item_index, int) and not isinstance(item_index, bool) and item_index > pending_index:
+            item["pending_index"] = item_index - 1
+        remaining.append(item)
+    arbitration["pending_details"] = remaining
+    return decision
+
+
 def _add_registry_arg(parser):
     parser.add_argument("--registry", default=str(DEFAULT_REGISTRY),
                         help="tool-categories JSON path")
@@ -207,6 +269,13 @@ def main(argv=None):
         cmd.add_argument("--user-rank", type=int)
         cmd.add_argument("--user-notes")
         _add_registry_arg(cmd)
+    arbitrate = sub.add_parser("arbitrate")
+    arbitrate.add_argument("category")
+    arbitrate.add_argument("--id", required=True)
+    arbitrate.add_argument("--decision", required=True)
+    arbitrate.add_argument("--evidence")
+    arbitrate.add_argument("--user-notes")
+    _add_registry_arg(arbitrate)
     args = parser.parse_args(argv)
 
     try:
@@ -222,6 +291,33 @@ def main(argv=None):
             "count": len(rows),
             "arbitration": arbitration,
             "arbitration_count": len(arbitration),
+        }}))
+        return 0
+
+    if args.command == "arbitrate":
+        pre_errors = _validate_registry(data)
+        if pre_errors:
+            return _fail("E_VALIDATION", "registry invalid before arbitration: " + "; ".join(pre_errors[:8]))
+        try:
+            decision = _apply_arbitration_decision(data, args)
+        except ValueError as exc:
+            return _fail("E_INPUT", str(exc))
+        except KeyError as exc:
+            return _fail("E_INPUT", str(exc))
+        except RuntimeError as exc:
+            return _fail("E_CONFLICT", str(exc), rc=3)
+        errors = _validate_registry(data)
+        if errors:
+            return _fail("E_VALIDATION", "; ".join(errors[:8]))
+        try:
+            _write_json_atomic(args.registry, data)
+        except OSError as exc:
+            return _fail("E_IO", f"registry write failed: {exc}")
+        print(_dumps({"ok": True, "result": {
+            "category": args.category,
+            "id": args.id,
+            "decision": decision,
+            "registry": str(args.registry),
         }}))
         return 0
 
