@@ -84,11 +84,13 @@ def _reference_target_errors(label, item, root, strict_evidence=True):
     return errors
 
 
-def _reference_list_errors(cid, field, items, root, strict_evidence=True):
+def _reference_list_errors(cid, field, items, root, strict_evidence=True, strict_targets=None):
     label = f"{cid}: {field}"
     if not isinstance(items, list) or not items:
         return [f"{label} must be a non-empty list"]
     errors = []
+    if strict_targets is None:
+        strict_targets = strict_evidence
     for index, item in enumerate(items):
         item_label = f"{label}[{index}]"
         if not isinstance(item, dict):
@@ -98,7 +100,15 @@ def _reference_list_errors(cid, field, items, root, strict_evidence=True):
             errors.append(f"{item_label}.id must be non-empty text")
         if not _text(item.get("notes")):
             errors.append(f"{item_label}.notes must be non-empty text")
-        errors.extend(_reference_target_errors(item_label, item, root, strict_evidence))
+        errors.extend(_reference_target_errors(item_label, item, root, strict_targets))
+        evidence = item.get("evidence")
+        if evidence is not None:
+            if not _strings(evidence):
+                errors.append(f"{item_label}.evidence must be a list of non-empty strings")
+            elif strict_evidence:
+                for evidence_path in evidence:
+                    if not (root / evidence_path).is_file():
+                        errors.append(f"{item_label}.evidence missing on disk: {evidence_path}")
     return errors
 
 
@@ -275,7 +285,8 @@ def _pilot_errors(cid, category, root, strict_evidence=True):
             if not (root / incumbent).exists():
                 errors.append(f"{cid}: incumbents missing on disk: {incumbent}")
     errors.extend(_reference_list_errors(
-        cid, "alternatives", category.get("alternatives"), root, True))
+        cid, "alternatives", category.get("alternatives"), root,
+        strict_evidence, strict_targets=True))
     errors.extend(_reference_list_errors(
         cid, "food_sources", category.get("food_sources"), root, strict_evidence))
     errors.extend(_gold_corpus_errors(

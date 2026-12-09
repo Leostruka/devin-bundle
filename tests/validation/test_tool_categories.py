@@ -456,3 +456,39 @@ def test_validator_checks_alternatives_in_provisional_categories():
                for error in errors)
     assert any("media-3d: alternatives[0].notes must be non-empty text" in error
                for error in errors)
+
+
+def test_measured_external_alternatives_link_existing_evidence():
+    cats = registry()["categories"]
+    expected = {
+        ("code-graph", "trail-code"): ".devin/evals/codegraph/trail-report-20261209.json",
+        ("media-3d", "sculta"): ".devin/evals/media3d/sculta-probe-20261209.json",
+        ("vision-perception", "mirage"): ".devin/evals/vision-perception/mirage-probe-20261209.json",
+    }
+    for (cid, aid), first_evidence in expected.items():
+        alt = next(item for item in cats[cid]["alternatives"] if item["id"] == aid)
+        evidence = alt.get("evidence")
+        assert isinstance(evidence, list) and evidence, (cid, aid)
+        assert first_evidence in evidence
+        for path in evidence:
+            assert (ROOT / path).is_file(), path
+
+
+def test_validator_detects_missing_alternative_evidence_file():
+    module = load_validator()
+    data = copy.deepcopy(registry())
+    alt = data["categories"]["vision-perception"]["alternatives"][0]
+    alt["evidence"] = [".devin/evals/vision-perception/missing.json"]
+    errors = module.validate(data, extension_dirs(), ROOT)
+    assert any("alternatives" in error and "evidence missing on disk" in error
+               for error in errors)
+
+
+def test_validator_detects_malformed_alternative_evidence_list():
+    module = load_validator()
+    data = copy.deepcopy(registry())
+    alt = data["categories"]["vision-perception"]["alternatives"][0]
+    alt["evidence"] = ".devin/evals/vision-perception/mirage-probe-20261209.json"
+    errors = module.validate(data, extension_dirs(), ROOT)
+    assert any("alternatives" in error and "evidence must be a list" in error
+               for error in errors)

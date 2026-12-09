@@ -43,7 +43,13 @@
           "id": "trail-code",
           "source": "https://github.com/trailhq/Trail-Code",
           "license": "MIT",
-          "notes": "External tree-sitter code map plus team learnings. Measured in scratch with telemetry disabled: structural macro precision/recall 1.0/0.72; pyright LSP macro precision/recall 1.0/0.826 with refs recall 0.681. Mean query latency about 700ms. Not adopted or integrated. Default build can write repo-local files unless hygiene flags are used; LSP also needs pyright on PATH."
+          "notes": "External tree-sitter code map plus team learnings. Measured in scratch with telemetry disabled: structural macro precision/recall 1.0/0.72; pyright LSP macro precision/recall 1.0/0.826 with refs recall 0.681. Mean query latency about 700ms. Not adopted or integrated. Default build can write repo-local files unless hygiene flags are used; LSP also needs pyright on PATH.",
+          "evidence": [
+            ".devin/evals/codegraph/trail-report-20261209.json",
+            ".devin/evals/codegraph/trail-lsp-report-20261209.json",
+            ".devin/evals/codegraph/trail-code-cost-20261209.json",
+            ".devin/evals/codegraph/trail-code-lsp-cost-20261209.json"
+          ]
         }
       ],
       "food_sources": [
@@ -161,7 +167,10 @@
           "id": "sculta",
           "source": "https://github.com/wrong-nebula/sculta",
           "license": "GPL-3.0-or-later",
-          "notes": "External pure-WASM CAD/mesh engine. Scratch probe 2026-12-09: package 0.4.6 ran on Windows with zero dependencies; bracket was watertight; multipart default warns and --scene exported base plus pin. Not adopted or integrated. Package was only two days old and GPL boundary needs review."
+          "notes": "External pure-WASM CAD/mesh engine. Scratch probe 2026-12-09: package 0.4.6 ran on Windows with zero dependencies; bracket was watertight; multipart default warns and --scene exported base plus pin. Not adopted or integrated. Package was only two days old and GPL boundary needs review.",
+          "evidence": [
+            ".devin/evals/media3d/sculta-probe-20261209.json"
+          ]
         }
       ],
       "human_arbitration": {
@@ -341,7 +350,10 @@
           "id": "mirage",
           "source": "https://github.com/Cactus-Compute/cactus",
           "license": "Apache-2.0",
-          "notes": "Cactus Mirage local vision model probed in scratch on 2026-12-09. Useful large-overlay OCR and scene labels, but object identity errors, noisy small UI/code OCR, blank-image low-confidence hallucination, and warm latency around 2.57s on this Windows CPU host. Not adopted or integrated."
+          "notes": "Cactus Mirage local vision model probed in scratch on 2026-12-09. Useful large-overlay OCR and scene labels, but object identity errors, noisy small UI/code OCR, blank-image low-confidence hallucination, and warm latency around 2.57s on this Windows CPU host. Not adopted or integrated.",
+          "evidence": [
+            ".devin/evals/vision-perception/mirage-probe-20261209.json"
+          ]
         }
       ],
       "human_arbitration": {
