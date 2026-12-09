@@ -738,3 +738,39 @@ def test_wrapper_kill_scopes_to_target_port_and_rejects_stale_pid(monkeypatch):
     assert killed == [2222]
     assert 1111 not in killed
     assert out["killed_pids"] == [2222]
+
+
+def test_find_pids_posix_requires_image_and_all_cmdline_needles(monkeypatch):
+    wr = _load("blender_wrapper_pids_posix", BO / "wrapper.py")
+    monkeypatch.setattr(wr.os, "name", "posix")
+    ps_out = """  PID COMM ARGS
+  111 blender blender -b --python blender_server.py -- --port 100
+  112 blender blender -b --python blender_server.py -- --port 200
+  113 python python blender_server.py --port 100
+"""
+    monkeypatch.setattr(
+        wr.subprocess, "run",
+        lambda *a, **k: types.SimpleNamespace(stdout=ps_out))
+    assert wr._find_pids(
+        image="blender",
+        cmdline_contains=("blender_server.py", "--port 100")) == [111]
+
+
+def test_find_pids_windows_query_uses_image_and_all_needles(monkeypatch):
+    wr = _load("blender_wrapper_pids_windows", BO / "wrapper.py")
+    monkeypatch.setattr(wr.os, "name", "nt")
+    captured = {}
+
+    def fake_run(argv, **kwargs):
+        captured["argv"] = argv
+        return types.SimpleNamespace(stdout="111\n")
+
+    monkeypatch.setattr(wr.subprocess, "run", fake_run)
+    assert wr._find_pids(
+        image="blender.exe",
+        cmdline_contains=("blender_server.py", "--port 100")) == [111]
+    query = captured["argv"][-1]
+    assert query.count("CommandLine -like") == 2
+    assert "blender_server.py" in query
+    assert "--port 100" in query
+    assert " -and " in query
