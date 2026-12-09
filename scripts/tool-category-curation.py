@@ -68,7 +68,9 @@ def _validate_registry(data):
         calendar = json.loads(DEFAULT_CALENDAR.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         calendar = None
-    return module.validate(data, extensions, ROOT, calendar=calendar)
+    return module.validate(
+        data, extensions, ROOT, calendar=calendar,
+        strict_evidence=(module.validation_mode(ROOT) == "repo"))
 
 
 def _category(data, cid):

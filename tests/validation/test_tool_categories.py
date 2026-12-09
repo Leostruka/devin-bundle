@@ -240,3 +240,80 @@ def test_validator_applies_pilot_contract_to_every_pilot_category():
                for error in errors)
     assert any("video-render: missing pilot field scorecard" in error
                for error in errors)
+
+
+def _installed_shape_root(tmp_path, data):
+    for category in data["categories"].values():
+        for incumbent in category.get("incumbents", []):
+            (tmp_path / incumbent).mkdir(parents=True, exist_ok=True)
+        for item in category.get("alternatives", []):
+            path = item.get("path") if isinstance(item, dict) else None
+            if path:
+                target = tmp_path / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text("# test fixture\n", encoding="utf-8")
+    return tmp_path
+
+
+def _registered_extension_names(data):
+    return sorted(
+        extension
+        for category in data["categories"].values()
+        for extension in category["extensions"])
+
+
+def test_installed_mode_skips_repo_only_evidence_paths(tmp_path):
+    module = load_validator()
+    data = registry()
+    root = _installed_shape_root(tmp_path, data)
+    errors = module.validate(
+        data, _registered_extension_names(data), root, strict_evidence=False)
+    assert errors == []
+
+
+def test_repo_mode_still_requires_reproducible_evidence_paths(tmp_path):
+    module = load_validator()
+    data = registry()
+    root = _installed_shape_root(tmp_path, data)
+    errors = module.validate(
+        data, _registered_extension_names(data), root, strict_evidence=True)
+    assert any("benchmark.path missing on disk" in error for error in errors)
+    assert any("scorecard missing on disk" in error for error in errors)
+
+
+def test_installed_mode_still_enforces_registry_structure(tmp_path):
+    module = load_validator()
+    data = copy.deepcopy(registry())
+    data["categories"]["video-render"].pop("human_arbitration")
+    root = _installed_shape_root(tmp_path, data)
+    errors = module.validate(
+        data, _registered_extension_names(data), root, strict_evidence=False)
+    assert any("video-render: missing pilot field human_arbitration" in error
+               for error in errors)
+
+
+def test_validation_mode_detection_distinguishes_repo_and_install(tmp_path):
+    module = load_validator()
+    assert module.validation_mode(tmp_path) == "installed"
+    (tmp_path / ".git").mkdir()
+    assert module.validation_mode(tmp_path) == "repo"
+
+
+def test_installed_mode_still_requires_local_alternative_runtime_path(tmp_path):
+    module = load_validator()
+    data = registry()
+    root = _installed_shape_root(tmp_path, data)
+    (root / "extensions/code-graph/precise.py").unlink()
+    errors = module.validate(
+        data, _registered_extension_names(data), root, strict_evidence=False)
+    assert any("code-graph: alternatives" in error and "precise.py" in error
+               for error in errors)
+
+
+def test_validation_mode_uses_repo_markers_not_tests_dir(tmp_path):
+    module = load_validator()
+    (tmp_path / "tests").mkdir()
+    assert module.validation_mode(tmp_path) == "installed"
+    (tmp_path / "audit.py").write_text("# marker\n", encoding="utf-8")
+    (tmp_path / "pytest.ini").write_text("[pytest]\n", encoding="utf-8")
+    assert module.validation_mode(tmp_path) == "repo"

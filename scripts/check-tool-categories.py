@@ -2,10 +2,13 @@
 """check-tool-categories.py - validate the tool-category registry.
 
 ISSUE-07 pilot gate: the registry is data, not a tool adoption decision.
-It proves every extension has exactly one explicit category and that
-each pilot carries reproducible benchmark references. Stdlib only,
-offline, read-only. Exit 0 when valid, 2 when invalid or unreadable.
+It proves every extension has exactly one explicit category. In repo mode it
+also requires reproducible benchmark evidence; installed mode validates the
+distributed registry structure without requiring repo-only eval artifacts or
+tests. Stdlib only, offline, read-only. Exit 0 when valid, 2 when invalid or
+unreadable.
 """
+import argparse
 import json
 import re
 import sys
@@ -64,7 +67,7 @@ def _text(value):
     return isinstance(value, str) and bool(value.strip())
 
 
-def _reference_target_errors(label, item, root):
+def _reference_target_errors(label, item, root, strict_evidence=True):
     errors = []
     source = item.get("source")
     path = item.get("path")
@@ -73,14 +76,14 @@ def _reference_target_errors(label, item, root):
     for key, value in (("source", source), ("path", path)):
         if value is not None and not _text(value):
             errors.append(f"{label}.{key} must be non-empty text")
-    if _text(path) and not (root / path).exists():
+    if strict_evidence and _text(path) and not (root / path).exists():
         errors.append(f"{label} missing on disk: {path}")
-    if path is None and _text(source) and "://" not in source and not (root / source).exists():
+    if strict_evidence and path is None and _text(source) and "://" not in source and not (root / source).exists():
         errors.append(f"{label} missing on disk: {source}")
     return errors
 
 
-def _reference_list_errors(cid, field, items, root):
+def _reference_list_errors(cid, field, items, root, strict_evidence=True):
     label = f"{cid}: {field}"
     if not isinstance(items, list) or not items:
         return [f"{label} must be a non-empty list"]
@@ -94,11 +97,11 @@ def _reference_list_errors(cid, field, items, root):
             errors.append(f"{item_label}.id must be non-empty text")
         if not _text(item.get("notes")):
             errors.append(f"{item_label}.notes must be non-empty text")
-        errors.extend(_reference_target_errors(item_label, item, root))
+        errors.extend(_reference_target_errors(item_label, item, root, strict_evidence))
     return errors
 
 
-def _gold_corpus_errors(cid, items, root):
+def _gold_corpus_errors(cid, items, root, strict_evidence=True):
     label = f"{cid}: gold_corpus"
     if not isinstance(items, list) or not items:
         return [f"{label} must be a non-empty list"]
@@ -151,7 +154,7 @@ def _gold_corpus_errors(cid, items, root):
                     errors.append(f"{item_label}.approval.evidence must be non-empty text")
             elif approved is True:
                 errors.append(f"{item_label}.approved requires approval.status approved")
-        errors.extend(_reference_target_errors(item_label, item, root))
+        errors.extend(_reference_target_errors(item_label, item, root, strict_evidence))
     return errors
 
 
@@ -223,7 +226,7 @@ def _scorecard_document_errors(cid, category, document):
     return errors
 
 
-def _pilot_errors(cid, category, root):
+def _pilot_errors(cid, category, root, strict_evidence=True):
     errors = []
     for field in PILOT_REQUIRED:
         if field not in category:
@@ -237,14 +240,18 @@ def _pilot_errors(cid, category, root):
         for incumbent in incumbents:
             if not (root / incumbent).exists():
                 errors.append(f"{cid}: incumbents missing on disk: {incumbent}")
-    errors.extend(_reference_list_errors(cid, "alternatives", category.get("alternatives"), root))
-    errors.extend(_reference_list_errors(cid, "food_sources", category.get("food_sources"), root))
-    errors.extend(_gold_corpus_errors(cid, category.get("gold_corpus"), root))
+    errors.extend(_reference_list_errors(
+        cid, "alternatives", category.get("alternatives"), root, True))
+    errors.extend(_reference_list_errors(
+        cid, "food_sources", category.get("food_sources"), root, strict_evidence))
+    errors.extend(_gold_corpus_errors(
+        cid, category.get("gold_corpus"), root, strict_evidence))
     scorecard = category.get("scorecard")
     if not _text(scorecard):
         errors.append(f"{cid}: scorecard must be a path string")
     elif not (root / scorecard).is_file():
-        errors.append(f"{cid}: scorecard missing on disk: {scorecard}")
+        if strict_evidence:
+            errors.append(f"{cid}: scorecard missing on disk: {scorecard}")
     else:
         try:
             document = json.loads((root / scorecard).read_text(encoding="utf-8"))
@@ -260,14 +267,14 @@ def _pilot_errors(cid, category, root):
         value = bench.get(key)
         if not isinstance(value, str) or not value:
             errors.append(f"{cid}: benchmark.{key} must be a path string")
-        elif not (root / value).is_file():
+        elif strict_evidence and not (root / value).is_file():
             errors.append(f"{cid}: benchmark.{key} missing on disk: {value}")
     tests = bench.get("tests")
     if not _strings(tests) or not tests:
         errors.append(f"{cid}: benchmark.tests must list test files")
     else:
         for test in tests:
-            if not (root / test).is_file():
+            if strict_evidence and not (root / test).is_file():
                 errors.append(f"{cid}: benchmark test missing on disk: {test}")
     if not _text(bench.get("oracle")):
         errors.append(f"{cid}: benchmark.oracle must be non-empty text")
@@ -406,7 +413,15 @@ def review_due_warnings(calendar, today=None):
     return warnings
 
 
-def validate(data, extension_dirs, root, calendar=None):
+def validation_mode(root):
+    root = Path(root)
+    repo_markers = (root / "audit.py").is_file() and (root / "pytest.ini").is_file()
+    if (root / ".git").exists() or repo_markers:
+        return "repo"
+    return "installed"
+
+
+def validate(data, extension_dirs, root, calendar=None, strict_evidence=True):
     """Return validation errors for parsed registry data."""
     errors = []
     if not isinstance(data, dict):
@@ -445,13 +460,19 @@ def validate(data, extension_dirs, root, calendar=None):
         errors.append("code-graph: status must be pilot")
     for cid, category in categories.items():
         if isinstance(category, dict) and category.get("status") == "pilot":
-            errors.extend(_pilot_errors(cid, category, Path(root)))
+            errors.extend(_pilot_errors(cid, category, Path(root), strict_evidence))
     if calendar is not None:
         errors.extend(_review_calendar_errors(calendar, categories))
     return errors
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="check-tool-categories.py")
+    parser.add_argument(
+        "--mode", choices=("auto", "repo", "installed"), default="auto",
+        help="repo mode requires dev evidence; installed mode validates distributed structure")
+    args = parser.parse_args(argv)
+    mode = validation_mode(ROOT) if args.mode == "auto" else args.mode
     try:
         data = json.loads(DATA.read_text(encoding="utf-8"))
         calendar = json.loads(CALENDAR.read_text(encoding="utf-8"))
@@ -459,13 +480,15 @@ def main():
         print(f"FAIL tool-categories unreadable: {exc}")
         return 2
     extensions = sorted(path.name for path in (ROOT / "extensions").iterdir() if path.is_dir())
-    errors = validate(data, extensions, ROOT, calendar=calendar)
+    errors = validate(
+        data, extensions, ROOT, calendar=calendar,
+        strict_evidence=(mode == "repo"))
     if errors:
-        print("FAIL tool-categories")
+        print(f"FAIL tool-categories mode={mode}")
         for error in errors:
             print("  " + error)
         return 2
-    print(f"OK tool-categories: {len(extensions)} extension(s), {len(data['categories'])} categories")
+    print(f"OK tool-categories: {len(extensions)} extension(s), {len(data['categories'])} categories mode={mode}")
     for warning in review_due_warnings(calendar):
         print("WARN " + warning)
     return 0
