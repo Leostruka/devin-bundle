@@ -270,6 +270,65 @@ def _scorecard_document_errors(cid, category, document, root=None):
     return errors
 
 
+def _human_arbitration_errors(cid, arbitration, root, strict_evidence=True):
+    label = f"{cid}: human_arbitration"
+    if not isinstance(arbitration, dict):
+        return [f"{label} must be an object"]
+    errors = []
+    for key in ("pending", "criterion_lessons", "decisions"):
+        if not isinstance(arbitration.get(key), list):
+            errors.append(f"{label}.{key} must be a list")
+    pending = arbitration.get("pending")
+    if isinstance(pending, list) and not _strings(pending):
+        errors.append(f"{label}.pending must contain only non-empty strings")
+    pending_count = len(pending) if isinstance(pending, list) else 0
+    details = arbitration.get("pending_details")
+    if pending_count and details is None:
+        errors.append(f"{label}.pending_details required when pending is non-empty")
+    elif details is not None:
+        if not isinstance(details, list):
+            errors.append(f"{label}.pending_details must be a list")
+        else:
+            seen_ids = set()
+            seen_indexes = []
+            for index, item in enumerate(details):
+                item_label = f"{label}.pending_details[{index}]"
+                if not isinstance(item, dict):
+                    errors.append(f"{item_label} must be an object")
+                    continue
+                item_id = item.get("id")
+                if not _text(item_id):
+                    errors.append(f"{item_label}.id must be non-empty text")
+                elif item_id in seen_ids:
+                    errors.append(f"{item_label}.id must be unique")
+                else:
+                    seen_ids.add(item_id)
+                pending_index = item.get("pending_index")
+                if (not isinstance(pending_index, int)
+                        or isinstance(pending_index, bool)):
+                    errors.append(f"{item_label}.pending_index must be an integer")
+                else:
+                    seen_indexes.append(pending_index)
+                    if pending_index < 0 or pending_index >= pending_count:
+                        errors.append(f"{item_label}.pending_index out of range")
+                for key in ("decision_options", "blocks", "evidence"):
+                    value = item.get(key)
+                    if not _strings(value) or not value:
+                        errors.append(f"{item_label}.{key} must be a non-empty list of strings")
+                evidence = item.get("evidence")
+                if _strings(evidence) and strict_evidence:
+                    for evidence_path in evidence:
+                        if "://" in evidence_path:
+                            continue
+                        if not (root / evidence_path).is_file():
+                            errors.append(
+                                f"{item_label}.evidence missing on disk: {evidence_path}")
+            if sorted(seen_indexes) != list(range(pending_count)):
+                errors.append(
+                    f"{label}.pending_details must cover each pending index exactly once")
+    return errors
+
+
 def _pilot_errors(cid, category, root, strict_evidence=True):
     errors = []
     for field in PILOT_REQUIRED:
@@ -337,13 +396,8 @@ def _pilot_errors(cid, category, root, strict_evidence=True):
     following = parsed_dates["next_review_at"]
     if last is not None and following is not None and following <= last:
         errors.append(f"{cid}: next_review_at must be after last_review_at")
-    arbitration = category.get("human_arbitration")
-    if not isinstance(arbitration, dict):
-        errors.append(f"{cid}: human_arbitration must be an object")
-    else:
-        for key in ("pending", "criterion_lessons", "decisions"):
-            if not isinstance(arbitration.get(key), list):
-                errors.append(f"{cid}: human_arbitration.{key} must be a list")
+    errors.extend(_human_arbitration_errors(
+        cid, category.get("human_arbitration"), root, strict_evidence))
     return errors
 
 
@@ -529,6 +583,9 @@ def validate(data, extension_dirs, root, calendar=None, strict_evidence=True):
             if field in category:
                 errors.extend(_reference_list_errors(
                     cid, field, category.get(field), Path(root), strict_evidence))
+        if "human_arbitration" in category:
+            errors.extend(_human_arbitration_errors(
+                cid, category.get("human_arbitration"), Path(root), strict_evidence))
     if calendar is not None:
         errors.extend(_review_calendar_errors(calendar, categories))
     return errors

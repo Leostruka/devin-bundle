@@ -492,3 +492,45 @@ def test_validator_detects_malformed_alternative_evidence_list():
     errors = module.validate(data, extension_dirs(), ROOT)
     assert any("alternatives" in error and "evidence must be a list" in error
                for error in errors)
+
+
+def test_pending_details_cover_every_human_arbitration_item():
+    data = registry()
+    for cid, category in data["categories"].items():
+        arbitration = category.get("human_arbitration") or {}
+        pending = arbitration.get("pending") or []
+        details = arbitration.get("pending_details") or []
+        assert len(details) == len(pending), cid
+        assert sorted(item["pending_index"] for item in details) == list(range(len(pending))), cid
+        for item in details:
+            assert item["id"]
+            assert item["decision_options"]
+            assert item["blocks"]
+            assert item["evidence"]
+
+
+def test_validator_detects_missing_pending_details():
+    module = load_validator()
+    data = copy.deepcopy(registry())
+    arbitration = data["categories"]["code-graph"]["human_arbitration"]
+    arbitration.pop("pending_details", None)
+    errors = module.validate(data, extension_dirs(), ROOT)
+    assert any("pending_details" in error for error in errors)
+
+
+def test_validator_detects_uncovered_pending_index():
+    module = load_validator()
+    data = copy.deepcopy(registry())
+    arbitration = data["categories"]["code-graph"]["human_arbitration"]
+    arbitration["pending_details"] = arbitration["pending_details"][:1]
+    errors = module.validate(data, extension_dirs(), ROOT)
+    assert any("pending_details must cover each pending index exactly once" in error for error in errors)
+
+
+def test_validator_detects_missing_pending_detail_evidence():
+    module = load_validator()
+    data = copy.deepcopy(registry())
+    detail = data["categories"]["code-graph"]["human_arbitration"]["pending_details"][0]
+    detail["evidence"] = [".devin/evals/codegraph/missing.json"]
+    errors = module.validate(data, extension_dirs(), ROOT)
+    assert any("pending_details[0].evidence missing on disk" in error for error in errors)

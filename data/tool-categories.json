@@ -118,7 +118,47 @@
           "User must approve or reject the pilot gold corpus entry before it can count as an approved gold standard."
         ],
         "criterion_lessons": [],
-        "decisions": []
+        "decisions": [],
+        "pending_details": [
+          {
+            "id": "trail-code-reference-or-reject",
+            "pending_index": 0,
+            "decision_options": [
+              "reject",
+              "keep_non_adopted_reference",
+              "approve_followup_benchmark"
+            ],
+            "blocks": [
+              "adoption",
+              "integration",
+              "incumbent_replacement"
+            ],
+            "evidence": [
+              ".devin/evals/codegraph/trail-report-20261209.json",
+              ".devin/evals/codegraph/trail-lsp-report-20261209.json",
+              ".devin/evals/codegraph/trail-code-cost-20261209.json",
+              ".devin/evals/codegraph/trail-code-lsp-cost-20261209.json",
+              ".devin/evals/codegraph/scorecard-20261209.json"
+            ]
+          },
+          {
+            "id": "codegraph-gold-corpus-approval",
+            "pending_index": 1,
+            "decision_options": [
+              "approve_gold_corpus",
+              "reject_gold_corpus"
+            ],
+            "blocks": [
+              "approved_gold_standard",
+              "future_tool_adoption_decisions"
+            ],
+            "evidence": [
+              ".devin/evals/codegraph/bench.json",
+              ".devin/evals/codegraph/report-20261209.json",
+              ".devin/evals/codegraph/scorecard-20261209.json"
+            ]
+          }
+        ]
       }
     },
     "computer-use": {
@@ -178,7 +218,27 @@
           "User must arbitrate whether Sculta remains a non-adopted reference or receives a benchmark against blender-operator."
         ],
         "criterion_lessons": [],
-        "blockers": []
+        "decisions": [],
+        "blockers": [],
+        "pending_details": [
+          {
+            "id": "sculta-reference-or-blender-benchmark",
+            "pending_index": 0,
+            "decision_options": [
+              "reject",
+              "keep_non_adopted_reference",
+              "approve_blender_comparison_benchmark"
+            ],
+            "blocks": [
+              "adoption",
+              "integration",
+              "benchmark_priority"
+            ],
+            "evidence": [
+              ".devin/evals/media3d/sculta-probe-20261209.json"
+            ]
+          }
+        ]
       }
     },
     "media-processing": {
@@ -331,7 +391,44 @@
           "Evaluate raea locally only after license, toolchain, privacy, telemetry, and output-equivalence constraints are pinned; do not install or adopt it as part of this pilot."
         ],
         "criterion_lessons": [],
-        "decisions": []
+        "decisions": [],
+        "pending_details": [
+          {
+            "id": "video-render-gold-artifact-approval",
+            "pending_index": 0,
+            "decision_options": [
+              "approve_gold_artifact",
+              "reject_gold_artifact"
+            ],
+            "blocks": [
+              "approved_gold_standard",
+              "future_tool_adoption_decisions"
+            ],
+            "evidence": [
+              ".devin/evals/video-render/bench.json",
+              ".devin/evals/video-render/report-20261209.json",
+              ".devin/evals/video-render/scorecard-20261209.json"
+            ]
+          },
+          {
+            "id": "raea-constraint-pinning-before-probe",
+            "pending_index": 1,
+            "decision_options": [
+              "defer",
+              "pin_constraints_then_local_probe",
+              "reject"
+            ],
+            "blocks": [
+              "local_evaluation",
+              "adoption",
+              "integration"
+            ],
+            "evidence": [
+              ".devin/evals/video-render/scorecard-20261209.json",
+              "https://github.com/shinyobjectz/raea"
+            ]
+          }
+        ]
       }
     },
     "misc-pending": {
@@ -361,7 +458,25 @@
           "User must arbitrate whether Mirage remains a non-adopted reference or receives a user-approved gold benchmark before any computer-use integration."
         ],
         "criterion_lessons": [],
-        "decisions": []
+        "decisions": [],
+        "pending_details": [
+          {
+            "id": "mirage-reference-or-gold-benchmark",
+            "pending_index": 0,
+            "decision_options": [
+              "reject",
+              "keep_non_adopted_reference",
+              "approve_user_gold_benchmark"
+            ],
+            "blocks": [
+              "adoption",
+              "computer_use_integration"
+            ],
+            "evidence": [
+              ".devin/evals/vision-perception/mirage-probe-20261209.json"
+            ]
+          }
+        ]
       }
     }
   }
