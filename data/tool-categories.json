@@ -155,7 +155,22 @@
         "blender-operator",
         "mesh-utils"
       ],
-      "verdict": "unreviewed"
+      "verdict": "unreviewed",
+      "alternatives": [
+        {
+          "id": "sculta",
+          "source": "https://github.com/wrong-nebula/sculta",
+          "license": "GPL-3.0-or-later",
+          "notes": "External pure-WASM CAD/mesh engine. Scratch probe 2026-12-09: package 0.4.6 ran on Windows with zero dependencies; bracket was watertight; multipart default warns and --scene exported base plus pin. Not adopted or integrated. Package was only two days old and GPL boundary needs review."
+        }
+      ],
+      "human_arbitration": {
+        "pending": [
+          "User must arbitrate whether Sculta remains a non-adopted reference or receives a benchmark against blender-operator."
+        ],
+        "criterion_lessons": [],
+        "blockers": []
+      }
     },
     "media-processing": {
       "purpose": "Media transformation, verification, preparation, frames, and stock assets.",

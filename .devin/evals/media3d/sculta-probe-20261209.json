@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "measured_at": "2026-12-09",
+  "tool": {
+    "id": "sculta",
+    "npm_package": "sculta-3d",
+    "version": "0.4.6",
+    "license": "GPL-3.0-or-later",
+    "published_at": "2026-12-07T13:48:52.458Z",
+    "unpacked_bytes": 1586416,
+    "dependencies": 0,
+    "install_scripts": false,
+    "runtime": "node v26.5.0 plus packaged WebAssembly"
+  },
+  "supply_chain_observations": [
+    "The npm package was only two days old when probed, so it is not mature enough for bundle dependency adoption.",
+    "Tarball inspection found no dependencies and no lifecycle install scripts.",
+    "The evaluated CLI path is local packaged WASM."
+  ],
+  "probes": [
+    {
+      "id": "bracket",
+      "returncode": 0,
+      "wall_ms": 241.73,
+      "engine_reported_ms": 64.82,
+      "watertight": true,
+      "non_manifold_edges_zero": true,
+      "boundary_edges_zero": true,
+      "outputs": {
+        "bracket.glb": {"exists": true, "bytes": 21436, "nodes": ["bracket"]},
+        "bracket.png": {"exists": true, "bytes": 20869},
+        "bracket.svg": {"exists": true, "bytes": 79527}
+      }
+    },
+    {
+      "id": "assembly-default",
+      "returncode": 0,
+      "wall_ms": 127.39,
+      "engine_reported_ms": 11.57,
+      "watertight": true,
+      "non_manifold_edges_zero": true,
+      "boundary_edges_zero": true,
+      "stderr_warning": "NOTE: scene has 2 objects, but exported/rendered only the last part because --scene was not set. Pass --scene to export/render all 2 objects together.",
+      "outputs": {
+        "assembly-default.glb": {"exists": true, "bytes": 4600, "nodes": ["pin"]}
+      }
+    },
+    {
+      "id": "assembly-scene",
+      "returncode": 0,
+      "wall_ms": 147.22,
+      "engine_reported_ms": 11.72,
+      "watertight": true,
+      "non_manifold_edges_zero": true,
+      "boundary_edges_zero": true,
+      "stderr_warning": "",
+      "outputs": {
+        "assembly-scene.glb": {"exists": true, "bytes": 5968, "nodes": ["base", "pin"]},
+        "assembly-scene.png": {"exists": true, "bytes": 16289}
+      }
+    }
+  ],
+  "facts": [
+    "Windows execution succeeded through the packaged WASM CLI without installing Blender or a Rust toolchain.",
+    "The bracket probe produced watertight geometry plus GLB, PNG, and SVG artifacts.",
+    "Default multipart export emits only the last part but prints an explicit warning; --scene exported both base and pin nodes.",
+    "This is a feasibility probe, not a comparative quality benchmark against Blender."
+  ],
+  "human_judgment": {
+    "required": true,
+    "user_decision": null,
+    "notes": "Do not adopt or integrate Sculta without human arbitration, a benchmark against blender-operator, and review of GPL-3.0-or-later distribution boundaries."
+  }
+}
