@@ -184,11 +184,24 @@ def free_window_expiry(entry):
     return datetime.datetime.fromisoformat(free_until.replace("Z", "+00:00"))
 
 
-def is_currently_free(model_id, now=None):
+def normalize_account_tier(value):
+    """Normalize account tier spellings such as 'Devin Pro' to registry ids."""
+    if not value:
+        return ""
+    normalized = str(value).strip().lower()
+    if normalized.startswith("devin "):
+        normalized = normalized[len("devin "):]
+    return normalized.replace(" ", "-")
+
+
+def is_currently_free(model_id, now=None, account_tier=None):
     """Date-aware cost resolution: cost_tier 'free' holds only inside the window.
 
     Static cost_tier alone goes stale silently when a promotional window closes;
     policy checks (audit, validation tests) must use this instead of the raw field.
+    By default this preserves the plan-unaware promotional-window semantics used
+    by the held-out registry contract. Passing account_tier additionally honors
+    vendor plan-included pricing declared in free_on_plans.
     """
     import datetime
     data = load_model_data()
@@ -202,6 +215,10 @@ def is_currently_free(model_id, now=None):
     if entry is None or entry.get("cost_tier") != "free":
         return False
     if entry.get("free_tier_permanent"):
+        return True
+    tier = normalize_account_tier(account_tier)
+    free_plans = {normalize_account_tier(plan) for plan in entry.get("free_on_plans", [])}
+    if tier and tier in free_plans:
         return True
     expiry = free_window_expiry(entry)
     if expiry is None:

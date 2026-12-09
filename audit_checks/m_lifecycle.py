@@ -168,6 +168,8 @@ def c31b(ctx):
         if entry.get('is_default_parent') or entry.get('is_default_subagent'):
             role_mapped.add(entry.get('id', ''))
     operational = (pinned | role_mapped) - {''}
+    account_tier = registry.get('account_context', {}).get('tier', '')
+    normalized_tier = cp.normalize_account_tier(account_tier)
     approaching = []
     violated = []
     for entry in registry.get('models', []):
@@ -175,6 +177,10 @@ def c31b(ctx):
         if mid not in operational:
             continue
         if entry.get('cost_tier') != 'free' or entry.get('free_tier_permanent'):
+            continue
+        free_plans = {cp.normalize_account_tier(plan)
+                      for plan in entry.get('free_on_plans', [])}
+        if normalized_tier and normalized_tier in free_plans:
             continue
         expiry = cp.free_window_expiry(entry)
         if expiry is None:

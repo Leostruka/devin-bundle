@@ -1,5 +1,13 @@
 {
   "comment": "Central model registry for the bundle. SWE-2 native: routing is by effort level (Medium/High/Max), not model size. Install/export scripts may expand {{...}} placeholders. Env overrides: BUNDLE_DEFAULT_MODEL, BUNDLE_DEFAULT_SUBAGENT_MODEL, BUNDLE_MAX_MODEL, BUNDLE_MEDIUM_MODEL, BUNDLE_FAST_MODEL.",
+  "account_context": {
+    "tier": "pro",
+    "plan": "Pro",
+    "verified_at": "2026-12-09T09:27:14Z",
+    "verification_command": "devin auth status",
+    "pricing_evidence": "devin models list shows swe-2-1 operational pins Free for this account",
+    "note": "Promotional free_until fields preserve trial-plan facts. free_on_plans records vendor plan-included pricing; audit resolves cost against this verified account context."
+  },
   "default_parent_model": "swe-2-1-max",
   "default_subagent_model": "swe-2-1-max",
   "max_role_model": "swe-2-1-max",
@@ -20,7 +28,8 @@
       "cost_tier": "free",
       "effort": "low",
       "free_until": "2026-12-08",
-      "free_tier_permanent": false
+      "free_tier_permanent": false,
+      "free_on_plans": ["pro", "max", "teams"]
     },
     {
       "id": "swe-2-1-medium",
@@ -30,6 +39,7 @@
       "effort": "medium",
       "free_until": "2026-12-08",
       "free_tier_permanent": false,
+      "free_on_plans": ["pro", "max", "teams"],
       "role": "medium"
     },
     {
@@ -39,7 +49,8 @@
       "cost_tier": "free",
       "effort": "default",
       "free_until": "2026-12-08",
-      "free_tier_permanent": false
+      "free_tier_permanent": false,
+      "free_on_plans": ["pro", "max", "teams"]
     },
     {
       "id": "swe-2-1-high",
@@ -48,7 +59,8 @@
       "cost_tier": "free",
       "effort": "high",
       "free_until": "2026-12-08",
-      "free_tier_permanent": false
+      "free_tier_permanent": false,
+      "free_on_plans": ["pro", "max", "teams"]
     },
     {
       "id": "swe-2-1-xhigh",
@@ -57,7 +69,8 @@
       "cost_tier": "free",
       "effort": "xhigh",
       "free_until": "2026-12-08",
-      "free_tier_permanent": false
+      "free_tier_permanent": false,
+      "free_on_plans": ["pro", "max", "teams"]
     },
     {
       "id": "swe-2-1-max",
@@ -67,10 +80,11 @@
       "effort": "max",
       "free_until": "2026-12-08",
       "free_tier_permanent": false,
+      "free_on_plans": ["pro", "max", "teams"],
       "role": "max",
       "is_default_parent": true,
       "is_default_subagent": true,
-      "notes": "SWE-2.1 (2026-11-24): pure-RL post-train on Kimi K3, same generation family as SWE-2. Same speed (~60 tok/s) and context (262K); large gains on every benchmark (Terminal-Bench 4.1 24.2->50.0, FrontierCode 2.0 24.1->41.3, ProgramBench 17.0->44.0, SWE Marathon 32.5->54.9, vendor-run same-harness re-runs). Free through 2026-12-08, then discounted until 2027-01-30. Strictly dominant over swe-2-max at equal cost while free."
+      "notes": "SWE-2.1 (2026-11-24): pure-RL post-train on Kimi K3, same generation family as SWE-2. Same speed (~60 tok/s) and context (262K); large gains on every benchmark (Terminal-Bench 4.1 24.2->50.0, FrontierCode 2.0 24.1->41.3, ProgramBench 17.0->44.0, SWE Marathon 32.5->54.9, vendor-run same-harness re-runs). Trial promotion free through 2026-12-08, then discounted until 2027-01-30; vendor docs verified 2026-12-09 say Pro/Max/Teams include SWE-2.1 free with no end date. Strictly dominant over swe-2-max at equal cost on included plans."
     },
     {
       "id": "swe-2-medium",

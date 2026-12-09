@@ -1929,7 +1929,7 @@
     {
       "name": "context-pressure.py",
       "purpose": "PostToolUse hook — estimates cumulative context-window pressure and warns at thresholds",
-      "export_hash": "AF8EE12A085C2823969A3C9EB457B2546ECE121291384B0B053A757A650BEEB0",
+      "export_hash": "c7169ff56dbd269753dd22778bd7251a713fc152181901bfaa7db540862aca25",
       "exported_at": "2026-11-25"
     },
     {
@@ -1962,7 +1962,7 @@
     {
       "name": "destructive-gate.py",
       "purpose": "PreToolUse hook — gates destructive operations",
-      "export_hash": "0a6cef3493c380d43b521c1686006dd57e85ed84deac7c0d2dec0c37ee1f428c",
+      "export_hash": "bcacd1acbbfb68b7ee500a182eab608a85ce2bf362d8694505d8f9a1a3c9be50",
       "exported_at": "2026-11-17"
     },
     {
