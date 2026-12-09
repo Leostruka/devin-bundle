@@ -317,10 +317,25 @@ def run(p):
         mp4, cam_json, preview, handoff = artifacts(out, name)
         if force and os.path.exists(handoff):
             os.remove(handoff)
+        exposure = None
+        if os.path.exists(mp4):
+            duration = float(p["frames"]) / float(p["fps"])
+            exposure = ingest.sample_exposure(mp4, duration, samples=5)
+            if exposure.get("status") == "blank":
+                return {"ok": False, "stage": "exposure",
+                        "errors": ["playblast is blank "
+                                   + str(exposure.get("blank_kind"))],
+                        "exposure": exposure}
+            if exposure.get("status") == "error":
+                return {"ok": False, "stage": "exposure",
+                        "errors": ["cannot decode playblast for exposure validation: "
+                                   + str(exposure.get("reason"))],
+                        "exposure": exposure}
         try:
             desc = ingest.ingest_playblast(
                 mp4, camera_json=cam_json, preview=preview,
-                beats_per_second=p.get("beats_per_second", 1))
+                beats_per_second=p.get("beats_per_second", 1),
+                exposure=exposure)
         except (OSError, ValueError) as e:
             return {"ok": False, "stage": "ingest", "errors": [str(e)],
                     "mp4": mp4, "camera_json": cam_json, "preview": preview}

@@ -774,3 +774,158 @@ def test_find_pids_windows_query_uses_image_and_all_needles(monkeypatch):
     assert "blender_server.py" in query
     assert "--port 100" in query
     assert " -and " in query
+
+
+def _rgb_frame(luma, size=64, alternate=0):
+    buf = bytearray()
+    for i in range(size * size):
+        v = luma + (alternate if i % 2 else -alternate)
+        v = max(0, min(255, v))
+        buf.extend((v, v, v))
+    return bytes(buf)
+
+
+def test_exposure_blank_black_video_is_detected(tmp_path, monkeypatch):
+    mp4 = tmp_path / "black.mp4"
+    mp4.write_bytes(b"mp4")
+    captured = {}
+
+    def fake_run(argv, **kwargs):
+        captured["argv"] = argv
+        return types.SimpleNamespace(
+            returncode=0, stdout=_rgb_frame(0) + _rgb_frame(1), stderr=b"")
+
+    monkeypatch.setattr(ingest.subprocess, "run", fake_run)
+    report = ingest.sample_exposure(
+        str(mp4), duration=2.0, samples=2, ffmpeg="/bin/ffmpeg")
+    assert report["status"] == "blank"
+    assert report["blank_kind"] == "black"
+    assert report["sample_count"] == 2
+    assert any("scale=64:64" in x for x in captured["argv"])
+
+
+def test_exposure_normal_video_is_ok(tmp_path, monkeypatch):
+    mp4 = tmp_path / "normal.mp4"
+    mp4.write_bytes(b"mp4")
+    monkeypatch.setattr(
+        ingest.subprocess, "run",
+        lambda *a, **k: types.SimpleNamespace(
+            returncode=0, stdout=_rgb_frame(120, alternate=30), stderr=b""))
+    report = ingest.sample_exposure(
+        str(mp4), duration=2.0, samples=1, ffmpeg="/bin/ffmpeg")
+    assert report["status"] == "ok"
+    assert report["mean_luma"] == 120
+    assert report["max_frame_variance"] > 100
+
+
+def test_exposure_ffmpeg_missing_is_unavailable(tmp_path, monkeypatch):
+    mp4 = tmp_path / "x.mp4"
+    mp4.write_bytes(b"mp4")
+    monkeypatch.delenv("FFMPEG_EXE", raising=False)
+    monkeypatch.setattr(ingest.shutil, "which", lambda name: None)
+    report = ingest.sample_exposure(str(mp4), duration=2.0)
+    assert report["status"] == "unavailable"
+
+
+def test_camera_run_aborts_blank_exposure_before_ingest(tmp_path, monkeypatch):
+    _fake_run_env(monkeypatch, tmp_path)
+    mp4 = tmp_path / "shot.mp4"
+    mp4.write_bytes(b"mp4")
+    monkeypatch.setattr(
+        cb.ingest, "sample_exposure",
+        lambda *a, **k: {"status": "blank", "blank_kind": "black",
+                         "sample_count": 2})
+    called = {"ingest": False}
+
+    def fail_ingest(*args, **kwargs):
+        called["ingest"] = True
+        raise AssertionError("ingest must not run after blank exposure")
+
+    monkeypatch.setattr(cb.ingest, "ingest_playblast", fail_ingest)
+    r = cb.run(_params(out=str(tmp_path), force=True))
+    assert r["ok"] is False
+    assert r["stage"] == "exposure"
+    assert "black" in r["errors"][0]
+    assert called["ingest"] is False
+
+
+def test_ingest_descriptor_preserves_exposure_report(tmp_path, monkeypatch):
+    mp4 = tmp_path / "shot.mp4"
+    mp4.write_bytes(b"fake-mp4")
+    (tmp_path / "shot.camera.json").write_text(
+        json.dumps(_camera_meta()), encoding="utf-8")
+    monkeypatch.setattr(ingest.subprocess, "run",
+                        _fake_ffprobe(_ffprobe_json()))
+    monkeypatch.setattr(ingest, "find_ffprobe", lambda: "/bin/ffprobe")
+    exposure = {"status": "ok", "sample_count": 3, "mean_luma": 77.85}
+    desc = ingest.ingest_playblast(str(mp4), exposure=exposure)
+    assert desc["exposure"] == exposure
+    saved = json.loads((tmp_path / "shot.handoff.json").read_text(encoding="utf-8"))
+    assert saved["exposure"] == exposure
+
+
+def test_camera_run_passes_exposure_report_to_ingest(tmp_path, monkeypatch):
+    _fake_run_env(monkeypatch, tmp_path)
+    mp4 = tmp_path / "shot.mp4"
+    mp4.write_bytes(b"mp4")
+    exposure = {"status": "ok", "sample_count": 5, "mean_luma": 80.0}
+    monkeypatch.setattr(cb.ingest, "sample_exposure",
+                        lambda *a, **k: exposure)
+    captured = {}
+
+    def fake_ingest(*args, **kwargs):
+        captured.update(kwargs)
+        return {"video": {"fps": 24}, "prompt_template": {"beats": [1]}}
+
+    monkeypatch.setattr(cb.ingest, "ingest_playblast", fake_ingest)
+    r = cb.run(_params(out=str(tmp_path), force=True))
+    assert r["ok"] is True
+    assert captured["exposure"] == exposure
+
+
+def test_force_removes_stale_handoff_before_blank_exposure(tmp_path, monkeypatch):
+    _fake_run_env(monkeypatch, tmp_path)
+    (tmp_path / "shot.mp4").write_bytes(b"mp4")
+    stale = tmp_path / "shot.handoff.json"
+    stale.write_text('{"stale": true}', encoding="utf-8")
+    monkeypatch.setattr(
+        cb.ingest, "sample_exposure",
+        lambda *a, **k: {"status": "blank", "blank_kind": "black",
+                         "sample_count": 2})
+    r = cb.run(_params(out=str(tmp_path), force=True))
+    assert r["ok"] is False and r["stage"] == "exposure"
+    assert not stale.exists()
+
+
+def test_exposure_blank_white_video_is_detected(tmp_path, monkeypatch):
+    mp4 = tmp_path / "white.mp4"
+    mp4.write_bytes(b"mp4")
+    monkeypatch.setattr(
+        ingest.subprocess, "run",
+        lambda *a, **k: types.SimpleNamespace(
+            returncode=0, stdout=_rgb_frame(255) + _rgb_frame(254), stderr=b""))
+    report = ingest.sample_exposure(
+        str(mp4), duration=2.0, samples=2, ffmpeg="/bin/ffmpeg")
+    assert report["status"] == "blank"
+    assert report["blank_kind"] == "white"
+    assert report["max_white_ratio"] == 1.0
+
+
+def test_camera_run_aborts_undecodable_exposure_before_ingest(tmp_path, monkeypatch):
+    _fake_run_env(monkeypatch, tmp_path)
+    (tmp_path / "shot.mp4").write_bytes(b"mp4")
+    monkeypatch.setattr(
+        cb.ingest, "sample_exposure",
+        lambda *a, **k: {"status": "error", "reason": "ffmpeg decode failed"})
+    called = {"ingest": False}
+
+    def fail_ingest(*args, **kwargs):
+        called["ingest"] = True
+        raise AssertionError("ingest must not run after exposure decode error")
+
+    monkeypatch.setattr(cb.ingest, "ingest_playblast", fail_ingest)
+    r = cb.run(_params(out=str(tmp_path), force=True))
+    assert r["ok"] is False
+    assert r["stage"] == "exposure"
+    assert "cannot decode" in r["errors"][0]
+    assert called["ingest"] is False

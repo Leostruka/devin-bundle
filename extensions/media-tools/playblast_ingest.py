@@ -34,6 +34,93 @@ def find_ffprobe():
     return shutil.which("ffprobe")
 
 
+def find_ffmpeg():
+    exe = os.environ.get("FFMPEG_EXE")
+    if exe and os.path.isfile(exe):
+        return exe
+    return shutil.which("ffmpeg")
+
+
+def _luma_frame_stats(buf):
+    """Mean/variance plus extreme ratios for one 64x64 RGB24 frame."""
+    total = 0
+    total_sq = 0
+    black = 0
+    white = 0
+    count = 0
+    for i in range(0, len(buf) - 2, 3):
+        lum = (299 * buf[i] + 587 * buf[i + 1] + 114 * buf[i + 2]) // 1000
+        total += lum
+        total_sq += lum * lum
+        black += lum < 5
+        white += lum > 250
+        count += 1
+    if not count:
+        return {"mean": 0.0, "variance": 0.0, "black_ratio": 1.0,
+                "white_ratio": 0.0}
+    mean = total / count
+    variance = max(0.0, total_sq / count - mean * mean)
+    return {"mean": mean, "variance": variance,
+            "black_ratio": black / count, "white_ratio": white / count}
+
+
+def sample_exposure(mp4, duration, samples=5, ffmpeg=None):
+    """Decode downscaled frames and classify blank/exposure failure modes.
+
+    ffmpeg is optional for callers of the validator: absence is reported as
+    unavailable rather than making ingest fail. A present ffmpeg that cannot
+    decode the video is an error because the playblast cannot be inspected.
+    """
+    if not os.path.isfile(mp4):
+        return {"status": "unavailable", "reason": "mp4 missing"}
+    exe = ffmpeg or find_ffmpeg()
+    if not exe:
+        return {"status": "unavailable", "reason": "ffmpeg missing"}
+    if (not _finite(duration) or duration <= 0
+            or not isinstance(samples, int) or isinstance(samples, bool)
+            or samples < 1 or samples > 32):
+        return {"status": "error", "reason": "invalid duration or sample count"}
+    sample_fps = max(0.1, min(30.0, samples / duration))
+    vf = "fps=%.6g,scale=64:64" % sample_fps
+    argv = [exe, "-v", "error", "-i", mp4, "-map", "0:v:0",
+            "-vf", vf, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
+    try:
+        proc = subprocess.run(argv, capture_output=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return {"status": "error", "reason": str(exc)}
+    if proc.returncode != 0:
+        detail = proc.stderr.decode("utf-8", "replace").strip()[:240]
+        return {"status": "error", "reason": detail or "ffmpeg decode failed"}
+    frame_size = 64 * 64 * 3
+    count = len(proc.stdout) // frame_size
+    if count < 1:
+        return {"status": "error", "reason": "ffmpeg decoded no frames"}
+    frames = []
+    for index in range(count):
+        start = index * frame_size
+        frames.append(_luma_frame_stats(
+            proc.stdout[start:start + frame_size]))
+    mean_luma = sum(f["mean"] for f in frames) / len(frames)
+    max_variance = max(f["variance"] for f in frames)
+    all_black = all(f["mean"] <= 5 and f["variance"] <= 4 for f in frames)
+    all_white = all(f["mean"] >= 250 and f["variance"] <= 4 for f in frames)
+    status = "ok"
+    blank_kind = None
+    if all_black:
+        status, blank_kind = "blank", "black"
+    elif all_white:
+        status, blank_kind = "blank", "white"
+    report = {"status": status,
+              "sample_count": len(frames),
+              "mean_luma": round(mean_luma, 3),
+              "max_frame_variance": round(max_variance, 3),
+              "max_black_ratio": round(max(f["black_ratio"] for f in frames), 4),
+              "max_white_ratio": round(max(f["white_ratio"] for f in frames), 4)}
+    if blank_kind:
+        report["blank_kind"] = blank_kind
+    return report
+
+
 def probe(mp4, ffprobe=None):
     """Return ffprobe JSON dict for mp4, or raise ValueError."""
     exe = ffprobe or find_ffprobe()
@@ -228,7 +315,7 @@ def build_descriptor(mp4, meta, stream, info, preview=None,
 
 
 def ingest_playblast(mp4, camera_json=None, out=None, preview=None,
-                     beats_per_second=1, ffprobe=None):
+                     beats_per_second=1, ffprobe=None, exposure=None):
     """Validate mp4 + camera.json, write handoff descriptor, return it."""
     if not os.path.isfile(mp4):
         raise FileNotFoundError(f"mp4 not found: {mp4}")
@@ -249,6 +336,8 @@ def ingest_playblast(mp4, camera_json=None, out=None, preview=None,
         raise ValueError("metadata/probe mismatch: " + "; ".join(bad))
     desc = build_descriptor(mp4, meta, stream, info, preview=preview,
                             beats_per_second=beats_per_second)
+    if exposure is not None:
+        desc["exposure"] = exposure
     desc["source"]["camera_json"] = os.path.abspath(camera_json)
     out = out or mp4[:-4] + ".handoff.json"
     if os.path.exists(out):

@@ -17,8 +17,9 @@ scenes and foreign servers are never touched):
 - `presets/playblast.py`: viewport playblast to MP4 plus `<name>.camera.json`
   metadata (frame range, per-frame `matrix_world`/`location`/
   `rotation_euler`/`lens`) and a preview PNG.
-- Handoff: the result is ingested via `media-tools/playblast_ingest.py`
-  into a `<name>.handoff.json` descriptor for controlled video pipelines
+- Handoff: the result is checked for blank/undecodable exposure failure,
+  then ingested via `media-tools/playblast_ingest.py` into a
+  `<name>.handoff.json` descriptor for controlled video pipelines
   (Higgsfield Katana / Seedance style). No external service is contacted.
 
 CLI:

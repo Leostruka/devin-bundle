@@ -271,7 +271,7 @@
     {
       "name": "camera-blocking",
       "purpose": "Use when turning a product or scene into a camera-directed hero video - blockout low-poly scene in headless Blender, keyframe a camera path, playblast to MP4, then hand a second-by-second prompt template to a video-repaint model (Seedance-class) and scaffold the result as a scroll-bound web hero.",
-      "export_hash": "772f67098ef110f62dab149453fbe85f5c9e6d3653604ee61b818b32f98f2803",
+      "export_hash": "c8bc660c7ceb1fc88d243d1e8efce39d3b5cf7f5ea0f7e11b47b5e4a637f830c",
       "exported_at": "2026-11-06T11:47:27.072797",
       "path": "skills/camera-blocking/SKILL.md",
       "maturity": "standard"
