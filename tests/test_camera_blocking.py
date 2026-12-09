@@ -671,3 +671,54 @@ def test_shotlist_existing_summary_blocks_without_force(tmp_path, monkeypatch):
     assert result["stage"] == "shotlist_clobber"
     assert "shotlist.summary.json" in result["errors"][0]
     assert called == []
+
+
+def test_shotlist_rejects_deeply_nested_json_without_crash(tmp_path):
+    depth = 20000
+    path = tmp_path / "shots.json"
+    path.write_text("[" * depth + "0" + "]" * depth, encoding="utf-8")
+    result = cb.run_shotlist(_params(out=str(tmp_path)), str(path))
+    assert result["ok"] is False
+    assert result["stage"] == "shotlist_validate"
+    assert any("invalid JSON" in error for error in result["errors"])
+
+
+@pytest.mark.parametrize("version", [True, 1.0])
+def test_shotlist_rejects_non_integer_version(tmp_path, monkeypatch, version):
+    shotlist = _write_shotlist(tmp_path, [{"name": "one"}], version=version)
+    monkeypatch.setattr(cb, "run", lambda p: {"ok": True})
+    result = cb.run_shotlist(_params(out=str(tmp_path)), str(shotlist))
+    assert result["ok"] is False
+    assert result["stage"] == "shotlist_validate"
+    assert any("version" in error for error in result["errors"])
+
+
+def test_shotlist_rejects_null_override_instead_of_failing_later(tmp_path, monkeypatch):
+    shotlist = _write_shotlist(
+        tmp_path, [{"name": "one", "beats_per_second": None}])
+    called = []
+    monkeypatch.setattr(cb, "run", lambda p: called.append(p) or {"ok": True})
+    result = cb.run_shotlist(_params(out=str(tmp_path)), str(shotlist))
+    assert result["ok"] is False
+    assert result["stage"] == "shotlist_validate"
+    assert any("null" in error and "beats_per_second" in error
+               for error in result["errors"])
+    assert called == []
+
+
+@pytest.mark.parametrize("key", ["fps", "frames", "width", "height", "port"])
+def test_integer_fields_reject_fractional_values(key):
+    bad = cb.validate_params(_params(**{key: 1.5}))
+    assert bad and key in bad[0] and "integer" in bad[0]
+
+
+def test_shotlist_rejects_fractional_width_before_run(tmp_path, monkeypatch):
+    shotlist = _write_shotlist(tmp_path, [{"name": "one", "width": 640.5}])
+    called = []
+    monkeypatch.setattr(cb, "run", lambda p: called.append(p) or {"ok": True})
+    result = cb.run_shotlist(_params(out=str(tmp_path)), str(shotlist))
+    assert result["ok"] is False
+    assert result["stage"] == "shotlist_validate"
+    assert any("width" in error and "integer" in error
+               for error in result["errors"])
+    assert called == []

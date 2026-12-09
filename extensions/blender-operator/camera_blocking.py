@@ -89,6 +89,7 @@ LIMITS = {
     "lens": (1.0, 300.0),
     "port": (1024, 65535),
 }
+INT_LIMIT_KEYS = {"fps", "frames", "width", "height", "port"}
 BPS_RANGE = (0.05, 60.0)
 NAME_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 PATHS = ("orbit", "dolly")
@@ -131,7 +132,10 @@ def validate_params(p):
         return ["params must be a dict"]
     for key, (lo, hi) in LIMITS.items():
         v = p.get(key)
-        if not _num_ok(v):
+        if key in INT_LIMIT_KEYS and (not isinstance(v, int)
+                                      or isinstance(v, bool)):
+            bad.append(f"{key}: expected integer in [{lo}, {hi}], got {v!r}")
+        elif not _num_ok(v):
             bad.append(f"{key}: expected finite number in [{lo}, {hi}], "
                        f"got {v!r}")
         elif not lo <= v <= hi:
@@ -194,7 +198,7 @@ def _read_shotlist(path):
         return None, [f"shotlist unreadable: {exc}"]
     try:
         return json.loads(text), []
-    except json.JSONDecodeError as exc:
+    except (json.JSONDecodeError, RecursionError) as exc:
         return None, [f"shotlist invalid JSON: {exc}"]
 
 
@@ -206,8 +210,10 @@ def validate_shotlist(document):
     unknown_top = sorted(set(document) - SHOTLIST_TOP_KEYS)
     if unknown_top:
         errors.append("shotlist unknown keys: " + ",".join(unknown_top))
-    if document.get("version") != 1:
-        errors.append("shotlist version must be 1")
+    version = document.get("version")
+    if (not isinstance(version, int)
+            or isinstance(version, bool) or version != 1):
+        errors.append("shotlist version must be integer 1")
     shots = document.get("shots")
     if not isinstance(shots, list) or not shots:
         errors.append("shotlist shots must be a non-empty list")
@@ -223,6 +229,9 @@ def validate_shotlist(document):
         unknown = sorted(set(shot) - SHOT_KEYS)
         if unknown:
             errors.append(f"{label} unknown keys: " + ",".join(unknown))
+        for key in sorted(set(shot) & SHOT_OVERRIDE_KEYS):
+            if shot[key] is None:
+                errors.append(f"{label}.{key} must not be null")
         name = shot.get("name")
         if not isinstance(name, str) or not NAME_RE.match(name):
             errors.append(f"{label}.name must match {NAME_RE.pattern}")

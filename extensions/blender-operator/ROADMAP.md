@@ -39,11 +39,15 @@ Shotlist mode reads `{"version": 1, "shots": [...]}`. Each shot requires a
 unique filesystem-safe `name` and may override only camera/render fields:
 `fps`, `frames`, `width`, `height`, `path`, `radius`, `cam_height`, `lens`,
 `engine`, and `beats_per_second`. Operational fields stay fixed for the whole
-run. The runner preflights every artifact before starting Blender, executes
-shots sequentially in isolated factory-startup servers, stops at the first
-failure, and atomically writes `shotlist.summary.json` with `ok`, `failed`,
-and `not_run` rows. `--keep-server` is rejected because sequential shots reuse
-the same port lifecycle.
+run. `fps`, `frames`, `width`, and `height` must be integers, matching the
+CLI contract. `version` must be integer 1, override values must be non-null,
+and
+malformed or deeply nested JSON is rejected before execution. The runner
+preflights every artifact before starting Blender, executes shots sequentially
+in isolated factory-startup servers, stops at the first failure, and
+atomically writes `shotlist.summary.json` with `ok`, `failed`, and `not_run`
+rows. `--keep-server` is rejected because sequential shots reuse the same port
+lifecycle.
 
 Validated bounds live in `camera_blocking.LIMITS` (fps 1-120, frames 2-480,
 16-4096 px, etc.). Smoke evidence: `.devin/scratch/egm-smoke-controller/`
