@@ -63,7 +63,7 @@
       "benchmark": {
         "path": ".devin/evals/codegraph/bench.json",
         "harness": ".devin/evals/codegraph/bench_codegraph.py",
-        "latest_report": ".devin/evals/codegraph/report-20261208.json",
+        "latest_report": ".devin/evals/codegraph/report-20261209.json",
         "tests": [
           "tests/test_codegraph_bench.py",
           "tests/test_codegraph_precise.py"

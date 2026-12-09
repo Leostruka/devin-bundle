@@ -5,24 +5,80 @@
   "reviewed_at": "2026-12-09",
   "hard_constraints_first": true,
   "dimensions": [
-    {"id": "target_outcome", "incumbent": 1.0, "alternative": null, "gold_target": 1.0, "evidence": "Local precise backend macro P/R 1.0/1.0 across 11 gold tasks in report-20261208; Trail-Code not locally benchmarked."},
-    {"id": "technical_quality", "incumbent": 1.0, "alternative": null, "gold_target": 1.0, "evidence": "Precise backend returned no noise and no misses on the curated corpus; baseline macro P/R 0.302/0.455."},
-    {"id": "compute_cost", "incumbent": 2.27, "alternative": null, "gold_target": null, "evidence": "Precise index build 2.27s for 755 files and 9408 definitions; baseline build 0.34s."},
-    {"id": "financial_cost", "incumbent": 0.0, "alternative": 0.0, "gold_target": 0.0, "evidence": "Both local incumbent and MIT external alternative appear zero-license-cost; no hosted cost verified."},
-    {"id": "latency", "incumbent": 2.27, "alternative": null, "gold_target": null, "evidence": "Only index-build latency measured locally; query latency and Trail-Code latency unmeasured."},
-    {"id": "local_operability", "incumbent": "operational", "alternative": "unevaluated", "gold_target": "operational", "evidence": "Incumbent runs in-repo; Trail-Code requires npm install and telemetry-off evaluation before use."},
-    {"id": "security_privacy", "incumbent": "local", "alternative": "telemetry-opt-out-required", "gold_target": "no unexpected network egress", "evidence": "Trail-Code documents anonymous usage stats with opt-out; local spike must disable telemetry before measurement."},
-    {"id": "bundle_integration", "incumbent": "integrated", "alternative": "unevaluated", "gold_target": "integrated", "evidence": "code-graph is an existing extension; Trail-Code integration depth is external and unverified in this bundle."},
-    {"id": "upstream_maintenance", "incumbent": "local", "alternative": "active-upstream-unverified", "gold_target": "maintained", "evidence": "Trail-Code upstream appears active from repository metadata, but maintenance quality was not independently assessed."}
+    {
+      "id": "target_outcome",
+      "incumbent": 1.0,
+      "alternative": null,
+      "gold_target": 1.0,
+      "evidence": "Local precise backend macro P/R 1.0/1.0 across 11 gold tasks in report-20261209; Trail-Code not locally benchmarked."
+    },
+    {
+      "id": "technical_quality",
+      "incumbent": 1.0,
+      "alternative": null,
+      "gold_target": 1.0,
+      "evidence": "Precise backend returned no noise and no misses on the curated corpus in report-20261209; baseline macro P/R 0.302/0.455."
+    },
+    {
+      "id": "compute_cost",
+      "incumbent": 5.15,
+      "alternative": null,
+      "gold_target": null,
+      "evidence": "Precise index build 5.15s for 775 files and 9615 definitions in report-20261209; baseline build 0.35s."
+    },
+    {
+      "id": "financial_cost",
+      "incumbent": 0.0,
+      "alternative": 0.0,
+      "gold_target": 0.0,
+      "evidence": "Both local incumbent and MIT external alternative appear zero-license-cost; no hosted cost verified."
+    },
+    {
+      "id": "latency",
+      "incumbent": 299.5,
+      "alternative": null,
+      "gold_target": null,
+      "evidence": "Mean real-consumer query latency in report-20261209: precise 299.5ms (max 350.4ms) versus baseline 131.0ms (max 152.7ms), including CLI subprocess startup."
+    },
+    {
+      "id": "local_operability",
+      "incumbent": "operational",
+      "alternative": "unevaluated",
+      "gold_target": "operational",
+      "evidence": "Incumbent runs in-repo; Trail-Code requires npm install and telemetry-off evaluation before use."
+    },
+    {
+      "id": "security_privacy",
+      "incumbent": "local",
+      "alternative": "telemetry-opt-out-required",
+      "gold_target": "no unexpected network egress",
+      "evidence": "Trail-Code documents anonymous usage stats with opt-out; local spike must disable telemetry before measurement."
+    },
+    {
+      "id": "bundle_integration",
+      "incumbent": "integrated",
+      "alternative": "unevaluated",
+      "gold_target": "integrated",
+      "evidence": "code-graph is an existing extension; Trail-Code integration depth is external and unverified in this bundle."
+    },
+    {
+      "id": "upstream_maintenance",
+      "incumbent": "local",
+      "alternative": "active-upstream-unverified",
+      "gold_target": "maintained",
+      "evidence": "Trail-Code upstream appears active from repository metadata, but maintenance quality was not independently assessed."
+    }
   ],
   "facts": [
-    "report-20261208 precise macro_precision=1.0 macro_recall=1.0 over 11 tasks",
-    "report-20261208 baseline macro_precision=0.302 macro_recall=0.455",
-    "precise index build 2.27s versus baseline 0.34s",
+    "report-20261209 precise macro_precision=1.0 macro_recall=1.0 over 11 tasks",
+    "report-20261209 baseline macro_precision=0.302 macro_recall=0.455",
+    "report-20261209 precise mean query latency 299.5ms max 350.4ms; baseline mean 131.0ms max 152.7ms",
+    "precise index build 5.15s versus baseline 0.35s over 775 files and 9615 definitions",
     "Trail-Code upstream claims are self-reported and not local evidence"
   ],
   "inferences": [
-    "The precise backend is the current best local candidate, but adoption remains undecided because cost, integration, and review dimensions are incomplete.",
+    "The precise backend is the current best local candidate on precision and recall, but adoption remains undecided because integration and review dimensions are incomplete.",
+    "The precision gain carries measurable cost: precise queries were about 2.3x slower than baseline and index build about 14.7x slower in this local run.",
     "Trail-Code may complement code-graph through team learnings even if its code map does not replace the precise backend."
   ],
   "human_judgment": {
