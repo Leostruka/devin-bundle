@@ -49,3 +49,12 @@ def test_service_worker_cache_key_is_deploy_versioned():
     sw = build.versioned_sw('const CACHE = "atlas-v1";', 'abc1234')
     assert 'const CACHE = "atlas-abc1234";' in sw
     assert 'atlas-v1' not in sw
+
+
+def test_manual_memory_provenance_is_current_not_stale():
+    text = (ROOT / "site" / "src" / "manual.md").read_text(encoding="utf-8")
+    assert "ausencia de provenance de ativacao" not in text
+    assert "Memoria pode aprovar-se sem carimbo" not in text
+    assert "activated_at" in text
+    assert "actor declarado" in text
+    assert "rows legadas" in text.lower()
