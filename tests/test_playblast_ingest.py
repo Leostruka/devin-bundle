@@ -1,4 +1,5 @@
 """playblast ingest, exposure, camera metadata, and contact-sheet tests."""
+import hashlib
 import json
 import types
 
@@ -349,3 +350,46 @@ def test_ingest_rejects_missing_contact_sheet(tmp_path, monkeypatch):
     contact = {"status": "ok", "path": str(tmp_path / "missing.png")}
     with pytest.raises(ValueError, match="contact sheet"):
         ingest.ingest_playblast(str(mp4), contact_sheet=contact)
+
+
+def test_ingest_render_lock_records_exact_artifact_hashes(tmp_path, monkeypatch):
+    mp4 = tmp_path / "shot.mp4"
+    mp4.write_bytes(b"fake-mp4")
+    cam = tmp_path / "shot.camera.json"
+    cam.write_text(json.dumps(_camera_meta()), encoding="utf-8")
+    preview = tmp_path / "shot.preview.png"
+    preview.write_bytes(b"preview")
+    sheet = tmp_path / "shot.contact.png"
+    sheet.write_bytes(b"sheet")
+    monkeypatch.setattr(ingest.subprocess, "run",
+                        _fake_ffprobe(_ffprobe_json()))
+    monkeypatch.setattr(ingest, "find_ffprobe", lambda: "/bin/ffprobe")
+    contact = {"status": "ok", "path": str(sheet), "size_bytes": 5}
+    desc = ingest.ingest_playblast(
+        str(mp4), preview=str(preview), contact_sheet=contact)
+    lock = desc["render_lock"]
+    assert lock["algorithm"] == "sha256"
+    artifacts = lock["artifacts"]
+    assert artifacts["mp4"]["bytes"] == 8
+    assert artifacts["mp4"]["sha256"] == hashlib.sha256(b"fake-mp4").hexdigest()
+    assert artifacts["camera_json"]["sha256"] == hashlib.sha256(
+        cam.read_bytes()).hexdigest()
+    assert artifacts["preview_png"]["sha256"] == hashlib.sha256(b"preview").hexdigest()
+    assert artifacts["preview_png"]["bytes"] == 7
+    assert artifacts["contact_png"]["sha256"] == hashlib.sha256(b"sheet").hexdigest()
+    assert artifacts["contact_png"]["bytes"] == 5
+    saved = json.loads((tmp_path / "shot.handoff.json").read_text(encoding="utf-8"))
+    assert saved["render_lock"] == lock
+
+
+def test_ingest_rejects_missing_explicit_preview(tmp_path, monkeypatch):
+    mp4 = tmp_path / "shot.mp4"
+    mp4.write_bytes(b"fake-mp4")
+    (tmp_path / "shot.camera.json").write_text(
+        json.dumps(_camera_meta()), encoding="utf-8")
+    monkeypatch.setattr(ingest.subprocess, "run",
+                        _fake_ffprobe(_ffprobe_json()))
+    monkeypatch.setattr(ingest, "find_ffprobe", lambda: "/bin/ffprobe")
+    with pytest.raises(ValueError, match="preview file missing"):
+        ingest.ingest_playblast(
+            str(mp4), preview=str(tmp_path / "missing.png"))

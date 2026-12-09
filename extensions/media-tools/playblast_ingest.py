@@ -7,6 +7,7 @@ Usage:
                         [--out handoff.json] [--beats-per-second 1]
 """
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -25,6 +26,19 @@ RES_TOL = 4
 MAX_META_BYTES = 64 * 1024 * 1024
 MAX_FRAMES = 200000
 BPS_RANGE = (0.05, 60.0)
+
+
+def file_sha256(path):
+    """Streaming SHA256 for artifact integrity locks."""
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _lock_entry(path):
+    return {"sha256": file_sha256(path), "bytes": os.path.getsize(path)}
 
 
 def find_ffprobe():
@@ -376,6 +390,8 @@ def ingest_playblast(mp4, camera_json=None, out=None, preview=None,
         raise ValueError(f"beats_per_second must be finite in "
                          f"{BPS_RANGE}, got {beats_per_second!r}")
     camera_json = camera_json or mp4[:-4] + ".camera.json"
+    if preview is not None and not os.path.isfile(preview):
+        raise ValueError(f"preview file missing: {preview}")
     meta = load_camera(camera_json)
     info = probe(mp4, ffprobe=ffprobe)
     stream = _video_stream(info)
@@ -397,6 +413,15 @@ def ingest_playblast(mp4, camera_json=None, out=None, preview=None,
                 or not os.path.isfile(sheet_path)):
             raise ValueError("contact sheet file missing")
         desc["contact_sheet"] = contact_sheet
+    artifacts = {
+        "mp4": _lock_entry(mp4),
+        "camera_json": _lock_entry(camera_json),
+    }
+    if preview is not None:
+        artifacts["preview_png"] = _lock_entry(preview)
+    if contact_sheet is not None:
+        artifacts["contact_png"] = _lock_entry(sheet_path)
+    desc["render_lock"] = {"algorithm": "sha256", "artifacts": artifacts}
     desc["source"]["camera_json"] = os.path.abspath(camera_json)
     out = out or mp4[:-4] + ".handoff.json"
     if os.path.exists(out):

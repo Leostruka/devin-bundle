@@ -18,6 +18,9 @@ Seedance class). Stdlib only; no external calls.
   camera summary and a `prompt_template` of timed beats (per-timestamp
   camera pose sampled at `--beats-per-second`). `target.external_call`
   is `false` - staging only, no video-gen service is invoked.
+  `render_lock` records SHA256 and byte counts for the MP4, camera JSON,
+  and available preview/contact artifacts so downstream tools can verify
+  exact inputs before repaint.
 - Metadata surfaced to downstream tools unchanged; media-tools adds fx or
   conversion only when requested.
 
