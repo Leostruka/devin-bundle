@@ -41,6 +41,18 @@ def test_pending_lists_gold_artifact_waiting_for_user(tmp_path):
         for row in rows)
 
 
+def test_pending_includes_informed_curation_fields(tmp_path):
+    reg = _registry(tmp_path)
+    proc = _run("pending", "--registry", str(reg))
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    rows = _payload(proc)["result"]["pending"]
+    row = next(row for row in rows if row["category"] == "video-render")
+    for field in ("techniques", "subgoals", "agent_notes", "negative_constraints"):
+        assert field in row
+        assert row[field], field
+    assert any("structural" in item for item in row["negative_constraints"])
+
+
 def test_approve_requires_evidence(tmp_path):
     reg = _registry(tmp_path)
     proc = _run("approve", "code-graph", "--index", "0", "--registry", str(reg))

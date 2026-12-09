@@ -110,6 +110,10 @@ def _pending_rows(data):
                     "source": entry.get("source") or entry.get("path") or "",
                     "target_outcome": entry.get("target_outcome") or "",
                     "why_exemplary": entry.get("why_exemplary") or "",
+                    "techniques": entry.get("techniques") or [],
+                    "subgoals": entry.get("subgoals") or [],
+                    "agent_notes": entry.get("agent_notes") or "",
+                    "negative_constraints": entry.get("negative_constraints") or [],
                     "approval": approval,
                 })
     return rows
