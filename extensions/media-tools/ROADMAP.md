@@ -20,7 +20,8 @@ Seedance class). Stdlib only; no external calls.
   is `false` - staging only, no video-gen service is invoked.
   `render_lock` records SHA256 and byte counts for the MP4, camera JSON,
   and available preview/contact artifacts so downstream tools can verify
-  exact inputs before repaint.
+  exact inputs before repaint. `--verify-lock handoff.json` rechecks those
+  bytes offline and exits nonzero on missing or mutated artifacts.
 - Metadata surfaced to downstream tools unchanged; media-tools adds fx or
   conversion only when requested.
 
@@ -29,6 +30,7 @@ CLI:
 ```
 python playblast_ingest.py <playblast.mp4> [--camera camera.json]
     [--preview preview.png] [--out handoff.json] [--beats-per-second 1]
+python playblast_ingest.py --verify-lock handoff.json
 ```
 
 Constraints: stdlib-first, requires `ffprobe` (`FFPROBE_EXE` or PATH), no

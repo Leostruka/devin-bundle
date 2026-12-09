@@ -5,6 +5,7 @@ pipelines (Seedance/Katana-class). Stdlib only; no external calls.
 Usage:
     playblast_ingest.py <playblast.mp4> [--camera camera.json]
                         [--out handoff.json] [--beats-per-second 1]
+    playblast_ingest.py --verify-lock handoff.json
 """
 import argparse
 import hashlib
@@ -431,14 +432,96 @@ def ingest_playblast(mp4, camera_json=None, out=None, preview=None,
     return desc
 
 
+def verify_render_lock(handoff):
+    """Verify a handoff render lock against current artifact bytes."""
+    try:
+        with open(handoff, encoding="utf-8") as fh:
+            desc = json.load(fh)
+    except json.JSONDecodeError as e:
+        raise ValueError(f"invalid handoff JSON: {e}") from e
+    if not isinstance(desc, dict):
+        raise ValueError("handoff must be a JSON object")
+    lock = desc.get("render_lock")
+    if not isinstance(lock, dict):
+        raise ValueError("handoff missing render_lock")
+    if lock.get("algorithm") != "sha256":
+        raise ValueError("render_lock algorithm must be sha256")
+    artifacts = lock.get("artifacts")
+    if not isinstance(artifacts, dict) or not artifacts:
+        raise ValueError("render_lock artifacts must be a non-empty object")
+    for required in ("mp4", "camera_json"):
+        if required not in artifacts:
+            raise ValueError(f"render_lock missing {required}")
+    source = desc.get("source")
+    source = source if isinstance(source, dict) else {}
+    contact = desc.get("contact_sheet")
+    contact = contact if isinstance(contact, dict) else {}
+    paths = {
+        "mp4": source.get("mp4"),
+        "camera_json": source.get("camera_json"),
+        "preview_png": source.get("preview_png"),
+        "contact_png": contact.get("path"),
+    }
+    rows = []
+    for key, entry in artifacts.items():
+        if key not in paths:
+            raise ValueError(f"unsupported render_lock artifact: {key}")
+        if not isinstance(entry, dict):
+            raise ValueError(f"render_lock artifact {key} must be an object")
+        expected_hash = entry.get("sha256")
+        expected_bytes = entry.get("bytes")
+        if (not isinstance(expected_hash, str)
+                or not isinstance(expected_bytes, int)):
+            raise ValueError(f"render_lock artifact {key} is malformed")
+        path = paths.get(key)
+        if not isinstance(path, str) or not path:
+            raise ValueError(f"render_lock artifact {key} has no source path")
+        row = {
+            "artifact": key,
+            "path": path,
+            "expected_sha256": expected_hash,
+            "expected_bytes": expected_bytes,
+            "status": "ok",
+        }
+        if not os.path.isfile(path):
+            row["status"] = "missing"
+        else:
+            actual_hash = file_sha256(path)
+            actual_bytes = os.path.getsize(path)
+            row["actual_sha256"] = actual_hash
+            row["actual_bytes"] = actual_bytes
+            if (actual_hash, actual_bytes) != (expected_hash, expected_bytes):
+                row["status"] = "mismatch"
+        rows.append(row)
+    return {
+        "ok": all(row["status"] == "ok" for row in rows),
+        "kind": "render-lock-verification",
+        "handoff": os.path.abspath(handoff),
+        "artifacts": rows,
+    }
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Playblast ingest/validation")
-    ap.add_argument("mp4")
+    ap.add_argument("mp4", nargs="?")
     ap.add_argument("--camera", default=None)
     ap.add_argument("--preview", default=None)
     ap.add_argument("--out", default=None)
     ap.add_argument("--beats-per-second", type=float, default=1)
+    ap.add_argument("--verify-lock", default=None, metavar="HANDOFF_JSON")
     args = ap.parse_args(argv)
+    if args.verify_lock:
+        if args.mp4:
+            ap.error("--verify-lock cannot be combined with mp4")
+        try:
+            report = verify_render_lock(args.verify_lock)
+        except (OSError, ValueError) as e:
+            print(_dumps({"ok": False, "error": str(e)}))
+            return 1
+        print(_dumps({"ok": report["ok"], "verification": report}, indent=1))
+        return 0 if report["ok"] else 1
+    if not args.mp4:
+        ap.error("the following arguments are required: mp4")
     try:
         desc = ingest_playblast(args.mp4, camera_json=args.camera,
                                 out=args.out, preview=args.preview,

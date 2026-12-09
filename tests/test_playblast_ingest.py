@@ -393,3 +393,68 @@ def test_ingest_rejects_missing_explicit_preview(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="preview file missing"):
         ingest.ingest_playblast(
             str(mp4), preview=str(tmp_path / "missing.png"))
+
+
+def _locked_handoff(tmp_path, monkeypatch):
+    mp4 = tmp_path / "shot.mp4"
+    mp4.write_bytes(b"fake-mp4")
+    (tmp_path / "shot.camera.json").write_text(
+        json.dumps(_camera_meta()), encoding="utf-8")
+    preview = tmp_path / "shot.preview.png"
+    preview.write_bytes(b"preview")
+    sheet = tmp_path / "shot.contact.png"
+    sheet.write_bytes(b"sheet")
+    monkeypatch.setattr(ingest.subprocess, "run",
+                        _fake_ffprobe(_ffprobe_json()))
+    monkeypatch.setattr(ingest, "find_ffprobe", lambda: "/bin/ffprobe")
+    contact = {"status": "ok", "path": str(sheet), "size_bytes": 5}
+    desc = ingest.ingest_playblast(
+        str(mp4), preview=str(preview), contact_sheet=contact)
+    return tmp_path / "shot.handoff.json", desc, mp4, preview, sheet
+
+
+def test_verify_render_lock_ok(tmp_path, monkeypatch):
+    handoff, desc, mp4, preview, sheet = _locked_handoff(tmp_path, monkeypatch)
+    report = ingest.verify_render_lock(str(handoff))
+    assert report["ok"] is True
+    rows = {r["artifact"]: r for r in report["artifacts"]}
+    assert rows["mp4"]["status"] == "ok"
+    assert rows["camera_json"]["status"] == "ok"
+    assert rows["preview_png"]["status"] == "ok"
+    assert rows["contact_png"]["status"] == "ok"
+    assert rows["mp4"]["path"] == str(mp4)
+
+
+def test_verify_render_lock_detects_mutation_and_missing(tmp_path, monkeypatch):
+    handoff, desc, mp4, preview, sheet = _locked_handoff(tmp_path, monkeypatch)
+    preview.write_bytes(b"mutated")
+    sheet.unlink()
+    report = ingest.verify_render_lock(str(handoff))
+    assert report["ok"] is False
+    rows = {r["artifact"]: r for r in report["artifacts"]}
+    assert rows["preview_png"]["status"] == "mismatch"
+    assert rows["preview_png"]["actual_sha256"] == hashlib.sha256(b"mutated").hexdigest()
+    assert rows["contact_png"]["status"] == "missing"
+
+
+def test_verify_render_lock_cli_success_and_failure(tmp_path, monkeypatch, capsys):
+    handoff, desc, mp4, preview, sheet = _locked_handoff(tmp_path, monkeypatch)
+    rc = ingest.main(["--verify-lock", str(handoff)])
+    out = json.loads(capsys.readouterr().out)
+    assert rc == 0 and out["ok"] is True
+    assert out["api_version"] == 2
+    assert out["meta"]["answered_by"]["wrapper"] == "media-tools"
+    assert out["verification"]["ok"] is True
+    preview.write_bytes(b"mutated")
+    rc = ingest.main(["--verify-lock", str(handoff)])
+    out = json.loads(capsys.readouterr().out)
+    assert rc == 1 and out["ok"] is False
+    assert out["api_version"] == 2
+    assert out["verification"]["ok"] is False
+
+
+def test_verify_render_lock_rejects_unlocked_handoff(tmp_path):
+    handoff = tmp_path / "bad.handoff.json"
+    handoff.write_text(json.dumps({"kind": "camera-blocking-handoff"}), encoding="utf-8")
+    with pytest.raises(ValueError, match="render_lock"):
+        ingest.verify_render_lock(str(handoff))
