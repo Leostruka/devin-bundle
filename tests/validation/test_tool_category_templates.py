@@ -29,6 +29,8 @@ def test_scorecard_template_contract():
     assert data["schema_version"] == 1
     assert data["template_type"] == "category_scorecard"
     assert data["hard_constraints_first"] is True
+    assert set(data["comparison"]) == {
+        "incumbent_id", "alternative_id", "unevaluated_alternatives"}
     assert data["verdict"] == "defer"
     assert data["human_judgment"]["required"] is True
     assert data["human_judgment"]["user_decision"] is None

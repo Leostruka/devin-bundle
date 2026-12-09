@@ -14,8 +14,16 @@ def test_codegraph_scorecard_defers_until_human_review():
     assert data["human_judgment"]["required"] is True
     assert data["human_judgment"]["user_decision"] is None
     assert len(data["dimensions"]) == 9
+    comparison = data["comparison"]
+    assert comparison["incumbent_id"] == "regex-fts-baseline"
+    assert comparison["alternative_id"] == "tree-sitter-precise-backend"
+    assert comparison["unevaluated_alternatives"] == ["trail-code"]
     latency = next(item for item in data["dimensions"] if item["id"] == "latency")
     assert isinstance(latency["incumbent"], (int, float))
+    assert isinstance(latency["alternative"], (int, float))
+    assert latency["alternative"] > latency["incumbent"]
+    outcome = next(item for item in data["dimensions"] if item["id"] == "target_outcome")
+    assert outcome["alternative"]["macro_recall"] > outcome["incumbent"]["macro_recall"]
     assert "query latency" in latency["evidence"]
     assert "unmeasured" not in latency["evidence"]
     assert "telemetry disabled" in data["human_judgment"]["notes"]

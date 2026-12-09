@@ -2,71 +2,90 @@
   "schema_version": 1,
   "template_type": "category_scorecard",
   "category": "code-graph",
+  "comparison": {
+    "incumbent_id": "regex-fts-baseline",
+    "alternative_id": "tree-sitter-precise-backend",
+    "unevaluated_alternatives": [
+      "trail-code"
+    ]
+  },
   "reviewed_at": "2026-12-09",
   "hard_constraints_first": true,
   "dimensions": [
     {
       "id": "target_outcome",
-      "incumbent": 1.0,
-      "alternative": null,
+      "incumbent": {
+        "macro_precision": 0.302,
+        "macro_recall": 0.455
+      },
+      "alternative": {
+        "macro_precision": 1.0,
+        "macro_recall": 1.0
+      },
       "gold_target": 1.0,
-      "evidence": "Local precise backend macro P/R 1.0/1.0 across 11 gold tasks in report-20261209; Trail-Code not locally benchmarked."
+      "evidence": "report-20261209: regex/FTS incumbent macro P/R 0.302/0.455 versus tree-sitter precise alternative 1.0/1.0 across 11 gold tasks."
     },
     {
       "id": "technical_quality",
-      "incumbent": 1.0,
-      "alternative": null,
+      "incumbent": {
+        "noise": 19,
+        "missed": 17
+      },
+      "alternative": {
+        "noise": 0,
+        "missed": 0
+      },
       "gold_target": 1.0,
-      "evidence": "Precise backend returned no noise and no misses on the curated corpus in report-20261209; baseline macro P/R 0.302/0.455."
+      "evidence": "report-20261209 task-level noise/miss totals: regex/FTS 19 noise and 17 missed; precise 0 noise and 0 missed."
     },
     {
       "id": "compute_cost",
-      "incumbent": 5.15,
-      "alternative": null,
+      "incumbent": 0.35,
+      "alternative": 5.15,
       "gold_target": null,
-      "evidence": "Precise index build 5.15s for 775 files and 9615 definitions in report-20261209; baseline build 0.35s."
+      "evidence": "Index build cost in report-20261209: regex/FTS 0.35s versus precise 5.15s over 775 files and 9615 definitions."
     },
     {
       "id": "financial_cost",
       "incumbent": 0.0,
       "alternative": 0.0,
       "gold_target": 0.0,
-      "evidence": "Both local incumbent and MIT external alternative appear zero-license-cost; no hosted cost verified."
+      "evidence": "Both measured local arms have zero marginal license or hosted cost; Trail-Code is MIT but remains outside this measured comparison."
     },
     {
       "id": "latency",
-      "incumbent": 299.5,
-      "alternative": null,
+      "incumbent": 131.0,
+      "alternative": 299.5,
       "gold_target": null,
-      "evidence": "Mean real-consumer query latency in report-20261209: precise 299.5ms (max 350.4ms) versus baseline 131.0ms (max 152.7ms), including CLI subprocess startup."
+      "evidence": "Mean real-consumer query latency in report-20261209: regex/FTS 131.0ms (max 152.7ms) versus precise 299.5ms (max 350.4ms), including CLI subprocess startup."
     },
     {
       "id": "local_operability",
-      "incumbent": "operational",
-      "alternative": "unevaluated",
+      "incumbent": "operational-default",
+      "alternative": "operational-opt-in",
       "gold_target": "operational",
-      "evidence": "Incumbent runs in-repo; Trail-Code requires npm install and telemetry-off evaluation before use."
+      "evidence": "regex/FTS is the default query engine; precise is local and operational behind --engine precise. Trail-Code remains unevaluated."
     },
     {
       "id": "security_privacy",
       "incumbent": "local",
-      "alternative": "telemetry-opt-out-required",
+      "alternative": "local",
       "gold_target": "no unexpected network egress",
-      "evidence": "Trail-Code documents anonymous usage stats with opt-out; local spike must disable telemetry before measurement."
+      "evidence": "Both measured arms run locally in-repo. Trail-Code is not part of this measured comparison and would require telemetry-off evaluation before use."
     },
     {
       "id": "bundle_integration",
-      "incumbent": "integrated",
-      "alternative": "unevaluated",
+      "incumbent": "integrated-default",
+      "alternative": "integrated-opt-in-engine-flag",
       "gold_target": "integrated",
-      "evidence": "code-graph is an existing extension; Trail-Code integration depth is external and unverified in this bundle."
+      "evidence": "Both measured arms are exposed by extensions/code-graph/query.py; precise requires --engine precise rather than replacing the default."
     },
     {
       "id": "upstream_maintenance",
       "incumbent": "local",
-      "alternative": "active-upstream-unverified",
+      "alternative": "local",
       "gold_target": "maintained",
-      "evidence": "Trail-Code upstream appears active from repository metadata, but maintenance quality was not independently assessed."
+      "evidence": "Both measured arms are maintained locally in this bundle; upstream-maintenance assessment applies only to external alternatives such as Trail-Code."
     }
   ],
   "facts": [
@@ -77,14 +96,14 @@
     "Trail-Code upstream claims are self-reported and not local evidence"
   ],
   "inferences": [
-    "The precise backend is the current best local candidate on precision and recall, but adoption remains undecided because integration and review dimensions are incomplete.",
-    "The precision gain carries measurable cost: precise queries were about 2.3x slower than baseline and index build about 14.7x slower in this local run.",
-    "Trail-Code may complement code-graph through team learnings even if its code map does not replace the precise backend."
+    "The precise backend is the strongest measured local alternative on precision and recall, but adoption remains undecided because it is not the default integration path.",
+    "The precision gain carries measurable cost: precise queries were about 2.3x slower than regex/FTS and index build about 14.7x slower in this local run.",
+    "Trail-Code remains an unevaluated external alternative; it may complement code-graph through team learnings even if its code map does not replace the precise backend."
   ],
   "human_judgment": {
     "required": true,
     "user_decision": null,
-    "notes": "Do not adopt, complement, or substitute until Trail-Code is benchmarked locally with telemetry disabled and the user arbitrates tradeoffs."
+    "notes": "Do not adopt, complement, or substitute until the precise-backend cost tradeoff is arbitrated and Trail-Code is benchmarked locally with telemetry disabled."
   },
   "verdict": "defer"
 }

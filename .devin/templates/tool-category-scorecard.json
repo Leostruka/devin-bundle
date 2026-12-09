@@ -2,6 +2,11 @@
   "schema_version": 1,
   "template_type": "category_scorecard",
   "category": "",
+  "comparison": {
+    "incumbent_id": "",
+    "alternative_id": "",
+    "unevaluated_alternatives": []
+  },
   "reviewed_at": "",
   "hard_constraints_first": true,
   "dimensions": [
