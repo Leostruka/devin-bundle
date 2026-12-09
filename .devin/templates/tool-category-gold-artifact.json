@@ -11,5 +11,11 @@
   "user_rank": null,
   "user_notes": "",
   "approved": false,
+  "approval": {
+    "status": "pending_user",
+    "approved_by": null,
+    "approved_at": null,
+    "evidence": ""
+  },
   "negative_constraints": []
 }

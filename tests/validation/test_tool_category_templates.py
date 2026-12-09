@@ -17,11 +17,17 @@ def test_gold_artifact_template_contract():
     for key in (
         "source", "why_exemplary", "target_outcome", "techniques", "subgoals",
         "agent_rank", "agent_notes", "user_rank", "user_notes", "approved",
-        "negative_constraints",
+        "approval", "negative_constraints",
     ):
         assert key in data
     assert data["approved"] is False
     assert data["user_rank"] is None
+    assert data["approval"] == {
+        "status": "pending_user",
+        "approved_by": None,
+        "approved_at": None,
+        "evidence": "",
+    }
 
 
 def test_scorecard_template_contract():

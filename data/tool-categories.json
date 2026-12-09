@@ -57,7 +57,13 @@
         {
           "source": ".devin/evals/codegraph/bench.json",
           "why_exemplary": "Curated definition and reference tasks carry explicit gold files and evidence.",
-          "approved": true
+          "approved": false,
+          "approval": {
+            "status": "pending_user",
+            "approved_by": null,
+            "approved_at": null,
+            "evidence": ""
+          }
         }
       ],
       "benchmark": {
@@ -77,7 +83,8 @@
       "verdict": "incumbent-pending-review",
       "human_arbitration": {
         "pending": [
-          "Compare Trail-Code against the local code-graph gold benchmark with telemetry disabled before any adoption decision."
+          "Compare Trail-Code against the local code-graph gold benchmark with telemetry disabled before any adoption decision.",
+          "User must approve or reject the pilot gold corpus entry before it can count as an approved gold standard."
         ],
         "criterion_lessons": [],
         "decisions": []

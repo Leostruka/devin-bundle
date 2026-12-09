@@ -110,8 +110,32 @@ def _gold_corpus_errors(items, root):
             continue
         if not _text(item.get("why_exemplary")):
             errors.append(f"{item_label}.why_exemplary must be non-empty text")
-        if not isinstance(item.get("approved"), bool):
+        approved = item.get("approved")
+        if not isinstance(approved, bool):
             errors.append(f"{item_label}.approved must be a boolean")
+        approval = item.get("approval")
+        if not isinstance(approval, dict):
+            errors.append(f"{item_label}.approval must be an object")
+        else:
+            status = approval.get("status")
+            if status not in {"pending_user", "approved", "rejected"}:
+                errors.append(f"{item_label}.approval.status invalid: {status}")
+            if status == "approved":
+                if approved is not True:
+                    errors.append(f"{item_label}.approved must be true when approval.status is approved")
+                if approval.get("approved_by") != "user":
+                    errors.append(f"{item_label}.approval.approved_by must be user")
+                approved_at = approval.get("approved_at")
+                try:
+                    parsed_approval = date.fromisoformat(approved_at) if isinstance(approved_at, str) else None
+                except ValueError:
+                    parsed_approval = None
+                if parsed_approval is None:
+                    errors.append(f"{item_label}.approval.approved_at must be an ISO date")
+                if not _text(approval.get("evidence")):
+                    errors.append(f"{item_label}.approval.evidence must be non-empty text")
+            elif approved is True:
+                errors.append(f"{item_label}.approved requires approval.status approved")
         errors.extend(_reference_target_errors(item_label, item, root))
     return errors
 

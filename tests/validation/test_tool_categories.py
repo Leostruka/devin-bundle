@@ -151,3 +151,38 @@ def test_cli_contract_green():
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert proc.stdout.startswith("OK tool-categories:")
+
+
+def test_pilot_gold_corpus_is_pending_user_curation():
+    entry = registry()["categories"]["code-graph"]["gold_corpus"][0]
+    assert entry["approved"] is False
+    assert entry["approval"]["status"] == "pending_user"
+    assert entry["approval"]["approved_by"] is None
+    assert any(
+        "gold corpus" in item.lower() and "user" in item.lower()
+        for item in registry()["categories"]["code-graph"]["human_arbitration"]["pending"]
+    )
+
+
+def test_validator_detects_missing_gold_approval_object():
+    module = load_validator()
+    data = copy.deepcopy(registry())
+    entry = data["categories"]["code-graph"]["gold_corpus"][0]
+    entry.pop("approval", None)
+    errors = module.validate(data, extension_dirs(), ROOT)
+    assert any("gold_corpus" in error and "approval" in error for error in errors)
+
+
+def test_validator_detects_agent_self_approval_of_gold_corpus():
+    module = load_validator()
+    data = copy.deepcopy(registry())
+    entry = data["categories"]["code-graph"]["gold_corpus"][0]
+    entry["approved"] = True
+    entry["approval"] = {
+        "status": "approved",
+        "approved_by": "agent",
+        "approved_at": "2026-12-09",
+        "evidence": "self-declared",
+    }
+    errors = module.validate(data, extension_dirs(), ROOT)
+    assert any("approved_by must be user" in error for error in errors)
