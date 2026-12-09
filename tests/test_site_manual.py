@@ -1,0 +1,51 @@
+import importlib.util
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def load_build():
+    spec = importlib.util.spec_from_file_location("site_build", ROOT / "site" / "build.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_manual_has_twelve_axes_in_order():
+    manual = load_build().collect_manual()
+    assert [c["axis"] for c in manual] == list(range(1, 13))
+    assert len({c["title"] for c in manual}) == 12
+
+
+def test_manual_chapters_are_living_mapped_and_honest():
+    manual = load_build().collect_manual()
+    required = ["Instancia real", "Gap honesto", "Enderecamento", "Laboratorio"]
+    for chapter in manual:
+        html = chapter["html"]
+        for marker in required:
+            assert marker in html, (chapter["title"], marker)
+    joined = "\n".join(c["html"] for c in manual)
+    assert "distributed-systems" in joined or "distribu" in joined.lower()
+    assert " destructive-gate" in joined
+
+
+def test_manual_source_declares_validation():
+    text = (ROOT / "site" / "src" / "manual.md").read_text(encoding="utf-8")
+    assert "validated_by: tests/test_site_manual.py" in text.splitlines()[:5]
+
+
+def test_manual_is_wired_into_atlas_navigation():
+    index = (ROOT / "site" / "src" / "index.html").read_text(encoding="utf-8")
+    app = (ROOT / "site" / "src" / "app.js").read_text(encoding="utf-8")
+    assert 'id="view-manual"' in index
+    assert '"boot","manual","skills"' in app
+    assert 'openDoc("manual", 0)' in app
+    assert 'D.manual' in app
+    assert '#manual-index button' in app
+
+
+def test_service_worker_cache_key_is_deploy_versioned():
+    build = load_build()
+    sw = build.versioned_sw('const CACHE = "atlas-v1";', 'abc1234')
+    assert 'const CACHE = "atlas-abc1234";' in sw
+    assert 'atlas-v1' not in sw

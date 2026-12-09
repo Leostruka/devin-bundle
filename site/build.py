@@ -417,6 +417,32 @@ def collect_changelog():
     return rels
 
 
+def versioned_sw(text, cache_version):
+    """Return service-worker source with a deploy-specific cache key."""
+    return text.replace('const CACHE = "atlas-v1";',
+                        f'const CACHE = "atlas-{cache_version}";')
+
+
+def collect_manual():
+    """Collect the 12-axis manual chapters from site/manual.md."""
+    text = read("manual.md", SRC) or ""
+    matches = list(re.finditer(r"^##\s+(\d+)\.\s+(.+?)\s*$", text, re.M))
+    chapters = []
+    for i, match in enumerate(matches):
+        end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
+        body = text[match.end():end].strip()
+        axis = int(match.group(1))
+        title = match.group(2).strip()
+        chapters.append({
+            "axis": axis,
+            "title": f"{axis}. {title}",
+            "file": "site/src/manual.md",
+            "html": md_to_html(body),
+            "has_mermaid": "```mermaid" in body,
+        })
+    return chapters
+
+
 def main():
     manifest = json.loads(read("manifest.json"))
     skills = collect_skills()
@@ -425,6 +451,7 @@ def main():
     adrs = collect_docs("adr")
     docs = collect_docs("docs")
     apps = collect_apps()
+    manual = collect_manual()
     data = {
         "version": manifest.get("version"),
         "generated_at": datetime.now(timezone.utc).strftime(
@@ -437,6 +464,7 @@ def main():
             "adrs": len(adrs),
             "docs": len(docs),
             "apps": len(apps),
+            "manual": len(manual),
         },
         "skills": skills,
         "agents": agents,
@@ -445,6 +473,7 @@ def main():
         "adrs": adrs,
         "docs": docs,
         "apps": apps,
+        "manual": manual,
         "changelog": collect_changelog(),
         "issues": collect_github() + collect_issues(),
         "readme_html": md_to_html(read("README.md") or "")[:8000],
@@ -475,6 +504,7 @@ def main():
     _lazy(adrs, "adr", None)
     _lazy(docs, "doc", None)
     _lazy(apps, "app", "name")
+    _lazy(manual, "manual", None)
     _lazy(data["changelog"], "rel", "version")
 
     # Raw markdown copies alongside the lazy HTML (reader "raw" link).
@@ -493,6 +523,12 @@ def main():
             ref = "script-" + s["file"].rsplit("/", 1)[-1][:-3]
             shutil.copy(src, os.path.join(rawdir, ref + ".py"))
             s["raw_ref"] = ref + ".py"
+    if manual:
+        ms = os.path.join(SRC, "manual.md")
+        if os.path.isfile(ms):
+            shutil.copy(ms, os.path.join(rawdir, "manual.md"))
+            for chapter in manual:
+                chapter["raw_ref"] = "manual.md"
     hv = os.path.join(ROOT, "hooks.v1.json")
     if os.path.isfile(hv):
         shutil.copy(hv, os.path.join(rawdir, "hooks.v1.json"))
@@ -502,7 +538,14 @@ def main():
            .replace("__N_SKILLS__", str(len(skills)))
            .replace("__N_AGENTS__", str(len(agents))))
     for asset in ("style.css", "app.js", "sw.js"):
-        shutil.copy(os.path.join(SRC, asset), os.path.join(DIST, asset))
+        target = os.path.join(DIST, asset)
+        if asset == "sw.js":
+            sw = read(asset, SRC) or ""
+            cache_version = data["git_sha"] or data["version"] or "dev"
+            sw = versioned_sw(sw, cache_version)
+            open(target, "w", encoding="utf-8").write(sw)
+        else:
+            shutil.copy(os.path.join(SRC, asset), target)
     open(os.path.join(DIST, "index.html"), "w",
          encoding="utf-8").write(
         tpl.replace("/*__DATA__*/", json.dumps(data, ensure_ascii=False)
