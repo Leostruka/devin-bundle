@@ -1,4 +1,5 @@
 """camera-blocking validation, clobber, orchestration, ownership, and wrapper tests."""
+import json
 import types
 
 import pytest
@@ -528,3 +529,145 @@ def test_camera_run_aborts_on_render_lock_mismatch(tmp_path, monkeypatch):
     assert r["stage"] == "render_lock"
     assert "preview_png:mismatch" in r["errors"][0]
     assert r["render_lock"] == report
+
+
+def _write_shotlist(tmp_path, shots, version=1):
+    path = tmp_path / "shots.json"
+    path.write_text(json.dumps({"version": version, "shots": shots}),
+                    encoding="utf-8")
+    return path
+
+
+def test_shotlist_runs_sequentially_with_merged_overrides(tmp_path, monkeypatch):
+    shotlist = _write_shotlist(tmp_path, [
+        {"name": "one", "frames": 24},
+        {"name": "two", "path": "dolly", "lens": 50},
+    ])
+    calls = []
+
+    def fake_run(p):
+        calls.append(dict(p))
+        return {"ok": True, "handoff": str(tmp_path / f"{p['name']}.handoff.json"),
+                "render_lock": {"ok": True}}
+
+    monkeypatch.setattr(cb, "run", fake_run)
+    result = cb.run_shotlist(_params(out=str(tmp_path)), str(shotlist))
+    assert result["ok"] is True
+    assert result["shots_total"] == 2
+    assert result["shots_completed"] == 2
+    assert [p["name"] for p in calls] == ["one", "two"]
+    assert calls[0]["frames"] == 24
+    assert calls[1]["frames"] == 48
+    assert calls[1]["path"] == "dolly"
+    assert calls[1]["lens"] == 50
+    summary = json.loads((tmp_path / "shotlist.summary.json").read_text(encoding="utf-8"))
+    assert summary["kind"] == "camera-shotlist-summary"
+    assert [row["status"] for row in summary["shots"]] == ["ok", "ok"]
+
+
+def test_shotlist_preflight_detects_later_clobber_before_first_run(tmp_path, monkeypatch):
+    shotlist = _write_shotlist(tmp_path, [{"name": "one"}, {"name": "two"}])
+    (tmp_path / "two.mp4").write_bytes(b"existing")
+    called = []
+    monkeypatch.setattr(cb, "run", lambda p: called.append(p) or {"ok": True})
+    result = cb.run_shotlist(_params(out=str(tmp_path)), str(shotlist))
+    assert result["ok"] is False
+    assert result["stage"] == "shotlist_clobber"
+    assert "two.mp4" in result["errors"][0]
+    assert called == []
+
+
+def test_shotlist_fail_fast_writes_partial_summary(tmp_path, monkeypatch):
+    shotlist = _write_shotlist(tmp_path, [
+        {"name": "one"}, {"name": "two"}, {"name": "three"}])
+    calls = []
+
+    def fake_run(p):
+        calls.append(p["name"])
+        if p["name"] == "two":
+            return {"ok": False, "stage": "ingest", "errors": ["bad ingest"]}
+        return {"ok": True, "handoff": str(tmp_path / f"{p['name']}.handoff.json")}
+
+    monkeypatch.setattr(cb, "run", fake_run)
+    result = cb.run_shotlist(_params(out=str(tmp_path)), str(shotlist))
+    assert result["ok"] is False
+    assert result["stage"] == "ingest"
+    assert result["failed_shot"] == "two"
+    assert calls == ["one", "two"]
+    summary = json.loads((tmp_path / "shotlist.summary.json").read_text(encoding="utf-8"))
+    assert [row["status"] for row in summary["shots"]] == ["ok", "failed", "not_run"]
+    assert summary["shots_completed"] == 1
+
+
+def test_shotlist_rejects_duplicate_names_and_unknown_overrides(tmp_path, monkeypatch):
+    shotlist = _write_shotlist(tmp_path, [
+        {"name": "one"}, {"name": "one", "port": 20000}])
+    monkeypatch.setattr(cb, "run", lambda p: {"ok": True})
+    result = cb.run_shotlist(_params(out=str(tmp_path)), str(shotlist))
+    assert result["ok"] is False
+    assert result["stage"] == "shotlist_validate"
+    assert any("duplicate" in error for error in result["errors"])
+    assert any("unknown" in error and "port" in error for error in result["errors"])
+
+
+def test_shotlist_rejects_keep_server(tmp_path):
+    shotlist = _write_shotlist(tmp_path, [{"name": "one"}])
+    result = cb.run_shotlist(
+        _params(out=str(tmp_path), keep_server=True), str(shotlist))
+    assert result["ok"] is False
+    assert result["stage"] == "shotlist_validate"
+    assert any("keep_server" in error for error in result["errors"])
+
+
+def test_shotlist_cli_envelope_success(tmp_path, monkeypatch, capsys):
+    shotlist = _write_shotlist(tmp_path, [{"name": "one"}])
+    monkeypatch.setattr(cb, "run", lambda p: {"ok": True, "handoff": "h"})
+    rc = cb.main(["--out", str(tmp_path), "--shotlist", str(shotlist)])
+    payload = json.loads(capsys.readouterr().out)
+    assert rc == 0
+    assert payload["ok"] is True
+    assert payload["api_version"] == 2
+    assert payload["meta"]["answered_by"]["wrapper"] == "blender-operator"
+    assert payload["shots_completed"] == 1
+
+
+def test_shotlist_rejects_casefold_duplicate_names_for_windows(tmp_path):
+    shotlist = _write_shotlist(tmp_path, [{"name": "One"}, {"name": "one"}])
+    result = cb.run_shotlist(_params(out=str(tmp_path)), str(shotlist))
+    assert result["ok"] is False
+    assert result["stage"] == "shotlist_validate"
+    assert any("duplicate" in error for error in result["errors"])
+
+
+def test_shotlist_creates_out_so_failure_summary_is_not_lost(tmp_path, monkeypatch):
+    out = tmp_path / "new-out"
+    shotlist = _write_shotlist(tmp_path, [{"name": "one"}])
+    monkeypatch.setattr(cb, "run", lambda p: {
+        "ok": False, "stage": "ingest", "errors": ["bad ingest"]})
+    result = cb.run_shotlist(_params(out=str(out)), str(shotlist))
+    assert result["ok"] is False
+    assert result["stage"] == "ingest"
+    assert (out / "shotlist.summary.json").is_file()
+
+
+def test_shotlist_rejects_invalid_override_before_run(tmp_path, monkeypatch):
+    shotlist = _write_shotlist(tmp_path, [{"name": "one", "frames": 999}])
+    called = []
+    monkeypatch.setattr(cb, "run", lambda p: called.append(p) or {"ok": True})
+    result = cb.run_shotlist(_params(out=str(tmp_path)), str(shotlist))
+    assert result["ok"] is False
+    assert result["stage"] == "shotlist_validate"
+    assert any("frames" in error for error in result["errors"])
+    assert called == []
+
+
+def test_shotlist_existing_summary_blocks_without_force(tmp_path, monkeypatch):
+    shotlist = _write_shotlist(tmp_path, [{"name": "one"}])
+    (tmp_path / "shotlist.summary.json").write_text("{}", encoding="utf-8")
+    called = []
+    monkeypatch.setattr(cb, "run", lambda p: called.append(p) or {"ok": True})
+    result = cb.run_shotlist(_params(out=str(tmp_path)), str(shotlist))
+    assert result["ok"] is False
+    assert result["stage"] == "shotlist_clobber"
+    assert "shotlist.summary.json" in result["errors"][0]
+    assert called == []

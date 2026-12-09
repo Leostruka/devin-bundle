@@ -13,6 +13,7 @@ Usage:
         [--width 640 --height 360] [--path orbit|dolly] [--radius 12]
         [--cam-height 5] [--lens 35] [--engine BLENDER_WORKBENCH]
         [--port 19713] [--exe PATH] [--force] [--keep-server]
+    camera_blocking.py --out DIR --shotlist shots.json [--force]
 """
 import argparse
 import importlib.util
@@ -22,6 +23,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -91,6 +93,15 @@ BPS_RANGE = (0.05, 60.0)
 NAME_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 PATHS = ("orbit", "dolly")
 ENGINES = ("BLENDER_WORKBENCH", "BLENDER_EEVEE_NEXT")
+SHOTLIST_MAX_BYTES = 1024 * 1024
+SHOTLIST_MAX_SHOTS = 32
+SHOTLIST_SUMMARY = "shotlist.summary.json"
+SHOTLIST_TOP_KEYS = {"version", "shots"}
+SHOT_OVERRIDE_KEYS = {
+    "fps", "frames", "width", "height", "path", "radius", "cam_height",
+    "lens", "engine", "beats_per_second",
+}
+SHOT_KEYS = SHOT_OVERRIDE_KEYS | {"name"}
 
 
 def _load(name, path):
@@ -164,6 +175,178 @@ def check_clobber(out, name, force):
     if existing and not force:
         return existing
     return []
+
+
+def _read_shotlist(path):
+    if not isinstance(path, str) or not path.lower().endswith(".json"):
+        return None, ["shotlist must be a .json path"]
+    if not os.path.isfile(path):
+        return None, [f"shotlist not found: {path}"]
+    try:
+        size = os.path.getsize(path)
+    except OSError as exc:
+        return None, [f"shotlist unreadable: {exc}"]
+    if size > SHOTLIST_MAX_BYTES:
+        return None, [f"shotlist exceeds {SHOTLIST_MAX_BYTES} bytes"]
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        return None, [f"shotlist unreadable: {exc}"]
+    try:
+        return json.loads(text), []
+    except json.JSONDecodeError as exc:
+        return None, [f"shotlist invalid JSON: {exc}"]
+
+
+def validate_shotlist(document):
+    """Validate shotlist document shape before any Blender process starts."""
+    if not isinstance(document, dict):
+        return ["shotlist root must be an object"]
+    errors = []
+    unknown_top = sorted(set(document) - SHOTLIST_TOP_KEYS)
+    if unknown_top:
+        errors.append("shotlist unknown keys: " + ",".join(unknown_top))
+    if document.get("version") != 1:
+        errors.append("shotlist version must be 1")
+    shots = document.get("shots")
+    if not isinstance(shots, list) or not shots:
+        errors.append("shotlist shots must be a non-empty list")
+        return errors
+    if len(shots) > SHOTLIST_MAX_SHOTS:
+        errors.append(f"shotlist shots exceeds {SHOTLIST_MAX_SHOTS}")
+    seen = set()
+    for index, shot in enumerate(shots):
+        label = f"shots[{index}]"
+        if not isinstance(shot, dict):
+            errors.append(f"{label} must be an object")
+            continue
+        unknown = sorted(set(shot) - SHOT_KEYS)
+        if unknown:
+            errors.append(f"{label} unknown keys: " + ",".join(unknown))
+        name = shot.get("name")
+        if not isinstance(name, str) or not NAME_RE.match(name):
+            errors.append(f"{label}.name must match {NAME_RE.pattern}")
+        elif name.casefold() in seen:
+            errors.append(f"{label}.name duplicate: {name}")
+        else:
+            seen.add(name.casefold())
+    return errors
+
+
+def _shot_params(base, shot):
+    merged = dict(base)
+    for key in SHOT_OVERRIDE_KEYS:
+        if key in shot:
+            merged[key] = shot[key]
+    merged["name"] = shot.get("name")
+    return merged
+
+
+def _write_json_atomic(path, data):
+    directory = os.path.dirname(os.path.abspath(path))
+    fd, tmp = tempfile.mkstemp(prefix=".shotlist-", suffix=".tmp", dir=directory)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump(data, fh, indent=1)
+            fh.write(chr(10))
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, path)
+    except Exception:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def run_shotlist(base_params, shotlist_path):
+    """Run a validated shotlist sequentially, fail fast, and write a summary."""
+    errors = []
+    if base_params.get("keep_server"):
+        errors.append("keep_server cannot be used in shotlist mode")
+    document, read_errors = _read_shotlist(shotlist_path)
+    errors.extend(read_errors)
+    if not read_errors:
+        errors.extend(validate_shotlist(document))
+    merged = []
+    if not errors:
+        for index, shot in enumerate(document["shots"]):
+            params = _shot_params(base_params, shot)
+            problems = validate_params(params)
+            errors.extend(f"shots[{index}] {problem}" for problem in problems)
+            merged.append(params)
+    if errors:
+        return {"ok": False, "stage": "shotlist_validate", "errors": errors}
+
+    out = base_params["out"]
+    force = bool(base_params.get("force"))
+    clobber = []
+    for params in merged:
+        clobber.extend(check_clobber(out, params["name"], force))
+    summary_path = os.path.join(out, SHOTLIST_SUMMARY)
+    if os.path.exists(summary_path) and not force:
+        clobber.append(summary_path)
+    if clobber:
+        return {"ok": False, "stage": "shotlist_clobber",
+                "errors": ["exists: " + path for path in clobber],
+                "hint": "pass force=true / --force to overwrite"}
+    try:
+        os.makedirs(out, exist_ok=True)
+    except OSError as exc:
+        return {"ok": False, "stage": "shotlist_validate",
+                "errors": [f"out directory cannot be created: {exc}"]}
+    if not os.path.isdir(out):
+        return {"ok": False, "stage": "shotlist_validate",
+                "errors": ["out exists but is not a directory"]}
+
+    rows = [
+        {"index": index, "name": params["name"],
+         "status": "not_run", "result": None}
+        for index, params in enumerate(merged)
+    ]
+    completed = 0
+    failed_shot = None
+    failed_stage = None
+    for index, params in enumerate(merged):
+        result = run(params)
+        rows[index]["result"] = result
+        if result.get("ok"):
+            rows[index]["status"] = "ok"
+            completed += 1
+            continue
+        rows[index]["status"] = "failed"
+        failed_shot = params["name"]
+        failed_stage = result.get("stage") or "unknown"
+        break
+
+    ok = failed_shot is None
+    summary = {
+        "version": 1,
+        "kind": "camera-shotlist-summary",
+        "shotlist": os.path.abspath(shotlist_path),
+        "out": os.path.abspath(out),
+        "ok": ok,
+        "shots_total": len(merged),
+        "shots_completed": completed,
+        "failed_shot": failed_shot,
+        "failed_stage": failed_stage,
+        "shots": rows,
+    }
+    try:
+        _write_json_atomic(summary_path, summary)
+    except OSError as exc:
+        return {"ok": False, "stage": "shotlist_summary",
+                "errors": [f"cannot write shotlist summary: {exc}"],
+                "summary": summary_path, "shots": rows}
+    return {"ok": ok, "kind": "camera-shotlist",
+            "stage": "shotlist" if ok else failed_stage,
+            "summary": summary_path,
+            "shots_total": len(merged),
+            "shots_completed": completed,
+            "failed_shot": failed_shot,
+            "failed_stage": failed_stage,
+            "shots": rows}
 
 
 class OwnershipError(RuntimeError):
@@ -410,6 +593,8 @@ def main(argv=None):
     ap.add_argument("--beats-per-second", type=float, default=1)
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--keep-server", action="store_true")
+    ap.add_argument("--shotlist", default=None,
+                    help="JSON shotlist with per-shot overrides")
     args = ap.parse_args(argv)
     p = {"out": args.out, "name": args.name, "fps": args.fps,
          "frames": args.frames, "width": args.width,
@@ -418,7 +603,7 @@ def main(argv=None):
          "engine": args.engine, "port": args.port, "exe": args.exe,
          "beats_per_second": args.beats_per_second,
          "force": args.force, "keep_server": args.keep_server}
-    result = run(p)
+    result = run_shotlist(p, args.shotlist) if args.shotlist else run(p)
     print(_dumps(result, indent=1))
     return 0 if result.get("ok") else 1
 

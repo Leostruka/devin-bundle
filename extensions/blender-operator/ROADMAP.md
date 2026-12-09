@@ -32,7 +32,18 @@ python camera_blocking.py --out DIR [--name shot] [--fps 24] [--frames 48]
     [--width 640 --height 360] [--path orbit|dolly] [--radius 12]
     [--cam-height 5] [--lens 35] [--engine BLENDER_WORKBENCH|BLENDER_EEVEE_NEXT]
     [--port 19713] [--exe PATH] [--beats-per-second 1] [--force] [--keep-server]
+python camera_blocking.py --out DIR --shotlist shots.json [--force]
 ```
+
+Shotlist mode reads `{"version": 1, "shots": [...]}`. Each shot requires a
+unique filesystem-safe `name` and may override only camera/render fields:
+`fps`, `frames`, `width`, `height`, `path`, `radius`, `cam_height`, `lens`,
+`engine`, and `beats_per_second`. Operational fields stay fixed for the whole
+run. The runner preflights every artifact before starting Blender, executes
+shots sequentially in isolated factory-startup servers, stops at the first
+failure, and atomically writes `shotlist.summary.json` with `ok`, `failed`,
+and `not_run` rows. `--keep-server` is rejected because sequential shots reuse
+the same port lifecycle.
 
 Validated bounds live in `camera_blocking.LIMITS` (fps 1-120, frames 2-480,
 16-4096 px, etc.). Smoke evidence: `.devin/scratch/egm-smoke-controller/`
