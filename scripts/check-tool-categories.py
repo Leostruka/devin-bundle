@@ -509,8 +509,15 @@ def validate(data, extension_dirs, root, calendar=None, strict_evidence=True):
     elif pilot.get("status") != "pilot":
         errors.append("code-graph: status must be pilot")
     for cid, category in categories.items():
-        if isinstance(category, dict) and category.get("status") == "pilot":
+        if not isinstance(category, dict):
+            continue
+        if category.get("status") == "pilot":
             errors.extend(_pilot_errors(cid, category, Path(root), strict_evidence))
+            continue
+        for field in ("alternatives", "food_sources"):
+            if field in category:
+                errors.extend(_reference_list_errors(
+                    cid, field, category.get(field), Path(root), strict_evidence))
     if calendar is not None:
         errors.extend(_review_calendar_errors(calendar, categories))
     return errors

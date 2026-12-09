@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "measured_at": "2026-12-09",
+  "tool": {
+    "id": "mirage",
+    "python_package": "cactus-compute",
+    "package_version": "4.3.1",
+    "package_license": "Apache-2.0",
+    "package_published_at": "2026-11-29T23:07:09.182220Z",
+    "engine_version": "4.2.2",
+    "engine_revision": "7a7cdaecce37d83bea9060a1b8be81daba02c00c",
+    "model_revision": "76c1e9e53381aca8fc3843c636216c96ff220122",
+    "model_sha256": "4249a0f7515272ff76b9414bec17d7e7daf84b15b66c7fb4f17fce1e66f9f237",
+    "weights_kib": 21104,
+    "engine_dll_kib": 2020
+  },
+  "privacy_and_supply_chain": {
+    "telemetry_disabled_with": ["CACTUS_TELEMETRY=0", "DO_NOT_TRACK=1"],
+    "client_pinning_observed": "The client pins engine revision, engine manifest SHA-256, model revision, and model SHA-256 before use.",
+    "cache_side_effect": "HF_HOME was already pointed at <hf-cache>, so Hugging Face cache artifacts landed there even though the cactus-specific cache was isolated in scratch.",
+    "scratch_package_disk_mb": 3,
+    "scratch_cactus_cache_mb": 23
+  },
+  "probe_corpus": {
+    "size": 6,
+    "source": "locally extracted frames from existing research videos, plus one generated blank mutation",
+    "coverage": ["person", "large overlay OCR", "UI/code screen", "simple object illustration", "bookshelf scene", "blank negative control"]
+  },
+  "latency": {
+    "initial_model_setup_ms_including_first_download_and_load": 8176.94,
+    "warm_complex_screen_ms": [2623.6, 2589.84, 2574.92, 2560.87, 2552.06],
+    "warm_complex_screen_median_ms": 2574.92,
+    "blank_mutant_ms": [1393.52, 1374.64],
+    "claim_context": "upstream claims around 74-107 ms were measured on mobile NPU/CPU and are not reproduced on this Windows CPU host"
+  },
+  "task_results": [
+    {
+      "id": "social-person-text",
+      "elapsed_ms": 2615.39,
+      "positive_findings": ["man detected with score 0.8", "large overlay text partly recovered", "screen setting recognized"],
+      "negative_findings": ["many small text blocks noisy or partial"]
+    },
+    {
+      "id": "socks-caption",
+      "elapsed_ms": 1473.0,
+      "positive_findings": ["caption recovered exactly: if you can't find the sock without a pair"],
+      "negative_findings": ["both socks were misclassified as trophies", "cable relation was plausible but object identity was wrong"]
+    },
+    {
+      "id": "monitor-10ms",
+      "elapsed_ms": 2796.55,
+      "positive_findings": ["large 10 MS text recovered", "digital interface scene recognized"],
+      "negative_findings": ["monitor/UI surface was misclassified as smartphone with score 0.79", "small UI text was noisy"]
+    },
+    {
+      "id": "person-portuguese",
+      "elapsed_ms": 1646.58,
+      "positive_findings": ["man detected with score 0.84", "glasses and shirt relations detected", "Portuguese overlay mostly recovered"],
+      "negative_findings": ["accent and spacing errors in OCR"]
+    },
+    {
+      "id": "person-bookshelf",
+      "elapsed_ms": 1791.9,
+      "positive_findings": ["library/bookshelf scene recognized", "man detected", "large overlay text recovered"],
+      "negative_findings": ["small book text noisy", "phone object appeared as a possible false positive"]
+    },
+    {
+      "id": "code-screen",
+      "elapsed_ms": 1952.83,
+      "positive_findings": ["screen setting recognized", "some larger UI text recovered"],
+      "negative_findings": ["code/UI OCR was noisy", "repeated generic app-icon objects dominated detections"]
+    },
+    {
+      "id": "blank-mutant",
+      "elapsed_ms": 1393.52,
+      "positive_findings": ["zero OCR strings", "minimal white scene recognized"],
+      "negative_findings": ["hallucinated one low-confidence white rectangular object"]
+    }
+  ],
+  "determinism_probe": {
+    "warm_repeats": 5,
+    "observation": "object names, scores, scene fields, and text count were identical across five warm repetitions of the complex screen probe"
+  },
+  "facts": [
+    "The package ran locally on Windows through a pinned native DLL and pinned Mirage weights.",
+    "Mirage produced useful OCR for large overlay text and correct high-level scene labels for several frames.",
+    "Object identity was unreliable in simple cases and small UI/code text was noisy.",
+    "Measured latency makes realtime computer-use pre-perception impractical on this host without acceleration or a smaller pipeline.",
+    "Forms extraction and video flicker were not measured."
+  ],
+  "human_judgment": {
+    "required": true,
+    "user_decision": null,
+    "notes": "Do not integrate Mirage into computer-use or any safety-relevant path. Any further evaluation requires a user-approved gold corpus, explicit acceleration/context requirements, and human arbitration."
+  }
+}

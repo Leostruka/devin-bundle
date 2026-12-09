@@ -445,3 +445,14 @@ def test_validator_detects_missing_supplemental_alternative_evidence_path():
     errors = module._scorecard_document_errors(
         "code-graph", data["categories"]["code-graph"], document, root=ROOT)
     assert any("supplemental_evidence missing on disk" in error for error in errors)
+
+
+def test_validator_checks_alternatives_in_provisional_categories():
+    module = load_validator()
+    data = copy.deepcopy(registry())
+    data["categories"]["media-3d"]["alternatives"] = [{"id": "bad-provisional"}]
+    errors = module.validate(data, extension_dirs(), ROOT)
+    assert any("media-3d: alternatives[0] must declare source or path" in error
+               for error in errors)
+    assert any("media-3d: alternatives[0].notes must be non-empty text" in error
+               for error in errors)
