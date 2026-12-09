@@ -2059,7 +2059,7 @@
     {
       "name": "ledger-time-claims.py",
       "purpose": "PreToolUse hook inner module (pre-write-guard) - blocks narrative time-of-day claims carrying claim-words without measurement-method citation in .devin/ledgers/**.md at write time; write scans added lines only so grandfathered content never blocks updates (C148 conversion)",
-      "export_hash": "840e192dc2c8c9c004ee59ba494b99f849cb99a540142d9d2ddd63a93e87e943",
+      "export_hash": "5989fca1c4f8204efd6c345fffbf0ce1b4b8be6e0b6b9fef69432b1c0c984626",
       "exported_at": "2026-11-30"
     },
     {

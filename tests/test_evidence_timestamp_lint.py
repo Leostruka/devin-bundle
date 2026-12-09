@@ -244,3 +244,12 @@ def test_distant_claim_word_does_not_flag_schedule_time(tmp_path):
         "final validation 16:30, report 17:30.\n",
         encoding="utf-8")
     assert scan_ledger_prose_claims(str(ledger)) == []
+
+
+def test_sentence_boundary_separates_claim_from_schedule_time(tmp_path):
+    from audit_checks.m_evidence import scan_ledger_prose_claims
+    ledger = tmp_path / "l.md"
+    ledger.write_text(
+        "Decision support vendor-primary verified. HARD STOP 18:00 will be met.\n",
+        encoding="utf-8")
+    assert scan_ledger_prose_claims(str(ledger)) == []

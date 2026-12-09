@@ -176,3 +176,10 @@ def test_allows_distant_claim_word_before_schedule_time(tmp_path):
         "final validation 16:30, report 17:30.\n")
     p = _run(_write(target, content), cwd=str(tmp_path))
     assert p.returncode == 0
+
+
+def test_allows_sentence_boundary_before_schedule_time(tmp_path):
+    target = _ledger(tmp_path)
+    content = "Decision support vendor-primary verified. HARD STOP 18:00 will be met.\n"
+    p = _run(_write(target, content), cwd=str(tmp_path))
+    assert p.returncode == 0

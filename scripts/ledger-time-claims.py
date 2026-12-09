@@ -30,10 +30,22 @@ _CLAIM_WORD = re.compile(r"\b(measured|medido|medida|verified|verificado|verific
 _CLAIM_PROXIMITY_CHARS = 40
 
 
+def _sentence_boundary_between(line, left, right):
+    return any(ch in ".!?" for ch in line[left:right])
+
+
 def _claim_near_time(line, start, end):
     window = _CLAIM_PROXIMITY_CHARS
     for claim in _CLAIM_WORD.finditer(line):
         if claim.start() <= end + window and claim.end() >= start - window:
+            if claim.end() <= start:
+                between = (claim.end(), start)
+            elif end <= claim.start():
+                between = (end, claim.start())
+            else:
+                between = (0, 0)
+            if _sentence_boundary_between(line, *between):
+                continue
             return True
     return False
 
