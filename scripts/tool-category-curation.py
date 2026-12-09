@@ -62,8 +62,7 @@ def _validator_module():
 
 def _validate_registry(data):
     module = _validator_module()
-    extensions = sorted(
-        path.name for path in (ROOT / "extensions").iterdir() if path.is_dir())
+    extensions = module.extension_dirs(ROOT)
     try:
         calendar = json.loads(DEFAULT_CALENDAR.read_text(encoding="utf-8"))
     except (OSError, ValueError):

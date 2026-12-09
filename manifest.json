@@ -2358,12 +2358,12 @@
     {
       "name": "check-tool-categories.py",
       "purpose": "Tool-category registry validator - extension coverage, schema, and code-graph pilot benchmark references (ISSUE-07 P1)",
-      "export_hash": "11da74018e665c96b891644f027ca13397d84be9faa04ced2cc4256ce2c82b8c"
+      "export_hash": "64af46d44e5f0fbc51c87ea0304f700d73367ad23c3006911b393c95454a3625"
     },
     {
       "name": "tool-category-curation.py",
       "purpose": "Human gold-artifact curation CLI - lists pending ISSUE-07 corpus entries and records write-once user approve/reject decisions with provenance",
-      "export_hash": "9cd9a34c929e348f6e40124e1befd68628632ce53af20b985d248e0c6775bdac"
+      "export_hash": "f5ef6fa64400ab3ff378465dd2c627f7c02ccc80b3d6abf08ec550af6fbbf804"
     }
   ],
   "script_count": 87,

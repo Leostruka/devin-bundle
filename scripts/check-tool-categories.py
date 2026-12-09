@@ -10,6 +10,7 @@ unreadable.
 """
 import argparse
 import json
+import os
 import re
 import sys
 from datetime import date
@@ -418,6 +419,22 @@ def review_due_warnings(calendar, today=None):
     return warnings
 
 
+def _has_any_file(path):
+    for _, _, files in os.walk(path):
+        if files:
+            return True
+    return False
+
+
+def extension_dirs(root):
+    root = Path(root) / "extensions"
+    if not root.is_dir():
+        return []
+    return sorted(
+        path.name for path in root.iterdir()
+        if path.is_dir() and _has_any_file(path))
+
+
 def validation_mode(root):
     root = Path(root)
     repo_markers = (root / "audit.py").is_file() and (root / "pytest.ini").is_file()
@@ -484,7 +501,7 @@ def main(argv=None):
     except (OSError, ValueError) as exc:
         print(f"FAIL tool-categories unreadable: {exc}")
         return 2
-    extensions = sorted(path.name for path in (ROOT / "extensions").iterdir() if path.is_dir())
+    extensions = extension_dirs(ROOT)
     errors = validate(
         data, extensions, ROOT, calendar=calendar,
         strict_evidence=(mode == "repo"))

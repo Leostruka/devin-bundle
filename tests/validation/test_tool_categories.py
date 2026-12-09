@@ -351,3 +351,13 @@ def test_video_scorecard_marks_raea_pending_not_measured():
     assert comparison["unevaluated_alternatives"] == []
     assert document["verdict"] == "defer"
     assert document["human_judgment"]["user_decision"] is None
+
+
+def test_extension_discovery_ignores_empty_directory_husks(tmp_path):
+    module = load_validator()
+    extensions = tmp_path / "extensions"
+    (extensions / "empty-husk").mkdir(parents=True)
+    real = extensions / "real-extension"
+    real.mkdir()
+    (real / "wrapper.py").write_text("# fixture\n", encoding="utf-8")
+    assert module.extension_dirs(tmp_path) == ["real-extension"]
