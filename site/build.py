@@ -80,6 +80,23 @@ def md_to_html(text):
                 code = html.escape("\n".join(buf))
                 if code_lang == "mermaid":
                     out.append(f'<pre class="mermaid">{code}</pre>')
+                elif code_lang == "quiz":
+                    fields = {}
+                    for raw in buf:
+                        key, sep, value = raw.partition(":")
+                        if sep and key.strip() in ("question", "answer"):
+                            fields[key.strip()] = value.strip()
+                    if fields.get("question") and fields.get("answer"):
+                        out.append(
+                            '<details class="quiz"><summary>'
+                            + html.escape(fields["question"])
+                            + '</summary><div class="quiz-answer">'
+                            + html.escape(fields["answer"])
+                            + "</div></details>")
+                    else:
+                        out.append(
+                            '<pre class="codeblock"><code data-lang="quiz">'
+                            f"{code}</code></pre>")
                 else:
                     out.append(
                         f'<pre class="codeblock"><code data-lang="{code_lang}">'

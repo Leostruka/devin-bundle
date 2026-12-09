@@ -58,3 +58,20 @@ def test_manual_memory_provenance_is_current_not_stale():
     assert "activated_at" in text
     assert "actor declarado" in text
     assert "rows legadas" in text.lower()
+
+
+def test_manual_quiz_blocks_render_as_accessible_details():
+    build = load_build()
+    html = build.md_to_html("```quiz\nquestion: Pergunta?\nanswer: Resposta.\n```")
+
+    assert '<details class="quiz">' in html
+    assert "<summary>Pergunta?</summary>" in html
+    assert "Resposta." in html
+
+
+def test_every_manual_chapter_has_an_interactive_self_check():
+    manual = load_build().collect_manual()
+    assert len(manual) == 12
+    for chapter in manual:
+        assert chapter["html"].count('<details class="quiz">') == 1, chapter["title"]
+        assert "<summary>" in chapter["html"]

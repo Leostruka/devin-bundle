@@ -25,6 +25,11 @@ flowchart LR
 
 **Laboratorio.** Abra uma ADR no atlas e responda: qual alternativa foi rejeitada, qual evidencia a derrubou e qual artifact ainda prova isso?
 
+```quiz
+question: Por que uma ADR vale mais do que a lembranca de uma decisao?
+answer: Ela registra contexto, alternativas rejeitadas e consequencias, permitindo auditar a decisao sem depender de memoria humana.
+```
+
 ## 2. DDD e Clean Architecture
 
 **Conceito.** Dominio primeiro, adaptadores depois. O vocabulario do problema deve sobreviver mesmo quando a tecnologia muda. Camadas profundas escondem mecanismo e expoem intencao.
@@ -36,6 +41,11 @@ flowchart LR
 **Enderecamento.** Refatorar por seams: primeiro characterization tests, depois extracao. Nao reescrever grandes superficies sem ganho observavel.
 
 **Laboratorio.** Escolha um hook e desenhe tres circulos: policy, orchestration, transport. Onde cada linha mora?
+
+```quiz
+question: O que pertence ao dominio e o que pertence ao adaptador?
+answer: Vocabulario e regras do problema pertencem ao dominio; shell, filesystem, rede e formato de transporte pertencem aos adaptadores.
+```
 
 ## 3. Dados, contratos e RAG
 
@@ -49,6 +59,11 @@ flowchart LR
 
 **Laboratorio.** Compare `manifest.json` com a arvore real. Que campo impede uma alucinacao de inventario?
 
+```quiz
+question: Por que contratos vem antes de embeddings?
+answer: Schemas impedem invencao estrutural e tornam erros testaveis; embeddings ajudam recuperacao, mas nao substituem verdade de formato.
+```
+
 ## 4. Sistemas distribuidos e system design
 
 **Conceito.** Distribuicao introduz falha parcial, latencia, concorrencia e divergencia de estado. Consistencia nunca e gratis.
@@ -60,6 +75,11 @@ flowchart LR
 **Enderecamento.** Ensinar os mesmos invariantes em escala local: ownership, idempotencia, reconciliacao, ordering, falha parcial. So distribuir quando houver necessidade real.
 
 **Laboratorio.** Trace `sync-live` como um protocolo de replicacao: qual e o lider, qual e o follower, como detecta drift?
+
+```quiz
+question: Por que sync-live pode ser estudado como sistema distribuido em miniatura?
+answer: Ele tem estados independentes, escritores concorrentes, drift e reconciliacao, mesmo sem multiplos nos de rede.
+```
 
 ## 5. Cloud, AI gateway e custo
 
@@ -73,6 +93,11 @@ flowchart LR
 
 **Laboratorio.** Encontre um claim de pricing e classifique sua evidencia: vendor, conta, inferencia ou desconhecido.
 
+```quiz
+question: Por que classificar provenance de um claim de custo?
+answer: Vendor docs, evidencia da conta e inferencia tem autoridade diferente; misturar essas classes transforma suposicao em fato.
+```
+
 ## 6. Resiliencia, operacao e FinOps
 
 **Conceito.** Confiabilidade e comportamento sob falha. FinOps e engenharia de tradeoff: cada token, processo e byte disputam orcamento.
@@ -84,6 +109,11 @@ flowchart LR
 **Enderecamento.** Medir antes de otimizar; classificar flakes; criar runbooks para falhas recorrentes.
 
 **Laboratorio.** Pegue uma falha transient e classifique: transient, deterministic, partial, unknown ou authorization.
+
+```quiz
+question: O que diferencia resiliencia de simples tolerancia a erro?
+answer: Resiliencia classifica falhas, mede impacto, define recuperacao e registra evidencia operacional; nao apenas tenta de novo.
+```
 
 ## 7. Seguranca e governanca adversarial
 
@@ -97,6 +127,11 @@ flowchart LR
 
 **Laboratorio.** Explique por que `cat <<EOF` pode ser dados ou codigo dependendo do recipient.
 
+```quiz
+question: Por que os mesmos bytes podem ser dados inertes ou codigo executavel?
+answer: Porque seguranca depende do recipiente e do contexto de execucao, nao da aparencia lexical isolada.
+```
+
 ## 8. Observabilidade, evals e evidencia
 
 **Conceito.** Observacao nao e volume de logs; e capacidade de responder se o sistema melhorou, piorou ou mentiu.
@@ -108,6 +143,11 @@ flowchart LR
 **Enderecamento.** Toda afirmacao forte precisa de comando reproduzivel. Benchmark natalicio para novas categorias. Oracle automatizado precisa sobreviver a mutation probe.
 
 **Laboratorio.** Encontre no ledger uma metrica e execute o comando que a produziu.
+
+```quiz
+question: Por que mutation testing fortalece um benchmark?
+answer: Ele prova que o oracle detecta regressao real; sem isso, um score verde pode ser apenas rubber stamp.
+```
 
 ## 9. Agentes, MCP e harness engineering
 
@@ -121,6 +161,11 @@ flowchart LR
 
 **Laboratorio.** Classifique tres componentes do bundle como amarra ou protese e por camada: corpo, mente ou alma.
 
+```quiz
+question: Por que adicionar mais skills nem sempre melhora um agente?
+answer: Cada skill consome contexto e atencao; excesso vira ruido, custo e decisao piores, mesmo quando cada texto e bom.
+```
+
 ## 10. Modernizacao de legado
 
 **Conceito.** Modernizar nao e reescrever. E criar seams, caracterizar comportamento, migrar incrementalmente e impedir regressao enquanto o passado ainda paga as contas.
@@ -132,6 +177,11 @@ flowchart LR
 **Enderecamento.** Baseline primeiro, strangler-fig depois. Registrar debito sem mistura-lo com a mudanca atual.
 
 **Laboratorio.** Compare uma funcao nova com sua baseline legacy. Qual comportamento foi deliberadamente preservado?
+
+```quiz
+question: Por que baseline vem antes de narrowing em modernizacao?
+answer: Baseline preserva comportamento observavel e permite provar regressao antes de mudar implementacao.
+```
 
 ## 11. Governanca, memoria e aprendizado institucional
 
@@ -145,6 +195,11 @@ flowchart LR
 
 **Laboratorio.** Escolha uma licao ativa e responda: quando entrou, quem aprovou, que incidente a originou?
 
+```quiz
+question: Por que provenance desconhecida deve permanecer desconhecida?
+answer: Fabricar ator ou data retroativamente destruiria a confianca da memoria; ausencia honesta preserva auditoria futura.
+```
+
 ## 12. Projeto final, construir o proprio atlas
 
 **Conceito.** A melhor prova de aprendizado e construir um sistema que explica a si mesmo sem mentir. Documentacao viva e interface de operacao, nao marketing.
@@ -156,3 +211,8 @@ flowchart LR
 **Enderecamento.** Evoluir por capitulos: primeiro conteudo correto, depois interacao, depois midia verificada. Cada afirmacao visual deve apontar para artifact real.
 
 **Laboratorio final.** Abra o atlas, escolha um componente e complete a frase: "isto existe porque..." Se a resposta nao tiver evidencia, voce encontrou o proximo trabalho.
+
+```quiz
+question: O que prova que um atlas esta vivo?
+answer: Cada afirmacao forte aponta para artifact ou comando reproduzivel; sem isso, documentacao vira narrativa.
+```
