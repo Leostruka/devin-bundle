@@ -21,7 +21,9 @@ scenes and foreign servers are never touched):
   sampled into a `<name>.contact.png` contact sheet when ffmpeg is available,
   then ingested via `media-tools/playblast_ingest.py` into a
   `<name>.handoff.json` descriptor for controlled video pipelines
-  (Higgsfield Katana / Seedance style). No external service is contacted.
+  (Higgsfield Katana / Seedance style). The descriptor render lock is
+  reverified before success; mismatch aborts at the `render_lock` stage.
+  No external service is contacted.
 
 CLI:
 

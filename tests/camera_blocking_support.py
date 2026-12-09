@@ -107,6 +107,10 @@ def _fake_run_env(monkeypatch, tmp_path, preset_results=None):
     monkeypatch.setattr(cb.ingest, "write_contact_sheet",
                         lambda *a, **k: {"status": "unavailable",
                                          "reason": "ffmpeg missing"})
+    monkeypatch.setattr(cb.ingest, "verify_render_lock",
+                        lambda path: {"ok": True,
+                                      "kind": "render-lock-verification",
+                                      "artifacts": []})
     return sent
 
 

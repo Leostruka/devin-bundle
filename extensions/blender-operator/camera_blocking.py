@@ -360,10 +360,29 @@ def run(p):
         except (OSError, ValueError) as e:
             return {"ok": False, "stage": "ingest", "errors": [str(e)],
                     "mp4": mp4, "camera_json": cam_json, "preview": preview}
+        handoff_path = mp4[:-4] + ".handoff.json"
+        try:
+            render_lock = ingest.verify_render_lock(handoff_path)
+        except (OSError, ValueError) as e:
+            return {"ok": False, "stage": "render_lock",
+                    "errors": [f"cannot verify render lock: {e}"],
+                    "handoff": handoff_path}
+        if not render_lock.get("ok"):
+            bad = [
+                f"{row.get('artifact')}:{row.get('status')}"
+                for row in render_lock.get("artifacts", [])
+                if row.get("status") != "ok"
+            ]
+            return {"ok": False, "stage": "render_lock",
+                    "errors": ["render lock verification failed: "
+                               + ",".join(bad or ["unknown"])],
+                    "handoff": handoff_path,
+                    "render_lock": render_lock}
         return {"ok": True, "mp4": mp4, "camera_json": cam_json,
                 "preview": preview,
                 "contact_sheet": (contact_sheet or {}).get("path"),
-                "handoff": mp4[:-4] + ".handoff.json",
+                "handoff": handoff_path,
+                "render_lock": render_lock,
                 "video": desc["video"], "beats": len(
                     desc["prompt_template"]["beats"]),
                 "pid": owned_pid, "port": p["port"]}

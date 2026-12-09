@@ -118,6 +118,10 @@ def test_run_uses_factory_startup_no_blend(monkeypatch, tmp_path):
     monkeypatch.setattr(cb.ingest, "ingest_playblast",
                         lambda *a, **k: {"video": {},
                                          "prompt_template": {"beats": []}})
+    monkeypatch.setattr(cb.ingest, "verify_render_lock",
+                        lambda path: {"ok": True,
+                                      "kind": "render-lock-verification",
+                                      "artifacts": []})
     cb.run(_params(out=str(tmp_path)))
     assert "--factory-startup" in popen_argv
     assert ".blend" not in " ".join(popen_argv)
@@ -177,6 +181,10 @@ def _ownership_env(monkeypatch, tmp_path, proc, responder):
     monkeypatch.setattr(cb.ingest, "ingest_playblast",
                         lambda *a, **k: {"video": {},
                                          "prompt_template": {"beats": []}})
+    monkeypatch.setattr(cb.ingest, "verify_render_lock",
+                        lambda path: {"ok": True,
+                                      "kind": "render-lock-verification",
+                                      "artifacts": []})
     return sent
 
 
@@ -482,3 +490,41 @@ def test_camera_run_aborts_contact_sheet_error_before_ingest(tmp_path, monkeypat
     assert r["stage"] == "contact_sheet"
     assert "tile failed" in r["errors"][0]
     assert called["ingest"] is False
+
+
+def test_camera_run_verifies_render_lock_after_ingest(tmp_path, monkeypatch):
+    _fake_run_env(monkeypatch, tmp_path)
+    mp4 = tmp_path / "shot.mp4"
+    mp4.write_bytes(b"mp4")
+    monkeypatch.setattr(cb.ingest, "sample_exposure",
+                        lambda *a, **k: {"status": "ok"})
+    report = {"ok": True, "kind": "render-lock-verification",
+              "artifacts": [{"artifact": "mp4", "status": "ok"}]}
+    captured = {}
+
+    def fake_verify(path):
+        captured["path"] = path
+        return report
+
+    monkeypatch.setattr(cb.ingest, "verify_render_lock", fake_verify)
+    r = cb.run(_params(out=str(tmp_path), force=True))
+    assert r["ok"] is True
+    assert captured["path"] == str(tmp_path / "shot.handoff.json")
+    assert r["render_lock"] == report
+
+
+def test_camera_run_aborts_on_render_lock_mismatch(tmp_path, monkeypatch):
+    _fake_run_env(monkeypatch, tmp_path)
+    (tmp_path / "shot.mp4").write_bytes(b"mp4")
+    monkeypatch.setattr(cb.ingest, "sample_exposure",
+                        lambda *a, **k: {"status": "ok"})
+    report = {"ok": False, "kind": "render-lock-verification",
+              "artifacts": [
+                  {"artifact": "mp4", "status": "ok"},
+                  {"artifact": "preview_png", "status": "mismatch"}]}
+    monkeypatch.setattr(cb.ingest, "verify_render_lock", lambda path: report)
+    r = cb.run(_params(out=str(tmp_path), force=True))
+    assert r["ok"] is False
+    assert r["stage"] == "render_lock"
+    assert "preview_png:mismatch" in r["errors"][0]
+    assert r["render_lock"] == report
