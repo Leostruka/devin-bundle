@@ -245,14 +245,18 @@
           "id": "sculta",
           "source": "https://github.com/wrong-nebula/sculta",
           "license": "GPL-3.0-or-later",
-          "notes": "External pure-WASM CAD/mesh engine. Scratch probe 2026-12-09: package 0.4.6 ran on Windows with zero dependencies; bracket was watertight; multipart default warns and --scene exported base plus pin. Not adopted or integrated. Package was only two days old and GPL boundary needs review.",
+          "notes": "External pure-WASM CAD/mesh engine. Scratch probe 2026-12-09 plus theoretical blender-operator benchmark 2026-12-10: package 0.4.6 ran on Windows with zero dependencies; bracket strict eval was watertight; repeated local supplement measured compact spec, strict eval, and lint. Benchmark verdict is complement candidate for narrow mechanical CAD, not a substitute for full bpy/blender-operator. Not adopted or integrated. GPL-3.0-or-later boundary, package immaturity, and missing paired Blender execution block any integration spike.",
           "evidence": [
-            ".devin/evals/media3d/sculta-probe-20261209.json"
+            ".devin/evals/media3d/sculta-probe-20261209.json",
+            ".devin/evals/media3d/sculta-local-supplement-20261210.json",
+            ".devin/evals/media3d/sculta-vs-blender-theoretical-20261210.md"
           ]
         }
       ],
       "human_arbitration": {
-        "pending": [],
+        "pending": [
+          "User must arbitrate whether Sculta is rejected, kept as a non-adopted reference, or advanced to a license and gold-corpus complement spike after the theoretical benchmark found it useful for narrow mechanical CAD but not a substitute for blender-operator."
+        ],
         "criterion_lessons": [],
         "decisions": [
           {
@@ -280,7 +284,27 @@
           }
         ],
         "blockers": [],
-        "pending_details": []
+        "pending_details": [
+          {
+            "id": "sculta-reference-or-complement-spike-after-theoretical-benchmark",
+            "pending_index": 0,
+            "decision_options": [
+              "reject",
+              "keep_non_adopted_reference",
+              "approve_license_and_gold_corpus_spike"
+            ],
+            "blocks": [
+              "adoption",
+              "integration",
+              "benchmark_priority"
+            ],
+            "evidence": [
+              ".devin/evals/media3d/sculta-probe-20261209.json",
+              ".devin/evals/media3d/sculta-local-supplement-20261210.json",
+              ".devin/evals/media3d/sculta-vs-blender-theoretical-20261210.md"
+            ]
+          }
+        ]
       }
     },
     "media-processing": {

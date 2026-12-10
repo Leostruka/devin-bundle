@@ -1,0 +1,102 @@
+{
+ "schema_version": 1,
+ "measured_at": "2026-12-10",
+ "tool": {
+  "id": "sculta",
+  "npm_package": "sculta-3d",
+  "version": "0.4.6",
+  "runtime": "node v26.5.0 plus packaged WASM",
+  "license": "GPL-3.0-or-later"
+ },
+ "host_context": {
+  "blender_executable_found": false,
+  "verification": "shutil.which blender returned None and standard Blender install globs matched no blender.exe"
+ },
+ "method": "5 repeated local CLI subprocesses per probe on the same host; no Blender comparison executed because Blender is absent; outputs are verification samples, not performance claims against Blender",
+ "probes": {
+  "version_sample": {
+   "stdout_head": "sculta 0.4.6\n",
+   "stderr_head": ""
+  },
+  "version": {
+   "runs": 5,
+   "median_ms": 53.2,
+   "min_ms": 50.63,
+   "max_ms": 64.9,
+   "errors": 0,
+   "raw_ms": [
+    60.42,
+    64.9,
+    53.2,
+    50.63,
+    50.99
+   ]
+  },
+  "spec_sample": {
+   "stdout_head": "Sculta-Pipe (Z-up, watertight, default m; scalars persist):\nname = expr | op (multi-line |; _tmp local; del(\"name\"); def f(a=1)=expr; [e for i in range(n)]; math +-*/ sqrt sin cos tan asin acos atan atan2 abs pi; last exports; pass --scene (CLI) or scene=true (MCP) to export/render ALL parts).\nPrims (at=(x,y,z)|[...], z0=Z, rot=(rx,ry,rz)):\nbox(sx,sy,sz) cyl(r,h,segs=32,axis=z) [6:k*60deg] cone(r0,r1,h) sphere(r) torus(R,r) pipe(ro,ri,h)\nrevolve([(r,z),...],segs=32) extrude2d([(x,y),...],z0,z1,holes=) loft([(z,[(x,y),...]),...],t=0) sheet([[(x,y,z),...],...],t=0.02,closed=false) gear(z,m=,h=,bore=)\narc_tube(center=,rx=,rz=,start=-90,end=90,r=) tube([(x,y,z),...],r=) thread(r0,r1,pitch,turns) text3d(\"T\",height=,depth=)\nOps (| or op(m,...); add/cut take at=):\nadd(b,at=) cut(b,at=) intersect(b) mirror(x|y|z) array(n,step) radial(n,r=,axis=z) shell(t,open_top=true) subsurf(levels=1,crease=false)\nbevel(edges,w,segs=1) [vertical|top_rim|bottom_rim|outer_rim|sharp|all] extrude(faces,d) inset(faces,amt,depth=0) [top|bottom|sides|all]\nmove(x,y,z) rot(rx,ry,rz) scale(sx,sy,sz) align(x|y|z,min|center|max,val) on(base) align_z0(z)\nmat(name,color=(r,g,b[,a]),metallic=0,roughness=0.5,alpha=1,emi",
+   "stderr_head": ""
+  },
+  "spec": {
+   "runs": 5,
+   "median_ms": 88.44,
+   "min_ms": 76.96,
+   "max_ms": 97.35,
+   "errors": 0,
+   "raw_ms": [
+    76.96,
+    77.62,
+    95.09,
+    88.44,
+    97.35
+   ]
+  },
+  "eval_bracket_strict_sample": {
+   "stdout_head": "OK [67.62ms] parts=1 unit=mm\n- bracket: V=336 F=520 WT=ok NM=0 B=0 g=5 vol=21980.009 bbox=[-40.00,-20.00,-4.00]..[40.00,20.00,4.00] size=[80.00,40.00,8.00]\n  tags: bevel(520) bottom(176) hole(160) side(8) top(176)\ndiff: +bracket (vol=21980.009)\n",
+   "stderr_head": ""
+  },
+  "eval_bracket_strict": {
+   "runs": 5,
+   "median_ms": 164.22,
+   "min_ms": 157.52,
+   "max_ms": 184.86,
+   "errors": 0,
+   "raw_ms": [
+    157.52,
+    160.69,
+    184.86,
+    171.01,
+    164.22
+   ]
+  },
+  "lint_bracket_sample": {
+   "stdout_head": "OK lint: 0 findings\n",
+   "stderr_head": ""
+  },
+  "lint_bracket": {
+   "runs": 5,
+   "median_ms": 157.11,
+   "min_ms": 147.36,
+   "max_ms": 162.25,
+   "errors": 0,
+   "raw_ms": [
+    157.11,
+    147.36,
+    149.07,
+    162.25,
+    161.64
+   ]
+  },
+  "spec_output": {
+   "bytes": 1537,
+   "chars": 1537,
+   "lines": 12,
+   "head": "Sculta-Pipe (Z-up, watertight, default m; scalars persist):\nname = expr | op (multi-line |; _tmp local; del(\"name\"); def f(a=1)=expr; [e for i in range(n)]; mat"
+  }
+ },
+ "limits": [
+  "WASM CLI subprocess latency includes Node startup and WASM initialization",
+  "no native Rust binary was built",
+  "no Blender baseline was executed on this host",
+  "vendor benchmark tables remain upstream-reported, not independently reproduced here"
+ ]
+}
