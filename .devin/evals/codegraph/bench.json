@@ -1,7 +1,7 @@
 {
-  "version": 1,
+  "version": 2,
   "created": "2026-12-08",
-  "curation": "gold sets verified by reading usage lines with grep; evidence lines recorded per task; expansion wave 2026-12-08: module-level-only baseline blindness confirmed empirically (refs bind/iter_files empty despite widespread usage); semantics note 2026-12-08: refs broadened from call-positions to all non-import syntactic references (callbacks, aliases, returns, decorators) after adversarial probing - aggregate unchanged P1.0/R1.0, gold semantics already matched \"files using the name\" so no re-curation needed",
+  "curation": "gold sets verified by reading usage lines with grep; evidence lines recorded per task; expansion wave 2026-12-08: module-level-only baseline blindness confirmed empirically (refs bind/iter_files empty despite widespread usage); semantics note 2026-12-08: refs broadened from call-positions to all non-import syntactic references (callbacks, aliases, returns, decorators) after adversarial probing - aggregate unchanged P1.0/R1.0, gold semantics already matched \"files using the name\" so no re-curation needed; expansion wave 2026-12-10: approved follow-up corpus enlarged from 11 to 20 tasks with class constructors, private cross-module calls, overload collisions, monkeypatch-string negative controls, and a bare dispatch-table reference; every added gold set was first fixed from direct grep line evidence and then cross-checked against the independent tree-sitter extractor",
   "scope": "repo root, same SKIP_DIRS semantics as extensions/code-graph",
   "tasks": [
     {
@@ -149,6 +149,94 @@
         "tests/test_codegraph_precise.py"
       ],
       "evidence": "intra-module call precise.py:259 + cross-module precise.lookup_users query.py:123; CORRECTED wave2: test file exercises lookup_users in real code"
+    },
+    {
+      "id": "defs-class-01",
+      "type": "defs",
+      "symbol": "EventBuffer",
+      "gold_files": [
+        "extensions/computer-use/browser_events.py"
+      ],
+      "evidence": "class at extensions/computer-use/browser_events.py:30; direct grep for class EventBuffer found no other definition in the indexed tree"
+    },
+    {
+      "id": "defs-private-crossfile-01",
+      "type": "defs",
+      "symbol": "_ensure_index",
+      "gold_files": [
+        "extensions/devin-memory/devin_memory/store.py"
+      ],
+      "evidence": "def at extensions/devin-memory/devin_memory/store.py:583; no other def _ensure_index in the indexed tree"
+    },
+    {
+      "id": "defs-overload-04",
+      "type": "defs",
+      "symbol": "_env_int",
+      "gold_files": [
+        "scripts/check-push-green.py",
+        "scripts/file-size-guard.py"
+      ],
+      "evidence": "def at scripts/check-push-green.py:35 and scripts/file-size-guard.py:16; same helper name intentionally duplicated in independent scripts"
+    },
+    {
+      "id": "defs-overload-05",
+      "type": "defs",
+      "symbol": "_free_port",
+      "gold_files": [
+        "extensions/computer-use/cu_browser.py",
+        "extensions/design-intelligence/rendered_capture.py"
+      ],
+      "evidence": "def at extensions/computer-use/cu_browser.py:874 and extensions/design-intelligence/rendered_capture.py:110; monkeypatch strings in tests are not definitions"
+    },
+    {
+      "id": "refs-class-constructor-01",
+      "type": "refs",
+      "symbol": "EventBuffer",
+      "gold_files": [
+        "extensions/computer-use/browser_events.py",
+        "tests/test_cu_browser_events.py"
+      ],
+      "evidence": "constructor calls at browser_events.py:261 and tests/test_cu_browser_events.py:110,223; prose heading and comment mentions in the test file are excluded noise controls"
+    },
+    {
+      "id": "refs-private-crossfile-03",
+      "type": "refs",
+      "symbol": "_ensure_index",
+      "gold_files": [
+        "extensions/devin-memory/devin_memory/store.py",
+        "extensions/devin-memory/devin_memory/merge.py"
+      ],
+      "evidence": "intra-module calls at store.py:615,730,786 and cross-module attribute call store._ensure_index at merge.py:134"
+    },
+    {
+      "id": "refs-monkeypatch-control-01",
+      "type": "refs",
+      "symbol": "_free_port",
+      "gold_files": [
+        "extensions/computer-use/cu_browser.py",
+        "extensions/design-intelligence/rendered_capture.py"
+      ],
+      "evidence": "direct calls at cu_browser.py:970 and rendered_capture.py:267; tests/test_cu_browser_launch.py uses the literal string \"_free_port\" in monkeypatch.setattr, which is deliberately not a syntactic usage"
+    },
+    {
+      "id": "refs-dispatch-table-01",
+      "type": "refs",
+      "symbol": "_ocr_image",
+      "gold_files": [
+        "extensions/computer-use/cu_terminal.py",
+        "tests/test_cu_terminal_ocr.py"
+      ],
+      "evidence": "bare dispatch-table reference at cu_terminal.py:173 plus direct attribute call at tests/test_cu_terminal_ocr.py:57; cu_ocr.py:16 is only a docstring mention and is a noise control"
+    },
+    {
+      "id": "refs-crossmodule-private-01",
+      "type": "refs",
+      "symbol": "_parse_dt",
+      "gold_files": [
+        "extensions/gcal/gcal.py",
+        "extensions/gcal/caldav.py"
+      ],
+      "evidence": "intra-module calls at gcal.py:166-167,264-265 and cross-module attribute use gcal._parse_dt at caldav.py:271; the import comment naming _parse_dt is not usage"
     }
   ]
 }

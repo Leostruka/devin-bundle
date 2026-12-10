@@ -1,0 +1,35 @@
+{
+ "schema_version": 1,
+ "measured_at": "2026-12-10",
+ "package_install": {
+  "method": "npm install @trailhq/trail-code@0.30.5 --ignore-scripts --no-audit --no-fund in an isolated scratch prefix",
+  "elapsed_s_observed": 60,
+  "node_modules_disk_mb": 310,
+  "package_disk_mb": 39,
+  "source_build": "not retried on 2026-12-10; the 2026-12-09 source checkout failure is carried as historical context, while this run uses the same published pinned package"
+ },
+ "graph_build": {
+  "command_shape": "node <trail.js> --dir <scratch-graph> build . -e .py --no-gitignore --no-ignore --only-dir audit_checks --only-dir extensions --only-dir scripts --only-dir site --only-dir skills --only-dir tests --only-dir tmp",
+  "cold_elapsed_s": 12.18,
+  "files_parsed": 786,
+  "nodes": 10686,
+  "edges": 24315,
+  "cards": 787,
+  "graph_disk_mb": 52,
+  "repo_status_after": "clean except the intentionally edited bench.json",
+  "scope_note": "only-dir scoping matches the tracked Python corpus relevant to the gold tasks while excluding .devin/scratch duplicate probe trees; audit.py is the one root-level tracked Python file outside that projection, and no gold task touches it"
+ },
+ "integration_observations": [
+  "trail init was not run because it wires host agent hooks and statusline configuration.",
+  "The hygienic build used --no-gitignore and --no-ignore and left no .gitignore, .ignore, or .graft writes at the repository root.",
+  "The host-side timing wrapper crashed after the completed build while printing Unicode checkmark output through cp1252; the captured subprocess returncode was 0, elapsed time was printed before the crash, and trail status later reported the graph in sync.",
+  "The graph was intentionally scoped with repeated --only-dir flags because .devin/scratch now contains archived probe copies that would otherwise duplicate the corpus."
+ ],
+ "financial_cost_usd": 0.0,
+ "telemetry_status": {
+  "cli_returncode": 0,
+  "summary": "telemetry off because DO_NOT_TRACK is set",
+  "update_check": "off because DO_NOT_TRACK is set",
+  "verification_command": "DO_NOT_TRACK=1 node <trail.js> telemetry status"
+ }
+}

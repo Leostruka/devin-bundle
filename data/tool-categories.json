@@ -43,12 +43,15 @@
           "id": "trail-code",
           "source": "https://github.com/trailhq/Trail-Code",
           "license": "MIT",
-          "notes": "External tree-sitter code map plus team learnings. Measured in scratch with telemetry disabled: structural macro precision/recall 1.0/0.72; pyright LSP macro precision/recall 1.0/0.826 with refs recall 0.681. Mean query latency about 700ms. Not adopted or integrated. Default build can write repo-local files unless hygiene flags are used; LSP also needs pyright on PATH.",
+          "notes": "External tree-sitter code map plus team learnings. Enlarged 20-task corpus measured in scratch with telemetry disabled: structural macro precision/recall 0.95/0.721 with refs recall 0.492; pyright LSP macro precision/recall 0.95/0.829 with refs recall 0.689. All nonempty answer sets had zero noise, but one empty refs answer lowers macro precision. Repeated median query latency about 617-699ms, dominated by 548.8ms bare Node CLI startup. Not adopted or integrated. Hygienic builds need --no-gitignore and --no-ignore; LSP also needs pyright on PATH.",
           "evidence": [
+            ".devin/evals/codegraph/trail-report-20261210.json",
+            ".devin/evals/codegraph/trail-lsp-report-20261210.json",
+            ".devin/evals/codegraph/trail-code-cost-20261210.json",
+            ".devin/evals/codegraph/trail-code-lsp-cost-20261210.json",
+            ".devin/evals/codegraph/latency-repeats-20261210.json",
             ".devin/evals/codegraph/trail-report-20261209.json",
-            ".devin/evals/codegraph/trail-lsp-report-20261209.json",
-            ".devin/evals/codegraph/trail-code-cost-20261209.json",
-            ".devin/evals/codegraph/trail-code-lsp-cost-20261209.json"
+            ".devin/evals/codegraph/trail-lsp-report-20261209.json"
           ]
         }
       ],
@@ -99,7 +102,7 @@
       "benchmark": {
         "path": ".devin/evals/codegraph/bench.json",
         "harness": ".devin/evals/codegraph/bench_codegraph.py",
-        "latest_report": ".devin/evals/codegraph/report-20261209.json",
+        "latest_report": ".devin/evals/codegraph/report-20261210.json",
         "tests": [
           "tests/test_codegraph_bench.py",
           "tests/test_codegraph_precise.py",
@@ -107,13 +110,15 @@
         ],
         "oracle": "Gold-file precision/recall tasks; harness mechanics pinned by tests."
       },
-      "scorecard": ".devin/evals/codegraph/scorecard-20261209.json",
+      "scorecard": ".devin/evals/codegraph/scorecard-20261210.json",
       "review_cadence_days": 180,
-      "last_review_at": "2026-12-09",
-      "next_review_at": "2027-06-07",
+      "last_review_at": "2026-12-10",
+      "next_review_at": "2027-06-08",
       "verdict": "incumbent-pending-review",
       "human_arbitration": {
-        "pending": [],
+        "pending": [
+          "User must arbitrate whether Trail-Code is rejected or kept as a non-adopted reference after the enlarged 20-task benchmark showed pyright LSP macro recall 0.829 versus precise 1.0, refs recall 0.689, disk cost, Node startup latency, and integration wiring risk."
+        ],
         "criterion_lessons": [],
         "decisions": [
           {
@@ -167,7 +172,31 @@
             "user_notes": "corpus piloto aprovado como gold standard da categoria"
           }
         ],
-        "pending_details": []
+        "pending_details": [
+          {
+            "id": "trail-code-reference-or-reject-after-expanded-benchmark",
+            "pending_index": 0,
+            "decision_options": [
+              "reject",
+              "keep_non_adopted_reference",
+              "approve_integration_spike"
+            ],
+            "blocks": [
+              "adoption",
+              "integration",
+              "incumbent_replacement"
+            ],
+            "evidence": [
+              ".devin/evals/codegraph/report-20261210.json",
+              ".devin/evals/codegraph/trail-report-20261210.json",
+              ".devin/evals/codegraph/trail-lsp-report-20261210.json",
+              ".devin/evals/codegraph/trail-code-cost-20261210.json",
+              ".devin/evals/codegraph/trail-code-lsp-cost-20261210.json",
+              ".devin/evals/codegraph/latency-repeats-20261210.json",
+              ".devin/evals/codegraph/scorecard-20261210.json"
+            ]
+          }
+        ]
       }
     },
     "computer-use": {

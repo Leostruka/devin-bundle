@@ -45,7 +45,12 @@ def test_code_graph_pilot_has_reproducible_benchmark():
     assert data["review_cadence_days"] == 180
     assert data["verdict"] == "incumbent-pending-review"
     assert any(alt.get("id") == "trail-code" for alt in data["alternatives"])
-    assert not any("Trail-Code" in item for item in data["human_arbitration"]["pending"])
+    pending = data["human_arbitration"]["pending"]
+    assert any("enlarged 20-task benchmark" in item for item in pending)
+    details = data["human_arbitration"]["pending_details"]
+    assert any(
+        item["id"] == "trail-code-reference-or-reject-after-expanded-benchmark"
+        for item in details)
     trail_decision = next(
         item for item in data["human_arbitration"]["decisions"]
         if item["id"] == "trail-code-reference-or-reject")

@@ -31,7 +31,7 @@ Horário lido no computador antes da redação: 2026-12-10T06:46:18-03:00.
 | ID | Input | Origin | State |
 |---|---|---|---|
 | IN-01 | Run today's planning | user goal | applied: plan/branch/ledger/workbench created |
-| IN-02 | Run self-improvement with montador-de-ideias | user goal | pending |
+| IN-02 | Run self-improvement with montador-de-ideias | user goal | applied: C1 CLI alignment classified MELHOROU with held-out evidence; other candidates disposed |
 | IN-03 | Add quick idea: LEO as situational action menu, list options + quick descriptions before menu, Other can accept typed number/custom option | user goal | applied: implemented in `skills/leo/scripts/leo_menu.py` + routing docs/tests |
 | IN-04 | Finish by 18:00 Brasilia, using computer clock as reference | user goal | pending |
 | IN-05 | Use git-github-adaptive-engineering for correct versioning | user goal | pending |
@@ -65,7 +65,7 @@ Horário lido no computador antes da redação: 2026-12-10T06:46:18-03:00.
 | VF-04 | media verify table | every input row has card-ok yes or explicit failed stage | pass: artifact validation PASS, 32/32 videos/infojson/transcripts/visual notes/cards/sheet groups, 65 sheet files, 9 forced-PT transcripts, required docs present; `.devin/research/media-osint-20261210/run-state.md` |
 | VF-05 | `python audit.py` | rc=0, errors=0 or documented accepted warnings | pass for LEO slice: `python audit.py` rc=0 errors=0 after managed reconcile; warnings only pre-existing timestamp/live-sync items before reconcile, then clean |
 | VF-06 | `python -m pytest -q` | rc=0 | pass: 4965 passed, 78 skipped in 738.73s |
-| VF-07 | `python -m pytest tests/held-out -q -n auto --dist loadfile` | rc=0 | pending |
+| VF-07 | `python -m pytest tests/held-out -q -n auto --dist loadfile` | rc=0 | pass: baseline archive at `d4c4172` 1113 passed in 54.29s; post-alignment current tree 1113 passed in 38.83s |
 | VF-08 | `git diff --check` | rc=0 | pass for LEO commit slice: rc=0 before commit `d4c4172`; final close rerun still required |
 | VF-09 | `python scripts/check-ai-signature.py` if present/CI-equivalent scan | rc=0 | pass for LEO commit slice: rc=0 before commit `d4c4172`; final close rerun still required |
 
@@ -125,7 +125,7 @@ Horário lido no computador antes da redação: 2026-12-10T06:46:18-03:00.
 - [ ] G6 benchmark decisions executed or blocked explicitly
   CHECK: benchmark artifact paths and commands
   EXPECT: Trail-Code, Sculta, raea, Mirage have measured output or blocker evidence
-  EVIDENCE: pending
+  EVIDENCE: partial. Trail-Code enlarged benchmark complete and validated; Sculta, raea, and Mirage remain open in this gate
 - [ ] G7 final validation
   CHECK: audit + main pytest + held-out pytest + export dry-runs + diffcheck + signature scan
   EXPECT: rc=0 or explicit accepted warning, no failures hidden
@@ -206,3 +206,15 @@ PASSO 10 - REPETIR OU CONVERGIR
 - CHECK: compare `INPUT_REGISTER`, `SOURCE_REGISTER`, candidates and states.
 - EXPECT: every candidate has final state.
 - EVIDENCE: pass for the self-improvement loop. C1 applied/MELHOROU. C2 exact `PreCompact` telemetry adoption deferred: exact fields do not help decide before compaction and no compaction-trigger probe exists. C3 `SessionTitle` rewrite hook rejected: no customer need or title taxonomy. C4 broad context-management redesign deferred: no reproducible local failure. C5 benchmark execution is not part of C1 and remains tracked under G6. No reproducible failure remains inside the selected self-improvement candidate set.
+
+
+## Benchmark evidence log
+
+### B1 - Trail-Code enlarged corpus benchmark
+
+OUTCOME: user-approved follow-up benchmark executed on an enlarged gold corpus without adopting or integrating Trail-Code.
+CHECK: expand `.devin/evals/codegraph/bench.json`; run `bench_codegraph.py`; install pinned `@trailhq/trail-code@0.30.5` and `pyright@1.1.414` only in scratch; build structural and LSP graphs with `DO_NOT_TRACK=1`, `--no-gitignore`, `--no-ignore`; run `bench_trail_code.py`; run rotated latency repeats.
+EXPECT: precise backend, Trail-Code structural, and Trail-Code LSP compared on the same gold task set; errors counted; cost and integration effects explicit.
+EVIDENCE: pass. Gold corpus grew from 11 to 20 tasks with line-level curation evidence. `report-20261210.json`: baseline macro P/R 0.366/0.45, precise 1.0/1.0, precise 0 noise/0 missed over 20 tasks. `trail-report-20261210.json`: structural macro P/R 0.95/0.721, defs recall 1.0, refs recall 0.492, 0 noise/15 missed. `trail-lsp-report-20261210.json`: LSP macro P/R 0.95/0.829, refs recall 0.689, 0 noise/9 missed. `latency-repeats-20261210.json`: 40/40 query subprocesses rc=0 across 5 rotated repetitions; median defs baseline 130.5ms, precise 257.0ms, Trail structural 669.4ms, Trail LSP 699.2ms; median refs baseline 104.3ms but output was only 3 bytes because the result was empty, precise 245.6ms, Trail structural 616.9ms, Trail LSP 611.7ms. Bare startup floor medians: Python query help 103.6ms, Trail Node CLI 548.8ms. Cost: structural build 12.18s over 786 scoped files, 52MB graph, 310MB dependency tree; LSP build 61.74s, 1263 LSP edges, plus 93MB pyright. `scorecard-20261210.json` keeps verdict `defer` and requires human arbitration. `data/tool-categories.json` now carries pending arbitration `trail-code-reference-or-reject-after-expanded-benchmark`; no adoption or integration.
+VALIDATION: `python -m pytest tests/test_codegraph_bench.py tests/test_codegraph_trail_eval.py tests/validation/test_codegraph_scorecard.py tests/validation/test_tool_categories.py -q` -> 67 passed in 27.42s. `python scripts/check-tool-categories.py` -> rc=0, `OK tool-categories: 31 extension(s), 18 categories mode=repo`. Absolute workspace path scan over 2026-12-10 artifacts found no `D:/`, `D:\`, or `ai_workspace` matches. New-prose em-dash scan found none.
+LIMITS: Trail-Code graph projection excludes root `audit.py` and `.devin`; no gold task depends on those paths. Structural benchmark first pass overlapped with the LSP build, so one-pass latency is treated as noisy orientation; the rotated latency artifact is the controlled latency evidence. Retrieval correctness is unaffected because output correctness was scored from fixed gold sets.

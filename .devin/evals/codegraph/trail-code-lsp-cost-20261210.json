@@ -1,0 +1,44 @@
+{
+ "schema_version": 1,
+ "measured_at": "2026-12-10",
+ "pyright_install": {
+  "method": "npm install pyright@1.1.414 --ignore-scripts --no-audit --no-fund in an isolated scratch prefix",
+  "version": "1.1.414",
+  "license": "MIT",
+  "published_at": "2026-09-09T20:42:01.701Z",
+  "elapsed_s_observed": 47,
+  "node_modules_disk_mb": 93
+ },
+ "graph_build": {
+  "command_shape": "PATH=<pyright-bin>:$PATH node <trail.js> --dir <scratch-graph> build . -e .py --no-gitignore --no-ignore --only-dir audit_checks --only-dir extensions --only-dir scripts --only-dir site --only-dir skills --only-dir tests --only-dir tmp --lsp",
+  "cold_elapsed_s": 61.74,
+  "files_parsed": 786,
+  "nodes": 10686,
+  "edges": 25578,
+  "lsp_resolved_edges": 1263,
+  "graph_disk_mb": 52,
+  "repo_status_after": "clean except the intentionally edited bench.json"
+ },
+ "comparison_to_structural_build": {
+  "structural_cold_elapsed_s": 12.18,
+  "lsp_build_slowdown_x": 5.1,
+  "structural_edges": 24315,
+  "added_edges": 1263,
+  "pyright_required_on_path": true,
+  "scope_note": "Both 2026-12-10 builds used the same only-dir projection. The 5.1x slowdown is not directly comparable to the 10.9x ratio from 2026-12-09 because scope and corpus size changed."
+ },
+ "integration_observations": [
+  "pyright-langserver was not present on the host PATH before the scratch install.",
+  "The LSP probe added 1263 compiler-grade call edges over the structural graph on the expanded tracked corpus projection.",
+  "Dynamic loading, bare dispatch-table references, and non-call references remain outside compiler-grade outgoing-call resolution.",
+  "trail init was not run because it wires host agent hooks and statusline configuration.",
+  "The host-side timing wrapper crashed after the completed build while printing Unicode checkmark output through cp1252; the captured subprocess returncode was 0, elapsed time was printed before the crash, and the graph directory was produced."
+ ],
+ "financial_cost_usd": 0.0,
+ "telemetry_status": {
+  "cli_returncode": 0,
+  "summary": "telemetry off because DO_NOT_TRACK is set",
+  "update_check": "off because DO_NOT_TRACK is set",
+  "verification_command": "DO_NOT_TRACK=1 node <trail.js> telemetry status"
+ }
+}

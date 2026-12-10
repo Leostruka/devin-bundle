@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA = ROOT / ".devin" / "evals" / "codegraph" / "scorecard-20261209.json"
+DATA = ROOT / ".devin" / "evals" / "codegraph" / "scorecard-20261210.json"
 
 
 def test_codegraph_scorecard_defers_until_human_review():
@@ -21,11 +21,12 @@ def test_codegraph_scorecard_defers_until_human_review():
     assert comparison["unevaluated_alternatives"] == []
     evaluations = data["alternative_evaluations"]
     assert evaluations["tree-sitter-precise-backend"]["status"] == "measured"
-    assert evaluations["tree-sitter-precise-backend"]["evidence"].endswith("report-20261209.json")
+    assert evaluations["tree-sitter-precise-backend"]["evidence"].endswith("report-20261210.json")
     assert evaluations["trail-code"]["status"] == "measured"
-    assert evaluations["trail-code"]["evidence"].endswith("trail-report-20261209.json")
+    assert evaluations["trail-code"]["evidence"].endswith("trail-report-20261210.json")
     assert evaluations["trail-code"]["supplemental_evidence"] == [
-        ".devin/evals/codegraph/trail-lsp-report-20261209.json"]
+        ".devin/evals/codegraph/trail-lsp-report-20261210.json",
+        ".devin/evals/codegraph/latency-repeats-20261210.json"]
     latency = next(item for item in data["dimensions"] if item["id"] == "latency")
     assert isinstance(latency["incumbent"], (int, float))
     assert isinstance(latency["alternative"], (int, float))
