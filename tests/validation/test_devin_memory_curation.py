@@ -395,3 +395,59 @@ def test_curation_preserves_t01_store(tmp_path, cli):
     assert run(tmp_path, "search", "pytest")[0]["source"] == "new.md"
     old = run(tmp_path, "review", "runner")["versions"][1]
     assert (old["version"], old["source"], old["body"]) == (version, "old.md", body)
+
+
+def test_grandfather_records_retroactive_activation_for_unrecorded_active(tmp_path, cli):
+    """User decision 2026-12-09: active versions whose activation predates
+    provenance recording may be marked with a retroactive grandfather event
+    declared by the user. The event never rewrites history: versions that
+    already carry activation records are untouched, the mechanism is honestly
+    labeled retroactive-grandfather, and preview does not write."""
+    run, _ = cli
+    (tmp_path / "note.md").write_text("Use pytest.", encoding="utf-8")
+    version = run(
+        tmp_path, "remember", "--scope", "project", "--key", "runner", "--file", "note.md",
+    )["version"]
+
+    # Strip the recorded activation to simulate a pre-provenance entry.
+    import sqlite3 as _sqlite3
+    db_path = None
+    for base in (tmp_path / "local state",):
+        candidate = base / "devin" / "memory-v1" / "memory.sqlite3"
+        if candidate.is_file():
+            db_path = candidate
+    assert db_path is not None, "memory store not created in test profile"
+    with closing(_sqlite3.connect(str(db_path))) as db:
+        db.execute("DELETE FROM activations")
+        db.commit()
+
+    history = run(tmp_path, "review", "runner")["versions"]
+    assert history[0]["activation_count"] == 0
+
+    # Preview writes nothing.
+    preview = run(tmp_path, "grandfather", "--actor", "user", "--session-id", "grandfather-20261209")
+    assert preview["apply"] is False
+    assert preview["count"] >= 1
+    assert any(row["key"] == "runner" for row in preview["entries"])
+    history = run(tmp_path, "review", "runner")["versions"]
+    assert history[0]["activation_count"] == 0
+
+    # Apply records exactly one honest retroactive event.
+    applied = run(tmp_path, "grandfather", "--actor", "user",
+                  "--session-id", "grandfather-20261209", "--apply")
+    assert applied["apply"] is True
+    assert applied["count"] >= 1
+    history = {v["version"]: v for v in run(tmp_path, "review", "runner")["versions"]}
+    assert history[version]["activation_count"] == 1
+    activation = history[version]["activation"]
+    assert activation["actor"] == "user"
+    assert activation["mechanism"] == "retroactive-grandfather"
+    assert activation["session_id"] == "grandfather-20261209"
+    assert activation["activated_at"].endswith("Z")
+
+    # Second run is a no-op: recorded versions are never double-marked.
+    second = run(tmp_path, "grandfather", "--actor", "user",
+                 "--session-id", "grandfather-20261209", "--apply")
+    assert second["count"] == 0
+    history = {v["version"]: v for v in run(tmp_path, "review", "runner")["versions"]}
+    assert history[version]["activation_count"] == 1

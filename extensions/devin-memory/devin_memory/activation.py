@@ -10,6 +10,7 @@ ACTORS = ("user", "agent", "unknown")
 ACTIVATION_COMMANDS = {
     "cli-remember": "devin-memory remember",
     "cli-review-approve": "devin-memory review --approve",
+    "retroactive-grandfather": "devin-memory grandfather (retroactive user declaration)",
 }
 SESSION_ID_LIMIT = 128
 SESSION_ID = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*")

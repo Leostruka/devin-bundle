@@ -430,6 +430,50 @@ def _curate(root: Path, key: str, scope: str):
         yield db, scope_id
 
 
+def grandfather(root: Path, scope: str | None, provenance=None, apply: bool = False) -> dict:
+    """Record one retroactive activation event for every active version that
+    carries no activation record at all. User decision 2026-12-09: entries
+    activated before provenance existed are honestly labeled
+    retroactive-grandfather instead of staying unrecorded forever. Versions
+    with any recorded activation are never touched, so the operation is a
+    no-op on repeat runs. Preview (apply=False) writes nothing."""
+    activation = activation_flow.context(provenance, "retroactive-grandfather")
+    path = _database()
+    if not path.is_file():
+        raise _not_found()
+    with _write(path) as db:
+        if scope == "global":
+            scopes = ["global"]
+        elif scope == "project":
+            project = _project(db, root)
+            scopes = [project] if project else []
+        else:
+            scopes = ["global"]
+            project = _project(db, root)
+            if project:
+                scopes.append(project)
+        placeholders = ",".join("?" for _ in scopes)
+        rows = db.execute(
+            "SELECT e.id, e.scope, e.key, e.version FROM entries e "
+            "WHERE e.state = 'active' AND e.scope IN (" + placeholders + ") "
+            "AND NOT EXISTS (SELECT 1 FROM activations a WHERE a.entry_id = e.id) "
+            "ORDER BY e.scope, e.key",
+            scopes,
+        ).fetchall()
+        entries = [{"scope": row["scope"], "key": row["key"], "version": row["version"]}
+                   for row in rows]
+        if apply and rows:
+            for row in rows:
+                activation_flow.record(db, row, activation)
+            _bump_revision(db)
+        return {
+            "apply": bool(apply),
+            "count": len(entries) if apply else len(rows),
+            "entries": entries,
+            "scopes": scopes,
+        }
+
+
 def approve(root: Path, key: str, scope: str, version: str, provenance=None) -> dict:
     _check_version(version)
     activation = activation_flow.context(provenance, "cli-review-approve")

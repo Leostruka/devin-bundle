@@ -99,6 +99,16 @@ def _parser(as_json):
     review.add_argument("--actor", choices=store.ACTORS,
                         help="Declare who approved the version; omitted means unknown")
     review.add_argument("--session-id", help="Optional ASCII alphanumeric session identifier for activation provenance")
+    grandfather = commands.add_parser(
+        "grandfather",
+        help="Record one retroactive activation event for active versions with no activation record")
+    grandfather.add_argument("--scope", choices=("project", "global"),
+                             help="Restrict to one scope; omitted means both")
+    grandfather.add_argument("--actor", choices=store.ACTORS, required=True,
+                             help="Declare who retroactively marks the entries")
+    grandfather.add_argument("--session-id", help="Optional ASCII alphanumeric session identifier for activation provenance")
+    grandfather.add_argument("--apply", action="store_true",
+                             help="Write the events; omitted means preview only")
     archive = commands.add_parser("archive", help="Remove a note from search without deleting history")
     archive.add_argument("key")
     archive.add_argument("--scope", choices=("project", "global"), required=True)
@@ -151,6 +161,9 @@ def _result(args):
         if args.actor is not None or args.session_id is not None:
             raise store.MemoryFailure("E_FORMAT", "Activation provenance requires --approve.")
         return store.review(root, key, args.scope, args.before)
+    if args.command == "grandfather":
+        provenance = {"actor": args.actor, "session_id": args.session_id}
+        return store.grandfather(root, args.scope, provenance, args.apply)
     if args.command == "archive":
         return store.archive(root, args.key, args.scope)
     if args.command == "export":
@@ -197,6 +210,13 @@ def _show(command, result):
             print("Inspect a note: review RELATIVE_PATH --scope project --legacy-path")
         if "warning" in result:
             print(result["warning"])
+    elif command == "grandfather":
+        verb = "Grandfathered" if result["apply"] else "Would grandfather"
+        print(f"{verb} {result['count']} active version(s) without activation records.")
+        for entry in result["entries"][:20]:
+            print(f"  - {entry['key']} ({entry['scope']})")
+        if not result["apply"] and result["count"]:
+            print("Repeat with --apply to record the events.")
     elif command == "review":
         if "versions" not in result:
             print(f"Approved {result['key']} ({result['scope']}): {result['version']}")
