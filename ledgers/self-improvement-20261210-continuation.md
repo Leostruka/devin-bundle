@@ -138,3 +138,7 @@ Ordered by expected user value, not permission to implement:
 ## Close verdict
 
 The continuation is technically complete before the 18:00 computer-clock deadline. The planned close actions were the consolidation commit, final status verification, and user handoff. The post-close matcher-table residual recorded above is documentation drift, not a runtime regression in parts 2-7.
+
+## Release-prep erratum
+
+Residual item 3 is closed during release preparation. `.devin/docs/TOOLS-MAP.md` and `.devin/docs/HOOKS-PIPELINE.md` now match `hooks.v1.json` for the exec/write_to_process and post-exec matcher surfaces, include `mcp_read_resource`, document the direct `validate-tool-args.py` row, and no longer present `dep-audit-gate.py` as a direct PostToolUse hook. `tests/validation/test_hooks_pipeline_doc.py` and `tests/validation/test_tools_map_hooks.py` now pin matcher cells against `hooks.v1.json`; focused validation: 19 passed.

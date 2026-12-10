@@ -6,6 +6,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- fix(docs): align hook matcher tables with hooks.v1.json and pin matcher drift contracts for write_to_process, mcp_read_resource, and validate-tool-args routing (#735)
 - feat(skills): LEO situational action menu - situation-aware options, numbered Other selection, and finish-current-branch routing on a clean tree (#735)
 - feat(cli-alignment): validate Devin CLI 3000.17.16 - SessionTitle/PreCompact lifecycle coverage, permission parity, and compatibility regression ladder extension (#735)
 - fix(hooks): add staged-artifact-guard against accidental destructive shell mutations to files already staged in git, with explicit environment-controlled exceptions (#735)

@@ -5,10 +5,11 @@ Replaces two separate hook spawns whose matchers overlapped on exec:
   dep-audit-gate  ^(exec|write_to_process)$
   post-exec       ^(exec|mcp_call_tool)$   (itself a consolidated chain)
 
-Routing preserves the previous per-tool bindings exactly:
-  exec            -> dep-audit-gate, then post-exec (config order kept)
-  write_to_process -> dep-audit-gate only
-  mcp_call_tool   -> post-exec only
+Routing preserves the previous per-tool bindings and the later trust boundary:
+  exec              -> dep-audit-gate, then post-exec, then untrusted-content-gate
+  write_to_process  -> dep-audit-gate, then untrusted-content-gate
+  mcp_call_tool     -> post-exec, then untrusted-content-gate
+  mcp_read_resource -> untrusted-content-gate only
 
 Measured on Windows: two interpreter startups (~270ms combined) collapse
 to one (~150ms) per exec call - exec is the most frequent tool in sessions.

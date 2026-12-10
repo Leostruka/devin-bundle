@@ -114,11 +114,11 @@ renderizada para `config.json.hooks` no install (ver
 
 | Evento | Matcher | Entry point | Scripts internos (ordem) | fail_closed |
 |---|---|---|---|---|
-| PreToolUse | `^exec$` | `pre-exec-guard.py` (300s) | destructive-gate, architecture-gate, check-ai-signature, staged-artifact-guard, check-push-green, validate-tool-args, no-em-dash, laya-guard | sim |
+| PreToolUse | `^(exec\|write_to_process)$` | `pre-exec-guard.py` (300s) | destructive-gate, architecture-gate, check-ai-signature, staged-artifact-guard, check-push-green, validate-tool-args, no-em-dash, laya-guard | sim |
 | PreToolUse | `^(write\|edit\|notebook_edit)$` | `pre-write-guard.py` (90s) | always: architecture-gate, validate-tool-args, no-em-dash, ledger-time-claims; + check-ai-signature, validate-mermaid apenas em `write`/`edit` | sim |
-| PostToolUse | `^(exec\|write_to_process\|mcp_call_tool)$` | `post-exec-guard.py` (40s) | roteamento por tool: dep-audit-gate + post-exec (nested: silent-error-review, context-pressure, compact-gate, memory-post-exec, gh-pr-assignee, stuck-detect, git-diff-stat) + untrusted-content-gate (exec/mcp) | não |
+| PreToolUse | `^(run_subagent\|mcp_call_tool\|mcp_read_resource\|webfetch\|web_search\|skill\|request_scope\|ask_user_question\|todo_write\|browser_preview)$` | `validate-tool-args.py` (30s) | direto; valida argumentos de ferramentas sensiveis antes da execucao | sim |
+| PostToolUse | `^(exec\|write_to_process\|mcp_call_tool\|mcp_read_resource)$` | `post-exec-guard.py` (40s) | roteamento por tool: exec -> dep-audit-gate + post-exec + untrusted-content-gate; write_to_process -> dep-audit-gate + untrusted-content-gate; mcp_call_tool -> post-exec + untrusted-content-gate; mcp_read_resource -> untrusted-content-gate; post-exec nested: silent-error-review, context-pressure, compact-gate, memory-post-exec, gh-pr-assignee, stuck-detect, git-diff-stat | não |
 | PostToolUse | `^(webfetch\|web_search)$` | `untrusted-content-gate.py` (15s) | direto; advisory trust=untrusted cooldown-limitado, nunca bloqueia | não |
-| PostToolUse | `^exec$` | `dep-audit-gate.py` (35s) | dep-audit install pre-filter + scanner check; [DEP-AUDIT] additionalContext em findings; fail-open | não |
 | PostToolUse | `^(write\|edit)$` | `post-write-guard.py` (30s) | memory-post-edit, compact-gate, file-size-guard, design-lint-gate | não |
 | PostCompaction | (nenhum) | `constraint-pinning.py` (5s) + `context-pressure.py` + `compact-gate.py` | diretos; pinning + reset do marcador de pressao/estado do gate pos-compaction | não |
 | UserPromptSubmit | (nenhum) | `user-prompt.py` (20s) | constraint-pinning, behavioral-nudge, memory-retrieval, skill-picker, compact-gate, token-saver | não |

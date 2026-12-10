@@ -2126,7 +2126,7 @@
     {
       "name": "post-exec-guard.py",
       "purpose": "PostToolUse exec/write_to_process/mcp consolidated guard - one spawn, routes children by tool",
-      "export_hash": "ff69332c016921e93c81e8fd4cb479e82273038262ccdd88793fd679f22ddfe9",
+      "export_hash": "459082096c4ae8bf2bfc22bb8e7303eed98b48ee1daca090442bb640bd97a21d",
       "exported_at": "2026-11-17"
     },
     {

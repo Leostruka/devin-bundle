@@ -24,7 +24,7 @@ of truth for wiring: `hooks.v1.json` (ADR 005). Aggregation mechanics:
 |---|---|---|
 | `pre-exec-guard.py` | PreToolUse `^(exec\|write_to_process)$` | destructive-gate, architecture-gate, check-ai-signature, staged-artifact-guard, check-push-green, validate-tool-args, no-em-dash, laya-guard |
 | `pre-write-guard.py` | PreToolUse `^(write\|edit\|notebook_edit)$` | ALWAYS: architecture-gate, validate-tool-args, no-em-dash; TEXT_ONLY (write/edit only): check-ai-signature, validate-mermaid |
-| `post-exec-guard.py` | PostToolUse `^(exec\|write_to_process\|mcp_call_tool)$` | routes by tool: exec -> dep-audit-gate + post-exec + untrusted-content-gate; write_to_process -> dep-audit-gate; mcp_call_tool -> post-exec + untrusted-content-gate |
+| `post-exec-guard.py` | PostToolUse `^(exec\|write_to_process\|mcp_call_tool\|mcp_read_resource)$` | routes by tool: exec -> dep-audit-gate + post-exec + untrusted-content-gate; write_to_process -> dep-audit-gate + untrusted-content-gate; mcp_call_tool -> post-exec + untrusted-content-gate; mcp_read_resource -> untrusted-content-gate |
 | `untrusted-content-gate.py` | PostToolUse `^(webfetch\|web_search)$` | direct (advisory trust labels, never blocks) |
 | `post-write-guard.py` | PostToolUse `^(write\|edit)$` | memory-post-edit, compact-gate, file-size-guard, design-lint-gate |
 | `user-prompt.py` | UserPromptSubmit | constraint-pinning, behavioral-nudge, memory-retrieval, skill-picker, compact-gate, token-saver |
