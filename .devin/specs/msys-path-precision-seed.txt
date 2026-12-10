@@ -1,0 +1,1 @@
+Corrigir a falha reproduzivel em que staged-artifact-guard nao resolve caminhos MSYS de drive no Windows, como /c/Users/... ou /d/..., fazendo git commit precedido de cd ou git -C nesses caminhos escapar da varredura do index.

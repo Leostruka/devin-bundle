@@ -1,0 +1,1 @@
+Corrigir a falha reproduzivel em que staged-artifact-guard ignora um git commit digitado via write_to_process, mesmo quando o payload ja contem tool_input.command normalizado, permitindo que artefatos grandes staged passem sem decisao de bloqueio.
