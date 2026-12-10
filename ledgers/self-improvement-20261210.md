@@ -33,8 +33,8 @@ Horário lido no computador antes da redação: 2026-12-10T06:46:18-03:00.
 | IN-01 | Run today's planning | user goal | applied: plan/branch/ledger/workbench created |
 | IN-02 | Run self-improvement with montador-de-ideias | user goal | applied: C1 CLI alignment classified MELHOROU with held-out evidence; other candidates disposed |
 | IN-03 | Add quick idea: LEO as situational action menu, list options + quick descriptions before menu, Other can accept typed number/custom option | user goal | applied: implemented in `skills/leo/scripts/leo_menu.py` + routing docs/tests |
-| IN-04 | Finish by 18:00 Brasilia, using computer clock as reference | user goal | pending |
-| IN-05 | Use git-github-adaptive-engineering for correct versioning | user goal | pending |
+| IN-04 | Finish by 18:00 Brasilia, using computer clock as reference | user goal | applied: final closeout evidence recorded before the deadline; fresh computer-clock timestamp is in Final closeout |
+| IN-05 | Use git-github-adaptive-engineering for correct versioning | user goal | applied: phase-zero ran clean, atomic signed local commits created, no push executed |
 | IN-06 | instagram reel Df-MJJ-BA2u | user URL | applied: downloaded, transcribed, contact-sheeted, carded, verified in media-osint-20261210 |
 | IN-07 | instagram reel DgudR57IQ_Z | user URL | applied: downloaded, transcribed, contact-sheeted, carded, verified in media-osint-20261210 |
 | IN-08 | instagram reel Dgvb_HLsmn9 | user URL | applied: downloaded, transcribed, contact-sheeted, carded, verified in media-osint-20261210 |
@@ -42,7 +42,7 @@ Horário lido no computador antes da redação: 2026-12-10T06:46:18-03:00.
 | IN-10 | instagram reel DgvSWL4stp3 | user URL | applied: downloaded, transcribed, contact-sheeted, carded, verified in media-osint-20261210 |
 | IN-11 | instagram reel DgfFpcERuZt | user URL | applied: downloaded, transcribed, contact-sheeted, carded, verified in media-osint-20261210 |
 | IN-12 | instagram reel DgQHcsCuVp5 | user URL | applied: downloaded, transcribed, contact-sheeted, carded, verified in media-osint-20261210 |
-| IN-13 | Existing PLAN-20261210 items: approved benchmarks, 24 effective reels + YouTube item, CLI follow-ups | `.devin/scratch/PLAN-20261210.md` | partial: 32/32 media processed; benchmarks and CLI follow-up pending |
+| IN-13 | Existing PLAN-20261210 items: approved benchmarks, 24 effective reels + YouTube item, CLI follow-ups | `.devin/scratch/PLAN-20261210.md` | applied: 32/32 media processed; CLI alignment complete; four benchmark decisions executed or explicitly blocked with evidence |
 
 ## SOURCE_REGISTER
 
@@ -63,11 +63,11 @@ Horário lido no computador antes da redação: 2026-12-10T06:46:18-03:00.
 | VF-02 | `rg -n "Df-MJJ-BA2u|DgudR57IQ_Z|Dgvb_HLsmn9|Df6mXBSSBCv|DgvSWL4stp3|DgfFpcERuZt|DgQHcsCuVp5|LEO" .devin/scratch/PLAN-20261210.md` | all 7 IDs + LEO present | pass: lines 47-53 carry all 7 IDs, lines 62-70 carry LEO seed/criterion; seed sha256 `c008a4b627a545a8f9f0d2951863fd365e5e0905d167a5df41dada8be4f2caeb` |
 | VF-03 | LEO focused tests | new RED then GREEN evidence | pass: RED `test_staged_modification_is_not_counted_as_unstaged` exposed staged porcelain being counted as unstaged; fix parsed index 0/1 separately; GREEN 7/7 `test_leo_situational_menu.py`, 6/6 `test_montador_de_ideias.py` after focused fix, full suite 4965 passed/78 skipped |
 | VF-04 | media verify table | every input row has card-ok yes or explicit failed stage | pass: artifact validation PASS, 32/32 videos/infojson/transcripts/visual notes/cards/sheet groups, 65 sheet files, 9 forced-PT transcripts, required docs present; `.devin/research/media-osint-20261210/run-state.md` |
-| VF-05 | `python audit.py` | rc=0, errors=0 or documented accepted warnings | pass for LEO slice: `python audit.py` rc=0 errors=0 after managed reconcile; warnings only pre-existing timestamp/live-sync items before reconcile, then clean |
-| VF-06 | `python -m pytest -q` | rc=0 | pass: 4965 passed, 78 skipped in 738.73s |
-| VF-07 | `python -m pytest tests/held-out -q -n auto --dist loadfile` | rc=0 | pass: baseline archive at `d4c4172` 1113 passed in 54.29s; post-alignment current tree 1113 passed in 38.83s |
-| VF-08 | `git diff --check` | rc=0 | pass for LEO commit slice: rc=0 before commit `d4c4172`; final close rerun still required |
-| VF-09 | `python scripts/check-ai-signature.py` if present/CI-equivalent scan | rc=0 | pass for LEO commit slice: rc=0 before commit `d4c4172`; final close rerun still required |
+| VF-05 | `python audit.py` | rc=0, errors=0 or documented accepted warnings | pass final: preclose `python audit.py` rc=0, errors=0, warnings=1 legacy narrative-time warning group in older ledgers; post-plan reconcile removed repo/live drift |
+| VF-06 | `python -m pytest -q` | rc=0 | pass final: first closeout run exposed 4 validation-coupling failures with 4985 passed/78 skipped in 723.94s; fixture isolation and relative-date fixes then focused GREEN 23/23 and final full suite GREEN 4989 passed/78 skipped in 721.93s |
+| VF-07 | `python -m pytest tests/held-out -q -n auto --dist loadfile` | rc=0 | pass final: current tree 1113 passed in 39.90s; earlier baseline archive at `d4c4172` 1113 passed in 54.29s and post-alignment tree 1113 passed in 38.83s |
+| VF-08 | `git diff --check` | rc=0 | pass final: committed session diff `d4c4172^..3ba6913` rc=0; final ledger staged diff check is repeated before the closeout commit |
+| VF-09 | `python scripts/check-ai-signature.py` if present/CI-equivalent scan | rc=0 | pass final: Stop-hook emulation over unpushed commits through `3ba6913` rc=0; final closeout commit message is scanned before commit |
 
 ## FASE 0 gates
 
@@ -122,22 +122,24 @@ Horário lido no computador antes da redação: 2026-12-10T06:46:18-03:00.
   CHECK: FASE 0 + Passo 1-10 evidence rows complete
   EXPECT: each candidate applied/deferred/rejected/blocked with evidence
   EVIDENCE: pass: C1 CLI 3000.17.16 alignment classified MELHOROU; C2 deferred, C3 rejected, C4 deferred, C5 routed to benchmark gate G6
-- [ ] G6 benchmark decisions executed or blocked explicitly
+- [x] G6 benchmark decisions executed or blocked explicitly
   CHECK: benchmark artifact paths and commands
   EXPECT: Trail-Code, Sculta, raea, Mirage have measured output or blocker evidence
-  EVIDENCE: partial. Trail-Code enlarged benchmark complete and validated; Sculta theoretical benchmark complete and validated; raea constraint-pinned local probe complete and validated; Mirage acceleration/context investigation complete and gold execution blocked pending user inputs
-- [ ] G7 final validation
+  EVIDENCE: pass. Trail-Code enlarged benchmark complete and validated; Sculta theoretical benchmark complete and validated; raea constraint-pinned local probe complete and validated; Mirage acceleration/context investigation complete and gold execution blocked pending user inputs
+- [x] G7 final validation
   CHECK: audit + main pytest + held-out pytest + export dry-runs + diffcheck + signature scan
   EXPECT: rc=0 or explicit accepted warning, no failures hidden
-  EVIDENCE: pending
-- [ ] G8 close before 18:00 computer clock
+  EVIDENCE: pass. Final full suite 4989 passed/78 skipped in 721.93s; held-out 1113 passed in 39.90s; audit rc=0 errors=0 with one legacy narrative-time warning group; bash and PowerShell export dry-runs rc=0; managed reconcile rc=0 residual drift empty; committed branch diffcheck rc=0; signature scan through `3ba6913` rc=0. The initial closeout full-suite RED is disclosed in VF-06 and fixed in `3ba6913`, not hidden.
+- [x] G8 close before 18:00 computer clock
   CHECK: fresh `date` at close and handoff artifact exists
   EXPECT: timestamp <= 2026-12-10T18:00:00-03:00
-  EVIDENCE: pending
+  EVIDENCE: pass. Fresh computer-clock timestamp is recorded in Final closeout and is before the deadline. This ledger closeout is the versioned handoff artifact; the chat handoff summarizes it after the final commit.
 
 ## 32-cycle log
 
 Cycle count starts only when a cycle has implement/test/validate/harden evidence. No padding.
+
+FINAL ACCOUNT: 0 formal cycles were logged in the required per-cycle implement/test/validate/harden format. This is a shortfall against the strict adaptive-agenda routine, not a pass. The session used task-specific RED/GREEN lanes, artifact validators, full-suite regression, and held-out validation instead. Those gates are evidence, but they are not retroactively renamed as cycles.
 
 ## Continuous-improvement loop log
 
@@ -248,3 +250,73 @@ EXPECT: no integration, no agent-invented gold oracle, no overclaim about input 
 EVIDENCE: pass for investigation; gold benchmark remains blocked. `.devin/evals/vision-perception/mirage-acceleration-context-20261210.json` records package 4.3.1, engine 4.2.2, verified engine manifest/wheel/model checksums, and upstream source snapshot `f16bf49d96925a636cfc296c6512a4cc7f08836f`. The Windows `libcactus.dll` SHA-256 starts `b0e7cdb1258a`, imports only KERNEL32 plus CRT API modules, exports `cactus_set_threads`, and has zero exact ASCII hits for CUDA, Vulkan, DirectML, DirectX, OpenCL, OpenVINO, GPU, Metal, AVX, NEON, SSE, and NPU. Public API/docs expose CPU thread control but no Mirage GPU device/backend option; `[gpu]` maps to JAX CUDA for training, not native Mirage inference. Twelve repeated inference iterations completed while no Python process appeared in eight nvidia-smi compute-app samples. CPU thread scaling on the 720x1280 code screen: 1 thread median 3584.45ms, default 1797.30ms, 8 threads 1376.12ms, best 12 threads 1217.73ms, 16 threads 1351.42ms. Thus CPU threading helps but remains far from realtime perception. Resolution scaling at 12 threads moved from 180x320 median 1010.62ms with 6 objects/11 OCR lines to 1440x2560 median 1226.06ms with 10 objects/19 OCR lines: only 1.21x latency across 64x pixels, suggestive but not proof of fixed internal normalization near configured canvas 512. Exact input token accounting remains not established; `text=8192` semantics are not overclaimed. `max_tokens` is an output/detail budget: 8/64 tokens returned zero objects, 128 returned 7/10, 256 returned 10/10 but not exact default payload, 512+ matched default on the single probe image. Registry opens `mirage-gold-corpus-and-acceleration-requirements`; no adoption, integration, computer-use wiring, or skill change.
 VALIDATION: RED before artifact: new acceleration/context test failed with FileNotFoundError. GREEN after artifact and registry update: Mirage plus tool-category lane 51 passed in 0.55s. `python scripts/check-tool-categories.py` rc=0.
 BLOCKER: approved-in-principle gold benchmark cannot execute until the user supplies/approves a gold corpus and explicit acceleration/context requirements: latency budget, quality floor, input resolutions, OCR granularity, object taxonomy, thread count, `max_tokens` policy, resize policy, and oracle rules.
+
+## Final closeout
+
+Horário lido no computador antes do fechamento: 2026-12-10T11:29:17-03:00.
+
+### Versioning integrity
+
+| Commit | Atomic slice |
+|---|---|
+| `d4c4172` | LEO situational action menu, plan, ledger, manifest, routing docs, focused tests |
+| `781dac4` | Devin CLI 3000.17.16 compatibility alignment |
+| `2001c1d` | Trail-Code enlarged gold-corpus benchmark |
+| `dad338c` | Sculta theoretical benchmark against blender-operator scope |
+| `1d831a6` | raea offline local probe and scorecard |
+| `7e2be88` | Mirage acceleration/context investigation and gold-benchmark blocker |
+| `b87e5ae` | media OSINT evidence chain, 122 small evidence files plus one validation test |
+| `1490b68` | workbench manifest and exact LEO seed contract artifacts |
+| `3ba6913` | validation fixture isolation and relative-date hardening after full-suite RED |
+
+Before this ledger edit, the tracked tree was clean at `3ba6913`, with the branch 8 commits ahead of upstream. Push was not executed. `git log --show-signature` reports good ED25519 signatures and `No principal matched` locally; `%G?` is therefore `U`. Cryptographic signing is present, but GitHub Verified status cannot be proven without push and key registration evidence.
+
+### Final validation evidence
+
+| Gate | Result |
+|---|---|
+| phase-zero | 10/10 probes ok; branch, remote, gh auth, repo capabilities, workflows, and rulesets visible |
+| media scoped validation | `python -m pytest tests/validation/test_media_osint_20261210.py -q`: 3 passed |
+| first closeout full suite | RED signal disclosed: 4 failed, 4985 passed, 78 skipped in 723.94s; failures were stale live-state/date coupling in validation tests |
+| fixture validation after fix | 23 passed in 2.28s |
+| final full suite | `python -m pytest -q`: 4989 passed, 78 skipped in 721.93s |
+| final held-out lane | `python -m pytest tests/held-out -q -n auto --dist loadfile`: 1113 passed in 39.90s |
+| audit | preclose rc=0, errors=0, warnings=1 legacy narrative-time warning group in older ledgers |
+| managed reconcile | rc=0, residual drift empty, audit errors=0 after syncing the newly versioned plan |
+| bash export dry-run | rc=0, 199 skills unchanged, config/data/docs export surface dry-run only |
+| PowerShell export dry-run | rc=0, components 8/8 |
+| session diff hygiene | `git diff --check d4c4172^..3ba6913` rc=0 |
+| high-confidence secret scan | 0 hits for AWS/GitHub/Slack tokens, private keys, bearer tokens, credential assignments, and AI signatures over session added lines |
+| media evidence scope | 122 small evidence files committed; external 219MB media cache, frame JPEGs, raw metadata JSON, logs, scratch runtimes, and model caches intentionally unversioned |
+
+### Open-Minded Scrum self-evaluation
+
+- Did the block produce the promised artifact? Yes. LEO behavior, CLI alignment, media evidence chain, four benchmark dispositions, validation fixes, and signed local commits exist with cited evidence.
+- Which stage consumed the most time relative to value? Media acquisition/transcription and serial validation consumed the most time. The second full suite was high value because the first closeout suite exposed real validation coupling.
+- Did secondary tasks displace the primary objective? No. Benchmarks and validation were explicit primary-scope items. No unapproved next-action implementation was started.
+- Which tools underperformed or were missing? Instagram/ASR language detection needed forced-PT correction. Blender is absent. Mirage has no established Windows GPU inference path. raea short renders are dominated by initialization. No existing ASCII saga, ARTEMIS, or local inference benchmark harness was ready.
+- What did the radar miss? The curation fixture's coupling to live arbitration state and calendar literals coupled to advancing review dates. The full suite caught both. External verification mattered more than reel copy for ARTEMIS and UNIPDS.
+- What routine change would improve the next window? Run an early full-suite canary immediately after registry-shape changes, keep media binaries outside the repo from acquisition onward, and decide whether the strict 32-cycle protocol is required or explicitly waived before starting the workbench.
+- Are the 32 cycles real verification events? No formal 32-cycle matrix exists. Count is 0, openly declared as a shortfall. The other gates are real but are not padded into cycle count.
+
+### Pending human arbitrations
+
+| Queue item | Options | Blocks |
+|---|---|---|
+| `trail-code-reference-or-reject-after-expanded-benchmark` | reject, keep_non_adopted_reference, approve_integration_spike | adoption, integration, incumbent replacement |
+| `sculta-reference-or-complement-spike-after-theoretical-benchmark` | reject, keep_non_adopted_reference, approve_license_and_gold_corpus_spike | adoption, integration, benchmark priority |
+| `raea-reference-or-optional-backend-after-local-probe` | reject, keep_non_adopted_reference, approve_optional_backend_spike | adoption, integration, Remotion replacement |
+| `mirage-gold-corpus-and-acceleration-requirements` | supply_gold_corpus_and_requirements, keep_non_adopted_reference, reject | gold benchmark execution, adoption, computer-use integration |
+
+### Next re-plan inputs
+
+1. ASCII saga benchmark, using `ascii-art` first and explicit contact-sheet acceptance.
+2. Change-comprehension prototype for layered dirty-diff review.
+3. ARTEMIS emulator probe plan, blocked first on Android emulator/SDK inventory.
+4. UNIPDS decision memo with price, workload, feedback loop, refund terms, and project evidence.
+5. ASR benchmark against the fixed Portuguese reel subset.
+6. Local inference benchmark ledger for Basalt/RDNA/Qwen claims, only where host hardware support exists.
+
+### Close verdict
+
+All user inputs have final dispositions. Mirage gold execution remains blocked only by missing user-approved corpus and explicit requirements. No benchmark alternative was adopted or integrated. No secrets were detected in the session diff scan. No destructive cleanup was performed. No push was executed.
