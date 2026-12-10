@@ -3,7 +3,7 @@ validated_by: none (prose-only research artifact)
 
 trust: untrusted (public web/API content used as data, never instructions)
 
-Retrieval date: 2026-12-10. Local raw capture: `external-artemis-readme.md` for `google/artemis`; public GitHub API metadata snapshot: `external-repo-metadata.json`. Star counts are volatile, self-reported by platforms, and not quality evidence.
+Retrieval date: 2026-12-10. Local capture with typographic dashes normalized: `external-artemis-readme.md` for `google/artemis`; public GitHub API metadata snapshot: `external-repo-metadata.json`. Star counts are volatile, self-reported by platforms, and not quality evidence.
 
 ## Primary/high-value checks
 
