@@ -135,8 +135,9 @@ stdout não-JSON vai para stderr; um script interno que falha é fail-open
 hooks.v1.json cobre apenas falha do próprio entry point.
 
 **Eventos disponíveis no runtime mas não utilizados pelo bundle:**
-- `PreCompact` (3000.11.92): dispara antes da compactação; matcher `manual`/`auto`; falhas não bloqueiam. Não ligado: nenhum script do bundle precisa agir antes da compactação; `compact-gate.py` já decide o trigger antes.
+- `PreCompact` (3000.11.92): dispara antes da compactação; matcher `manual`/`auto`; falhas não bloqueiam. Desde 3000.17.16 o payload documenta `context_usage_percent`, `context_tokens` e `context_window_size`. Não ligado: o evento ocorre depois da decisão de compactar; `compact-gate.py` já decide o trigger antes.
 - `PostCompact` (3000.11.92): contrato novo, coexiste com `PostCompaction` (legacy, ainda suportado). `PostCompaction` é o evento canônico do pinning hoje; `PostCompact` fica deliberadamente desligado para não disparar `constraint-pinning.py` duas vezes por compactação. Se o CLI deprecar `PostCompaction`, migrar o matcher para `PostCompact` com um marker por `session_id` para idempotência.
+- `SessionTitle` (3000.17.16): dispara uma vez quando o título gerado fica pronto; pode devolver `hookSpecificOutput.sessionTitle`. Não ligado: o bundle não tem política própria de reescrita de títulos e `/rename` continua soberano.
 
 **Campos de hook novos (3000.11.205 / 3000.11.234):**
 - `fail_closed: true` na entrada do hook: falha do próprio hook bloqueia a ação guardada. Adotado nos dois matchers `PreToolUse` (verificado empiricamente); demais hooks seguem fail-open.

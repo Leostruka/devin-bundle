@@ -20,6 +20,11 @@ Horário lido no computador antes da redação: 2026-12-10T06:46:18-03:00.
   - `.devin/research/media-osint-20261210/**` local artifacts
   - `.devin/evals/**` benchmark artifacts already governed by repo-only policy
   - benchmark input/output scripts only when tied to approved benchmark decisions
+  - `.devin/docs/DEVIN-CLI-COMPATIBILITY.md`, `README.md`, `data/bundle-identity.json`
+  - `tests/validation/test_cli_3000_17_16_compatibility.py`, `tests/validation/test_config_schema.py`
+  - `audit_checks/m_rules.py`, `audit_checks/m_lifecycle.py` only if CLI event contract requires it
+  - `.devin/docs/TOOLS-MAP.md` for the unused-hook inventory only
+  - `manifest.json` only through managed reconcile after source edits
 
 ## INPUT_REGISTER
 
@@ -30,14 +35,14 @@ Horário lido no computador antes da redação: 2026-12-10T06:46:18-03:00.
 | IN-03 | Add quick idea: LEO as situational action menu, list options + quick descriptions before menu, Other can accept typed number/custom option | user goal | applied: implemented in `skills/leo/scripts/leo_menu.py` + routing docs/tests |
 | IN-04 | Finish by 18:00 Brasilia, using computer clock as reference | user goal | pending |
 | IN-05 | Use git-github-adaptive-engineering for correct versioning | user goal | pending |
-| IN-06 | instagram reel Df-MJJ-BA2u | user URL | pending |
-| IN-07 | instagram reel DgudR57IQ_Z | user URL | pending |
-| IN-08 | instagram reel Dgvb_HLsmn9 | user URL | pending |
-| IN-09 | instagram reel Df6mXBSSBCv | user URL | pending |
-| IN-10 | instagram reel DgvSWL4stp3 | user URL | pending |
-| IN-11 | instagram reel DgfFpcERuZt | user URL | pending |
-| IN-12 | instagram reel DgQHcsCuVp5 | user URL | pending |
-| IN-13 | Existing PLAN-20261210 items: approved benchmarks, 24 effective reels + YouTube item, CLI follow-ups | `.devin/scratch/PLAN-20261210.md` | pending |
+| IN-06 | instagram reel Df-MJJ-BA2u | user URL | applied: downloaded, transcribed, contact-sheeted, carded, verified in media-osint-20261210 |
+| IN-07 | instagram reel DgudR57IQ_Z | user URL | applied: downloaded, transcribed, contact-sheeted, carded, verified in media-osint-20261210 |
+| IN-08 | instagram reel Dgvb_HLsmn9 | user URL | applied: downloaded, transcribed, contact-sheeted, carded, verified in media-osint-20261210 |
+| IN-09 | instagram reel Df6mXBSSBCv | user URL | applied: downloaded, transcribed, contact-sheeted, carded, verified in media-osint-20261210 |
+| IN-10 | instagram reel DgvSWL4stp3 | user URL | applied: downloaded, transcribed, contact-sheeted, carded, verified in media-osint-20261210 |
+| IN-11 | instagram reel DgfFpcERuZt | user URL | applied: downloaded, transcribed, contact-sheeted, carded, verified in media-osint-20261210 |
+| IN-12 | instagram reel DgQHcsCuVp5 | user URL | applied: downloaded, transcribed, contact-sheeted, carded, verified in media-osint-20261210 |
+| IN-13 | Existing PLAN-20261210 items: approved benchmarks, 24 effective reels + YouTube item, CLI follow-ups | `.devin/scratch/PLAN-20261210.md` | partial: 32/32 media processed; benchmarks and CLI follow-up pending |
 
 ## SOURCE_REGISTER
 
@@ -57,43 +62,43 @@ Horário lido no computador antes da redação: 2026-12-10T06:46:18-03:00.
 | VF-01 | `test -f .devin/plans/2026-12-10-workbench.yaml && test -f ledgers/self-improvement-20261210.md` | rc=0 | pass: `vf01_rc=0` |
 | VF-02 | `rg -n "Df-MJJ-BA2u|DgudR57IQ_Z|Dgvb_HLsmn9|Df6mXBSSBCv|DgvSWL4stp3|DgfFpcERuZt|DgQHcsCuVp5|LEO" .devin/scratch/PLAN-20261210.md` | all 7 IDs + LEO present | pass: lines 47-53 carry all 7 IDs, lines 62-70 carry LEO seed/criterion; seed sha256 `c008a4b627a545a8f9f0d2951863fd365e5e0905d167a5df41dada8be4f2caeb` |
 | VF-03 | LEO focused tests | new RED then GREEN evidence | pass: RED `test_staged_modification_is_not_counted_as_unstaged` exposed staged porcelain being counted as unstaged; fix parsed index 0/1 separately; GREEN 7/7 `test_leo_situational_menu.py`, 6/6 `test_montador_de_ideias.py` after focused fix, full suite 4965 passed/78 skipped |
-| VF-04 | media verify table | every input row has card-ok yes or explicit failed stage | pending |
+| VF-04 | media verify table | every input row has card-ok yes or explicit failed stage | pass: artifact validation PASS, 32/32 videos/infojson/transcripts/visual notes/cards/sheet groups, 65 sheet files, 9 forced-PT transcripts, required docs present; `.devin/research/media-osint-20261210/run-state.md` |
 | VF-05 | `python audit.py` | rc=0, errors=0 or documented accepted warnings | pass for LEO slice: `python audit.py` rc=0 errors=0 after managed reconcile; warnings only pre-existing timestamp/live-sync items before reconcile, then clean |
 | VF-06 | `python -m pytest -q` | rc=0 | pass: 4965 passed, 78 skipped in 738.73s |
 | VF-07 | `python -m pytest tests/held-out -q -n auto --dist loadfile` | rc=0 | pending |
-| VF-08 | `git diff --check` | rc=0 | pending |
-| VF-09 | `python scripts/check-ai-signature.py` if present/CI-equivalent scan | rc=0 | pending |
+| VF-08 | `git diff --check` | rc=0 | pass for LEO commit slice: rc=0 before commit `d4c4172`; final close rerun still required |
+| VF-09 | `python scripts/check-ai-signature.py` if present/CI-equivalent scan | rc=0 | pass for LEO commit slice: rc=0 before commit `d4c4172`; final close rerun still required |
 
 ## FASE 0 gates
 
-- [ ] F0.1 Devin CLI capabilities researched
-  CHECK: primary-source fetch/read commands recorded in this ledger
-  EXPECT: capability table with URLs and direct quotes/paths
-  EVIDENCE: pending
-- [ ] F0.2 Docs checked against disk
-  CHECK: compare confirmed capabilities with local files using `rg`/reads
+- [x] F0.1 Devin CLI capabilities researched
+  CHECK: `curl -L https://docs.devin.ai/cli/changelog/stable` rc=0, `curl -L https://docs.devin.ai/cli/extensibility/hooks/lifecycle-hooks.md` rc=0, plus local CLI probes under `.devin/scratch/cli-3000-17-16-probe/`
+  EXPECT: capability table with URLs and direct evidence paths
+  EVIDENCE: pass. Official stable changelog `v3000.17.16` says `SessionTitle` was added and `PreCompact` payloads now include `context_usage_percent`, `context_tokens`, and `context_window_size`. Live lifecycle doc says `SessionTitle` stdin includes `title` and `prompt`, and `hookSpecificOutput.sessionTitle` replaces the generated title. Local probe `devin --version` printed `devin 3000.17.16 (fd34b432f577)`. `hook-capture-summary.json` observed `SessionTitle` keys `hook_event_name,prompt,prompt_id,session_id,title`. `PreToolUse` and `PostToolUse` payload shapes match 3000.16.16. `devin doctor` passed with 27 custom profiles; `devin skills list` reported 204; `devin rules list` 9; `devin mcp list --json` returned `[]`; `devin ls --format json` retained the documented object shape.
+- [x] F0.2 Docs checked against disk
+  CHECK: `python` comparison of `devin --version` vs `data/bundle-identity.json`; `rg -n "SessionTitle|context_usage_percent|context_window_size" tests/validation/test_config_schema.py audit_checks/m_rules.py audit_checks/m_lifecycle.py hooks.v1.json .devin/docs/DEVIN-CLI-COMPATIBILITY.md README.md data/bundle-identity.json`
   EXPECT: match/mismatch table
-  EVIDENCE: pending
-- [ ] F0.3 Trusted sources registered
+  EVIDENCE: pass. mismatch table: installed `3000.17.16` vs validated `3000.16.16`, `version_drift=1`; compat doc has no 3000.17.16 section; local event allowlists and docs have zero `SessionTitle` or exact-context-field matches (`rg` rc=1). Packaged 3000.17.16 docs contain 42 files, with only `changelog/stable.mdx` and `extensibility/plugins/overview.mdx` changed from 3000.16.16; packaged changelog still stops at 3000.16.16 and packaged lifecycle docs do not list `SessionTitle`, so live docs plus binary probes are the primary evidence.
+- [x] F0.3 Trusted sources registered
   CHECK: primary source per claim, secondary claims marked unverified
   EXPECT: source register complete
-  EVIDENCE: pending
-- [ ] F0.4 Best-practice matrix
+  EVIDENCE: pass. Accepted primary sources: docs.devin.ai stable changelog and lifecycle-hooks page; installed binary probes; cognition.com SWE-2.1 and context-lessons posts as vendor self-reports; cognition.com multi-agent context-engineering post as design guidance; arXiv:2307.03172; arXiv:2508.21433. Rejected as decision basis: Devin Central fan summary, vendor benchmark prose without local reproduction, and all media/reel claims except where externally verified in the media register.
+- [x] F0.4 Best-practice matrix
   CHECK: practice -> source -> decision -> metric/test
   EXPECT: matrix recorded
-  EVIDENCE: pending
-- [ ] F0.5 Git history errors reviewed
-  CHECK: `git log --oneline -30` plus relevant diffs
+  EVIDENCE: pass. Matrix: exact CLI probe before version pin, source cli-compatibility-alignment + docs.devin.ai, decision apply as C1, metric version drift 1->0 and compat tests green. Lean cache-stable context, source AGENTS Rule 18 + Cognition context lessons, decision already applied, metric audit/test suite. Default clear over compact, source AGENTS Rule 18 + arXiv masking literature, decision already applied, no new edit. Use exact `PreCompact` token fields, source official changelog, decision deferred because the event fires after the compaction decision and no compact-trigger probe exists. Adopt `SessionTitle` rewrite hook, source live lifecycle doc, decision rejected because no user-visible need or title taxonomy exists. Multi-agent fan-out caution, source Cognition context-engineering post, decision already applied through disabled delegation and narrow research-only subagent policy.
+- [x] F0.5 Git history errors reviewed
+  CHECK: `git log --oneline -30`, `git log --diff-filter=D --oneline -30`, `git show` for `fbc1378`, `bbcdaec`, `5fa651a`, `c29121d`, `ba19ec2`
   EXPECT: past failures and lessons table
-  EVIDENCE: pending
-- [ ] F0.6 Current-state baseline
+  EVIDENCE: pass. Lessons: `fbc1378` shows generated media binaries must not be committed merely because research artifacts are useful; `ba19ec2` shows `.devin/` ignore rules can silently omit intentional fixtures, so small deliberate files need explicit add/force-add review; `c29121d` shows repo-only eval evidence must not flow into live install; `bbcdaec` shows hook latency claims need before/after measurements and environment parity; `5fa651a` shows host toolchain differences need fallback paths; `479ccbd` shows accidental scratch checkouts must not enter versioned slices.
+- [x] F0.6 Current-state baseline
   CHECK: `git status --short`, `git diff --stat`, `python audit.py`, main pytest, held-out pytest
   EXPECT: fresh baseline outputs
-  EVIDENCE: pending
-- [ ] F0.7 Synthesis
+  EVIDENCE: pass. Fresh status at 09:00:36 -0300: only `ledgers/self-improvement-20261210.md` modified, diffstat 13 insertions/13 deletions. `python audit.py` rc=0, errors=0, warnings=1 pre-existing narrative-time warning. Main pytest baseline before edits: 4965 passed, 78 skipped in 752.23s. Held-out baseline from a clean `git archive d4c4172` scratch copy: 1113 passed in 54.29s.
+- [x] F0.7 Synthesis
   CHECK: prioritized candidate list covers every IN ID
   EXPECT: no input missing disposition
-  EVIDENCE: pending
+  EVIDENCE: pass. Coverage: IN-01 applied; IN-02 active through this loop; IN-03 applied; IN-04 pending close gate; IN-05 pending final commits; IN-06 through IN-12 applied; IN-13 partial with benchmarks and CLI follow-up. Candidates: C1 CLI 3000.17.16 alignment selected; C2 exact `PreCompact` telemetry adoption deferred; C3 `SessionTitle` rewrite hook rejected; C4 broad context-management redesign deferred as no reproducible local failure; C5 benchmark decisions pending as separate plan item, not conflated with C1.
 
 ## Session gates
 
@@ -105,18 +110,18 @@ Horário lido no computador antes da redação: 2026-12-10T06:46:18-03:00.
   CHECK: VF-02 command
   EXPECT: all 7 new reel IDs + LEO menu text present
   EVIDENCE: pass, plan lines 47-53 and 62-70; seed hash `c008a4b627a545a8f9f0d2951863fd365e5e0905d167a5df41dada8be4f2caeb`
-- [ ] G3 media OSINT complete
+- [x] G3 media OSINT complete
   CHECK: inspect `.devin/research/media-osint-20261210/verify.md`
   EXPECT: every input has card-ok yes or explicit stage failure
-  EVIDENCE: pending
+  EVIDENCE: pass: artifact validation PASS, 32/32 effective sources have videos, metadata, transcripts, visual notes, cards, and sheet groups; 65 sheet files; 9 corrective PT transcripts; `verify.md`, `captions.md`, `external-verification.md`, `bundle-implications.md`, and `run-state.md` present. Media cache external at `C:/Users/leand/AppData/Local/Temp/media-osint-20261210-cache/media/`
 - [x] G4 LEO situational menu implemented
   CHECK: focused pytest + contract probe
   EXPECT: RED/GREEN evidence, no overfit implementation
   EVIDENCE: pass: initial staged-porcelain RED fixed by separate staged/unstaged parsing; 7/7 focused menu tests green; menu probe included in envelope v2 PROBES; full `python -m pytest -q` 4965 passed/78 skipped; `python audit.py` rc=0 errors=0; `python scripts/managed-reconcile.py` clean; `bash export.sh --dry-run` rc=0
-- [ ] G5 self-improvement loop classified
+- [x] G5 self-improvement loop classified
   CHECK: FASE 0 + Passo 1-10 evidence rows complete
   EXPECT: each candidate applied/deferred/rejected/blocked with evidence
-  EVIDENCE: pending
+  EVIDENCE: pass: C1 CLI 3000.17.16 alignment classified MELHOROU; C2 deferred, C3 rejected, C4 deferred, C5 routed to benchmark gate G6
 - [ ] G6 benchmark decisions executed or blocked explicitly
   CHECK: benchmark artifact paths and commands
   EXPECT: Trail-Code, Sculta, raea, Mirage have measured output or blocker evidence
@@ -136,4 +141,68 @@ Cycle count starts only when a cycle has implement/test/validate/harden evidence
 
 ## Continuous-improvement loop log
 
-Pending FASE 0.
+### C1 - CLI 3000.17.16 alignment
+
+CHANGE_CLASS: doc-only plus validation/config metadata. No hook runtime behavior changes.
+
+PASSO 1 - OBSERVAR
+- OUTCOME: installed CLI and validated bundle contract diverge; local hook-event schema does not know the officially documented `SessionTitle` event.
+- CHECK: `python` comparison of `devin --version` vs `data/bundle-identity.json`; `rg -n "SessionTitle|context_usage_percent|context_window_size" ...`; `python -m pytest tests/validation/test_cli_3000_17_16_compatibility.py -q` after adding the versioned regression test.
+- EXPECT: version drift and schema/doc gaps visible before edit.
+- EVIDENCE: pass. `installed=3000.17.16`, `validated=3000.16.16`, `version_drift=1`; `rg` rc=1 with zero matches; new focused test run RED with 3 failed and 7 passed (`pytest-30001716-red.out`): missing compat section, missing `SessionTitle` allowlist entries, missing eleven-event lifecycle text.
+
+PASSO 2 - CRITICAR
+- OUTCOME: failure tied to IN-13 and Rules 12/15. The bundle claims verified CLI compatibility while the local validated surface lags the installed runtime.
+- CHECK: read `.devin/docs/DEVIN-CLI-COMPATIBILITY.md`, `data/bundle-identity.json`, `tests/validation/test_config_schema.py`, `audit_checks/m_rules.py`.
+- EXPECT: positive intent separated from current behavior.
+- EVIDENCE: pass. Positive intent: evidence-first caution, never bump a pin on changelog prose alone. Current failure: caution became stagnation after the host advanced to 3000.17.16; schema allowlists would treat a valid `SessionTitle` hook as unknown, and the compatibility document cannot guide users of the installed binary.
+
+PASSO 3 - GERAR ALTERNATIVAS
+
+| Alt | Description | Files | Risk | Metric/VF | Probability |
+|---|---|---|---|---|---|
+| 1 | Full evidence-first alignment: probe, document capabilities, update schema allowlists, add versioned test, then bump pin | compat doc, README, identity, validation tests, schema audit | Medium: docs must distinguish live docs from packaged docs | drift 1->0; focused tests, audit, held-out green | Highest |
+| 2 | Bump only `validated_cli_version` | identity/README | Low edit risk, high evidence risk | audit may pass vacuously but no capability verification | Rejected |
+| 3 | Leave pin at 3000.16.16 and document host divergence | compat doc only | Low | drift remains 1; schema remains stale | Rejected |
+
+SELECTED: alternative 1, because it preserves the positive intent of evidence-first pinning while closing the measured drift.
+
+PASSO 4 - REVISAR
+- OUTCOME: only scoped files changed; patch is additive documentation/schema/validation metadata, no runtime hook activation.
+- CHECK: `git diff --check`; focused RED/GREEN pytest; manual diff review.
+- EXPECT: no secrets, signatures, test deletion, or unrelated edits.
+- EVIDENCE: pass. `git diff --check` rc=0. Files: `.devin/docs/DEVIN-CLI-COMPATIBILITY.md`, `.devin/docs/TOOLS-MAP.md`, `README.md`, `audit_checks/m_lifecycle.py`, `audit_checks/m_rules.py`, `data/bundle-identity.json`, `tests/validation/test_config_schema.py`, new `tests/validation/test_cli_3000_17_16_compatibility.py`, ledger. No hook runtime files changed.
+
+PASSO 5 - VALIDAR
+- OUTCOME: aligned contract passes focused validation and independent held-out lane.
+- CHECK: `python -m pytest tests/validation/test_cli_3000_15_14_compatibility.py tests/validation/test_cli_3000_16_11_compatibility.py tests/validation/test_cli_3000_16_16_compatibility.py tests/validation/test_cli_3000_17_16_compatibility.py tests/validation/test_config_schema.py -q`; `python -m pytest tests/held-out -q -n auto --dist loadfile`; `python audit.py`.
+- EXPECT: rc=0, no regressions.
+- EVIDENCE: pass. Focused compatibility/schema lane 38 passed in 2.27s; post-alignment held-out 1113 passed in 38.83s; audit rc=0 errors=0. `test_tools_map_hooks` plus 17.16/schema focused lane 21 passed in 0.77s after the TOOLS-MAP edit.
+
+PASSO 6 - FUTURE PACE
+- OUTCOME: 3 future scenarios scored.
+- CHECK: compare scenario behavior against Rules 12/15 and cli-compatibility-alignment evidence order.
+- EXPECT: at least 2/3 benefited.
+- EVIDENCE: pass. Scenario 1, a project adds a `SessionTitle` hook: schema/audit now recognize a valid runtime event instead of rejecting it, benefit. Scenario 2, the next CLI minor arrives: the versioned probe/test ladder shows the evidence order and reduces repeated research, benefit. Scenario 3, compaction pressure rises: exact `PreCompact` fields are documented but deliberately not adopted, so behavior remains stable, neutral. Result 2 benefited, 1 neutral, 0 harmed.
+
+PASSO 7 - ECOLOGICAL CHECK
+- OUTCOME: no negative side effects found.
+- CHECK: inspect diff, hook registry, runtime scripts, install/export surface, security surface, context cost.
+- EXPECT: every area `sem impacto` or corrected.
+- EVIDENCE: pass. Runtime hooks unchanged (`hooks.v1.json` untouched); no subagent use; no secrets; no new dependencies; no MCP change; no permanent always-loaded prompt growth because compat docs are on-demand; audit/schema change only expands recognized events. `managed-reconcile.py` rc=0 with zero residual drift.
+
+PASSO 8 - SIMULAR
+- OUTCOME: live configuration reflects reviewed diff through controlled reconcile, not broad install.
+- CHECK: `python scripts/managed-reconcile.py`; `bash export.sh --dry-run`; live `rg` for 3000.17.16.
+- EXPECT: reconcile clean, export dry-run rc=0, live copies aligned.
+- EVIDENCE: pass. Managed reconcile rc=0, stages sync-live/sync-manifest/skill-tiers/counts/settle/verify/audit completed, residual drift `[]`, audit errors=0. `bash export.sh --dry-run` rc=0. Live probes: `%APPDATA%/devin/docs/DEVIN-CLI-COMPATIBILITY.md` line 5 names 3000.17.16, live `data/bundle-identity.json` line 8 pins 3000.17.16, live README line 64 names 3000.17.16. Practical impact: future hook/config validation now uses the actual installed CLI contract; no runtime hook behavior changed.
+
+PASSO 9 - CLASSIFICAR
+- CHECK: compare real metric with FASE 0.6 baseline.
+- EXPECT: baseline, post-state, delta, unit, sample, command.
+- EVIDENCE: classification MELHOROU. Metric 1: CLI version drift `1` -> `0` (`installed=3000.17.16`, `validated` changed `3000.16.16` -> `3000.17.16`). Metric 2: versioned focused failures `3 failed/10` -> `0 failed/10`; compatibility/schema lane 38/38 green. Metric 3: held-out independent lane baseline 1113/1113 and post-change 1113/1113, no regression. Sample: one host, one CLI binary `fd34b432f577`; result is alignment validation, not a model-quality benchmark.
+
+PASSO 10 - REPETIR OU CONVERGIR
+- CHECK: compare `INPUT_REGISTER`, `SOURCE_REGISTER`, candidates and states.
+- EXPECT: every candidate has final state.
+- EVIDENCE: pass for the self-improvement loop. C1 applied/MELHOROU. C2 exact `PreCompact` telemetry adoption deferred: exact fields do not help decide before compaction and no compaction-trigger probe exists. C3 `SessionTitle` rewrite hook rejected: no customer need or title taxonomy. C4 broad context-management redesign deferred: no reproducible local failure. C5 benchmark execution is not part of C1 and remains tracked under G6. No reproducible failure remains inside the selected self-improvement candidate set.

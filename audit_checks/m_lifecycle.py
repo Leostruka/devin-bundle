@@ -31,8 +31,8 @@ def c29(ctx):
 
 
 def c30(ctx):
-    # Runtime supports 10 events since CLI 3000.11.92; the bundle intentionally does
-    # not hook PreCompact/PostCompact (see DEVIN-CLI-COMPATIBILITY.md 3000.11.92 table).
+    # Runtime supports 11 events since CLI 3000.17.16; the bundle intentionally does
+    # not hook PreCompact/PostCompact/SessionTitle (see DEVIN-CLI-COMPATIBILITY.md).
     devin_events = {'PreToolUse', 'PostToolUse', 'PermissionRequest', 'UserPromptSubmit',
                     'Stop', 'PostCompaction', 'SessionStart', 'SessionEnd'}
 
