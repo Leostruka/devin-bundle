@@ -1090,7 +1090,7 @@
       "source": "devin-bundle",
       "original_path": "%APPDATA%\\devin\\skills\\montador-de-ideias",
       "purpose": "Use when assembling, expanding, or elevating a raw project idea or initial prompt into an ultra-detailed, first-principles dossier and compiled master prompt with journalistic OSINT market research, Tech Lead and Staff Architect justifications, atomic and modular hardening/optimization, and high-impact contact surfaces.",
-      "export_hash": "21e8d60c35b7552b4e110b8ef603888b46e47f289682d4023eefa05ae43169e5",
+      "export_hash": "dd97beb0158d1a87f599703b7d6cfb57be80128d45abeed423eaf5507a45c313",
       "exported_at": "2026-11-13T22:11:17.993979",
       "maturity": "standard"
     },

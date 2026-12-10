@@ -149,3 +149,10 @@ def test_manifest_and_skill_tiers_include_montador_de_ideias():
 
     tiers = (ROOT / ".devin" / "docs" / "SKILL-TIERS.md").read_text(encoding="utf-8")
     assert "`montador-de-ideias`" in tiers, "SKILL-TIERS.md missing montador-de-ideias"
+
+
+def test_seed_hash_commands_are_lf_normalized():
+    text = skill_text()
+    needle = r".replace(b'\r\n', b'\n')"
+    assert "LF-normalized" in text, "SKILL.md must name the canonical LF seed hash"
+    assert text.count(needle) >= 2, "capture and verification hash commands must normalize CRLF to LF"
