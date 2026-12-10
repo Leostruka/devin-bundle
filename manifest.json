@@ -2160,6 +2160,12 @@
       "exported_at": "2026-12-09"
     },
     {
+      "name": "probe-model-pricing.py",
+      "purpose": "Free-only policy early warning: compares live `devin models list` cost truth against operational model pins, records drift state for offline audit check c31c",
+      "export_hash": "367c6f36967c34ea5d5d493efe846e120899f7c407e557d3940941267dd7d572",
+      "exported_at": "2026-12-09"
+    },
+    {
       "name": "pulse.py",
       "purpose": "Manual-run - drains due .devin/rts/intents/*.json into one afk-loop frontier step (refuses auto:false)",
       "export_hash": "f447195df94f5534bdac40f0a38f59410e0f881410314ca1a0d477346bf69c08",
@@ -2372,7 +2378,7 @@
       "export_hash": "aa1426c384e27f24850c4444e4e2443419bf78e28ff7dae0654f28ce024361d4"
     }
   ],
-  "script_count": 88,
+  "script_count": 89,
   "mcp_count": 1,
   "agent_count": 22,
   "tool_count": 28,

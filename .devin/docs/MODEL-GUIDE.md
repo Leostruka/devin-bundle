@@ -14,6 +14,19 @@ A política distingue três fatos que versões anteriores misturavam:
 
 Consequência operacional: para esta instalação, swe-2-1-medium e swe-2-1-max permanecem lanes gratuitas depois de 2026-12-08 porque a conta é Pro. Em trial/free-plan, a janela promocional e o pricing posterior continuam relevantes. O audit resolve custo contra o `account_context`; o resolver sem tier explícito mantém a semântica promocional legada usada pelo contrato held-out.
 
+## Política de custo: free-only com alerta precoce (decisão do usuário, 2026-12-09)
+
+D1 resolvido pelo usuário em 2026-12-09: **manter apenas free tier** em todos os pins operacionais e ser informado sobre qualquer troca o quanto antes. Verificação live no momento da decisão (`devin models list`): swe-2-1, swe-2 e swe-2-flash nos tiers padrão constavam Free nesta conta.
+
+Mecânica do alerta precoce:
+
+1. `scripts/probe-model-pricing.py` executa `devin models list`, classifica cada modelo como Free/pago e compara os pins operacionais (roles do registry + pins de config). Drift = pin pago, ou pin ausente da listagem.
+2. O probe grava estado offline em `.devin/scratch/model-pricing-probe.json` (não versionado, estado local).
+3. Audit check c31c lê esse estado: drift vira **erro** (política free-only violada na realidade), evidência com mais de 7 dias ou incompleta vira warning de re-probe.
+4. Em drift: notificar o usuário imediatamente; nunca continuar silenciosamente num pin pago; re-pinar para modelo free ou aguardar decisão explícita.
+
+O contrato da decisão está em `data/bundle-models.json` bloco `cost_policy`. c31b continua vigiando janelas promocionais declaradas; c31c cobre a verdade live da conta, que fatos estáticos não enxergam.
+
 ## Comparação técnica: SWE-2.1 vs SWE-2 vs SWE-2 Flash (2026-11-25)
 
 Fonte primária: cognition.com/blog/swe-2-1 (2026-11-24) + `devin models list`.

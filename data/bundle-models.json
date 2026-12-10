@@ -29,7 +29,11 @@
       "effort": "low",
       "free_until": "2026-12-08",
       "free_tier_permanent": false,
-      "free_on_plans": ["pro", "max", "teams"]
+      "free_on_plans": [
+        "pro",
+        "max",
+        "teams"
+      ]
     },
     {
       "id": "swe-2-1-medium",
@@ -39,7 +43,11 @@
       "effort": "medium",
       "free_until": "2026-12-08",
       "free_tier_permanent": false,
-      "free_on_plans": ["pro", "max", "teams"],
+      "free_on_plans": [
+        "pro",
+        "max",
+        "teams"
+      ],
       "role": "medium"
     },
     {
@@ -50,7 +58,11 @@
       "effort": "default",
       "free_until": "2026-12-08",
       "free_tier_permanent": false,
-      "free_on_plans": ["pro", "max", "teams"]
+      "free_on_plans": [
+        "pro",
+        "max",
+        "teams"
+      ]
     },
     {
       "id": "swe-2-1-high",
@@ -60,7 +72,11 @@
       "effort": "high",
       "free_until": "2026-12-08",
       "free_tier_permanent": false,
-      "free_on_plans": ["pro", "max", "teams"]
+      "free_on_plans": [
+        "pro",
+        "max",
+        "teams"
+      ]
     },
     {
       "id": "swe-2-1-xhigh",
@@ -70,7 +86,11 @@
       "effort": "xhigh",
       "free_until": "2026-12-08",
       "free_tier_permanent": false,
-      "free_on_plans": ["pro", "max", "teams"]
+      "free_on_plans": [
+        "pro",
+        "max",
+        "teams"
+      ]
     },
     {
       "id": "swe-2-1-max",
@@ -80,7 +100,11 @@
       "effort": "max",
       "free_until": "2026-12-08",
       "free_tier_permanent": false,
-      "free_on_plans": ["pro", "max", "teams"],
+      "free_on_plans": [
+        "pro",
+        "max",
+        "teams"
+      ],
       "role": "max",
       "is_default_parent": true,
       "is_default_subagent": true,
@@ -155,5 +179,15 @@
   "aliases": {
     "swe": "swe-2"
   },
-  "advisor_role_model": "swe-2-1-max"
+  "advisor_role_model": "swe-2-1-max",
+  "cost_policy": {
+    "policy": "free_only",
+    "decided_by": "user",
+    "decided_at": "2026-12-09",
+    "decision_context": "D1 post-free-window resolution: keep only free tier for all operational pins; the user confirmed swe-2-1, swe-2 and swe-2-flash standard tiers still show Free on this account",
+    "early_warning": "scripts/probe-model-pricing.py compares live `devin models list` cost truth against operational pins and records state in .devin/scratch/model-pricing-probe.json; audit check c31c errors on drift and warns when evidence is stale (>7d) or incomplete",
+    "on_drift": "notify the user immediately; never silently continue on a paid pin; re-pin to a free model or wait for an explicit user decision",
+    "live_verified_at": "2026-12-10T00:06:46Z",
+    "live_verification_command": "python scripts/probe-model-pricing.py --json"
+  }
 }

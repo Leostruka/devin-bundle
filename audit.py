@@ -141,6 +141,7 @@ m_lifecycle.c31(ctx)
 
 print('[31b] Model free-window transitions')
 m_lifecycle.c31b(ctx)
+m_lifecycle.c31c(ctx)
 
 print('[32] CHANGELOG [Unreleased] merge coverage')
 m_lifecycle.c32(ctx)

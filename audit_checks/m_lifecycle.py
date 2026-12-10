@@ -203,6 +203,63 @@ def c31b(ctx):
               ' (' + str(len(operational)) + ' operational ids watched)')
 
 
+def c31c(ctx):
+    """Free-only live pricing drift (user decision 2026-12-09): static
+    registry facts cannot see a vendor pricing change, so
+    scripts/probe-model-pricing.py records live `devin models list` truth
+    in .devin/scratch/model-pricing-probe.json. This check reads that
+    offline state: drift is an error (the free-only policy is violated in
+    reality), stale or incomplete evidence is a warning prompting a
+    re-probe. Missing state is a skip because fresh clones and CI have no
+    local probe history yet."""
+    import datetime
+    state_path = os.path.join('.devin', 'scratch', 'model-pricing-probe.json')
+    if not os.path.isfile(state_path):
+        print('  SKIP no live pricing probe state yet')
+        return
+    try:
+        with open(state_path, encoding='utf-8-sig') as fh:
+            state = json.load(fh)
+    except (OSError, json.JSONDecodeError) as exc:
+        ctx.warnings.append('model pricing probe state unreadable: ' + str(exc)[:120])
+        print('  WARN pricing probe state unreadable')
+        return
+    drift = state.get('drift') or []
+    pins = state.get('pins') or {}
+    for pin in sorted(drift):
+        row = pins.get(pin, {})
+        status = row.get('live_status', 'unknown')
+        detail = row.get('detail', '')
+        ctx.errors.append(
+            'free-only policy violated in live account - operational pin ' + pin
+            + ' is ' + status + ' in devin models list'
+            + (' (' + detail + ')' if detail else '')
+            + '; re-pin to a free model or consciously accept paid and update the policy')
+    if drift:
+        print('  FAIL live pricing drift on ' + str(len(drift)) + ' pin(s)')
+        return
+    generated = state.get('generated_at', '')
+    age_days = None
+    try:
+        stamped = datetime.datetime.strptime(generated, '%Y-%m-%dT%H:%M:%SZ')
+        stamped = stamped.replace(tzinfo=datetime.timezone.utc)
+        age_days = (datetime.datetime.now(datetime.timezone.utc) - stamped).total_seconds() / 86400.0
+    except (ValueError, TypeError):
+        pass
+    if state.get('verification') != 'complete':
+        ctx.warnings.append('last live pricing probe incomplete; re-run scripts/probe-model-pricing.py')
+        print('  WARN pricing probe incomplete')
+    elif age_days is None:
+        ctx.warnings.append('pricing probe state missing generated_at; re-run scripts/probe-model-pricing.py')
+        print('  WARN pricing probe state undated')
+    elif age_days > 7:
+        ctx.warnings.append('live pricing probe evidence is ' + str(int(age_days)) + 'd old; re-run scripts/probe-model-pricing.py')
+        print('  WARN pricing probe stale ' + str(int(age_days)) + 'd')
+    else:
+        print('  OK  live pricing verified free for ' + str(len(pins)) + ' operational pin(s)'
+              + ' (' + str(max(0, int(age_days))) + 'd old)')
+
+
 def c32(ctx):
     try:
         import subprocess
