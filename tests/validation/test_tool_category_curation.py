@@ -10,8 +10,44 @@ SOURCE = ROOT / "data" / "tool-categories.json"
 
 
 def _registry(tmp_path):
+    """Curatable fixture: the live registry was fully arbitrated by the user
+    on 2026-12-09, so a raw copy has nothing left to curate. These tests
+    exercise the CLI machinery, not the live state, so the fixture reverses
+    gold approvals back to pending_user and rebuilds arbitration pendings
+    from the write-once decision records (which preserve pending_text,
+    options, blocks, and evidence exactly)."""
+    data = json.loads(SOURCE.read_text(encoding="utf-8"))
+    for category in data["categories"].values():
+        for entry in category.get("gold_corpus", []):
+            approval = entry.get("approval")
+            if isinstance(approval, dict) and approval.get("status") in ("approved", "rejected"):
+                entry["approved"] = False
+                entry.pop("user_rank", None)
+                entry["user_notes"] = ""
+                approval.update({
+                    "status": "pending_user",
+                    "approved_by": None,
+                    "approved_at": None,
+                    "evidence": "",
+                })
+        arbitration = category.get("human_arbitration")
+        if not isinstance(arbitration, dict):
+            continue
+        decisions = arbitration.get("decisions") or []
+        if not decisions:
+            continue
+        for decision in decisions:
+            arbitration["pending"].append(decision["pending_text"])
+            arbitration["pending_details"].append({
+                "id": decision["id"],
+                "pending_index": len(arbitration["pending"]) - 1,
+                "decision_options": decision["decision_options"],
+                "blocks": decision["blocks"],
+                "evidence": decision["supporting_evidence"],
+            })
+        arbitration["decisions"] = []
     target = tmp_path / "tool-categories.json"
-    target.write_text(SOURCE.read_text(encoding="utf-8"), encoding="utf-8")
+    target.write_text(json.dumps(data, indent=2, ensure_ascii=False) + chr(10), encoding="utf-8")
     return target
 
 

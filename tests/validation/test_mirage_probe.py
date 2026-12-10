@@ -33,5 +33,9 @@ def test_vision_perception_registry_records_mirage_as_non_adopted_probe():
     assert mirage["license"] == "Apache-2.0"
     assert "Not adopted or integrated" in mirage["notes"]
     assert "2.57s" in mirage["notes"]
-    pending = "\n".join(category["human_arbitration"]["pending"])
-    assert "computer-use integration" in pending
+    decisions = category["human_arbitration"]["decisions"]
+    mirage_decision = next(
+        item for item in decisions if item["id"] == "mirage-reference-or-gold-benchmark")
+    assert mirage_decision["decision"] == "approve_user_gold_benchmark"
+    assert mirage_decision["decided_by"] == "user"
+    assert "computer-use integration" in mirage_decision["pending_text"]

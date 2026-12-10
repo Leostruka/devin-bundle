@@ -81,13 +81,13 @@
           "agent_rank": 1,
           "agent_notes": "Only pilot artifact currently registered; rank is an ordering, not a quality verdict. Objective benchmark evidence exists, but user curation remains pending.",
           "user_rank": null,
-          "user_notes": "",
-          "approved": false,
+          "user_notes": "corpus piloto aprovado como gold standard da categoria",
+          "approved": true,
           "approval": {
-            "status": "pending_user",
-            "approved_by": null,
-            "approved_at": null,
-            "evidence": ""
+            "status": "approved",
+            "approved_by": "user",
+            "approved_at": "2026-12-09",
+            "evidence": "user arbitration decision codegraph-gold-corpus-approval recorded in human_arbitration.decisions on 2026-12-09"
           },
           "negative_constraints": [
             "Do not treat this pending artifact as a user-approved gold standard.",
@@ -113,16 +113,14 @@
       "next_review_at": "2027-06-07",
       "verdict": "incumbent-pending-review",
       "human_arbitration": {
-        "pending": [
-          "User must arbitrate whether Trail-Code is rejected or kept as a non-adopted reference given measured refs recall, latency, disk cost, LSP build cost, and integration wiring risk.",
-          "User must approve or reject the pilot gold corpus entry before it can count as an approved gold standard."
-        ],
+        "pending": [],
         "criterion_lessons": [],
-        "decisions": [],
-        "pending_details": [
+        "decisions": [
           {
             "id": "trail-code-reference-or-reject",
-            "pending_index": 0,
+            "pending_index_at_decision": 0,
+            "pending_text": "User must arbitrate whether Trail-Code is rejected or kept as a non-adopted reference given measured refs recall, latency, disk cost, LSP build cost, and integration wiring risk.",
+            "decision": "approve_followup_benchmark",
             "decision_options": [
               "reject",
               "keep_non_adopted_reference",
@@ -133,17 +131,23 @@
               "integration",
               "incumbent_replacement"
             ],
-            "evidence": [
+            "supporting_evidence": [
               ".devin/evals/codegraph/trail-report-20261209.json",
               ".devin/evals/codegraph/trail-lsp-report-20261209.json",
               ".devin/evals/codegraph/trail-code-cost-20261209.json",
               ".devin/evals/codegraph/trail-code-lsp-cost-20261209.json",
               ".devin/evals/codegraph/scorecard-20261209.json"
-            ]
+            ],
+            "decided_by": "user",
+            "decided_at": "2026-12-09",
+            "decision_evidence": "decisão do usuário em conversa de 2026-12-09",
+            "user_notes": "benchmark maior aprovado; executar com corpus ampliado antes de qualquer reavaliação de adoção"
           },
           {
             "id": "codegraph-gold-corpus-approval",
-            "pending_index": 1,
+            "pending_index_at_decision": 0,
+            "pending_text": "User must approve or reject the pilot gold corpus entry before it can count as an approved gold standard.",
+            "decision": "approve_gold_corpus",
             "decision_options": [
               "approve_gold_corpus",
               "reject_gold_corpus"
@@ -152,13 +156,18 @@
               "approved_gold_standard",
               "future_tool_adoption_decisions"
             ],
-            "evidence": [
+            "supporting_evidence": [
               ".devin/evals/codegraph/bench.json",
               ".devin/evals/codegraph/report-20261209.json",
               ".devin/evals/codegraph/scorecard-20261209.json"
-            ]
+            ],
+            "decided_by": "user",
+            "decided_at": "2026-12-09",
+            "decision_evidence": "decisão do usuário em conversa de 2026-12-09",
+            "user_notes": "corpus piloto aprovado como gold standard da categoria"
           }
-        ]
+        ],
+        "pending_details": []
       }
     },
     "computer-use": {
@@ -214,16 +223,14 @@
         }
       ],
       "human_arbitration": {
-        "pending": [
-          "User must arbitrate whether Sculta remains a non-adopted reference or receives a benchmark against blender-operator."
-        ],
+        "pending": [],
         "criterion_lessons": [],
-        "decisions": [],
-        "blockers": [],
-        "pending_details": [
+        "decisions": [
           {
             "id": "sculta-reference-or-blender-benchmark",
-            "pending_index": 0,
+            "pending_index_at_decision": 0,
+            "pending_text": "User must arbitrate whether Sculta remains a non-adopted reference or receives a benchmark against blender-operator.",
+            "decision": "approve_blender_comparison_benchmark",
             "decision_options": [
               "reject",
               "keep_non_adopted_reference",
@@ -234,11 +241,17 @@
               "integration",
               "benchmark_priority"
             ],
-            "evidence": [
+            "supporting_evidence": [
               ".devin/evals/media3d/sculta-probe-20261209.json"
-            ]
+            ],
+            "decided_by": "user",
+            "decided_at": "2026-12-09",
+            "decision_evidence": "decisão do usuário em conversa de 2026-12-09",
+            "user_notes": "benchmark técnico teórico agendado para 2026-12-10, baseado no máximo de conteúdo técnico disponível de cada ferramenta, dado que Blender não está instalado no host"
           }
-        ]
+        ],
+        "blockers": [],
+        "pending_details": []
       }
     },
     "media-processing": {
@@ -356,13 +369,13 @@
           "agent_rank": 1,
           "agent_notes": "Only video-render artifact currently registered; rank is an ordering, not a quality verdict. It is structural evidence only and cannot judge visual quality.",
           "user_rank": null,
-          "user_notes": "",
-          "approved": false,
+          "user_notes": "gold artifact estrutural aprovado",
+          "approved": true,
           "approval": {
-            "status": "pending_user",
-            "approved_by": null,
-            "approved_at": null,
-            "evidence": ""
+            "status": "approved",
+            "approved_by": "user",
+            "approved_at": "2026-12-09",
+            "evidence": "user arbitration decision video-render-gold-artifact-approval recorded in human_arbitration.decisions on 2026-12-09"
           },
           "negative_constraints": [
             "Do not treat structural plan validation as visual-quality approval.",
@@ -386,16 +399,14 @@
       "next_review_at": "2027-06-07",
       "verdict": "incumbent-pending-review",
       "human_arbitration": {
-        "pending": [
-          "User must approve or reject the video-render structural gold artifact before it can count as an approved gold standard.",
-          "Evaluate raea locally only after license, toolchain, privacy, telemetry, and output-equivalence constraints are pinned; do not install or adopt it as part of this pilot."
-        ],
+        "pending": [],
         "criterion_lessons": [],
-        "decisions": [],
-        "pending_details": [
+        "decisions": [
           {
             "id": "video-render-gold-artifact-approval",
-            "pending_index": 0,
+            "pending_index_at_decision": 0,
+            "pending_text": "User must approve or reject the video-render structural gold artifact before it can count as an approved gold standard.",
+            "decision": "approve_gold_artifact",
             "decision_options": [
               "approve_gold_artifact",
               "reject_gold_artifact"
@@ -404,15 +415,21 @@
               "approved_gold_standard",
               "future_tool_adoption_decisions"
             ],
-            "evidence": [
+            "supporting_evidence": [
               ".devin/evals/video-render/bench.json",
               ".devin/evals/video-render/report-20261209.json",
               ".devin/evals/video-render/scorecard-20261209.json"
-            ]
+            ],
+            "decided_by": "user",
+            "decided_at": "2026-12-09",
+            "decision_evidence": "decisão do usuário em conversa de 2026-12-09",
+            "user_notes": "gold artifact estrutural aprovado"
           },
           {
             "id": "raea-constraint-pinning-before-probe",
-            "pending_index": 1,
+            "pending_index_at_decision": 0,
+            "pending_text": "Evaluate raea locally only after license, toolchain, privacy, telemetry, and output-equivalence constraints are pinned; do not install or adopt it as part of this pilot.",
+            "decision": "pin_constraints_then_local_probe",
             "decision_options": [
               "defer",
               "pin_constraints_then_local_probe",
@@ -423,12 +440,17 @@
               "adoption",
               "integration"
             ],
-            "evidence": [
+            "supporting_evidence": [
               ".devin/evals/video-render/scorecard-20261209.json",
               "https://github.com/shinyobjectz/raea"
-            ]
+            ],
+            "decided_by": "user",
+            "decided_at": "2026-12-09",
+            "decision_evidence": "decisão do usuário em conversa de 2026-12-09",
+            "user_notes": "usuário aceitou a recomendação documentada em .devin/evals/raea-vs-remotion/README.md: híbrido, Remotion default, raea como backend opcional gated em probe de toolchain; pinar licença/telemetria/toolchain/equivalência antes do probe"
           }
-        ]
+        ],
+        "pending_details": []
       }
     },
     "misc-pending": {
@@ -454,15 +476,14 @@
         }
       ],
       "human_arbitration": {
-        "pending": [
-          "User must arbitrate whether Mirage remains a non-adopted reference or receives a user-approved gold benchmark before any computer-use integration."
-        ],
+        "pending": [],
         "criterion_lessons": [],
-        "decisions": [],
-        "pending_details": [
+        "decisions": [
           {
             "id": "mirage-reference-or-gold-benchmark",
-            "pending_index": 0,
+            "pending_index_at_decision": 0,
+            "pending_text": "User must arbitrate whether Mirage remains a non-adopted reference or receives a user-approved gold benchmark before any computer-use integration.",
+            "decision": "approve_user_gold_benchmark",
             "decision_options": [
               "reject",
               "keep_non_adopted_reference",
@@ -472,11 +493,16 @@
               "adoption",
               "computer_use_integration"
             ],
-            "evidence": [
+            "supporting_evidence": [
               ".devin/evals/vision-perception/mirage-probe-20261209.json"
-            ]
+            ],
+            "decided_by": "user",
+            "decided_at": "2026-12-09",
+            "decision_evidence": "decisão do usuário em conversa de 2026-12-09",
+            "user_notes": "gold benchmark aprovado; requer corpus gold definido pelo usuário e requisitos explícitos de aceleração/contexto antes de execução"
           }
-        ]
+        ],
+        "pending_details": []
       }
     }
   }

@@ -45,7 +45,12 @@ def test_code_graph_pilot_has_reproducible_benchmark():
     assert data["review_cadence_days"] == 180
     assert data["verdict"] == "incumbent-pending-review"
     assert any(alt.get("id") == "trail-code" for alt in data["alternatives"])
-    assert any("Trail-Code" in item and "wiring risk" in item for item in data["human_arbitration"]["pending"])
+    assert not any("Trail-Code" in item for item in data["human_arbitration"]["pending"])
+    trail_decision = next(
+        item for item in data["human_arbitration"]["decisions"]
+        if item["id"] == "trail-code-reference-or-reject")
+    assert trail_decision["decision"] == "approve_followup_benchmark"
+    assert trail_decision["decided_by"] == "user"
 
 
 def test_validator_detects_missing_extension_coverage():
@@ -154,14 +159,20 @@ def test_cli_contract_green():
     assert proc.stdout.startswith("OK tool-categories:")
 
 
-def test_pilot_gold_corpus_is_pending_user_curation():
+def test_pilot_gold_corpus_is_user_approved_since_20261209():
+    """User arbitration 2026-12-09 approved the pilot gold corpus; the approval
+    object must propagate the recorded decision instead of staying pending."""
     entry = registry()["categories"]["code-graph"]["gold_corpus"][0]
-    assert entry["approved"] is False
-    assert entry["approval"]["status"] == "pending_user"
-    assert entry["approval"]["approved_by"] is None
+    assert entry["approved"] is True
+    assert entry["approval"]["status"] == "approved"
+    assert entry["approval"]["approved_by"] == "user"
+    assert entry["approval"]["approved_at"] == "2026-12-09"
+    assert "codegraph-gold-corpus-approval" in entry["approval"]["evidence"]
+    decisions = registry()["categories"]["code-graph"]["human_arbitration"]["decisions"]
     assert any(
-        "gold corpus" in item.lower() and "user" in item.lower()
-        for item in registry()["categories"]["code-graph"]["human_arbitration"]["pending"]
+        item["id"] == "codegraph-gold-corpus-approval"
+        and item["decision"] == "approve_gold_corpus"
+        for item in decisions
     )
 
 
@@ -227,7 +238,12 @@ def test_video_render_second_pilot_has_reproducible_structural_benchmark():
     assert data["review_cadence_days"] == 180
     assert data["verdict"] == "incumbent-pending-review"
     assert any(alt.get("id") == "raea" for alt in data["alternatives"])
-    assert any("raea" in item.lower() for item in data["human_arbitration"]["pending"])
+    assert not any("raea" in item.lower() for item in data["human_arbitration"]["pending"])
+    raea_decision = next(
+        item for item in data["human_arbitration"]["decisions"]
+        if item["id"] == "raea-constraint-pinning-before-probe")
+    assert raea_decision["decision"] == "pin_constraints_then_local_probe"
+    assert raea_decision["decided_by"] == "user"
 
 
 def test_validator_applies_pilot_contract_to_every_pilot_category():
@@ -517,10 +533,29 @@ def test_pending_details_cover_every_human_arbitration_item():
             assert item["evidence"]
 
 
+def _inject_synthetic_pending(data, count=1):
+    """Synthetic arbitration fixtures so validator tests stay independent of
+    live arbitration state. The real registry's pendings were arbitrated by
+    the user on 2026-12-09; depending on them made these tests order-dependent
+    on human decisions."""
+    arbitration = data["categories"]["code-graph"]["human_arbitration"]
+    evidence = ".devin/evals/codegraph/trail-report-20261209.json"
+    for index in range(count):
+        arbitration["pending"].append(f"synthetic pending probe {index}")
+        arbitration["pending_details"].append({
+            "id": f"synthetic-probe-{index}",
+            "pending_index": len(arbitration["pending"]) - 1,
+            "decision_options": ["reject", "keep_non_adopted_reference"],
+            "blocks": ["adoption"],
+            "evidence": [evidence],
+        })
+    return arbitration
+
+
 def test_validator_detects_missing_pending_details():
     module = load_validator()
     data = copy.deepcopy(registry())
-    arbitration = data["categories"]["code-graph"]["human_arbitration"]
+    arbitration = _inject_synthetic_pending(data)
     arbitration.pop("pending_details", None)
     errors = module.validate(data, extension_dirs(), ROOT)
     assert any("pending_details" in error for error in errors)
@@ -529,7 +564,7 @@ def test_validator_detects_missing_pending_details():
 def test_validator_detects_uncovered_pending_index():
     module = load_validator()
     data = copy.deepcopy(registry())
-    arbitration = data["categories"]["code-graph"]["human_arbitration"]
+    arbitration = _inject_synthetic_pending(data, count=2)
     arbitration["pending_details"] = arbitration["pending_details"][:1]
     errors = module.validate(data, extension_dirs(), ROOT)
     assert any("pending_details must cover each pending index exactly once" in error for error in errors)
@@ -538,7 +573,8 @@ def test_validator_detects_uncovered_pending_index():
 def test_validator_detects_missing_pending_detail_evidence():
     module = load_validator()
     data = copy.deepcopy(registry())
-    detail = data["categories"]["code-graph"]["human_arbitration"]["pending_details"][0]
+    arbitration = _inject_synthetic_pending(data)
+    detail = arbitration["pending_details"][0]
     detail["evidence"] = [".devin/evals/codegraph/missing.json"]
     errors = module.validate(data, extension_dirs(), ROOT)
     assert any("pending_details[0].evidence missing on disk" in error for error in errors)
@@ -569,7 +605,8 @@ def test_validator_detects_invalid_arbitration_decision_choice():
 def test_validator_detects_arbitration_decision_overlapping_pending_id():
     module = load_validator()
     data = copy.deepcopy(registry())
-    detail = data["categories"]["code-graph"]["human_arbitration"]["pending_details"][0]
+    arbitration = _inject_synthetic_pending(data)
+    detail = arbitration["pending_details"][0]
     decision = {
         "id": detail["id"],
         "pending_index_at_decision": detail["pending_index"],

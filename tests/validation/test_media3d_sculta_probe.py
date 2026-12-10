@@ -34,5 +34,9 @@ def test_media3d_registry_records_sculta_as_non_adopted_probe():
     assert sculta["license"] == "GPL-3.0-or-later"
     assert "Not adopted or integrated" in sculta["notes"]
     assert "watertight" in sculta["notes"]
-    pending = "\n".join(category["human_arbitration"]["pending"])
-    assert "benchmark against blender-operator" in pending
+    decisions = category["human_arbitration"]["decisions"]
+    sculta_decision = next(
+        item for item in decisions if item["id"] == "sculta-reference-or-blender-benchmark")
+    assert sculta_decision["decision"] == "approve_blender_comparison_benchmark"
+    assert sculta_decision["decided_by"] == "user"
+    assert "benchmark against blender-operator" in sculta_decision["pending_text"]
