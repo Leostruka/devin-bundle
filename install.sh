@@ -806,23 +806,26 @@ if [[ -d "$ext_src" ]]; then
       # but on Git Bash/MSYS that name resolves to GNU coreutils link(1), which
       # is not a linker driver (measured 2026-12-09: 'link: extra operand' on
       # a host without Visual Studio). A real MSVC linker prints a Microsoft
-      # banner on its first line; anything else means fall back to the GNU
-      # target when installed. POSIX hosts never take this branch.
-      cargo_target=""
+      # banner on its first line. Target-only fallback is insufficient because
+      # build scripts still compile for the MSVC host; use a GNU toolchain.
+      cargo_cmd=(cargo)
       release_dir="target/release"
       case "$(uname -s)" in
         MINGW*|MSYS*|CYGWIN*)
           if ! link.exe 2>&1 | head -1 | grep -qi microsoft; then
-            if rustup target list --installed 2>/dev/null | grep -q "x86_64-pc-windows-gnu"; then
-              cargo_target="--target x86_64-pc-windows-gnu"
-              release_dir="target/x86_64-pc-windows-gnu/release"
-              skip "MSVC linker not in PATH -- building rust-core with x86_64-pc-windows-gnu"
+            gnu_toolchain="$(rustup toolchain list 2>/dev/null | awk '$1 ~ /x86_64-pc-windows-gnu$/ {print $1; exit}')"
+            if [[ -n "$gnu_toolchain" ]]; then
+              cargo_cmd=(rustup run "$gnu_toolchain" cargo)
+              skip "MSVC linker not in PATH -- building rust-core with $gnu_toolchain"
+            else
+              warn "MSVC linker not in PATH and no x86_64-pc-windows-gnu toolchain found -- skipping rust-core build"
+              record_skip "rust-core build (MSVC linker and GNU toolchain missing)"
+              cargo_cmd=()
             fi
           fi
           ;;
       esac
-      # shellcheck disable=SC2086  # cargo_target is empty or one fixed flag pair; splitting is intentional
-      if cargo build --release --quiet $cargo_target --manifest-path "$rc_dir/Cargo.toml"; then
+      if [[ ${#cargo_cmd[@]} -gt 0 ]] && "${cargo_cmd[@]}" build --release --quiet --manifest-path "$rc_dir/Cargo.toml"; then
         staged=0
         for lib in "$rc_dir"/$release_dir/*.so "$rc_dir"/$release_dir/*.dylib "$rc_dir"/$release_dir/*.dll; do
           [[ -f "$lib" ]] || continue

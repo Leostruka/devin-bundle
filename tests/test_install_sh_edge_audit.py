@@ -171,6 +171,15 @@ def test_single_python_resolution():
     assert 'python() {' in c
 
 
+def test_windows_gnu_fallback_uses_gnu_toolchain():
+    """MSVC-less Windows needs the GNU toolchain, not a target-only build."""
+    c = read_script('install.sh')
+    assert 'rustup toolchain list' in c
+    assert 'x86_64-pc-windows-gnu' in c
+    assert 'cargo_cmd=(rustup run "$gnu_toolchain" cargo)' in c
+    assert '--target x86_64-pc-windows-gnu' not in c
+
+
 @requires_bash
 def test_bash_syntax():
     r = subprocess.run([BASH, '-n', os.path.join(REPO_ROOT, 'install.sh')],
