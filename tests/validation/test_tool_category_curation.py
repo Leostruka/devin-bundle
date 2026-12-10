@@ -13,9 +13,11 @@ def _registry(tmp_path):
     """Curatable fixture: the live registry was fully arbitrated by the user
     on 2026-12-09, so a raw copy has nothing left to curate. These tests
     exercise the CLI machinery, not the live state, so the fixture reverses
-    gold approvals back to pending_user and rebuilds arbitration pendings
-    from the write-once decision records (which preserve pending_text,
-    options, blocks, and evidence exactly)."""
+    gold approvals back to pending_user, clears the live arbitration queue,
+    and rebuilds arbitration pendings only from the write-once decision
+    records (which preserve pending_text, options, blocks, and evidence
+    exactly). Clearing first keeps newly registered live pendings from
+    leaking into this controlled fixture as the registry evolves."""
     data = json.loads(SOURCE.read_text(encoding="utf-8"))
     for category in data["categories"].values():
         for entry in category.get("gold_corpus", []):
@@ -33,6 +35,8 @@ def _registry(tmp_path):
         arbitration = category.get("human_arbitration")
         if not isinstance(arbitration, dict):
             continue
+        arbitration["pending"] = []
+        arbitration["pending_details"] = []
         decisions = arbitration.get("decisions") or []
         if not decisions:
             continue

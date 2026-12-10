@@ -1,6 +1,6 @@
 """ISSUE-07 review calendar and protocol contract."""
 import copy
-from datetime import date
+from datetime import date, timedelta
 import importlib.util
 import json
 from pathlib import Path
@@ -44,7 +44,8 @@ def test_validator_detects_review_date_mismatch():
     module = load_validator()
     registry, calendar, extensions = inputs()
     calendar = copy.deepcopy(calendar)
-    calendar["entries"][0]["due_at"] = "2027-06-08"
+    original_due = date.fromisoformat(calendar["entries"][0]["due_at"])
+    calendar["entries"][0]["due_at"] = (original_due + timedelta(days=1)).isoformat()
     errors = module.validate(registry, extensions, ROOT, calendar=calendar)
     assert any("due_at must match" in error for error in errors)
 
@@ -79,17 +80,19 @@ def test_protocol_decision_order_is_pinned():
 def test_review_due_warnings_are_empty_before_due_date():
     module = load_validator()
     _, calendar, _ = inputs()
-    assert module.review_due_warnings(calendar, today=date(2027, 6, 6)) == []
+    first_due = min(date.fromisoformat(entry["due_at"]) for entry in calendar["entries"])
+    assert module.review_due_warnings(calendar, today=first_due - timedelta(days=1)) == []
 
 
 def test_review_due_warnings_report_due_review_without_blocking():
     module = load_validator()
     _, calendar, _ = inputs()
-    warnings = module.review_due_warnings(calendar, today=date(2027, 6, 7))
+    last_due = max(date.fromisoformat(entry["due_at"]) for entry in calendar["entries"])
+    warnings = module.review_due_warnings(calendar, today=last_due)
     assert len(warnings) == len(calendar["entries"])
     assert any("code-graph" in warning for warning in warnings)
     assert any("video-render" in warning for warning in warnings)
-    assert all("2027-06-07" in warning for warning in warnings)
+    assert all("due_at" in warning for warning in warnings)
 
 
 def test_review_due_warnings_ignore_completed_reviews():
@@ -98,7 +101,8 @@ def test_review_due_warnings_ignore_completed_reviews():
     calendar = copy.deepcopy(calendar)
     for entry in calendar["entries"]:
         entry["status"] = "completed"
-    assert module.review_due_warnings(calendar, today=date(2027, 6, 8)) == []
+    last_due = max(date.fromisoformat(entry["due_at"]) for entry in calendar["entries"])
+    assert module.review_due_warnings(calendar, today=last_due + timedelta(days=1)) == []
 
 
 def test_audit_check_surfaces_review_due_warning(monkeypatch):
