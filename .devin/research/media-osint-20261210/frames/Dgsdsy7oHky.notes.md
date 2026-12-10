@@ -1,0 +1,4 @@
+# Visual notes: Dgsdsy7oHky
+validated_by: none (prose-only research artifact)
+
+Sheets `frames/Dgsdsy7oHky_01.jpg` and `_02.jpg` show an English talking-head creator presenting a public web page and tweet about the "delusional prompt". Readable tweet text says prompts should feel a little delusional: make this 100x faster, delete half the codebase without breaking anything, turn every fixed bug into a property test, and find implicit invariants then formally prove them or find counterexamples. The web page explains that the prompt rewrites a tame instruction toward a 10x-100x target. Visible framework sections include a tame ceiling/local-minimum diagnosis, an order-of-magnitude lever, a hard invariant or non-negotiable guardrail, and a proof bar/objective benchmark. Later frames show a dark example panel (`make this 100x faster`) and a comment CTA for the prompt plus tweet. No measured before/after coding outcome is visible.

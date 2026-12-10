@@ -1,0 +1,4 @@
+# Visual notes: DgtJ_z9qFDY
+validated_by: none (prose-only research artifact)
+
+Sheet `frames/DgtJ_z9qFDY_01.jpg` shows the GitHub repository `QuentinFuxa/WhisperLiveKit`. Visible README text calls it `WLK: Ultra-low-latency, self-hosted speech-to-text pipeline` and shows an Apache-2.0 license plus roughly 11k stars. The frames scroll through research citations, architecture diagrams, installation/quick-start commands, API compatibility, customization, testing/benchmark sections, and use cases. Highlighted claims include live text appearing as words are spoken, speaker labels/diarization, translation to and from roughly 200 languages, capture of audio from a web page or video, full meeting transcripts, local execution, and open-source availability. The repository is directly visible, but no live transcription accuracy/latency measurement is performed in the reel.

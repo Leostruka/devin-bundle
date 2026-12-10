@@ -1,0 +1,4 @@
+# Visual notes: DglAV3eM-x8
+validated_by: none (prose-only research artifact)
+
+Sheets `frames/DglAV3eM-x8_01.jpg` and `_02.jpg` show an English explainer for OmniEVIE-4B, a multimodal embedding/retrieval model. Visible examples include document search that highlights cross-lingual answer sentences, chart axes, exact cells in tables, and timestamp lookup inside a 150-second video. A yellow-car video example shows the relevant timestamp near 87 seconds. The video displays GitHub/Hugging Face-style model cards and diagrams of compression/clustering. Readable performance text claims compression into at most 128 x 640 int8 vectors, about 8.82 GB per million records, and sweeping a million records in 54.2 ms on a single CPU thread. Captions emphasize natural-language search over documents, images, videos, exact sections, table cells, and timestamps. No independent demo, dataset, code execution, or benchmark reproduction is visible.

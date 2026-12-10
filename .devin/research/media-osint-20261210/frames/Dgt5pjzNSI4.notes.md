@@ -1,0 +1,4 @@
+# Visual notes: Dgt5pjzNSI4
+validated_by: none (prose-only research artifact)
+
+Sheets `frames/Dgt5pjzNSI4_01.jpg` and `_02.jpg` show a laptop recording of a document/diagram titled `Software Factory 101`. The diagrams depict a work queue of agents processing tasks, a review gate checking correctness, production deployment, lessons feeding a company brain, and self-improving loops. Separate panels define the harness as the mechanism through which work is done and information is read, with tools, memory, review gates, done checks, people in charge, and production visible in a table. Captions emphasize self-improvement, quality bars before production, agents building in loops, people steering, and lessons compounding so future work becomes cheaper. The visible material is conceptual/architectural rather than an executable implementation; no repo, metrics, or production case study is shown.

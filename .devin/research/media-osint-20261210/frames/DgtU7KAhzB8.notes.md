@@ -1,0 +1,4 @@
+# Visual notes: DgtU7KAhzB8
+validated_by: none (prose-only research artifact)
+
+Sheet `frames/DgtU7KAhzB8_01.jpg` shows the GitHub repository `xkhaan/pixelcore`. The README describes an agent skill for making lit, layered pixel-art games, films, posters, and seamless loops. Visible examples include cozy interiors, station scenes, sci-fi/fantasy sprites, game mockups, and animated-loop thumbnails. Captions emphasize Claude Code making pixel art where light is computed rather than hand-painted, with uses such as a 480x270 platformer screen, six-second loop, poster, sprite sheets, or MP4 output. Scrolled sections show install/manual-copy instructions, a `What you get` table, usage prompts, deterministic/seed/layout guidance, browser/WebGL2 requirements, capture requirements, and MIT license text. The repo and examples are visible, but no generation is executed inside the reel.

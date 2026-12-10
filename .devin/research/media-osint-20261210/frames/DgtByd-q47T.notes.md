@@ -1,0 +1,4 @@
+# Visual notes: DgtByd-q47T
+validated_by: none (prose-only research artifact)
+
+Sheet `frames/DgtByd-q47T_01.jpg` shows the GitHub repository `12britz/awesome-free-models`. Visible README sections include open-weight models runnable locally, free API inference, image/video generation, simple providers, local inference tools, chatbot UIs, audio/speech models, coding assistants, agent frameworks, vector storage, embedding models, fine-tuning tools, and MCP/AI protocol tools. Captions emphasize that one list covers downloadable models, cloud free tiers, and image generators. Later frames zoom into warning annotations distinguishing genuinely free offerings from credit-card requirements, time-limited trials, serverless cold-start limitations, and changed free tiers; a visible line says the list was last checked in September 2026. The repository existence and structure are directly shown, but individual free-tier claims are not independently validated in the reel.

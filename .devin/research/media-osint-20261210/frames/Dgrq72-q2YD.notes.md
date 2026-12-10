@@ -1,0 +1,4 @@
+# Visual notes: Dgrq72-q2YD
+validated_by: none (prose-only research artifact)
+
+Sheets `frames/Dgrq72-q2YD_01.jpg` and `_02.jpg` are polished dark-red benchmark graphics rather than raw terminal evidence. They claim Qwen4-35B on one 24 GB RX 7900 XTX improved from 62 tok/s to 114.1 tok/s (+84%) while unlocking a 1,048,576-token context. Visible comparison cards claim KV fp8 at 61.7 tok/s, KV int8 at 62.0 tok/s, and KV q4_0 at 81.2 tok/s on RDNA3; lowering `--spec-min-p` from 0.50 to 0.20 is claimed to reach 112.8 tok/s, while 0.10 is lower at 108.2. Later frames claim 39/40 on a 40-question reviewed eval, 18/18 needle-in-a-haystack passes up to 926K tokens, real-world original 114.1 tok/s, copy/rewrite peak 263.4 tok/s, and final flags `--kv q4_0 --spec-min-p 0.20 --max-context 1048576 --spec 8 --mtp-maxt 8 --lookup-chain 3 --expert-cache auto # UD-IQ4_XS`. No raw logs, commands, model hashes, or independent benchmark execution are visible.

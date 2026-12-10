@@ -1,0 +1,6 @@
+# Visual notes: Df-MJJ-BA2u
+validated_by: none (prose-only research artifact)
+
+Sheets `frames/Df-MJJ-BA2u_01.jpg` through `_03.jpg` show a polished Portuguese motion-graphics explainer. Early frames show a real-time-looking underwater ocean scene with algae forest, fish, rays, sun shafts, and a sunken ship, captioned as fitting in 97 KB. The video then contrasts a traditional prompt with a roughly 300-word "contract" document. Visible document/UI panels include priorities, prohibitions, target machine, frame-time budget, and a critic loop; a small Claude Fable 5.2 badge appears beside the 97 KB artifact.
+
+The creator reuses the same contract format for a Fiat Uno driving game. Screen diagrams show reference photos of the car, restrictions carried over from the ocean example, a critic receiving photos plus the current game, and iterative correction loops. Later frames show third-person gameplay of a low-poly/retro-styled white Fiat Uno with roof ladder driving through a forest race track, wet-looking asphalt reflections, multiple camera views, timing UI, and critic rounds. On-screen captions mention 7h12m, 8 critic rounds, and approximate cost of 347 dollars. Final thumbnail frames say "SEM ENGINE SÓ 97 KB" and claim Claude delivers AAA graphics in under 100 KB.

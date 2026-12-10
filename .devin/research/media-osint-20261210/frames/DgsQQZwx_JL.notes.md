@@ -1,0 +1,4 @@
+# Visual notes: DgsQQZwx_JL
+validated_by: none (prose-only research artifact)
+
+Sheets `frames/DgsQQZwx_JL_01.jpg` and `_02.jpg` show a Portuguese talking-head creator presenting an article/product page for `Transcribe 2`, described as a new open-weight speech-recognition frontier. The article screenshots contain benchmark tables and Hugging Face Open ASR leaderboard panels comparing Transcribe/Cohere, Microsoft MAI Transcribe 2, Whisper large variants, NVIDIA NeMo, ElevenLabs Scribe, Mistral/Voxtral, and others. Captions claim local execution, strong multilingual/noise robustness, efficiency sufficient for phones, and a possible Whisper replacement. Later frames show detailed multilingual/FLEURS and Arabic ASR tables plus a final Whisper-substitution caption. No install command, model license panel, local inference run, or independent accuracy test is visible; benchmark evidence is screenshots of the vendor/article rather than reproduction.

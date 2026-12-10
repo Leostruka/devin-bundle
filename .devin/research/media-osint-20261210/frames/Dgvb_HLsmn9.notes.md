@@ -1,0 +1,4 @@
+# Visual notes: Dgvb_HLsmn9
+validated_by: none (prose-only research artifact)
+
+Sheet `frames/Dgvb_HLsmn9_01.jpg` shows a desktop styled with a Windows XP-like wallpaper and a small presenter webcam window. A visible comment asks in Portuguese how to download pirated games safely. The background is filled with terminal/security-log-looking panes. Mid-sequence frames show the public `Recorded Future Triage Sandbox` sign-in page with Google/GitHub options and descriptive malware-analysis text. Later frames show a Claude chat panel titled "Hora do café com Claude?" containing a Portuguese instruction asking it to keep monitoring the computer and stop only when told. The final frame adds like/share graphics. No download, sandbox execution, malware analysis result, or validated safety outcome is visible; the artifact is a workflow sketch, not evidence of safety.
