@@ -1054,9 +1054,12 @@ SHELL_WRAPPER = _lazy_compile(
 # (empirically the dominant ADS-gate friction class, 2026-12-08 probe:
 # 3 prose shapes blocked, all cleared by this tightening with zero
 # true-positive loss across 5 stream shapes incl. '::$DATA').
+# '*', '?', and '<' are invalid in literal Win32 base file names, so
+# regex/group syntax containing them before the colon cannot form an ADS
+# target. They remain legal in NTFS stream names and stay matchable there.
 _ADS_BASENAME = (r"(?:[^\s|;&>\"']*[\\/])*"
                  r"(?![A-Za-z](?::[\\/]|:\s|:$))"
-                 r"(?<![^\s|;&>\"'\\/])[^\s|;&>\"'/\\@]+:[^\s|;&>\"'/\\:`]")
+                 r"(?<![^\s|;&>\"'\\/])[^\s|;&>\"'/\\@*?<]+:[^\s|;&>\"'/\\:`]")
 ADS_REDIRECT = _lazy_compile(r">{1,2}\s*[\"']?" + _ADS_BASENAME)
 ADS_VERB = _lazy_compile(
     r"\b(?:tee|touch|mkdir|cp|mv|ln|install)\b(?:\s+-[\w-]+)*\s+[^|;&]*?"

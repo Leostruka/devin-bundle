@@ -57,6 +57,8 @@ def test_ads_verb_in_data_position_allowed(cmd):
 @pytest.mark.parametrize("cmd", [
     # real attacks MUST stay blocked - pins mirroring the exploit suite
     'tee f.txt:hidden',
+    'tee f.txt:evil?',
+    'tee f.txt:evil*',
     'touch note:draft.txt',
     'cp src dst:ads',
     'mv a b:c',
@@ -93,3 +95,20 @@ def test_ads_attacks_after_separators_blocked(cmd):
 ])
 def test_ads_escaped_hash_is_not_a_comment(cmd):
     assert run_gate(cmd).returncode == 2
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='ADS gate is Windows-only')
+@pytest.mark.parametrize("cmd", [
+    # regex syntax in executable Python stdin is not a shell write target;
+    # '?', '*', and '<' cannot occur in literal Windows base filenames.
+    "python - <<'PY' | tee .devin/scratch/x.out\n"
+    "import re\n"
+    "x = re.compile(r'(?:RSA)')\n"
+    "PY",
+    "python - <<'PY' | tee .devin/scratch/x.out\n"
+    "import re\n"
+    "x = re.compile(r'(?=status:ok)')\n"
+    "PY",
+])
+def test_ads_regex_constructs_in_interpreter_stdin_allowed(cmd):
+    assert run_gate(cmd).returncode == 0
