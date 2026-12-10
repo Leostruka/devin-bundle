@@ -36,6 +36,10 @@ METRICS_MAX_BYTES = 2 * 1024 * 1024
 SLOW_SCRIPT_MS = 5000
 
 
+def write_json_line(obj, ensure_ascii=True):
+    print(json.dumps(obj, ensure_ascii=ensure_ascii))
+
+
 def pin_stdio_utf8(stream):
     """Reconfigure a stdio stream to UTF-8 with replace errors.
 

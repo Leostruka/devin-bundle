@@ -1846,7 +1846,7 @@
     {
       "name": "_hookrun.py",
       "purpose": "Shared in-process hook runner — merges N hook checks into one spawn",
-      "export_hash": "a8b939e4fe9e65d040cc3da9044550ed0630f96907ebcd57ab3655a3b0ab6e4d",
+      "export_hash": "1fd5b40f333ed84289dd38034df888b3ef564d6cb9b4a23ca951cefb6ea62728",
       "exported_at": "2026-11-17"
     },
     {
@@ -2143,8 +2143,8 @@
     },
     {
       "name": "pre-exec-guard.py",
-      "purpose": "PreToolUse exec consolidated guard (destructive+arch+signature+push-green+tool-args+em-dash)",
-      "export_hash": "FA6D1F9E0B0BFEFF0E9E8402FC9256AF53BA76E0374DCD50CE3EFC1F48F8D30E",
+      "purpose": "PreToolUse exec consolidated guard (destructive+arch+signature+staged-artifact+push-green+tool-args+em-dash)",
+      "export_hash": "6737f5ee9ed8b1aaf3f50052f446a0073c0ae26e70fcd3bd4148363da2171bd1",
       "exported_at": "2026-11-17"
     },
     {
@@ -2264,6 +2264,12 @@
       "exported_at": "2026-11-17"
     },
     {
+      "name": "staged-artifact-guard.py",
+      "purpose": "PreToolUse exec guard - blocks accidental git commits containing oversized or generated binary artifacts already staged in the index",
+      "export_hash": "a1e03b74396de86afd0f508d36e741804f4c1f7fc310062b4929221aa74a51b5",
+      "exported_at": "2026-12-10"
+    },
+    {
       "name": "status_vocab.py",
       "purpose": "Shared issue-status vocabulary (done/terminal/non-actionable/in-flight) for roadmap-board and site/build - issues #405/#407",
       "export_hash": "6ca45b696ec6603935be0acea6e4c6e979d8dcc35047550b7eb5e11b226cd80b",
@@ -2378,7 +2384,7 @@
       "export_hash": "aa1426c384e27f24850c4444e4e2443419bf78e28ff7dae0654f28ce024361d4"
     }
   ],
-  "script_count": 89,
+  "script_count": 90,
   "mcp_count": 1,
   "agent_count": 22,
   "tool_count": 28,
