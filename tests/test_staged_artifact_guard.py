@@ -886,3 +886,42 @@ def test_time_portable_option_commit_scans_staged_index(tmp_path):
     r = run_hook(payload("time -p git commit -m x", repo), cwd=repo)
     assert r.returncode == 2
     assert "proof.mp4" in r.stdout
+
+
+def msys_drive_form(path):
+    text = str(path)
+    return "/" + text[0].lower() + text[2:].replace("\\", "/")
+
+
+@pytest.mark.skipif(os.name != "nt", reason="MSYS drive translation requires ntpath semantics")
+def test_msys_cd_then_git_commit_uses_translated_drive(tmp_path):
+    repo = init_repo(tmp_path / "repo")
+    stage_bytes(repo, "proof.mp4", large_bytes())
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    cmd = f'cd "{msys_drive_form(repo)}" && git commit -m x'
+    r = run_hook(payload(cmd, outside), cwd=outside)
+    assert r.returncode == 2
+    assert "proof.mp4" in r.stdout
+
+
+@pytest.mark.skipif(os.name != "nt", reason="MSYS drive translation requires ntpath semantics")
+def test_msys_git_c_uses_translated_drive(tmp_path):
+    repo = init_repo(tmp_path / "repo")
+    stage_bytes(repo, "proof.mp4", large_bytes())
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    cmd = f'git -C "{msys_drive_form(repo)}" commit -m x'
+    r = run_hook(payload(cmd, outside), cwd=outside)
+    assert r.returncode == 2
+    assert "proof.mp4" in r.stdout
+
+
+def test_msys_drive_translation_is_guarded_off_posix(tmp_path):
+    mod = load_guard()
+    saved = os.name
+    try:
+        os.name = "posix"
+        assert mod._resolve_cd(str(tmp_path), "/d/work/x") != r"D:\work\x"
+    finally:
+        os.name = saved

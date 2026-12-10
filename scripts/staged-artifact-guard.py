@@ -33,6 +33,7 @@ def block(reason):
     sys.exit(2)
 
 _ENV_ASSIGN_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
+_MSYS_DRIVE_RE = re.compile(r"^/([a-zA-Z])[/\\](.*)")
 _WRAPPERS = {"command", "builtin", "exec", "noglob"}
 _ENV_FLAG_OPTIONS = {"-i", "--ignore-environment", "-0", "--null"}
 _ENV_VALUE_OPTIONS = {"-u", "--unset"}
@@ -241,6 +242,11 @@ def _is_git_token(token):
 def _resolve_cd(base, value):
     if not value:
         return base
+    if os.name == "nt":
+        msys = _MSYS_DRIVE_RE.match(value)
+        if msys:
+            return os.path.normpath(
+                msys.group(1).upper() + ":\\" + msys.group(2))
     if os.path.isabs(value):
         return os.path.normpath(value)
     return os.path.normpath(os.path.join(base, value))
