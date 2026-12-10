@@ -802,9 +802,29 @@ if [[ -d "$ext_src" ]]; then
     elif [[ $DRY_RUN -eq 1 ]]; then
       skip "would run: cargo build --release in $rc_dir and stage .so artifacts"
     else
-      if cargo build --release --quiet --manifest-path "$rc_dir/Cargo.toml"; then
+      # Windows/MSVC hosts: the default msvc toolchain links through link.exe,
+      # but on Git Bash/MSYS that name resolves to GNU coreutils link(1), which
+      # is not a linker driver (measured 2026-12-09: 'link: extra operand' on
+      # a host without Visual Studio). A real MSVC linker prints a Microsoft
+      # banner on its first line; anything else means fall back to the GNU
+      # target when installed. POSIX hosts never take this branch.
+      cargo_target=""
+      release_dir="target/release"
+      case "$(uname -s)" in
+        MINGW*|MSYS*|CYGWIN*)
+          if ! link.exe 2>&1 | head -1 | grep -qi microsoft; then
+            if rustup target list --installed 2>/dev/null | grep -q "x86_64-pc-windows-gnu"; then
+              cargo_target="--target x86_64-pc-windows-gnu"
+              release_dir="target/x86_64-pc-windows-gnu/release"
+              skip "MSVC linker not in PATH -- building rust-core with x86_64-pc-windows-gnu"
+            fi
+          fi
+          ;;
+      esac
+      # shellcheck disable=SC2086  # cargo_target is empty or one fixed flag pair; splitting is intentional
+      if cargo build --release --quiet $cargo_target --manifest-path "$rc_dir/Cargo.toml"; then
         staged=0
-        for lib in "$rc_dir"/target/release/*.so "$rc_dir"/target/release/*.dylib "$rc_dir"/target/release/*.dll; do
+        for lib in "$rc_dir"/$release_dir/*.so "$rc_dir"/$release_dir/*.dylib "$rc_dir"/$release_dir/*.dll; do
           [[ -f "$lib" ]] || continue
           base="$(basename "$lib")"            # libfast_math.so / libfast_math.dylib / fast_math.dll
           mod="${base#lib}"                    # fast_math.so / fast_math.dylib / fast_math.dll
@@ -816,7 +836,7 @@ if [[ -d "$ext_src" ]]; then
           staged=$((staged+1))
           ok "rust extension staged: $mod"
         done
-        [[ $staged -eq 0 ]] && warn "cargo build ok but no cdylib artifacts found in target/release"
+        [[ $staged -eq 0 ]] && warn "cargo build ok but no cdylib artifacts found in $release_dir"
       else
         warn "rust-core cargo build failed -- continuing without compiled extensions"
       fi
