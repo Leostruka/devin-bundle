@@ -952,7 +952,7 @@
       "source": "devin-bundle",
       "purpose": "Use when routing and orchestrating any work across this Devin bundle through one universal entry point, including direct specialist skills, multi-skill flows, and local AFK issues.",
       "original_path": "%APPDATA%\\devin\\skills\\leo",
-      "export_hash": "77fa28520deda1c1b91fceed85d7532cf91995e20aed14d7731d17d77a4d8fb1",
+      "export_hash": "fe34c3eed7d944afd2835c771c2766c15435279dd6d19e2aca80fe1cfe6d8e9f",
       "exported_at": "2026-11-02T20:52:47.097911",
       "maturity": "standard"
     },

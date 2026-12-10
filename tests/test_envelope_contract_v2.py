@@ -279,6 +279,8 @@ PROBES = [
      ["nonexistent"], "grilling"),
     ("skills/skill-docs/scripts/skill_docs.py",
      ["manifest"], "skill-docs"),
+    ("skills/leo/scripts/leo_menu.py",
+     ["menu", "--root", "."], "leo-menu"),
     ("skills/mcp-governance/scripts/mcp-pin.py",
      ["check", "--config", "nonexistent.json"], "mcp-pin"),
 ]

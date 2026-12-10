@@ -37,7 +37,7 @@ Provide one entry point for the bundle's universal orchestration: classify the o
    - Verify: use `read`/`exec`/`grep`/`glob`/`run_subagent` before asserting.
    - Opinion-silent: don't critique, reframe, or suggest unless asked.
    - If the objective is clear, route to the matching flow in the situation router.
-   - If the objective is unclear or the user just says "leo" / "start", ask the quick-start menu (see **Quick-start menu** below) with `ask_user_question` before routing.
+   - If the objective is unclear or the user just says "leo" / "start", build the quick-start menu from observed state (see **Quick-start menu** below) before routing. Never ask from a static guess when repository evidence can rank the menu.
 
 2. **Direct routing and composition**
    - Classify the objective from the user's words and observed repository state.
@@ -150,7 +150,18 @@ After executing critical tools (API calls, DB writes, file-system changes, netwo
 
 ## Quick-start menu
 
-When the user says "leo", "start", or the objective is unclear, ask a focused `ask_user_question` with 2–4 options. The tool adds an "Other" option automatically; route "Other" to `ask-bundle` or a follow-up question.
+When the user says "leo", "start", or the objective is unclear, build the menu from the current situation instead of guessing:
+
+1. Run `python skills/leo/scripts/leo_menu.py menu --root .` and read the JSON envelope. The command only observes git and local AFK issue signals; it never executes actions. If it fails, record the failure and use the static fallback bullets below.
+2. Present the full numbered list in chat with quick descriptions before calling `ask_user_question`. Keep it compact: number, label, one-line description, and the routed skill. This list is the user's map of all detected options, not a commitment to act.
+3. Call `ask_user_question` with at most the first 4 numbered options. The tool adds an **Other** option automatically. Tell the user they may choose **Other** and type either a typed number from the full list or a custom action in plain text.
+4. Interpret the answer before routing:
+   - A selected numbered option routes to that option's `skill` and evidence.
+   - **Other** containing a typed number maps back to the same row in `leo_menu.py` output; do not treat the digits as a new objective.
+   - **Other** containing prose is a custom objective; route it through `ask-bundle` or ask one focused follow-up only when the deliverable remains ambiguous.
+5. Re-run `leo_menu.py` after the chosen action completes if the user still has no explicit next objective. State can change after every action, so stale menus are invalid.
+
+Static fallback when `leo_menu.py` cannot run:
 
 - **Assemble a raw idea / prompt, or build / change something in the repo** → `montador-de-ideias` to expand and harden a seed idea/prompt with OSINT + first principles, `grilling` (With-docs) if design decisions remain, or `review-cadence` if trivial
 - **Improve / add a skill, rule, hook, or MCP** → `continuous-improvement`
