@@ -780,3 +780,66 @@ def test_surrogateescape_bytes_are_hex_escaped_for_json_and_shell():
     assert mod._display_path(rel) == "bad-\\xff.mp4"
     assert mod._quote_path(rel) == "$'bad-\\xff.mp4'"
     json.dumps({"reason": mod._display_path(rel)}, ensure_ascii=False)
+
+
+def test_write_to_process_normalized_commit_scans_staged_index(tmp_path):
+    repo = init_repo(tmp_path)
+    stage_bytes(repo, "proof.mp4", large_bytes())
+    r = run_hook(payload("git commit -m x", tool="write_to_process"), cwd=repo)
+    assert r.returncode == 2
+    assert "proof.mp4" in r.stdout
+
+
+def test_write_to_process_normalized_dry_run_stays_silent(tmp_path):
+    repo = init_repo(tmp_path)
+    stage_bytes(repo, "proof.mp4", large_bytes())
+    r = run_hook(payload("git commit --dry-run", tool="write_to_process"), cwd=repo)
+    assert r.returncode == 0
+    assert r.stdout == ""
+
+
+def test_wtp_leading_cd_target_common_and_conservative_shapes(tmp_path):
+    mod = load_guard()
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    base = str(tmp_path)
+    assert mod._leading_cd_target("cd repo", base) == str(repo)
+    assert mod._leading_cd_target('cd "repo" && git status', base) is None
+    assert mod._leading_cd_target("cd missing", base) is None
+    assert mod._leading_cd_target("cd repo | cat", base) is None
+    assert mod._leading_cd_target("(cd repo)", base) is None
+    assert mod._leading_cd_target("cd repo extra", base) is None
+    assert mod._leading_cd_target("cd $WHERE", base) is None
+
+
+def test_wtp_cwd_state_is_scoped_by_shell_id(tmp_path, monkeypatch):
+    mod = load_guard()
+    state = tmp_path / "state"
+    monkeypatch.setenv("DEVIN_STATE_DIR", str(state))
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    base_payload = {"session_id": "s", "tool_name": "write_to_process"}
+
+    def tracked(shell, command):
+        payload = dict(base_payload)
+        payload["tool_input"] = {"shell_id": shell, "command": command}
+        return mod._track_wtp_cwd(payload, command, str(tmp_path))
+
+    assert tracked("a", "cd repo") == str(repo)
+    assert tracked("a", "git status") == str(repo)
+    assert tracked("b", "git status") == str(tmp_path)
+
+
+def test_wtp_cwd_state_ignores_pipeline_and_missing_directory(tmp_path, monkeypatch):
+    mod = load_guard()
+    state = tmp_path / "state"
+    monkeypatch.setenv("DEVIN_STATE_DIR", str(state))
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    payload = {
+        "session_id": "s", "tool_name": "write_to_process",
+        "tool_input": {"shell_id": "shell", "command": "cd repo | cat"},
+    }
+    assert mod._track_wtp_cwd(payload, "cd repo | cat", str(tmp_path)) == str(tmp_path)
+    payload["tool_input"]["command"] = "cd missing"
+    assert mod._track_wtp_cwd(payload, "cd missing", str(tmp_path)) == str(tmp_path)

@@ -83,3 +83,107 @@ def test_consolidated_metrics_include_guard_script(tmp_path):
     assert rows
     assert "staged-artifact-guard.py" in rows[-1]["timings_ms"]
     assert "staged-artifact-guard.py" in rows[-1]["script_stats"]
+
+
+def test_consolidated_write_to_process_submission_reaches_guard(tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    subprocess.run(["git", "init", "-q", str(repo)], check=True,
+                   capture_output=True)
+    subprocess.run(["git", "-C", str(repo), "config", "user.email", "t@example.com"],
+                   check=True, capture_output=True)
+    subprocess.run(["git", "-C", str(repo), "config", "user.name", "T"],
+                   check=True, capture_output=True)
+    (repo / "proof.mp4").write_bytes(b"\0" * (300 * 1024))
+    subprocess.run(["git", "-C", str(repo), "add", "proof.mp4"], check=True,
+                   capture_output=True)
+    payload = {
+        "hook_event_name": "PreToolUse", "session_id": "sag-wtp-test",
+        "tool_name": "write_to_process",
+        "tool_input": {"shell_id": "shell-a", "text_input": "git commit -m x\r"},
+    }
+    env = os.environ.copy()
+    env["DEVIN_PROJECT_DIR"] = str(tmp_path)
+    env["DEVIN_STATE_DIR"] = str(tmp_path / "state")
+    proc = subprocess.run(
+        [sys.executable, os.path.join(ROOT, "scripts", "pre-exec-guard.py")],
+        input=json.dumps(payload), capture_output=True, text=True,
+        encoding="utf-8", errors="replace", cwd=repo, env=env, timeout=60)
+    assert proc.returncode == 2
+    obj = json.loads(proc.stdout)
+    assert obj["decision"] == "block"
+    assert "staged-artifact-guard" in obj["reason"]
+    assert "proof.mp4" in obj["reason"]
+
+
+def test_consolidated_write_to_process_split_submit_reaches_guard(tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    subprocess.run(["git", "init", "-q", str(repo)], check=True,
+                   capture_output=True)
+    subprocess.run(["git", "-C", str(repo), "config", "user.email", "t@example.com"],
+                   check=True, capture_output=True)
+    subprocess.run(["git", "-C", str(repo), "config", "user.name", "T"],
+                   check=True, capture_output=True)
+    (repo / "proof.mp4").write_bytes(b"\0" * (300 * 1024))
+    subprocess.run(["git", "-C", str(repo), "add", "proof.mp4"], check=True,
+                   capture_output=True)
+    env = os.environ.copy()
+    env["DEVIN_PROJECT_DIR"] = str(tmp_path)
+    env["DEVIN_STATE_DIR"] = str(tmp_path / "state")
+    script = os.path.join(ROOT, "scripts", "pre-exec-guard.py")
+
+    def run_part(tool_input):
+        payload = {
+            "hook_event_name": "PreToolUse", "session_id": "sag-wtp-split",
+            "tool_name": "write_to_process", "tool_input": tool_input,
+        }
+        return subprocess.run(
+            [sys.executable, script], input=json.dumps(payload),
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            cwd=repo, env=env, timeout=60)
+
+    partial = run_part({"shell_id": "shell-split", "text_input": "git commit -m x"})
+    assert partial.returncode == 0
+    submit = run_part({"shell_id": "shell-split", "bytes_input": "<CR>"})
+    assert submit.returncode == 2
+    obj = json.loads(submit.stdout)
+    assert obj["decision"] == "block"
+    assert "staged-artifact-guard" in obj["reason"]
+
+
+def test_consolidated_write_to_process_prior_cd_scopes_commit_repo(tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    subprocess.run(["git", "init", "-q", str(repo)], check=True,
+                   capture_output=True)
+    subprocess.run(["git", "-C", str(repo), "config", "user.email", "t@example.com"],
+                   check=True, capture_output=True)
+    subprocess.run(["git", "-C", str(repo), "config", "user.name", "T"],
+                   check=True, capture_output=True)
+    (repo / "proof.mp4").write_bytes(b"\0" * (300 * 1024))
+    subprocess.run(["git", "-C", str(repo), "add", "proof.mp4"], check=True,
+                   capture_output=True)
+    env = os.environ.copy()
+    env["DEVIN_PROJECT_DIR"] = str(tmp_path)
+    env["DEVIN_STATE_DIR"] = str(tmp_path / "state")
+    script = os.path.join(ROOT, "scripts", "pre-exec-guard.py")
+
+    def run_text(text):
+        payload = {
+            "hook_event_name": "PreToolUse", "session_id": "sag-wtp-cd",
+            "tool_name": "write_to_process",
+            "tool_input": {"shell_id": "shell-cd", "text_input": text},
+        }
+        return subprocess.run(
+            [sys.executable, script], input=json.dumps(payload),
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            cwd=tmp_path, env=env, timeout=60)
+
+    cd = run_text('cd "' + repo.as_posix() + '"\r')
+    assert cd.returncode == 0
+    submit = run_text("git commit -m x\r")
+    assert submit.returncode == 2
+    obj = json.loads(submit.stdout)
+    assert obj["decision"] == "block"
+    assert "proof.mp4" in obj["reason"]

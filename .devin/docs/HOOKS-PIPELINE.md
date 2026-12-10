@@ -67,7 +67,10 @@ of truth for wiring: `hooks.v1.json` (ADR 005). Aggregation mechanics:
   gate sees the real commands (C90-C93). Pending input-line text is
   buffered per `session|event|shell` under `state/wtp-*.txt` (phase-keyed
   so pre/post hooks model the same stream independently; C-c/C-u/C-g
-  clear). Buffers are JSON `{p, i, o}` records: `i` (input hash) makes
+  clear). `staged-artifact-guard` additionally keeps conservative
+  per-shell cwd state for bare `cd` submissions. Compound or conditional
+  shell state is not modeled, so scanning remains a fail-open heuristic.
+  Buffers are JSON `{p, i, o}` records: `i` (input hash) makes
   extraction idempotent so downstream gates always re-extract - a
   caller-supplied `command` or trust flag on wtp is never trusted
   (C98). Line-edit/recall controls map to a `\x1e` sentinel; a submit

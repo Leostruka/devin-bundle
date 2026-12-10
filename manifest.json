@@ -2143,8 +2143,8 @@
     },
     {
       "name": "pre-exec-guard.py",
-      "purpose": "PreToolUse exec consolidated guard (destructive+arch+signature+staged-artifact+push-green+tool-args+em-dash)",
-      "export_hash": "6737f5ee9ed8b1aaf3f50052f446a0073c0ae26e70fcd3bd4148363da2171bd1",
+      "purpose": "PreToolUse exec/write_to_process consolidated guard (destructive+arch+signature+staged-artifact+push-green+tool-args+em-dash)",
+      "export_hash": "ba9278d2071018b096496813b4b580b2f4baadbe88a96efe5146b6cdc315c811",
       "exported_at": "2026-11-17"
     },
     {
@@ -2265,8 +2265,8 @@
     },
     {
       "name": "staged-artifact-guard.py",
-      "purpose": "PreToolUse exec guard - blocks accidental git commits containing oversized or generated binary artifacts already staged in the index",
-      "export_hash": "a1e03b74396de86afd0f508d36e741804f4c1f7fc310062b4929221aa74a51b5",
+      "purpose": "PreToolUse exec/write_to_process guard - blocks accidental git commits containing oversized or generated binary artifacts already staged in the index",
+      "export_hash": "aa0b1d1d01a765e1c5fa2858c95cc62f27d8608bde153cc491beb8ad3fd0f687",
       "exported_at": "2026-12-10"
     },
     {

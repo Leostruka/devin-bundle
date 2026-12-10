@@ -39,3 +39,12 @@ workbench:
     - "14:30-16:00 raea constraint pinning/probe and Mirage gold-benchmark preparation"
     - "16:00-17:15 final validation, export dry-runs, atomic commits"
     - "17:15-18:00 close, open-minded scrum, handoff, next re-plan"
+  replanejamento_1410:
+    motivo: "first session completed the planned media, benchmark, and first self-improvement lanes before 14:10; original forecast is stale"
+    horario_leitura_computador: "2026-12-10T14:08:34-03:00"
+    blocos:
+      - "14:10-15:00 close write_to_process coverage gap with TDD and atomic commit"
+      - "15:00-16:00 triage next reproducible hook precision failure, if evidence is strong"
+      - "16:00-17:00 consolidate documentation or UX gaps only where tied to observed failures"
+      - "17:00-17:40 final validation and atomic versioning for accepted slices"
+      - "17:40-18:00 final ledger, self-evaluation, handoff"

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PreToolUse(^exec$) consolidated guard — one spawn for all pre-exec checks.
+"""PreToolUse exec/write_to_process consolidated guard, one spawn for all pre-exec checks.
 
 Runs in-process: destructive-gate, architecture-gate, check-ai-signature,
 staged-artifact-guard, check-push-green, validate-tool-args, no-em-dash,

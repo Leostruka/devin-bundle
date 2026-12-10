@@ -3,9 +3,11 @@
 
 The guard activates only for git commit commands. It inspects the index,
 never the post-stage working tree, and blocks staged blobs that cross a hard
-size ceiling or a lower generated-media ceiling. Fail-open outside git repos
-or when git cannot answer; this is an agent-error guard, not a security
-boundary.
+size ceiling or a lower generated-media ceiling. For write_to_process it
+uses normalized submitted text plus conservative per-shell cwd tracking for
+bare `cd` submissions. Fail-open outside git repos, when git cannot answer,
+or when shell state is uncertain; this is an agent-error guard, not a
+security boundary.
 """
 import json
 import os
@@ -291,7 +293,7 @@ def find_commit_invocations(command, workdir):
 
 
 def _payload_command(payload):
-    if payload.get("tool_name") != "exec":
+    if payload.get("tool_name") not in ("exec", "write_to_process"):
         return "", ""
     tool_input = payload.get("tool_input")
     if not isinstance(tool_input, dict):
@@ -303,6 +305,99 @@ def _payload_command(payload):
     if not isinstance(workdir, str) or not workdir:
         workdir = os.getcwd()
     return command, workdir
+
+
+def _state_home():
+    explicit = os.environ.get("DEVIN_STATE_DIR")
+    if explicit:
+        return explicit
+    appdata = os.environ.get("APPDATA", "")
+    if appdata:
+        return os.path.join(appdata, "devin", "state")
+    return os.path.join(os.path.expanduser("~"), ".config", "devin", "state")
+
+
+def _wtp_state_path(payload, tool_input):
+    shell_id = tool_input.get("shell_id")
+    if not isinstance(shell_id, str) or not shell_id:
+        return None
+    import hashlib
+
+    key = "|".join((str(payload.get("session_id", "")), shell_id))
+    digest = hashlib.sha256(key.encode("utf-8")).hexdigest()[:24]
+    return os.path.join(_state_home(), "sag-wtp-cwd-" + digest + ".json")
+
+
+def _read_wtp_cwd(path):
+    try:
+        if os.path.getsize(path) > 4096:
+            return None
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            obj = json.load(fh)
+    except (OSError, ValueError):
+        return None
+    if not isinstance(obj, dict):
+        return None
+    cwd = obj.get("cwd")
+    if not isinstance(cwd, str) or not cwd or len(cwd) > 4096:
+        return None
+    if not os.path.isabs(cwd):
+        return None
+    return os.path.normpath(cwd)
+
+
+def _write_wtp_cwd(path, cwd):
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump({"cwd": cwd}, fh)
+    except OSError:
+        pass
+
+
+def _leading_cd_target(line, cwd):
+    tokens = _shell_tokens(line)
+    if not tokens or tokens[0] != "cd":
+        return None
+    rest = tokens[1:]
+    if any(token in _SEPARATORS and token != ";" for token in rest):
+        return None
+    if ";" in rest:
+        first_separator = rest.index(";")
+        if any(token != ";" for token in rest[first_separator + 1:]):
+            return None
+    values = []
+    for token in rest:
+        if token in _SEPARATORS:
+            break
+        values.append(token)
+    if len(values) > 1:
+        return None
+    value = os.path.expanduser(values[0]) if values else os.path.expanduser("~")
+    if value == "-" or "$" in value or "`" in value or len(value) > 4096:
+        return None
+    target = _resolve_cd(cwd, value)
+    return target if os.path.isdir(target) else None
+
+
+def _track_wtp_cwd(payload, command, default_cwd):
+    if payload.get("tool_name") != "write_to_process":
+        return default_cwd
+    tool_input = payload.get("tool_input")
+    if not isinstance(tool_input, dict):
+        return default_cwd
+    path = _wtp_state_path(payload, tool_input)
+    if path is None:
+        return default_cwd
+    base = _read_wtp_cwd(path) or os.path.abspath(default_cwd)
+    cwd = base
+    for line in command.splitlines():
+        target = _leading_cd_target(line, cwd)
+        if target is not None:
+            cwd = target
+    if cwd != base:
+        _write_wtp_cwd(path, cwd)
+    return cwd
 
 
 def _run_git(repo, args, input_bytes=None, git_dir=None, work_tree=None):
@@ -505,6 +600,8 @@ def main():
     if not isinstance(payload, dict):
         return
     command, workdir = _payload_command(payload)
+    if command:
+        workdir = _track_wtp_cwd(payload, command, workdir)
     invocations = find_commit_invocations(command, workdir)
     if not invocations:
         return
