@@ -29,11 +29,29 @@ def _line_end(text, pos):
     return len(text) if end < 0 else end
 
 
+def _is_escaped(text, pos):
+    """True when the byte at pos is backslash-escaped (odd backslash run)."""
+    backslashes = 0
+    scan = pos - 1
+    while scan >= 0 and text[scan] == "\\":
+        backslashes += 1
+        scan -= 1
+    return backslashes % 2 == 1
+
+
 def _comment_start(text, pos):
     if pos == 0:
         return True
     prev = text[pos - 1]
-    return prev.isspace() or prev in ";&|()<>"
+    if not (prev.isspace() or prev in ";&|()<>"):
+        return False
+    # 2026-12-09 evasion fix: escaped whitespace or separators are part of
+    # the current word in real shells (the hash then continues the word
+    # instead of opening a comment). Treating it as a comment would blank
+    # the rest of the line and hide a real write after a semicolon.
+    if _is_escaped(text, pos - 1):
+        return False
+    return True
 
 
 def _heredoc_ops_on_line(line):
@@ -238,11 +256,14 @@ def _mask_data_heredocs(text):
     return "".join(chars)
 
 
-def _lex(text):
+def _lex(text, comments_out=None):
     """Tokenize enough POSIX shell syntax for simple-command recognition.
 
     Returns a list of (kind, value, start, end), or None on malformed input.
     Word values are quote/escape-resolved; spans always cover original bytes.
+    When comments_out is a list, shell comment spans (start, end) are
+    appended to it; comments are dead text in every shell, so masking them
+    cannot hide an executable write.
     """
     tokens = []
     pos = 0
@@ -258,6 +279,8 @@ def _lex(text):
             continue
         if ch == "#" and _comment_start(text, pos):
             end = _line_end(text, pos)
+            if comments_out is not None:
+                comments_out.append((pos, end))
             pos = end
             continue
         if ch in ";&|()":
@@ -418,8 +441,21 @@ def mask_shell_data(text):
     The same-length return keeps downstream diagnostics aligned. If any input
     shape is uncertain, the original text is returned byte-for-byte.
     """
-    if not text or not any(name in text.lower() for name in
-                           ("echo", "printf", "cat", "tee", "<<")):
+    if not text:
+        return text
+    # Comments are dead text in every shell dialect: they cannot execute and
+    # cannot be consumed as data, so blanking them first is unconditionally
+    # safe and applies even when the invocation has no echo/heredoc shape.
+    # The same quote-aware lexer that the masking pipeline already trusts
+    # decides what is a comment; no new interpretation is introduced here.
+    comments = []
+    if _lex(text, comments_out=comments) is not None and comments:
+        chars = list(text)
+        for start, end in comments:
+            _blank_span(chars, start, end)
+        text = "".join(chars)
+    if not any(name in text.lower() for name in
+               ("echo", "printf", "cat", "tee", "<<")):
         return text
     if "$" in text or "`" in text or ">(" in text or "<(" in text:
         return text

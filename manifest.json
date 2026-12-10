@@ -1852,7 +1852,7 @@
     {
       "name": "_shellmask.py",
       "purpose": "Conservative shell data-context masker for destructive-gate literal echo/printf arguments and cat/tee heredoc bodies",
-      "export_hash": "88d43a5471efc5c8c7e708058919a81bb0b64b58b9269f889b30c19729291069",
+      "export_hash": "7d4184726364d880a6e288853fe266763a89d76dc6bdb54bd5084553e4e6195c",
       "exported_at": "2026-12-09"
     },
     {
