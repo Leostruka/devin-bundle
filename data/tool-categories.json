@@ -384,7 +384,12 @@
           "id": "raea",
           "source": "https://github.com/shinyobjectz/raea",
           "license": "FSL-1.1-ALv2",
-          "notes": "Render Anything Engine, React/TypeScript compositions rendered locally through a Rust/Bevy GPU path. Vendor speed and quality claims are untrusted and locally unevaluated; any spike must first pin license, toolchain, telemetry/network behavior, and output equivalence."
+          "notes": "Render Anything Engine, React/TypeScript compositions rendered locally through a Rust/Bevy GPU path. Constraints pinned 2026-12-10 before probe; portable v0.1.17 Windows release checksum matched, offline scoped render produced a decodeable 90-frame MP4 and passed raea check after composition correction. Extracted release footprint about 992MB and short renders are dominated by roughly 11.6s initialization. Vendor speed and output-equivalence claims remain unverified; license/redistribution and visual gold corpus decisions remain unresolved. Not adopted or integrated.",
+          "evidence": [
+            ".devin/evals/video-render/raea-constraints-20261210.json",
+            ".devin/evals/video-render/raea-probe-20261210.json",
+            ".devin/evals/video-render/scorecard-20261210.json"
+          ]
         }
       ],
       "food_sources": [
@@ -446,13 +451,15 @@
         ],
         "oracle": "Explicit accept/reject expectations for positive and mutant scene-plan cases; harness exits nonzero when expectations diverge."
       },
-      "scorecard": ".devin/evals/video-render/scorecard-20261209.json",
+      "scorecard": ".devin/evals/video-render/scorecard-20261210.json",
       "review_cadence_days": 180,
-      "last_review_at": "2026-12-09",
-      "next_review_at": "2027-06-07",
+      "last_review_at": "2026-12-10",
+      "next_review_at": "2027-06-08",
       "verdict": "incumbent-pending-review",
       "human_arbitration": {
-        "pending": [],
+        "pending": [
+          "User must arbitrate whether raea is rejected, kept as a non-adopted reference, or advanced to an optional-backend implementation spike after the offline local probe proved feasibility but exposed a roughly 992MB footprint, render initialization cost, checker sensitivity, and unresolved license/visual-equivalence constraints."
+        ],
         "criterion_lessons": [],
         "decisions": [
           {
@@ -503,7 +510,28 @@
             "user_notes": "usuário aceitou a recomendação documentada em .devin/evals/raea-vs-remotion/README.md: híbrido, Remotion default, raea como backend opcional gated em probe de toolchain; pinar licença/telemetria/toolchain/equivalência antes do probe"
           }
         ],
-        "pending_details": []
+        "pending_details": [
+          {
+            "id": "raea-reference-or-optional-backend-after-local-probe",
+            "pending_index": 0,
+            "decision_options": [
+              "reject",
+              "keep_non_adopted_reference",
+              "approve_optional_backend_spike"
+            ],
+            "blocks": [
+              "adoption",
+              "integration",
+              "remotion_replacement"
+            ],
+            "evidence": [
+              ".devin/evals/video-render/raea-constraints-20261210.json",
+              ".devin/evals/video-render/raea-probe-20261210.json",
+              ".devin/evals/video-render/scorecard-20261210.json",
+              ".devin/evals/video-render/report-20261209.json"
+            ]
+          }
+        ]
       }
     },
     "misc-pending": {

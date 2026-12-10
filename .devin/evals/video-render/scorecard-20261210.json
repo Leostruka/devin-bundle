@@ -1,0 +1,127 @@
+{
+ "schema_version": 1,
+ "template_type": "category_scorecard",
+ "category": "video-render",
+ "comparison": {
+  "incumbent_id": "remotion-backend",
+  "alternative_id": "raea",
+  "alternative_evaluation": "measured",
+  "unevaluated_alternatives": []
+ },
+ "reviewed_at": "2026-12-10",
+ "hard_constraints_first": true,
+ "dimensions": [
+  {
+   "id": "target_outcome",
+   "incumbent": {
+    "structural_pass_rate": 1.0
+   },
+   "alternative": {
+    "minimal_probe": "decodeable_90_frame_mp4_passed_raea_check"
+   },
+   "gold_target": 1.0,
+   "evidence": "report-20261209: 4/4 structural cases passed for the incumbent plan gate. raea-probe-20261210: a 90-frame 1920x1080 h264 MP4 rendered offline and passed raea check, but the probe corpus is a single Hello composition and is not visual-quality equivalence evidence."
+  },
+  {
+   "id": "technical_quality",
+   "incumbent": "objective-plan-gate",
+   "alternative": "agent-queryable-render-check-observed",
+   "gold_target": "independent artifact verification",
+   "evidence": "Remotion pipeline has plan_check plus dry materialization. raea emitted per-frame structured text boxes, opacity, font metadata, exposure data, render metadata, and check JSON. Its floor check caught font/safe-area problems in early probe variants and passed the corrected composition. One full-screen flex-centering variant showed checker sensitivity because text metadata covered the whole frame."
+  },
+  {
+   "id": "compute_cost",
+   "incumbent": {
+    "mean_structural_task_ms": 108.582
+   },
+   "alternative": {
+    "extracted_tree_mb": 992,
+    "raea_exe_mb": 423,
+    "asset_mb": 344
+   },
+   "gold_target": null,
+   "evidence": "report-20261209 mean structural task latency 108.582ms, max 204.605ms. raea probe release asset was 360,362,310 bytes compressed, about 992MB extracted, with raea.exe about 423MB. This is a heavy local footprint even though rendering itself uses the GPU."
+  },
+  {
+   "id": "financial_cost",
+   "incumbent": "license-tier-dependent",
+   "alternative": "source-available-fsl-1.1-alv2",
+   "gold_target": "license terms explicit before adoption",
+   "evidence": "Vendor-primary untrusted license review: Remotion is free for individuals, small teams up to 3, nonprofits, and evaluation, but company licensing can apply; raea is FSL-1.1-ALv2, free except competing use and converting to Apache-2.0 after two years. Neither license fact is an adoption decision."
+  },
+  {
+   "id": "latency",
+   "incumbent": {
+    "mean_structural_task_ms": 108.582,
+    "max_structural_task_ms": 204.605
+   },
+   "alternative": {
+    "version_median_ms": 86.93,
+    "single_frame_total_median_ms": 11651.27,
+    "mp4_90frame_total_ms": 12204.8,
+    "mp4_engine_ms_per_frame": 7.3
+   },
+   "gold_target": null,
+   "evidence": "Latency evidence covers incumbent structural validation only. raea probe median --version startup was 86.93ms, but single-frame render invocations took 11.48-12.48s total while internal frame time was 36-50ms. A 90-frame MP4 took 12.2048s total with engine-reported 7.3ms/frame, so render initialization dominates short jobs. No Remotion render arm was run."
+  },
+  {
+   "id": "local_operability",
+   "incumbent": "operational-dry-run",
+   "alternative": "portable-release-operational-heavy-footprint",
+   "gold_target": "local reproducible operation",
+   "evidence": "Remotion plan validation and dry-run materialization operate locally today. raea 0.1.17 portable Windows x86_64 release ran on the NVIDIA/Vulkan host without executing the upstream installer. Source build was not attempted because bun is absent; release use still required a roughly 992MB scratch extraction."
+  },
+  {
+   "id": "security_privacy",
+   "incumbent": "local-structural-path",
+   "alternative": "scoped-offline-render-verified-network-not-proven",
+   "gold_target": "no unexpected network egress",
+   "evidence": "The structural benchmark uses local files only. raea probe commands ran with RAEA_OFFLINE=1 and succeeded without remote assets, accounts, model downloads, generation, publishing, or bug submission. Source inspection shows offline checks across network/model/npm/HTTP asset paths. Universal network egress remains unproven."
+  },
+  {
+   "id": "bundle_integration",
+   "incumbent": "integrated-animation-direction",
+   "alternative": "not-integrated",
+   "gold_target": "integrated behind explicit backend choice",
+   "evidence": "Remotion is integrated through extensions/remotion-render and animation-direction. raea is now locally probed but remains not integrated: no adapter, backend flag, template, skill modification, or replacement exists."
+  },
+  {
+   "id": "upstream_maintenance",
+   "incumbent": "established-upstream",
+   "alternative": "active-but-concentrated-upstream",
+   "gold_target": "maintained with credible rollback",
+   "evidence": "GitHub API snapshot on 2026-12-10: repository created 2026-10-18, pushed 2026-12-10, 6218 stars, 487 forks, 10 listed contributors, and 1789 of 1831 listed contributions by shinyobjectz. This is active but highly concentrated upstream maintenance."
+  }
+ ],
+ "facts": [
+  "report-20261209 structural benchmark pass_rate=1.0 over 4 cases",
+  "raea-constraints-20261210 pinned license, acquisition, toolchain, privacy/network, probe scope, and output-equivalence constraints before the local probe",
+  "raea-probe-20261210 portable release checksum matched the published SHA-256",
+  "RAEA_OFFLINE=1 scoped probe produced a decodeable 90-frame 1920x1080 h264 MP4 with ffprobe probe_score 100",
+  "corrected nested-position composition passed automatic raea check with 0 errors and 0 warnings",
+  "single-frame raea CLI invocations are dominated by roughly 11.6s initialization despite 36-50ms internal frame time",
+  "the extracted raea release tree is about 992MB and remains confined to scratch",
+  "raea remains unintegrated and Remotion remains the default incumbent"
+ ],
+ "inferences": [
+  "raea is operationally real on this Windows/NVIDIA host and its agent-queryable render metadata is a meaningful technical advantage for render-time verification.",
+  "raea is not yet a drop-in Remotion replacement: license constraints, heavy footprint, render initialization cost, checker sensitivity, and lack of a user-approved visual gold corpus all block backend substitution.",
+  "A future optional-backend spike is only defensible after explicit user arbitration; it should not use the simple Hello probe as visual-quality evidence."
+ ],
+ "human_judgment": {
+  "required": true,
+  "user_decision": null,
+  "notes": "Do not adopt, integrate, complement, or substitute video-render backends until the user arbitrates the post-probe license/toolchain/footprint tradeoff and approves a visual gold corpus. The local probe establishes feasibility, not equivalence."
+ },
+ "verdict": "defer",
+ "alternative_evaluations": {
+  "raea": {
+   "status": "measured",
+   "evidence": ".devin/evals/video-render/raea-probe-20261210.json",
+   "supplemental_evidence": [
+    ".devin/evals/video-render/raea-constraints-20261210.json"
+   ],
+   "scope": "offline portable-release feasibility and operational probe only; not visual-quality equivalence or adoption evidence"
+  }
+ }
+}

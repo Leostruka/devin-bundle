@@ -27,7 +27,7 @@
   "entries": [
     {
       "category": "video-render",
-      "due_at": "2027-06-07",
+      "due_at": "2027-06-08",
       "cadence_days": 180,
       "owner": "user",
       "status": "scheduled",

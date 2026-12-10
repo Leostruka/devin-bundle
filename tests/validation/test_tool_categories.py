@@ -243,7 +243,7 @@ def test_video_render_second_pilot_has_reproducible_structural_benchmark():
     assert data["review_cadence_days"] == 180
     assert data["verdict"] == "incumbent-pending-review"
     assert any(alt.get("id") == "raea" for alt in data["alternatives"])
-    assert not any("raea" in item.lower() for item in data["human_arbitration"]["pending"])
+    assert any("optional-backend implementation spike" in item for item in data["human_arbitration"]["pending"])
     raea_decision = next(
         item for item in data["human_arbitration"]["decisions"]
         if item["id"] == "raea-constraint-pinning-before-probe")
@@ -364,13 +364,17 @@ def test_validator_rejects_pairwise_alternative_in_unevaluated_list():
     assert any("must not also be unevaluated" in error for error in errors)
 
 
-def test_video_scorecard_marks_raea_pending_not_measured():
+def test_video_scorecard_marks_raea_measured_but_deferred():
     data = registry()["categories"]["video-render"]
     document = json.loads((ROOT / data["scorecard"]).read_text(encoding="utf-8"))
     comparison = document["comparison"]
     assert comparison["alternative_id"] == "raea"
-    assert comparison["alternative_evaluation"] == "pending_local_evaluation"
+    assert comparison["alternative_evaluation"] == "measured"
     assert comparison["unevaluated_alternatives"] == []
+    evaluation = document["alternative_evaluations"]["raea"]
+    assert evaluation["status"] == "measured"
+    assert evaluation["evidence"].endswith("raea-probe-20261210.json")
+    assert "not visual-quality equivalence" in evaluation["scope"]
     assert document["verdict"] == "defer"
     assert document["human_judgment"]["user_decision"] is None
 

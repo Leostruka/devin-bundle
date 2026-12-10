@@ -69,3 +69,72 @@ def test_out_refuses_to_overwrite_existing_report(tmp_path):
     assert payload["ok"] is False
     assert payload["error"] == "output_exists"
     assert report.read_text(encoding="utf-8") == "existing"
+
+
+def test_raea_constraints_are_pinned_before_probe():
+    path = ROOT / ".devin" / "evals" / "video-render" / "raea-constraints-20261210.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert data["status"] == "constraints_pinned_before_probe"
+    assert data["upstream_snapshot"]["license"] == "FSL-1.1-ALv2"
+    assert data["upstream_snapshot"]["latest_release_tag"] == "v0.1.17"
+    pinned = data["pinned_constraints"]
+    assert any("internal use only" in row for row in pinned["license"])
+    assert any("Do not execute" in row for row in pinned["acquisition"])
+    assert any("RAEA_OFFLINE=1" in row for row in pinned["privacy_network"])
+    assert any("structural plan validation" in row for row in pinned["output_equivalence"])
+    assert "No adoption" in data["decision_context"]["non_goal"]
+    assert data["local_toolchain_preflight"]["bun"] == "absent"
+    assert "NVIDIA" in data["local_toolchain_preflight"]["gpu"]
+
+
+def test_raea_local_probe_records_errors_and_decodeable_output():
+    path = ROOT / ".devin" / "evals" / "video-render" / "raea-probe-20261210.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert data["schema_version"] == 1
+    assert data["acquisition"]["sha256_match"] is True
+    assert data["privacy"]["offline_env"] == "RAEA_OFFLINE=1"
+    assert data["tool"]["version"] == "0.1.17"
+    commands = {row["id"]: row for row in data["commands"]}
+    assert commands["version"]["rc"] == 0
+    assert commands["help"]["rc"] == 0
+    assert commands["initial_mp4"]["rc"] == 1
+    assert "safe-area" in commands["initial_mp4"]["classification"]
+    assert commands["clean_mp4"]["rc"] == 0
+    ffprobe = data["artifacts"]["clean_mp4"]["ffprobe"]
+    assert ffprobe["width"] == 1920
+    assert ffprobe["height"] == 1080
+    assert ffprobe["nb_frames"] == 90
+    assert ffprobe["duration_s"] == 3.0
+    assert data["visual_inspection"]["clean_frame_text"] == "Hello"
+    assert data["integration"]["adopted"] is False
+    assert data["integration"]["remotion_replaced"] is False
+    assert "not visual-quality equivalence" in data["limits"]
+    assert "D:/" not in path.read_text(encoding="utf-8")
+    assert "ai_workspace" not in path.read_text(encoding="utf-8")
+
+
+def test_raea_scorecard_and_registry_keep_probe_deferred():
+    scorecard_path = ROOT / ".devin" / "evals" / "video-render" / "scorecard-20261210.json"
+    scorecard = json.loads(scorecard_path.read_text(encoding="utf-8"))
+    assert scorecard["verdict"] == "defer"
+    assert scorecard["comparison"]["alternative_evaluation"] == "measured"
+    latency = next(item for item in scorecard["dimensions"] if item["id"] == "latency")
+    assert latency["alternative"]["mp4_90frame_total_ms"] == 12204.8
+    assert latency["alternative"]["single_frame_total_median_ms"] == 11651.27
+    assert "render initialization dominates" in latency["evidence"]
+    assert any("not yet a drop-in Remotion replacement" in item for item in scorecard["inferences"])
+    assert "not equivalence" in scorecard["human_judgment"]["notes"]
+
+    data = json.loads((ROOT / "data/tool-categories.json").read_text(encoding="utf-8"))
+    category = data["categories"]["video-render"]
+    assert category["scorecard"] == ".devin/evals/video-render/scorecard-20261210.json"
+    assert category["next_review_at"] == "2027-06-08"
+    raea = next(item for item in category["alternatives"] if item["id"] == "raea")
+    assert "Not adopted or integrated" in raea["notes"]
+    assert ".devin/evals/video-render/raea-probe-20261210.json" in raea["evidence"]
+    details = category["human_arbitration"]["pending_details"]
+    pending = next(
+        item for item in details
+        if item["id"] == "raea-reference-or-optional-backend-after-local-probe")
+    assert "integration" in pending["blocks"]
+    assert "remotion_replacement" in pending["blocks"]
