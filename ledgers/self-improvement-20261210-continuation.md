@@ -128,12 +128,13 @@ Ordered by expected user value, not permission to implement:
 
 1. Human arbitration remains required for Trail-Code, Sculta, raea, Mirage, and UNIPDS.
 2. `tests/test_staged_artifact_guard.py` is above the 800-line file-size guard threshold. Splitting or moving tests requires explicit approval under the no-test-deletion rule.
-3. The staged-artifact parser still does not model command substitution, aliases, shell functions, complex cwd state, `env -C`, or `env -S`.
-4. MSYS handling covers drive-letter paths such as `/c/...`; it does not emulate `/tmp`, symlinks, or the MSYS root filesystem.
-5. destructive-gate remains a fail-closed lexical heuristic for arbitrary executable stdin strings that resemble `name:stream`.
-6. Older unreferenced `.devin/specs` dossiers and two old plans remain unversioned pending human hygiene arbitration.
-7. Push is still a user decision. If approved, run the required pre-push validation lane again and inspect remote rulesets before pushing.
+3. Post-close review found pre-existing matcher-table drift: `hooks.v1.json` uses `^(exec|write_to_process)$` for `pre-exec-guard.py` and includes `mcp_read_resource` in the `post-exec-guard.py` matcher, while `.devin/docs/TOOLS-MAP.md` still shows `^exec$` and omits `mcp_read_resource`; `.devin/docs/HOOKS-PIPELINE.md` also omits `mcp_read_resource` for post-exec. Runtime configuration is correct. A future MICRO should fix the docs and add a matcher-drift contract test.
+4. The staged-artifact parser still does not model command substitution, aliases, shell functions, complex cwd state, `env -C`, or `env -S`.
+5. MSYS handling covers drive-letter paths such as `/c/...`; it does not emulate `/tmp`, symlinks, or the MSYS root filesystem.
+6. destructive-gate remains a fail-closed lexical heuristic for arbitrary executable stdin strings that resemble `name:stream`.
+7. Older unreferenced `.devin/specs` dossiers and two old plans remain unversioned pending human hygiene arbitration.
+8. Push is still a user decision. If approved, run the required pre-push validation lane again and inspect remote rulesets before pushing.
 
 ## Close verdict
 
-The continuation is technically complete before the 18:00 computer-clock deadline. The only remaining actions are this consolidation commit, a final status verification, and the user handoff.
+The continuation is technically complete before the 18:00 computer-clock deadline. The planned close actions were the consolidation commit, final status verification, and user handoff. The post-close matcher-table residual recorded above is documentation drift, not a runtime regression in parts 2-7.
