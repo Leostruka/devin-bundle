@@ -843,3 +843,46 @@ def test_wtp_cwd_state_ignores_pipeline_and_missing_directory(tmp_path, monkeypa
     assert mod._track_wtp_cwd(payload, "cd repo | cat", str(tmp_path)) == str(tmp_path)
     payload["tool_input"]["command"] = "cd missing"
     assert mod._track_wtp_cwd(payload, "cd missing", str(tmp_path)) == str(tmp_path)
+
+
+def test_trailing_comment_dry_run_does_not_disable_guard(tmp_path):
+    repo = init_repo(tmp_path)
+    stage_bytes(repo, "proof.mp4", large_bytes())
+    r = run_hook(payload("git commit -m x # --dry-run", repo), cwd=repo)
+    assert r.returncode == 2
+    assert "proof.mp4" in r.stdout
+
+
+def test_midword_hash_dry_run_text_remains_message_data(tmp_path):
+    repo = init_repo(tmp_path)
+    stage_bytes(repo, "proof.mp4", large_bytes())
+    r = run_hook(payload("git commit -m x#--dry-run", repo), cwd=repo)
+    assert r.returncode == 2
+
+
+def test_quoted_hash_dry_run_text_remains_message_data(tmp_path):
+    repo = init_repo(tmp_path)
+    stage_bytes(repo, "proof.mp4", large_bytes())
+    r = run_hook(payload('git commit -m "# --dry-run"', repo), cwd=repo)
+    assert r.returncode == 2
+
+
+def test_full_line_comment_does_not_create_commit_invocation(tmp_path):
+    mod = load_guard()
+    assert mod.find_commit_invocations("# git commit -m x", str(tmp_path)) == []
+
+
+def test_env_ignore_environment_commit_scans_staged_index(tmp_path):
+    repo = init_repo(tmp_path)
+    stage_bytes(repo, "proof.mp4", large_bytes())
+    r = run_hook(payload("env -i git commit -m x", repo), cwd=repo)
+    assert r.returncode == 2
+    assert "proof.mp4" in r.stdout
+
+
+def test_time_portable_option_commit_scans_staged_index(tmp_path):
+    repo = init_repo(tmp_path)
+    stage_bytes(repo, "proof.mp4", large_bytes())
+    r = run_hook(payload("time -p git commit -m x", repo), cwd=repo)
+    assert r.returncode == 2
+    assert "proof.mp4" in r.stdout

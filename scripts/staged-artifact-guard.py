@@ -33,7 +33,9 @@ def block(reason):
     sys.exit(2)
 
 _ENV_ASSIGN_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
-_WRAPPERS = {"command", "builtin", "exec", "env", "noglob", "time"}
+_WRAPPERS = {"command", "builtin", "exec", "noglob"}
+_ENV_FLAG_OPTIONS = {"-i", "--ignore-environment", "-0", "--null"}
+_ENV_VALUE_OPTIONS = {"-u", "--unset"}
 _SHELL_PREFIXES = {"if", "then", "do", "else", "elif", "while", "until", "!"}
 _SEPARATORS = {"&&", "||", ";", "|", "&", "(", ")"}
 _VALUE_OPTIONS = {
@@ -86,6 +88,56 @@ def _mask_heredocs(command):
                 pending.append((match.group(3), bool(match.group(1))))
     return "".join(out)
 
+def _mask_comments(command):
+    """Blank shell comments while preserving newlines and quoted hash text."""
+    if "#" not in command:
+        return command
+    out = []
+    quote = ""
+    escaped = False
+    word_start = True
+    i = 0
+    while i < len(command):
+        ch = command[i]
+        if escaped:
+            out.append(ch)
+            escaped = False
+            word_start = False
+            i += 1
+            continue
+        if ch == "\\" and quote != "'":
+            out.append(ch)
+            escaped = True
+            word_start = False
+            i += 1
+            continue
+        if quote:
+            out.append(ch)
+            if ch == quote:
+                quote = ""
+            i += 1
+            continue
+        if ch in ("'", '"'):
+            quote = ch
+            out.append(ch)
+            word_start = False
+            i += 1
+            continue
+        if ch == "#" and word_start:
+            while i < len(command) and command[i] not in "\r\n":
+                out.append(" ")
+                i += 1
+            word_start = True
+            continue
+        out.append(ch)
+        if ch in " \t\r\n;&|()<>":
+            word_start = True
+        else:
+            word_start = False
+        i += 1
+    return "".join(out)
+
+
 def _newlines_as_separators(command):
     if "\n" not in command:
         return command
@@ -118,7 +170,7 @@ def _newlines_as_separators(command):
 def _shell_tokens(command):
     import shlex
 
-    command = _newlines_as_separators(_mask_heredocs(command))
+    command = _newlines_as_separators(_mask_comments(_mask_heredocs(command)))
     try:
         lexer = shlex.shlex(command, posix=True, punctuation_chars=True)
         lexer.whitespace_split = True
@@ -141,10 +193,38 @@ def _segments(tokens):
         yield current
 
 
+def _skip_env_options(segment, i):
+    while i < len(segment):
+        token = segment[i]
+        if token == "--":
+            return i + 1
+        if token in _ENV_FLAG_OPTIONS:
+            i += 1
+            continue
+        if token in _ENV_VALUE_OPTIONS:
+            if i + 1 >= len(segment):
+                return len(segment)
+            i += 2
+            continue
+        if token.startswith("--unset="):
+            i += 1
+            continue
+        break
+    return i
+
+
 def _command_start(segment):
     i = 0
     while i < len(segment):
         token = segment[i]
+        if token == "env":
+            i = _skip_env_options(segment, i + 1)
+            continue
+        if token == "time":
+            i += 1
+            while i < len(segment) and segment[i] == "-p":
+                i += 1
+            continue
         if (_ENV_ASSIGN_RE.match(token) or token in _WRAPPERS
                 or token in _SHELL_PREFIXES):
             i += 1
