@@ -550,14 +550,17 @@
           "id": "mirage",
           "source": "https://github.com/Cactus-Compute/cactus",
           "license": "Apache-2.0",
-          "notes": "Cactus Mirage local vision model probed in scratch on 2026-12-09. Useful large-overlay OCR and scene labels, but object identity errors, noisy small UI/code OCR, blank-image low-confidence hallucination, and warm latency around 2.57s on the CPU execution path used by the probe. Later host probing confirmed a visible NVIDIA GPU, but Mirage GPU acceleration support was not established, so acceleration remains an open evaluation requirement. Not adopted or integrated.",
+          "notes": "Cactus Mirage local vision model probed in scratch on 2026-12-09 and acceleration/context investigated on 2026-12-10. Useful large-overlay OCR and scene labels, but object identity errors, noisy small UI/code OCR, and blank-image hallucination remain unresolved. GPU acceleration support was not established for the pinned native Windows runtime; the measured lever on the CPU execution path is CPU threading, with best 12-thread median 1.217s per complex screen, still unsuitable for realtime perception. Resolution scaling suggests fixed internal input normalization but exact vision input token accounting is not established. Approved-in-principle gold benchmark is blocked until the user supplies/approves a gold corpus and explicit acceleration/context requirements. Not adopted or integrated.",
           "evidence": [
-            ".devin/evals/vision-perception/mirage-probe-20261209.json"
+            ".devin/evals/vision-perception/mirage-probe-20261209.json",
+            ".devin/evals/vision-perception/mirage-acceleration-context-20261210.json"
           ]
         }
       ],
       "human_arbitration": {
-        "pending": [],
+        "pending": [
+          "User must supply or approve the Mirage gold corpus and explicit acceleration/context requirements before the approved-in-principle gold benchmark can execute; the local investigation found no established Windows GPU acceleration path and even the best CPU-threaded median remained about 1.22s per complex screen."
+        ],
         "criterion_lessons": [],
         "decisions": [
           {
@@ -583,7 +586,26 @@
             "user_notes": "gold benchmark aprovado; requer corpus gold definido pelo usuário e requisitos explícitos de aceleração/contexto antes de execução"
           }
         ],
-        "pending_details": []
+        "pending_details": [
+          {
+            "id": "mirage-gold-corpus-and-acceleration-requirements",
+            "pending_index": 0,
+            "decision_options": [
+              "supply_gold_corpus_and_requirements",
+              "keep_non_adopted_reference",
+              "reject"
+            ],
+            "blocks": [
+              "gold_benchmark_execution",
+              "adoption",
+              "computer_use_integration"
+            ],
+            "evidence": [
+              ".devin/evals/vision-perception/mirage-probe-20261209.json",
+              ".devin/evals/vision-perception/mirage-acceleration-context-20261210.json"
+            ]
+          }
+        ]
       }
     }
   }
