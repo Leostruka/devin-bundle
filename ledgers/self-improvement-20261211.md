@@ -932,6 +932,42 @@ verdict: pass
 artifact: `.devin/scratch/c12-audit.out`, `.devin/scratch/c12-pytest-full.out`, `.devin/scratch/c12-heldout.out`
 ```
 
+### C-13 batch-scale detection verification and C-14 bare-code truncation fix
+
+`CHANGE_CLASS`: C-13 validation-only (no code change); C-14 `script-behavior` one-character-class regex fix.
+`SCOPE_EXPANSION`: C-14 touches `extensions/asr/transcribe.py` and `tests/test_asr_bootstrap.py` only. Verification transcripts are scratch-resident. No held-out edits. No live mutation.
+
+#### PASSO 1-3 condensed
+
+OBSERVAR: the C-12 single-clip evidence left two open measurable questions: regression risk of detection misfiring on English content at batch scale, and reachability of the bare-code fallback producing bogus truncated language codes. CRITICAR: without batch-scale measurement the C-12 fix rested on one clip; without the fallback analysis, corrupted evidence states remained silently possible. ALTERNATIVAS for C-14: (1) negative lookahead on the bare-code branch, selected for minimum surface; (2) dropping the bare-code fallback entirely, rejected because legitimate probability-less detection lines exist in the pinned test contract; (3) special-casing the token `auto`, rejected as whack-a-mole that misses the full-name truncation sibling (`portuguese` -> `po`).
+
+#### PASSO 4-10 condensed evidence
+
+PASSO 5 VALIDAR: C-13 batch verification 24/24 clips transcribed rc=0 at production model small in 652s wall time. C-14 targeted lane 17 passed in 0.92s; full suite rc=0, 5196 passed, 81 skipped in 209.90s; held-out rc=0, 1113 passed in 42.85s; audit rc=0, errors=0, warnings=14 unchanged disclosed set; artifacts `.devin/scratch/c14-audit.out`, `.devin/scratch/c14-pytest-full.out`, `.devin/scratch/c14-heldout.out`. PASSO 6 FUTURE PACE: scenario 1, detection line present (normal operation) -> identical results under both regexes, no regression; scenario 2, detection line absent -> (None, None) instead of bogus `au`, benefit; scenario 3, legitimate bare-code detection -> unchanged, benefit. 3/3 benefited. PASSO 7 ECOLOGICAL: one regex branch tightened, one regression test added, no surface expansion. PASSO 8 SIMULAR: batch verification shows the probability line present on all 24 production rows, so the fallback is defense-in-depth with zero production reachability today. PASSO 9 CLASSIFICAR: MELHOROU for both. C-13 metric: batch-scale detection agreement with operator evidence 21/21 speech rows, zero contradictions, regression misfires 0/11 English rows; manual-correction elimination for this batch composition 10/10 correctable rows. C-14 metric: truncated bogus codes in fixtures 2/2 -> 0/2 (`au` from `auto`, `po` from `portuguese`) with legitimate bare-code parsing preserved. PASSO 10 CONVERGIR: converged. Durable summary committed as research artifact `.devin/research/media-osint-20261211/asr-detection-verification.md`.
+
+```text
+cycle: 62/64  battery: batch-scale validation
+change: no code change; all 24 cached clips re-transcribed post-C-12 at production model small, compared against canonical audit labels
+tests: 21/21 speech rows confirm (10 corrected all pt at 0.99-1.00, 11 auto-ok all en at 0.99-1.00); 0 contradictions; 0 missed wrong-language; music row triggers low-confidence warning at 0.35 as designed
+metrics: wrong-language failure class elimination measured at batch scale 10/10 correctable rows; detection regression misfires 0/11
+verdict: pass
+artifact: `.devin/scratch/c13-verify/`, `.devin/scratch/c13-compare.out`, `.devin/scratch/c13-runner.out`
+
+cycle: 63/64  battery: adversarial regex review
+change: bare-code fallback gains negative lookahead against truncation of longer lowercase tokens
+tests: RED 1 failed (`lang = auto` echo yielding bogus `au`); GREEN 17 passed in the file
+metrics: truncated bogus codes in fixtures 2/2 -> 0/2
+verdict: pass
+artifact: `.devin/scratch/c14-red.out`, `.devin/scratch/c14-green.out`
+
+cycle: 64/64  battery: validation and versioning
+change: full validation set and atomic local signed commit `63047321` for the regex fix
+tests: audit rc=0 errors=0 warnings=14; full 5196 passed/81 skipped in 209.90s; held-out 1113 passed in 42.85s
+metrics: full suite baseline for this fix 5195 -> 5196 passed with 1 new test, zero failures
+verdict: pass
+artifact: `.devin/scratch/c14-audit.out`, `.devin/scratch/c14-pytest-full.out`, `.devin/scratch/c14-heldout.out`
+```
+
 ## Open-Minded Scrum self-evaluation
 
 C-01 block evaluation. Final session-level evaluation is appended at close.
