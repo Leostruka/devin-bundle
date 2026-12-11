@@ -6,6 +6,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [3.25.0] - 2026-12-10
 - fix(install): run the rust-core Windows fallback through an installed x86_64-pc-windows-gnu toolchain because target-only cross-builds still compile build scripts for the MSVC host (#735)
 - fix(docs): align hook matcher tables with hooks.v1.json and pin matcher drift contracts for write_to_process, mcp_read_resource, and validate-tool-args routing (#735)
 - feat(skills): LEO situational action menu - situation-aware options, numbered Other selection, and finish-current-branch routing on a clean tree (#735)
