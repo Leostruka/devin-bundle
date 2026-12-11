@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.26.0] - 2026-12-11
+- feat(media-osint): canonical deterministic extraction CLI replacing dated scratch drivers - prepare, download, inventory, frames, asr, language-audit, reasr and coverage subcommands with envelope v2, atomic artifact writes, explicit evidence states, batch-scoped shared caches and idempotent reuse no-op semantics
+- fix(asr): pass `-l auto` explicitly to whisper-cli so auto language detection really runs - the default invocation silently forced English, causing 19 manual wrong-language transcript corrections across two media batches; verified cross-batch with zero detection misfires on 32 English speech rows and high-confidence Portuguese detection on all 19 corrected rows
+- fix(asr): language-detection regex fallback no longer truncates long tokens such as `auto` into bogus two-letter codes when the probability line is absent
+- fix(media-osint): valid forced transcripts are never invisible to the language audit - a disagreeing forced transcript becomes canonical correction evidence, while a same-language forced transcript no longer masks metadata mismatch
+- fix(media-osint): non-finite metadata duration becomes explicit invalid-media evidence instead of an internal frame-extraction crash
+- refactor(media-osint): drop dead re-exported names from the CLI module surface
+- docs(media-osint): standing reuse-plus-delta policy for repeated media, user-approved with measured delta evidence
+- docs(research): persist the 2026-12-11 media OSINT evidence chain - 26-url batch coverage, source cards, transcripts, external verification and cross-batch ASR detection replication
+
 ## [3.25.0] - 2026-12-10
 - fix(install): run the rust-core Windows fallback through an installed x86_64-pc-windows-gnu toolchain because target-only cross-builds still compile build scripts for the MSVC host (#735)
 - fix(docs): align hook matcher tables with hooks.v1.json and pin matcher drift contracts for write_to_process, mcp_read_resource, and validate-tool-args routing (#735)
