@@ -105,7 +105,11 @@ Notes:
   malformed transcript JSON, negative durations, zero-byte media, and
   partial ffmpeg output are explicit evidence states, not silent defaults.
 - `language-audit` compares metadata language evidence with auto-ASR
-  language. Existing valid forced transcripts are never invisible: a
+  language. Since 2026-12-11 the transcriber passes `-l auto` explicitly
+  to whisper-cli, so auto-detection really runs: new transcripts carry a
+  true `detected_lang` plus `lang_confidence` (pre-fix transcripts echo
+  the whisper-cli default `en` with no confidence and must not be trusted
+  as detection evidence). Existing valid forced transcripts are never invisible: a
   forced transcript whose language differs from the auto detection is
   operator correction evidence and becomes the canonical transcript
   (`corrected`), a same-language forced transcript is `forced-present`,

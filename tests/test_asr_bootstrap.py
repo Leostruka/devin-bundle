@@ -202,6 +202,62 @@ def test_transcribe_model_path_variants(tmp_path, monkeypatch):
     assert transcribe._model_path("nonexistent") is None
 
 
+def _fake_whisper_run(captured, stdout="", stderr="", rc=0):
+    class _P:
+        pass
+    def _run(argv, **kw):
+        captured["argv"] = list(argv)
+        proc = _P()
+        proc.returncode = rc
+        proc.stdout = stdout
+        proc.stderr = stderr
+        return proc
+    return _run
+
+
+def _stub_transcribe_deps(monkeypatch):
+    import transcribe
+    monkeypatch.setattr(transcribe, "_find_binary", lambda: "whisper-cli.exe")
+    monkeypatch.setattr(transcribe, "_model_path", lambda model: "model.bin")
+    monkeypatch.setattr(transcribe, "fetch_audio", lambda src, workdir: "a.wav")
+    return transcribe
+
+
+def test_transcribe_auto_lang_passes_explicit_auto_flag(monkeypatch):
+    """C-12: whisper-cli defaults to lang=en without -l; auto-detection only
+    runs when -l auto is passed explicitly. The Portuguese batch failure
+    class (10/24 wrong-language rows on 2026-12-11) traces to this."""
+    transcribe = _stub_transcribe_deps(monkeypatch)
+    captured = {}
+    monkeypatch.setattr(transcribe.subprocess, "run",
+                        _fake_whisper_run(captured))
+    transcribe.transcribe("x.mp4", lang="auto")
+    argv = captured["argv"]
+    assert "-l" in argv, "auto must pass -l explicitly; whisper-cli defaults to en"
+    assert argv[argv.index("-l") + 1] == "auto"
+
+
+def test_transcribe_default_lang_is_auto_flag(monkeypatch):
+    transcribe = _stub_transcribe_deps(monkeypatch)
+    captured = {}
+    monkeypatch.setattr(transcribe.subprocess, "run",
+                        _fake_whisper_run(captured))
+    transcribe.transcribe("x.mp4")
+    argv = captured["argv"]
+    assert "-l" in argv
+    assert argv[argv.index("-l") + 1] == "auto"
+
+
+def test_transcribe_explicit_lang_still_passes_through(monkeypatch):
+    transcribe = _stub_transcribe_deps(monkeypatch)
+    captured = {}
+    monkeypatch.setattr(transcribe.subprocess, "run",
+                        _fake_whisper_run(captured))
+    transcribe.transcribe("x.mp4", lang="pt")
+    argv = captured["argv"]
+    assert argv[argv.index("-l") + 1] == "pt"
+
+
 def test_parse_lang_detection():
     """Issue #430: stderr detection lines -> (lang, prob)."""
     import transcribe

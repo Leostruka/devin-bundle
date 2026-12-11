@@ -156,9 +156,7 @@ def transcribe(source, model="base", lang="auto", timeout=600):
             wav = fetch_audio(source, td)
         except (RuntimeError, subprocess.CalledProcessError) as e:
             return {"ok": False, "error": f"fetch_failed:{e}"}
-        argv = [binary, "-m", mpath, "-f", str(wav)]
-        if lang != "auto":
-            argv += ["-l", lang]
+        argv = [binary, "-m", mpath, "-f", str(wav), "-l", lang]
         p = subprocess.run(argv, capture_output=True, text=True,
                            encoding="utf-8", errors="replace",
                            timeout=timeout, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
