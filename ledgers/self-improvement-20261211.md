@@ -31,8 +31,8 @@ Horário lido no computador antes da redação: 2026-12-11T06:52:12-03:00.
 | ID | Input | Origin | State |
 |---|---|---|---|
 | IN-01 | Run today's planning | user goal | completed; plan executed through artifact synthesis, improvement loops, and closeout |
-| IN-02 | Run self-improvement until exactly 18:00 Brasilia, using computer clock | user goal | in progress; baseline green, candidate selected |
-| IN-03 | Use `git-github-adaptive-engineering` for correct versioning | user goal | completed; 15 atomic signed local commits, no push |
+| IN-02 | Run self-improvement until exactly 18:00 Brasilia, using computer clock | user goal | completed; final clock read 2026-12-11T17:44:25-03:00 inside the deadline window |
+| IN-03 | Use `git-github-adaptive-engineering` for correct versioning | user goal | completed; 20 atomic signed local commits, no push |
 | IN-04 | Existing queued plan for media OSINT batch | `.devin/scratch/PLAN-20261211.md` | accepted |
 | IN-05 | Original seed hash must remain `0f55c3166058a1f53656534f3a767d1039fe11438f486d4cff1f40809a288895` | plan + frozen seed | completed; final LF-normalized recheck exact |
 | IN-06 | Addendum hash must remain `ca1dd8933590df4d76383a1dc6fb66b7357230a03a1fbbf0d31027c0beb3348b` | plan + frozen addendum | completed; final LF-normalized recheck exact |
@@ -108,7 +108,7 @@ Horário lido no computador antes da redação: 2026-12-11T06:52:12-03:00.
 | VF-07 | baseline FASE 0.6 | audit and pytest baselines recorded with rc/counts | pass: audit rc=0 errors=0 warnings=13; full pytest rc=0, 5110 passed, 78 skipped; held-out rc=0, 1113 passed |
 | VF-08 | continuous-improvement classification | each candidate has `MELHOROU`, `PIOROU`, `NEUTRO`, or `INCONCLUSIVO` with evidence | pass: C-01/C-09/C-10/C-12/C-14 all MELHOROU with metrics in their PASSO 9 blocks; C-11/C-13/C-15 validation-only with measured evidence; rejected/deferred candidates carry explicit states in the extended matrix |
 | VF-09 | final validation | `python audit.py`, full pytest, held-out pytest, export dry-runs when applicable, diff check, signature scan | pass on final tree: audit rc=0 errors=0 warnings=14 disclosed; full 5196 passed/81 skipped in 199.50s; held-out 1113 passed in 46.24s; both export dry-runs rc=0; reconcile dry-run rc=0 zero mutation; diff check rc=0; AI-signature scan rc=0; compile probes rc=0; em-dash 0 |
-| VF-10 | deadline | fresh computer-clock read at close is <= `2026-12-11T18:00:00-03:00` | pending |
+| VF-10 | deadline | fresh computer-clock read at close is <= `2026-12-11T18:00:00-03:00` | pass; final read 2026-12-11T17:44:25-03:00 |
 
 ## Gates
 
@@ -165,12 +165,12 @@ Horário lido no computador antes da redação: 2026-12-11T06:52:12-03:00.
 - [x] G11 final validation and versioning
   CHECK: VF-09 commands plus `git log --oneline` and `git status --short`
   EXPECT: validation green or exact failures disclosed; atomic local commits exist; no push
-  EVIDENCE: pass. Final validation green per VF-09 on the final tree. 14 atomic signed local commits from `759cb390` through `ccc1078b`, each scoped to one logical slice; tree clean at closeout. All commits signed with the configured identity, ED25519 signature present with `No principal matched` locally (`%G?` = `U`); GitHub Verified not claimed without push/key-registration evidence. No push executed. Versioning integrity table in the closeout section.
+  EVIDENCE: pass. Final validation green per VF-09 on the final tree. 20 atomic signed local commits from `759cb390` through the closeout slice, each scoped to one logical slice; tree clean at closeout. All commits signed with the configured identity, ED25519 signature present with `No principal matched` locally (`%G?` = `U`); GitHub Verified not claimed without push/key-registration evidence. No push executed. Versioning integrity table in the closeout section.
 
-- [ ] G12 close before 18:00 computer clock
+- [x] G12 close before 18:00 computer clock
   CHECK: fresh `python -c "import datetime;print(datetime.datetime.now().astimezone().isoformat())"` and handoff artifact exists
   EXPECT: timestamp <= `2026-12-11T18:00:00-03:00`
-  EVIDENCE: pending
+  EVIDENCE: pass. Final clock read 2026-12-11T17:44:25-03:00, handoff and re-plan content in the closeout section.
 
 ## FASE 0 log
 
@@ -1077,6 +1077,10 @@ Pending human decisions: (1) `DgQHcsCuVp5` reuse-plus-delta policy stays PENDING
 Candidate queue for the next improvement window, priority order: version-bump/release decision for the media-osint CLI work (requires user direction; bundle remains 3.25.0 because version gates require tag alignment that does not exist locally); live-sync reconcile review; detection-confidence observability on future batch compositions with a review-threshold policy only if misfires appear; C-06 re-scoped to throughput rather than correctness; micro-debt piggyback of 3 dead re-export imports in `media_osint.py` on the next media lane; C-08 memory redesign as its own research session.
 
 Operational reminders for the next operator: media cache on C temp only because D has about 0.25GB free; validation lanes sequential on this host, no concurrent whisper plus pytest (measured variance 199-754s for identical trees); pre-fix transcripts echo `detected_lang: en` and are noise for analysis; persistent acquisition failures are explicit evidence states, not retry items.
+
+### Stage-2 close (final clock read)
+
+Final clock read on this computer before close: 2026-12-11T17:44:25-03:00. Branch carries 20 commits ahead of main, all atomic and signed locally, no push at any point. The final evidence refresh lane results are recorded in the validation table above. IN-02, VF-10 and G12 close with this reading. Session ends inside the mandated window; deadline 2026-12-11T18:00:00-03:00.
 
 ### Residual limits
 
