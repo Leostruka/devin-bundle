@@ -36,7 +36,7 @@ SEG_RE = re.compile(
 # "whisper_full_with_state: ... lang pt (p = 0.98)" / "detected language: Portuguese"
 _LANG_RE = re.compile(
     r"(?:detected language|lang(?:uage)?)\s*[:=]?\s*"
-    r"(?:([A-Za-z]+)\s*\(p\s*=\s*([\d.]+)\)|([a-z]{2}))",
+    r"(?:([A-Za-z]+)\s*\(p\s*=\s*([\d.]+)\)|([a-z]{2})(?![a-z]))",
     re.IGNORECASE)
 
 from asr_envelope import _stamp, _dumps

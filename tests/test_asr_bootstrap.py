@@ -258,6 +258,22 @@ def test_transcribe_explicit_lang_still_passes_through(monkeypatch):
     assert argv[argv.index("-l") + 1] == "pt"
 
 
+def test_parse_lang_detection_processing_echo_not_truncated():
+    """C-14: the whisper-cli processing line `lang = auto` must not yield a
+    bogus truncated code `au`; two-letter fallback matches must not be
+    truncations of longer lowercase tokens."""
+    import transcribe
+    echo = ("main: processing 'x.wav' (100 samples, 5.0 sec), 4 threads, "
+            "1 processors, 5 beams + best of 5, lang = auto, task = "
+            "transcribe, timestamps = 1 ...")
+    assert transcribe.parse_lang_detection(echo) == (None, None)
+    assert transcribe.parse_lang_detection(
+        "detected language: portuguese") != ("po", None)
+    # legitimate bare-code detection lines still parse
+    assert transcribe.parse_lang_detection("detected language: pt") ==         ("pt", None)
+    assert transcribe.parse_lang_detection("lang = en,") == ("en", None)
+
+
 def test_parse_lang_detection():
     """Issue #430: stderr detection lines -> (lang, prob)."""
     import transcribe
