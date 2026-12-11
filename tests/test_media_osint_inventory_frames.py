@@ -299,3 +299,49 @@ def test_nonpositive_timeouts_are_rejected(tmp_path):
     payload, rc = mod.cmd_frames(frame_args)
     assert rc != 0
     assert payload["status"] == "rejected"
+
+
+def test_frames_nan_duration_is_explicit_invalid_media(tmp_path, monkeypatch):
+    mod = _load()
+    out, cache = _inventory_batch(tmp_path)
+    info = _json(cache / "Abc123.info.json")
+    info["duration"] = float("nan")
+    _write_json(cache / "Abc123.info.json", info)
+    invargs = _ns(out=str(out), media_cache=str(cache), expect_count=None)
+    mod.cmd_inventory(invargs)
+    called = []
+
+    def fake_run(cmd, **kw):
+        called.append(cmd)
+        return types.SimpleNamespace(returncode=0, stdout="", stderr="")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    args = _ns(out=str(out), media_cache=str(cache), timeout=5)
+    payload, rc = mod.cmd_frames(args)
+    assert rc != 0
+    assert called == []
+    row = payload["result"]["results"][0]
+    assert row["invalid_duration"] is True
+
+
+def test_frames_infinite_duration_is_explicit_invalid_media(tmp_path, monkeypatch):
+    mod = _load()
+    out, cache = _inventory_batch(tmp_path)
+    info = _json(cache / "Abc123.info.json")
+    info["duration"] = float("inf")
+    _write_json(cache / "Abc123.info.json", info)
+    invargs = _ns(out=str(out), media_cache=str(cache), expect_count=None)
+    mod.cmd_inventory(invargs)
+    called = []
+
+    def fake_run(cmd, **kw):
+        called.append(cmd)
+        return types.SimpleNamespace(returncode=0, stdout="", stderr="")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    args = _ns(out=str(out), media_cache=str(cache), timeout=5)
+    payload, rc = mod.cmd_frames(args)
+    assert rc != 0
+    assert called == []
+    row = payload["result"]["results"][0]
+    assert row["invalid_duration"] is True

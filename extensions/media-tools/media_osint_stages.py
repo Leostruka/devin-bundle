@@ -356,10 +356,11 @@ def frame_one(row, out, cache, timeout):
     duration = numeric_duration(row.get("duration_seconds"))
     if duration is None:
         duration = numeric_duration(row.get("metadata_duration"))
-    invalid_duration = duration is not None and duration < 0
+    invalid_duration = bool(
+        duration is not None and (not math.isfinite(duration) or duration < 0))
     result["invalid_duration"] = invalid_duration
     if invalid_duration:
-        result["errors"].append({"error": "invalid negative duration"})
+        result["errors"].append({"error": "invalid duration"})
         result["pages"] = 0
         return result
     duration_unknown = duration is None
