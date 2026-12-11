@@ -30,13 +30,13 @@ Horário lido no computador antes da redação: 2026-12-11T06:52:12-03:00.
 
 | ID | Input | Origin | State |
 |---|---|---|---|
-| IN-01 | Run today's planning | user goal | in progress; queued media plan executed through artifact synthesis |
+| IN-01 | Run today's planning | user goal | completed; plan executed through artifact synthesis, improvement loops, and closeout |
 | IN-02 | Run self-improvement until exactly 18:00 Brasilia, using computer clock | user goal | in progress; baseline green, candidate selected |
-| IN-03 | Use `git-github-adaptive-engineering` for correct versioning | user goal | accepted; final atomic local commits pending |
+| IN-03 | Use `git-github-adaptive-engineering` for correct versioning | user goal | completed; 15 atomic signed local commits, no push |
 | IN-04 | Existing queued plan for media OSINT batch | `.devin/scratch/PLAN-20261211.md` | accepted |
-| IN-05 | Original seed hash must remain `0f55c3166058a1f53656534f3a767d1039fe11438f486d4cff1f40809a288895` | plan + frozen seed | verified pending final recheck |
-| IN-06 | Addendum hash must remain `ca1dd8933590df4d76383a1dc6fb66b7357230a03a1fbbf0d31027c0beb3348b` | plan + frozen addendum | verified pending final recheck |
-| IN-07 | Repeated media `DgQHcsCuVp5`: choose full reprocess or prior evidence plus delta check | plan decision pending | PENDING-APPROVAL; prior evidence reused, fresh credential-free delta unavailable |
+| IN-05 | Original seed hash must remain `0f55c3166058a1f53656534f3a767d1039fe11438f486d4cff1f40809a288895` | plan + frozen seed | completed; final LF-normalized recheck exact |
+| IN-06 | Addendum hash must remain `ca1dd8933590df4d76383a1dc6fb66b7357230a03a1fbbf0d31027c0beb3348b` | plan + frozen addendum | completed; final LF-normalized recheck exact |
+| IN-07 | Repeated media `DgQHcsCuVp5`: choose full reprocess or prior evidence plus delta check | plan decision pending | PENDING-APPROVAL; prior evidence reused; delta probe succeeded with measured engagement delta (likes 896 to 900, comments 722 to 727) |
 | IN-08 | reel `DgQHcsCuVp5` | user URL, repeated | accounted through prior-card reuse |
 | IN-09 | reel `DgwhmU-IPnt` | user URL | processed; card and verify row present |
 | IN-10 | reel `DgweM0sib8_` | user URL | processed; card and verify row present |
