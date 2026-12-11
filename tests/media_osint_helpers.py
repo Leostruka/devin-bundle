@@ -1,0 +1,100 @@
+"""Shared deterministic fixtures for media-OSINT CLI regression tests."""
+import argparse
+import importlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CLI = ROOT / "extensions" / "media-tools" / "media_osint.py"
+
+
+def _load():
+    sys.path.insert(0, str(ROOT / "extensions" / "media-tools"))
+    return importlib.import_module("media_osint")
+
+
+def _run(argv, cwd=ROOT):
+    return subprocess.run(
+        [sys.executable, str(CLI), *argv],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        cwd=cwd)
+
+
+def _json(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def _write_json(path, payload):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+                    encoding="utf-8")
+    return path
+
+
+def _links(tmp_path, urls):
+    p = tmp_path / "links.txt"
+    p.write_text("\n".join(urls) + "\n", encoding="utf-8")
+    return p
+
+
+def _ns(**kw):
+    return argparse.Namespace(**kw)
+
+
+def _prepare_batch(tmp_path, urls=None):
+    mod = _load()
+    if urls is None:
+        urls = [
+            "https://www.instagram.com/alice/reel/Abc123/",
+            "https://www.instagram.com/alice/reel/Abc123/",
+            "https://youtu.be/abcdefghijk",
+        ]
+    links = _links(tmp_path, urls)
+    out = tmp_path / "out"
+    args = _ns(links=str(links), out=str(out),
+               research_root=str(tmp_path / "research"), force=False)
+    payload, rc = mod.cmd_prepare(args)
+    return mod, payload, rc, out
+
+
+def _inventory_batch(tmp_path, sid="Abc123", desc="English video about the harness"):
+    out = tmp_path / "out"
+    cache = tmp_path / "cache"
+    for d in (out / "meta", cache, out / "transcripts", out / "frames"):
+        d.mkdir(parents=True, exist_ok=True)
+    _write_json(cache / f"{sid}.info.json", {
+        "id": sid, "title": "t", "description": desc, "duration": 10,
+        "webpage_url": "https://example.test"})
+    (cache / f"{sid}.mp4").write_bytes(b"video")
+    return out, cache
+
+
+def _language_batch(tmp_path, sid="Pt12345", desc="Como usar uma máquina grátis", auto_lang="en"):
+    out, cache = _inventory_batch(tmp_path, sid=sid, desc=desc)
+    _write_json(out / "inventory.json", {
+        "ok": True, "count": 1, "rows": [{
+            "id": sid, "description": desc, "video_exists": True,
+            "media_path": str(cache / f"{sid}.mp4"), "duration_seconds": 10}]})
+    _write_json(out / "transcripts" / f"{sid}.json", {
+        "ok": True, "text": "This is an English-looking translation",
+        "detected_lang": auto_lang})
+    return out, cache
+
+
+def _coverage_batch(tmp_path, sid="DgweM0sib8_"):
+    out, cache = _language_batch(tmp_path, sid=sid, desc="English video about the harness", auto_lang="en")
+    _write_json(out / "source_map.json", {
+        "ok": True, "input_count": 1, "rows": [{
+            "url": "https://www.instagram.com/reel/x/", "id": sid,
+            "platform": "instagram", "download": True,
+            "duplicate_input": False, "prior_cards": []}],
+        "errors": []})
+    sheet = out / "frames" / f"{sid}_01.jpg"
+    sheet.write_bytes(b"jpg")
+    _write_json(out / "frames-report.json", {
+        "ok": True, "results": [{"id": sid, "sheets": [f"frames/{sid}_01.jpg"],
+                                  "errors": []}]})
+    return out, cache

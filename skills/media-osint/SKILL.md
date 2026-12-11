@@ -70,6 +70,55 @@ a verification defect.
 
 ## Pipeline
 
+### 0. Canonical deterministic CLI
+
+Use `extensions/media-tools/media_osint.py` for the mechanical extraction
+stages instead of copying dated scratch drivers. The CLI is stdlib-only,
+emits envelope-v2 JSON, writes UTF-8 artifacts, skips valid existing
+outputs, and exits non-zero on `ok:false`.
+
+```bash
+python extensions/media-tools/media_osint.py prepare --links links.txt --out "$OUT"
+python extensions/media-tools/media_osint.py download --out "$OUT" --media-cache "$CACHE"
+python extensions/media-tools/media_osint.py inventory --out "$OUT" --media-cache "$CACHE"
+python extensions/media-tools/media_osint.py frames --out "$OUT" --media-cache "$CACHE"
+python extensions/media-tools/media_osint.py asr --out "$OUT" --media-cache "$CACHE" --model small --workers 3
+python extensions/media-tools/media_osint.py language-audit --out "$OUT" --write-plan
+python extensions/media-tools/media_osint.py reasr --out "$OUT" --media-cache "$CACHE" --model small --workers 3
+python extensions/media-tools/media_osint.py coverage --out "$OUT"
+```
+
+Notes:
+
+- `prepare` accepts HTTPS YouTube/Instagram media URLs only. Plaintext
+  HTTP, lookalike hosts, unrecognized sources, and empty inputs are
+  explicit failures. It refuses a non-empty `--out` unless `--force` is
+  explicit. Later stages are idempotent inside that approved directory.
+- `download` records explicit acquisition failures in
+  `acquisition-report.json` and `dl_errors.log`; a failure is accounted
+  evidence, not a silent skip. When every input is already covered by a
+  non-empty prior card, download, inventory, frames, and ASR are successful
+  explicit no-ops. `inventory` scopes shared media caches to the current
+  batch's selected download IDs, so unrelated cache entries do not contaminate
+  the batch.
+- JSON stage artifacts are atomically replaced. Malformed metadata,
+  malformed transcript JSON, negative durations, zero-byte media, and
+  partial ffmpeg output are explicit evidence states, not silent defaults.
+- `language-audit` compares metadata language evidence with auto-ASR
+  language. When metadata is empty but operator review establishes the
+  expected language, write a small JSON map such as `{"<id>":"pt"}` and
+  pass `--lang-map <file>`. The audit never decides semantics alone; it
+  surfaces `needs-review` rows for transcript-description coherence review.
+- `reasr` consumes `asr-language-plan.json` and writes
+  `transcripts/<id>.<lang>.json`. An empty plan is an explicit successful
+  no-op. Cards must use the canonical transcript
+  selected by `asr-language-audit.json` and must never quote a
+  wrong-language auto pass as verbatim.
+- `coverage` validates exact sheet paths from `frames-report.json`,
+  including IDs ending in underscore. Use `--require-notes` and
+  `--require-cards` only for final research coverage after model-written
+  artifacts exist.
+
 ### 1. Normalize + download (yt-dlp batch)
 
 Parse-don't-validate: extract source IDs with strict patterns (YouTube
@@ -280,14 +329,19 @@ Re-run only the failed cells' stages (idempotent resume makes this cheap).
 
 ## Output contract
 
-Deliverables under `--out`: `links.txt`, `meta/`, `media/` (or the declared
-cache path), `frames/`, `transcripts/`, `captions.md`, `cards/`, `verify.md`,
-`dl_errors.log`.
+Canonical CLI deliverables under `--out`: `links.txt`, `source_map.json`,
+`acquisition-report.json`, `inventory.json`, `frames-report.json`,
+`asr-batch-report.json`, `asr-language-audit.json`,
+`asr-reasr-report.json` when a correction pass ran, `coverage-report.json`,
+`meta/`, `frames/`, `transcripts/`, `logs/`, and `dl_errors.log`.
+Downloaded media remains in the declared `--media-cache`; it is disposable
+input cache, not evidence under `--out`. Model/research deliverables added
+after the mechanical pass are `captions.md`, `cards/`, `verify.md`, and
+`frames/*.notes.md`.
 Final report to the user: counts per stage (downloaded/failed, sheets,
 transcripts ok/empty/failed), card count, verify-table pass rate, the real
-media cache path when it deviates from `media/` inside `--out`, which
-transcript evidence is primary per source (captions vs ASR), and every
-`dl_errors.log` entry summarized by stage.
+media cache path, which transcript evidence is primary per source
+(captions vs ASR), and every `dl_errors.log` entry summarized by stage.
 
 **Retention:** full media files are disposable cache, not evidence. The
 evidence is metadata, captions, transcripts, contact sheets, notes, and

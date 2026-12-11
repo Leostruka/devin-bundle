@@ -173,6 +173,13 @@ now scans every CLI in extensions/scripts/skills: stamped files must be
 in PROBES or explicitly excluded; unmarked JSON emitters must be
 documented in UNSTAMPED; stale entries fail.
 
+Media OSINT canonical extraction CLI
+(`extensions/media-tools/media_osint.py`) is probed through the missing
+links-file `prepare` error path. Its sibling modules
+(`media_osint_common.py`, `media_osint_stages.py`, and
+`media_osint_pipeline.py`) are implementation modules, not separate CLI
+emitters; all agent-facing stdout funnels through `media_osint.py`.
+
 ## Adding a wrapper
 
 1. Copy the `_bundle_version()` + `_answered_by()` + `_stamp()` block

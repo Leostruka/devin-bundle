@@ -1,0 +1,447 @@
+"""Acquisition, inventory, and contact-sheet stages for media-OSINT."""
+
+import math
+import shutil
+import subprocess
+import time
+from pathlib import Path
+
+from media_osint_common import (
+    envelope, failure, find_media, read_json, sheet_name, source_id,
+    posix_rel, write_json,
+)
+
+def cmd_prepare(args):
+    links_path = Path(args.links)
+    out = Path(args.out)
+    if not links_path.is_file():
+        return failure(f"missing links file: {links_path}", status="missing")
+    if out.exists() and not out.is_dir():
+        return failure(
+            f"output path is not a directory: {out}",
+            status="rejected",
+        )
+    if out.exists():
+        try:
+            out_nonempty = any(out.iterdir())
+        except OSError as exc:
+            return failure(f"cannot inspect output directory: {exc}")
+    else:
+        out_nonempty = False
+    if out_nonempty and not args.force:
+        return failure(
+            f"output directory is not empty: {out}; use --force to reprepare",
+            status="rejected",
+        )
+    try:
+        lines = links_path.read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeDecodeError) as exc:
+        return failure(f"cannot read links file: {exc}")
+    out.mkdir(parents=True, exist_ok=True)
+
+    rows = []
+    errors = []
+    seen = set()
+    research_root = Path(args.research_root)
+    try:
+        out_resolved = out.resolve()
+    except OSError:
+        out_resolved = out.absolute()
+    card_dirs = []
+    prior_scan_warning = None
+    if research_root.is_dir():
+        try:
+            card_dirs = sorted(research_root.glob("*/cards"))
+        except OSError as exc:
+            prior_scan_warning = str(exc)
+
+    for index, raw in enumerate(lines, 1):
+        url = raw.strip()
+        if not url or url.startswith("#"):
+            continue
+        platform, sid = source_id(url)
+        if not sid:
+            errors.append({"line": index, "url": url, "reason": "unrecognized source id"})
+            continue
+        key = (platform, sid)
+        duplicate_input = key in seen
+        seen.add(key)
+        prior_cards = []
+        if not duplicate_input:
+            for cards_dir in card_dirs:
+                try:
+                    if cards_dir.parent.resolve() == out_resolved:
+                        continue
+                except OSError:
+                    pass
+                card = cards_dir / f"{sid}.md"
+                try:
+                    card_has_evidence = card.is_file() and card.stat().st_size > 0
+                except OSError:
+                    card_has_evidence = False
+                if card_has_evidence:
+                    prior_cards.append(posix_rel(card, Path.cwd()))
+        rows.append({
+            "line": index,
+            "url": url,
+            "platform": platform,
+            "id": sid,
+            "duplicate_input": duplicate_input,
+            "prior_cards": prior_cards,
+            "download": not duplicate_input and not prior_cards,
+        })
+
+    empty_input = not rows
+    if empty_input:
+        errors.append({"line": 0, "url": "", "reason": "empty input"})
+    payload = {
+        "ok": not errors,
+        "input_count": len(rows),
+        "unique_count": len({(row["platform"], row["id"]) for row in rows}),
+        "download_count": sum(1 for row in rows if row["download"]),
+        "duplicate_input_count": sum(1 for row in rows if row["duplicate_input"]),
+        "prior_card_count": sum(1 for row in rows if row["prior_cards"]),
+        "prior_scan_warning": prior_scan_warning,
+        "rows": rows,
+        "errors": errors,
+    }
+    write_json(out / "source_map.json", payload)
+    download_links = [row["url"] for row in rows if row["download"]]
+    (out / "download-links.txt").write_text(
+        "\n".join(download_links) + ("\n" if download_links else ""),
+        encoding="utf-8",
+    )
+    normalized = [line.strip() for line in lines if line.strip() and not line.strip().startswith("#")]
+    (out / "links.txt").write_text(
+        "\n".join(normalized) + ("\n" if normalized else ""),
+        encoding="utf-8",
+    )
+    result = dict(payload)
+    status = "ok" if not errors else ("rejected" if empty_input else "error")
+    return envelope(result, ok=not errors, status=status), 0 if not errors else 1
+
+
+def download_record(url, index, out, cache, args):
+    platform, sid = source_id(url)
+    if not sid:
+        return {
+            "index": index, "url": url, "id": None, "status": "parse-error",
+            "error": "unrecognized source id",
+        }
+    meta_dst = Path(out) / "meta" / f"{sid}.info.json"
+    media_path = find_media(cache, sid)
+    if meta_dst.exists() and media_path is not None:
+        return {
+            "index": index, "url": url, "id": sid, "status": "skipped-existing",
+            "media_path": str(media_path), "meta_path": str(meta_dst), "returncode": 0,
+        }
+    if args.dry_run:
+        return {
+            "index": index, "url": url, "id": sid, "status": "would-download",
+            "returncode": 0,
+        }
+
+    cache.mkdir(parents=True, exist_ok=True)
+    (Path(out) / "meta").mkdir(parents=True, exist_ok=True)
+    (Path(out) / "logs").mkdir(parents=True, exist_ok=True)
+    ytdlp = shutil.which("yt-dlp") or "yt-dlp"
+    cmd = [
+        ytdlp, url, "--write-info-json", "--no-playlist",
+        "--socket-timeout", str(args.socket_timeout),
+        "--retries", "2", "--continue", "-f", args.format,
+        "-o", str(cache / "%(id)s.%(ext)s"),
+    ]
+    started = time.monotonic()
+    try:
+        proc = subprocess.run(
+            cmd, capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=args.timeout,
+        )
+        rc = proc.returncode
+        output = (proc.stdout or "") + "\n--- stderr ---\n" + (proc.stderr or "")
+    except subprocess.TimeoutExpired as exc:
+        rc = 124
+        stdout = exc.stdout if isinstance(exc.stdout, str) else ""
+        stderr = exc.stderr if isinstance(exc.stderr, str) else ""
+        output = stdout + "\n--- stderr ---\n" + stderr + f"\ntimeout after {args.timeout}s"
+    except OSError as exc:
+        rc = 127
+        output = f"OSError: {exc}"
+    elapsed = round(time.monotonic() - started, 3)
+
+    log_path = Path(out) / "logs" / f"{sid}.ytdlp.log"
+    log_path.write_text(output, encoding="utf-8", errors="replace")
+    info_src = cache / f"{sid}.info.json"
+    metadata_copy_error = None
+    if info_src.exists():
+        try:
+            shutil.copy2(info_src, meta_dst)
+        except OSError as exc:
+            metadata_copy_error = str(exc)
+    media_path = find_media(cache, sid)
+    if (rc == 0 and meta_dst.exists() and media_path is not None
+            and metadata_copy_error is None):
+        status = "downloaded"
+    else:
+        status = "failed"
+    return {
+        "index": index, "url": url, "id": sid, "status": status,
+        "returncode": rc, "seconds": elapsed,
+        "metadata_copy_error": metadata_copy_error,
+        "media_path": str(media_path) if media_path else None,
+        "meta_path": str(meta_dst) if meta_dst.exists() else None,
+        "log_path": posix_rel(log_path, Path(out)),
+    }
+
+
+def cmd_download(args):
+    if args.timeout <= 0 or args.socket_timeout <= 0:
+        return failure("timeout values must be positive", status="rejected")
+    out = Path(args.out)
+    cache = Path(args.media_cache)
+    links_file = out / "download-links.txt"
+    if not links_file.is_file():
+        return failure(f"missing download links: {links_file}", status="missing")
+    try:
+        urls = [line.strip() for line in links_file.read_text(encoding="utf-8").splitlines()
+                if line.strip() and not line.strip().startswith("#")]
+    except (OSError, UnicodeDecodeError) as exc:
+        return failure(f"cannot read download links: {exc}")
+
+    records = [
+        download_record(url, index, out, cache, args)
+        for index, url in enumerate(urls, 1)
+    ]
+    failures = [row for row in records if row["status"] in {"failed", "parse-error"}]
+    result = {
+        "dry_run": bool(args.dry_run),
+        "count": len(records),
+        "total": len(records),
+        "noop_reason": "no-download-needed" if not records else None,
+        "downloaded_count": sum(1 for row in records if row["status"] == "downloaded"),
+        "skipped_count": sum(1 for row in records if row["status"] == "skipped-existing"),
+        "failure_count": len(failures),
+        "records": records,
+    }
+    if not args.dry_run:
+        write_json(out / "acquisition-report.json", {"ok": not failures, **result})
+        lines = []
+        for row in failures:
+            reason = f"yt-dlp rc={row.get('returncode')}"
+            if row["status"] == "parse-error":
+                reason = row.get("error", "parse error")
+            lines.append(f"{row.get('id') or row['url']} | download | {reason} | {row['url']}")
+        (out / "dl_errors.log").write_text(
+            "\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
+    ok = not failures
+    return envelope(result, ok=ok), 0 if ok else 1
+
+
+def ffprobe_duration(path, timeout=10):
+    ffprobe = shutil.which("ffprobe") or "ffprobe"
+    try:
+        proc = subprocess.run(
+            [ffprobe, "-v", "error", "-show_entries", "format=duration",
+             "-of", "default=noprint_wrappers=1:nokey=1", str(path)],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=timeout,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if proc.returncode != 0:
+        return None
+    try:
+        return round(float(proc.stdout.strip()), 3)
+    except ValueError:
+        return None
+
+
+def numeric_duration(value):
+    try:
+        if value is None:
+            return None
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def source_download_ids(out):
+    source_map, _ = read_json(Path(out) / "source_map.json")
+    if not isinstance(source_map, dict):
+        return None
+    source_rows = source_map.get("rows")
+    if not isinstance(source_rows, list):
+        return None
+    ids = set()
+    for row in source_rows:
+        if isinstance(row, dict) and row.get("download"):
+            sid = row.get("id")
+            if isinstance(sid, str) and sid:
+                ids.add(sid)
+    return ids
+
+
+def cmd_inventory(args):
+    out = Path(args.out)
+    cache = Path(args.media_cache)
+    scope_ids = source_download_ids(out)
+    no_download_needed = scope_ids == set()
+    if not cache.is_dir() and not no_download_needed:
+        return failure(f"missing media cache: {cache}", status="missing")
+    rows = []
+    (out / "meta").mkdir(parents=True, exist_ok=True)
+    for info in sorted(cache.glob("*.info.json")):
+        sid = info.name[:-len(".info.json")]
+        if scope_ids is not None and sid not in scope_ids:
+            continue
+        dest = out / "meta" / info.name
+        metadata_copy_error = None
+        try:
+            shutil.copy2(info, dest)
+        except OSError as exc:
+            metadata_copy_error = str(exc)
+        data, err = read_json(info)
+        metadata_error = err if data is None else None
+        if data is None:
+            data = {}
+        video = find_media(cache, sid)
+        row = {
+            "id": sid,
+            "title": data.get("title") or "",
+            "uploader": data.get("uploader") or data.get("channel") or "",
+            "webpage_url": data.get("webpage_url") or "",
+            "description": data.get("description") or "",
+            "upload_date": data.get("upload_date") or "",
+            "metadata_duration": data.get("duration"),
+            "video_exists": video is not None,
+            "media_path": str(video) if video else None,
+            "size_bytes": video.stat().st_size if video else 0,
+            "duration_seconds": ffprobe_duration(video) if video else None,
+            "metadata_error": metadata_error,
+            "metadata_copy_error": metadata_copy_error,
+        }
+        rows.append(row)
+    expected_ok = args.expect_count is None or len(rows) == args.expect_count
+    metadata_error_count = sum(1 for row in rows if row["metadata_error"])
+    metadata_copy_error_count = sum(
+        1 for row in rows if row["metadata_copy_error"])
+    ok = (no_download_needed
+          or (bool(rows) and all(row["video_exists"] for row in rows)
+              and expected_ok and metadata_error_count == 0
+              and metadata_copy_error_count == 0))
+    payload = {
+        "ok": ok,
+        "count": len(rows),
+        "noop_reason": "no-download-needed" if no_download_needed else None,
+        "video_count": sum(1 for row in rows if row["video_exists"]),
+        "metadata_error_count": metadata_error_count,
+        "metadata_copy_error_count": metadata_copy_error_count,
+        "total_bytes": sum(row["size_bytes"] for row in rows),
+        "expected_count": args.expect_count,
+        "rows": rows,
+    }
+    write_json(out / "inventory.json", payload)
+    result = dict(payload)
+    return envelope(result, ok=ok), 0 if ok else 1
+
+
+def frame_one(row, out, cache, timeout):
+    sid = row["id"]
+    media_value = row.get("media_path")
+    media = Path(media_value) if media_value else find_media(cache, sid)
+    result = {"id": sid, "sheets": [], "errors": []}
+    if not media or not Path(media).is_file():
+        result["errors"].append({"page": 1, "error": "missing media"})
+        return result
+    duration = numeric_duration(row.get("duration_seconds"))
+    if duration is None:
+        duration = numeric_duration(row.get("metadata_duration"))
+    invalid_duration = duration is not None and duration < 0
+    result["invalid_duration"] = invalid_duration
+    if invalid_duration:
+        result["errors"].append({"error": "invalid negative duration"})
+        result["pages"] = 0
+        return result
+    duration_unknown = duration is None
+    visual_empty = duration == 0
+    if duration_unknown:
+        pages = 1
+    elif visual_empty:
+        pages = 0
+    else:
+        pages = max(1, math.ceil(duration / 48.0))
+    result["duration_seconds"] = duration
+    result["duration_unknown"] = duration_unknown
+    result["visual_empty"] = visual_empty
+    result["pages"] = pages
+    frames_dir = Path(out) / "frames"
+    try:
+        frames_dir.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        result["errors"].append({"error": str(exc)})
+        return result
+    ffmpeg = shutil.which("ffmpeg") or "ffmpeg"
+    for page in range(1, pages + 1):
+        target = frames_dir / sheet_name(sid, page)
+        rel = posix_rel(target, out)
+        if target.exists() and target.stat().st_size > 0:
+            result["sheets"].append(rel)
+            continue
+        cmd = [
+            ffmpeg, "-hide_banner", "-v", "error",
+            "-ss", str((page - 1) * 48), "-i", str(media),
+            "-vf", "fps=1/3,scale=360:-1,tile=4x4",
+            "-frames:v", "1", "-y", str(target),
+        ]
+        try:
+            proc = subprocess.run(
+                cmd, capture_output=True, text=True, encoding="utf-8",
+                errors="replace", timeout=timeout,
+            )
+            rc = proc.returncode
+            stderr = proc.stderr or ""
+        except subprocess.TimeoutExpired:
+            rc = 124
+            stderr = f"timeout after {timeout}s"
+        except OSError as exc:
+            rc = 127
+            stderr = str(exc)
+        if rc == 0 and target.exists() and target.stat().st_size > 0:
+            result["sheets"].append(rel)
+        else:
+            result["errors"].append({"page": page, "rc": rc, "stderr": stderr[-500:]})
+            if target.exists():
+                try:
+                    target.unlink()
+                except OSError:
+                    pass
+    return result
+
+
+def cmd_frames(args):
+    if args.timeout <= 0:
+        return failure("timeout must be positive", status="rejected")
+    out = Path(args.out)
+    inventory, err = read_json(out / "inventory.json")
+    if inventory is None:
+        return failure(err, status="missing")
+    results = [
+        frame_one(row, out, Path(args.media_cache), args.timeout)
+        for row in inventory.get("rows", [])
+    ]
+    no_download_needed = (
+        not results and inventory.get("noop_reason") == "no-download-needed")
+    ok = no_download_needed or (bool(results) and all(
+        not row["errors"] and (row["sheets"] or row.get("visual_empty"))
+        for row in results))
+    payload = {
+        "ok": ok,
+        "count": len(results),
+        "noop_reason": "no-download-needed" if no_download_needed else None,
+        "sheet_count": sum(len(row["sheets"]) for row in results),
+        "error_count": sum(len(row["errors"]) for row in results),
+        "results": results,
+    }
+    write_json(out / "frames-report.json", payload)
+    result = dict(payload)
+    return envelope(result, ok=ok), 0 if ok else 1
