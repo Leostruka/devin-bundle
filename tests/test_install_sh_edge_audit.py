@@ -180,6 +180,15 @@ def test_windows_gnu_fallback_uses_gnu_toolchain():
     assert '--target x86_64-pc-windows-gnu' not in c
 
 
+def test_rust_artifact_glob_quotes_release_dir():
+    """Shellcheck SC2231: variable glob prefixes stay quoted."""
+    c = read_script('install.sh')
+    assert '"$rc_dir/$release_dir"/*.so' in c
+    assert '"$rc_dir/$release_dir"/*.dylib' in c
+    assert '"$rc_dir/$release_dir"/*.dll' in c
+    assert '"$rc_dir"/$release_dir/' not in c
+
+
 @requires_bash
 def test_bash_syntax():
     r = subprocess.run([BASH, '-n', os.path.join(REPO_ROOT, 'install.sh')],

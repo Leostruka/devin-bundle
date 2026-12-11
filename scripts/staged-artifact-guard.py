@@ -643,6 +643,11 @@ def _normalize_allowance_path(path, windows=None):
     return path.replace("\\", "/") if windows else path
 
 
+def _allowance_forms(path):
+    """Exact host form plus the foreign-separator spelling users often paste."""
+    return {_normalize_allowance_path(path), path.replace("\\", "/")}
+
+
 def _allowances(repo):
     raw = os.environ.get("BUNDLE_STAGED_ARTIFACT_ALLOW", "")
     out = set()
@@ -653,9 +658,9 @@ def _allowances(repo):
         if os.path.isabs(item):
             rel = _absolute_allowance(repo, item)
             if rel is not None:
-                out.add(_normalize_allowance_path(rel))
+                out.update(_allowance_forms(rel))
         else:
-            out.add(_normalize_allowance_path(item))
+            out.update(_allowance_forms(item))
     return out
 
 

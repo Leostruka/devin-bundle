@@ -95,6 +95,7 @@ NAME_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 PATHS = ("orbit", "dolly")
 ENGINES = ("BLENDER_WORKBENCH", "BLENDER_EEVEE_NEXT")
 SHOTLIST_MAX_BYTES = 1024 * 1024
+SHOTLIST_MAX_JSON_DEPTH = 128
 SHOTLIST_MAX_SHOTS = 32
 SHOTLIST_SUMMARY = "shotlist.summary.json"
 SHOTLIST_TOP_KEYS = {"version", "shots"}
@@ -181,6 +182,30 @@ def check_clobber(out, name, force):
     return []
 
 
+def _json_nesting_exceeds(text, limit):
+    depth = 0
+    in_string = False
+    escaped = False
+    for ch in text:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_string = False
+            continue
+        if ch == '"':
+            in_string = True
+        elif ch in "[{":
+            depth += 1
+            if depth > limit:
+                return True
+        elif ch in "]}":
+            depth = max(0, depth - 1)
+    return False
+
+
 def _read_shotlist(path):
     if not isinstance(path, str) or not path.lower().endswith(".json"):
         return None, ["shotlist must be a .json path"]
@@ -196,6 +221,9 @@ def _read_shotlist(path):
         text = Path(path).read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as exc:
         return None, [f"shotlist unreadable: {exc}"]
+    if _json_nesting_exceeds(text, SHOTLIST_MAX_JSON_DEPTH):
+        return None, ["shotlist invalid JSON: nesting exceeds "
+                      f"{SHOTLIST_MAX_JSON_DEPTH} containers"]
     try:
         return json.loads(text), []
     except (json.JSONDecodeError, RecursionError) as exc:

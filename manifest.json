@@ -2266,7 +2266,7 @@
     {
       "name": "staged-artifact-guard.py",
       "purpose": "PreToolUse exec/write_to_process guard - blocks accidental git commits containing oversized or generated binary artifacts already staged in the index",
-      "export_hash": "62398e819cc81d4d6ef9f762bd2605f53e813add2ed2fe2d057e842c4509d2a1",
+      "export_hash": "f46c7f888f07c3d7eafc3903b139b9808f5b4cf2491033def17a613a01d46162",
       "exported_at": "2026-12-10"
     },
     {

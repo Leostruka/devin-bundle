@@ -827,7 +827,7 @@ if [[ -d "$ext_src" ]]; then
       esac
       if [[ ${#cargo_cmd[@]} -gt 0 ]] && "${cargo_cmd[@]}" build --release --quiet --manifest-path "$rc_dir/Cargo.toml"; then
         staged=0
-        for lib in "$rc_dir"/$release_dir/*.so "$rc_dir"/$release_dir/*.dylib "$rc_dir"/$release_dir/*.dll; do
+        for lib in "$rc_dir/$release_dir"/*.so "$rc_dir/$release_dir"/*.dylib "$rc_dir/$release_dir"/*.dll; do
           [[ -f "$lib" ]] || continue
           base="$(basename "$lib")"            # libfast_math.so / libfast_math.dylib / fast_math.dll
           mod="${base#lib}"                    # fast_math.so / fast_math.dylib / fast_math.dll
