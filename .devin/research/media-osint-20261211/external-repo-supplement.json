@@ -1,0 +1,17 @@
+{
+  "count": 1,
+  "ok": true,
+  "rows": [
+    {
+      "created_at": "2026-09-25T13:46:42Z",
+      "description": "Open source personal agent with its own computer. It chases invoices, preps your calls and cancels trials on real websites, and asks before it acts. Runs on your machine with the model you choose. By n8n.",
+      "forks": 1081,
+      "html_url": "https://github.com/n8n-io/nod",
+      "license": "Apache-2.0",
+      "ok": true,
+      "pushed_at": "2026-12-11T10:40:58Z",
+      "repo": "n8n-io/nod",
+      "stars": 7373
+    }
+  ]
+}

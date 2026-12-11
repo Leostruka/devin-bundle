@@ -1,0 +1,293 @@
+{
+  "acquired_video_count": 24,
+  "acquisition_failure_count": 1,
+  "artifact_error_count": 0,
+  "input_count": 26,
+  "ok": true,
+  "problem_count": 0,
+  "problems": [],
+  "rows": [
+    {
+      "acquisition": "prior-card-reuse",
+      "card": "not-required",
+      "id": "DgQHcsCuVp5",
+      "notes": "not-required",
+      "sheets": [],
+      "transcript": "none"
+    },
+    {
+      "acquisition": "acquired",
+      "card": "cards/DgwhmU-IPnt.md",
+      "id": "DgwhmU-IPnt",
+      "notes": "frames/DgwhmU-IPnt.notes.md",
+      "sheets": [
+        "frames/DgwhmU-IPnt_01.jpg"
+      ],
+      "transcript": "transcripts/DgwhmU-IPnt.json"
+    },
+    {
+      "acquisition": "acquired",
+      "card": "cards/DgweM0sib8_.md",
+      "id": "DgweM0sib8_",
+      "notes": "frames/DgweM0sib8_.notes.md",
+      "sheets": [
+        "frames/DgweM0sib8__01.jpg"
+      ],
+      "transcript": "transcripts/DgweM0sib8_.json"
+    },
+    {
+      "acquisition": "failed-explicit",
+      "card": "not-required",
+      "id": "DgvxDpPte3q",
+      "notes": "not-required",
+      "sheets": [],
+      "transcript": "none"
+    },
+    {
+      "acquisition": "acquired",
+      "card": "cards/Dgu3dfSBa4t.md",
+      "id": "Dgu3dfSBa4t",
+      "notes": "frames/Dgu3dfSBa4t.notes.md",
+      "sheets": [
+        "frames/Dgu3dfSBa4t_01.jpg",
+        "frames/Dgu3dfSBa4t_02.jpg",
+        "frames/Dgu3dfSBa4t_03.jpg"
+      ],
+      "transcript": "transcripts/Dgu3dfSBa4t.pt.json"
+    },
+    {
+      "acquisition": "acquired",
+      "card": "cards/DgvEdOVqLi6.md",
+      "id": "DgvEdOVqLi6",
+      "notes": "frames/DgvEdOVqLi6.notes.md",
+      "sheets": [
+        "frames/DgvEdOVqLi6_01.jpg",
+        "frames/DgvEdOVqLi6_02.jpg"
+      ],
+      "transcript": "transcripts/DgvEdOVqLi6.pt.json"
+    },
+    {
+      "acquisition": "acquired",
+      "card": "cards/Dgu0L9azd1l.md",
+      "id": "Dgu0L9azd1l",
+      "notes": "frames/Dgu0L9azd1l.notes.md",
+      "sheets": [
+        "frames/Dgu0L9azd1l_01.jpg"
+      ],
+      "transcript": "transcripts/Dgu0L9azd1l.json"
+    },
+    {
+      "acquisition": "acquired",
+      "card": "cards/DguGgo6yr4D.md",
+      "id": "DguGgo6yr4D",
+      "notes": "frames/DguGgo6yr4D.notes.md",
+      "sheets": [
+        "frames/DguGgo6yr4D_01.jpg"
+      ],
+      "transcript": "transcripts/DguGgo6yr4D.json"
+    },
+    {
+      "acquisition": "acquired",
+      "card": "cards/DgLWIWFhnN1.md",
+      "id": "DgLWIWFhnN1",
+      "notes": "frames/DgLWIWFhnN1.notes.md",
+      "sheets": [
+        "frames/DgLWIWFhnN1_01.jpg",
+        "frames/DgLWIWFhnN1_02.jpg",
+        "frames/DgLWIWFhnN1_03.jpg"
+      ],
+      "transcript": "transcripts/DgLWIWFhnN1.pt.json"
+    },
+    {
+      "acquisition": "acquired",
+      "card": "cards/Dgu1JXdqeE4.md",
+      "id": "Dgu1JXdqeE4",
+      "notes": "frames/Dgu1JXdqeE4.notes.md",
+      "sheets": [
+        "frames/Dgu1JXdqeE4_01.jpg",
+        "frames/Dgu1JXdqeE4_02.jpg"
+      ],
+      "transcript": "transcripts/Dgu1JXdqeE4.json"
+    },
+    {
+      "acquisition": "acquired",
+      "card": "cards/DguWi0txfeX.md",
+      "id": "DguWi0txfeX",
+      "notes": "frames/DguWi0txfeX.notes.md",
+      "sheets": [
+        "frames/DguWi0txfeX_01.jpg"
+      ],
+      "transcript": "transcripts/DguWi0txfeX.pt.json"
+    },
+    {
+      "acquisition": "acquired",
+      "card": "cards/Dgv4ylwMFHX.md",
+      "id": "Dgv4ylwMFHX",
+      "notes": "frames/Dgv4ylwMFHX.notes.md",
+      "sheets": [
+        "frames/Dgv4ylwMFHX_01.jpg"
+      ],
+      "transcript": "transcripts/Dgv4ylwMFHX.json"
+    },
+    {
+      "acquisition": "acquired",
+      "card": "cards/DgxAE06uRh0.md",
+      "id": "DgxAE06uRh0",
+      "notes": "frames/DgxAE06uRh0.notes.md",
+      "sheets": [
+        "frames/DgxAE06uRh0_01.jpg",
+        "frames/DgxAE06uRh0_02.jpg"
+      ],
+      "transcript": "transcripts/DgxAE06uRh0.pt.json"
+    },
+    {
+      "acquisition": "acquired",
+      "card": "cards/DgyR8cBTJ60.md",
+      "id": "DgyR8cBTJ60",
+      "notes": "frames/DgyR8cBTJ60.notes.md",
+      "sheets": [
+        "frames/DgyR8cBTJ60_01.jpg",
+        "frames/DgyR8cBTJ60_02.jpg",
+        "frames/DgyR8cBTJ60_03.jpg"
+      ],
+      "transcript": "transcripts/DgyR8cBTJ60.json"
+    },
+    {
+      "acquisition": "acquired",
+      "card": "cards/DgwJk9zvRnI.md",
+      "id": "DgwJk9zvRnI",
+      "notes": "frames/DgwJk9zvRnI.notes.md",
+      "sheets": [
+        "frames/DgwJk9zvRnI_01.jpg",
+        "frames/DgwJk9zvRnI_02.jpg"
+      ],
+      "transcript": "transcripts/DgwJk9zvRnI.json"
+    },
+    {
+      "acquisition": "acquired",
+      "card": "cards/DeKWvd1BAX-.md",
+      "id": "DeKWvd1BAX-",
+      "notes": "frames/DeKWvd1BAX-.notes.md",
+      "sheets": [
+        "frames/DeKWvd1BAX-_01.jpg",
+        "frames/DeKWvd1BAX-_02.jpg",
+        "frames/DeKWvd1BAX-_03.jpg"
+      ],
+      "transcript": "transcripts/DeKWvd1BAX-.json"
+    },
+    {
+      "acquisition": "acquired",
+      "card": "cards/DgweZuPOrhR.md",
+      "id": "DgweZuPOrhR",
+      "notes": "frames/DgweZuPOrhR.notes.md",
+      "sheets": [
+        "frames/DgweZuPOrhR_01.jpg",
+        "frames/DgweZuPOrhR_02.jpg"
+      ],
+      "transcript": "transcripts/DgweZuPOrhR.json"
+    },
+    {
+      "acquisition": "acquired",
+      "card": "cards/Dgx2C2YRMtE.md",
+      "id": "Dgx2C2YRMtE",
+      "notes": "frames/Dgx2C2YRMtE.notes.md",
+      "sheets": [
+        "frames/Dgx2C2YRMtE_01.jpg",
+        "frames/Dgx2C2YRMtE_02.jpg",
+        "frames/Dgx2C2YRMtE_03.jpg",
+        "frames/Dgx2C2YRMtE_04.jpg"
+      ],
+      "transcript": "transcripts/Dgx2C2YRMtE.pt.json"
+    },
+    {
+      "acquisition": "acquired",
+      "card": "cards/DgxEWIhhMPn.md",
+      "id": "DgxEWIhhMPn",
+      "notes": "frames/DgxEWIhhMPn.notes.md",
+      "sheets": [
+        "frames/DgxEWIhhMPn_01.jpg",
+        "frames/DgxEWIhhMPn_02.jpg"
+      ],
+      "transcript": "transcripts/DgxEWIhhMPn.pt.json"
+    },
+    {
+      "acquisition": "acquired",
+      "card": "cards/De11RPAiK4F.md",
+      "id": "De11RPAiK4F",
+      "notes": "frames/De11RPAiK4F.notes.md",
+      "sheets": [
+        "frames/De11RPAiK4F_01.jpg",
+        "frames/De11RPAiK4F_02.jpg",
+        "frames/De11RPAiK4F_03.jpg"
+      ],
+      "transcript": "transcripts/De11RPAiK4F.pt.json"
+    },
+    {
+      "acquisition": "acquired",
+      "card": "cards/DgyZJsDNjHS.md",
+      "id": "DgyZJsDNjHS",
+      "notes": "frames/DgyZJsDNjHS.notes.md",
+      "sheets": [
+        "frames/DgyZJsDNjHS_01.jpg"
+      ],
+      "transcript": "transcripts/DgyZJsDNjHS.pt.json"
+    },
+    {
+      "acquisition": "acquired",
+      "card": "cards/DgxzXlRIRkD.md",
+      "id": "DgxzXlRIRkD",
+      "notes": "frames/DgxzXlRIRkD.notes.md",
+      "sheets": [
+        "frames/DgxzXlRIRkD_01.jpg"
+      ],
+      "transcript": "transcripts/DgxzXlRIRkD.json"
+    },
+    {
+      "acquisition": "acquired",
+      "card": "cards/Dgw5QeGxrec.md",
+      "id": "Dgw5QeGxrec",
+      "notes": "frames/Dgw5QeGxrec.notes.md",
+      "sheets": [
+        "frames/Dgw5QeGxrec_01.jpg",
+        "frames/Dgw5QeGxrec_02.jpg",
+        "frames/Dgw5QeGxrec_03.jpg",
+        "frames/Dgw5QeGxrec_04.jpg"
+      ],
+      "transcript": "transcripts/Dgw5QeGxrec.json"
+    },
+    {
+      "acquisition": "acquired",
+      "card": "cards/Dgyf0IYNFcH.md",
+      "id": "Dgyf0IYNFcH",
+      "notes": "frames/Dgyf0IYNFcH.notes.md",
+      "sheets": [
+        "frames/Dgyf0IYNFcH_01.jpg",
+        "frames/Dgyf0IYNFcH_02.jpg"
+      ],
+      "transcript": "transcripts/Dgyf0IYNFcH.pt.json"
+    },
+    {
+      "acquisition": "acquired",
+      "card": "cards/DgzDTcTOMpW.md",
+      "id": "DgzDTcTOMpW",
+      "notes": "frames/DgzDTcTOMpW.notes.md",
+      "sheets": [
+        "frames/DgzDTcTOMpW_01.jpg"
+      ],
+      "transcript": "transcripts/DgzDTcTOMpW.json"
+    },
+    {
+      "acquisition": "acquired",
+      "card": "cards/DgyxNT6xSIl.md",
+      "id": "DgyxNT6xSIl",
+      "notes": "frames/DgyxNT6xSIl.notes.md",
+      "sheets": [
+        "frames/DgyxNT6xSIl_01.jpg"
+      ],
+      "transcript": "transcripts/DgyxNT6xSIl.json"
+    }
+  ],
+  "sheet_count": 47,
+  "transcript_count": 24,
+  "transcript_failure_count": 0
+}
