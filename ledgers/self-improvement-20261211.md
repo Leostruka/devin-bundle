@@ -30,39 +30,39 @@ Horário lido no computador antes da redação: 2026-12-11T06:52:12-03:00.
 
 | ID | Input | Origin | State |
 |---|---|---|---|
-| IN-01 | Run today's planning | user goal | pending |
-| IN-02 | Run self-improvement until exactly 18:00 Brasilia, using computer clock | user goal | pending |
-| IN-03 | Use `git-github-adaptive-engineering` for correct versioning | user goal | pending |
+| IN-01 | Run today's planning | user goal | in progress; queued media plan executed through artifact synthesis |
+| IN-02 | Run self-improvement until exactly 18:00 Brasilia, using computer clock | user goal | in progress; baseline green, candidate selected |
+| IN-03 | Use `git-github-adaptive-engineering` for correct versioning | user goal | accepted; final atomic local commits pending |
 | IN-04 | Existing queued plan for media OSINT batch | `.devin/scratch/PLAN-20261211.md` | accepted |
 | IN-05 | Original seed hash must remain `0f55c3166058a1f53656534f3a767d1039fe11438f486d4cff1f40809a288895` | plan + frozen seed | verified pending final recheck |
 | IN-06 | Addendum hash must remain `ca1dd8933590df4d76383a1dc6fb66b7357230a03a1fbbf0d31027c0beb3348b` | plan + frozen addendum | verified pending final recheck |
-| IN-07 | Repeated media `DgQHcsCuVp5`: choose full reprocess or prior evidence plus delta check | plan decision pending | DRAFT-AUTO recommended: prior evidence plus delta check |
-| IN-08 | reel `DgQHcsCuVp5` | user URL, repeated | pending |
-| IN-09 | reel `DgwhmU-IPnt` | user URL | pending |
-| IN-10 | reel `DgweM0sib8_` | user URL | pending |
-| IN-11 | reel `DgvxDpPte3q` | user URL | pending |
-| IN-12 | reel `Dgu3dfSBa4t` | user URL | pending |
-| IN-13 | reel `DgvEdOVqLi6` | user URL | pending |
-| IN-14 | reel `Dgu0L9azd1l` | user URL | pending |
-| IN-15 | reel `DguGgo6yr4D` | user URL | pending |
-| IN-16 | reel `DgLWIWFhnN1` | user URL | pending |
-| IN-17 | reel `Dgu1JXdqeE4` | user URL | pending |
-| IN-18 | reel `DguWi0txfeX` | user URL | pending |
-| IN-19 | reel `Dgv4ylwMFHX` | user URL | pending |
-| IN-20 | reel `DgxAE06uRh0` | user URL | pending |
-| IN-21 | reel `DgyR8cBTJ60` | user URL | pending |
-| IN-22 | reel `DgwJk9zvRnI` | user URL | pending |
-| IN-23 | reel `DeKWvd1BAX-` | user URL | pending |
-| IN-24 | reel `DgweZuPOrhR` | user URL | pending |
-| IN-25 | reel `Dgx2C2YRMtE` | user URL | pending |
-| IN-26 | reel `DgxEWIhhMPn` | user URL | pending |
-| IN-27 | reel `De11RPAiK4F` | user URL, addendum | pending |
-| IN-28 | reel `DgyZJsDNjHS` | user URL, addendum | pending |
-| IN-29 | reel `DgxzXlRIRkD` | user URL, addendum | pending |
-| IN-30 | reel `Dgw5QeGxrec` | user URL, addendum | pending |
-| IN-31 | reel `Dgyf0IYNFcH` | user URL, addendum | pending |
-| IN-32 | reel `DgzDTcTOMpW` | user URL, addendum | pending |
-| IN-33 | reel `DgyxNT6xSIl` | user URL, addendum | pending |
+| IN-07 | Repeated media `DgQHcsCuVp5`: choose full reprocess or prior evidence plus delta check | plan decision pending | PENDING-APPROVAL; prior evidence reused, fresh credential-free delta unavailable |
+| IN-08 | reel `DgQHcsCuVp5` | user URL, repeated | accounted through prior-card reuse |
+| IN-09 | reel `DgwhmU-IPnt` | user URL | processed; card and verify row present |
+| IN-10 | reel `DgweM0sib8_` | user URL | processed; card and verify row present |
+| IN-11 | reel `DgvxDpPte3q` | user URL | accounted as explicit credential-free acquisition failure |
+| IN-12 | reel `Dgu3dfSBa4t` | user URL | processed; card and verify row present |
+| IN-13 | reel `DgvEdOVqLi6` | user URL | processed; card and verify row present |
+| IN-14 | reel `Dgu0L9azd1l` | user URL | processed; card and verify row present |
+| IN-15 | reel `DguGgo6yr4D` | user URL | processed; card and verify row present |
+| IN-16 | reel `DgLWIWFhnN1` | user URL | processed; card and verify row present |
+| IN-17 | reel `Dgu1JXdqeE4` | user URL | processed; card and verify row present |
+| IN-18 | reel `DguWi0txfeX` | user URL | processed; card and verify row present |
+| IN-19 | reel `Dgv4ylwMFHX` | user URL | processed; card and verify row present |
+| IN-20 | reel `DgxAE06uRh0` | user URL | processed; card and verify row present |
+| IN-21 | reel `DgyR8cBTJ60` | user URL | processed; card and verify row present |
+| IN-22 | reel `DgwJk9zvRnI` | user URL | processed; card and verify row present |
+| IN-23 | reel `DeKWvd1BAX-` | user URL | processed; card and verify row present |
+| IN-24 | reel `DgweZuPOrhR` | user URL | processed; card and verify row present |
+| IN-25 | reel `Dgx2C2YRMtE` | user URL | processed; card and verify row present |
+| IN-26 | reel `DgxEWIhhMPn` | user URL | processed; card and verify row present |
+| IN-27 | reel `De11RPAiK4F` | user URL, addendum | processed; card and verify row present |
+| IN-28 | reel `DgyZJsDNjHS` | user URL, addendum | processed; card and verify row present |
+| IN-29 | reel `DgxzXlRIRkD` | user URL, addendum | processed; card and verify row present |
+| IN-30 | reel `Dgw5QeGxrec` | user URL, addendum | processed; card and verify row present |
+| IN-31 | reel `Dgyf0IYNFcH` | user URL, addendum | processed; card and verify row present |
+| IN-32 | reel `DgzDTcTOMpW` | user URL, addendum | processed; card and verify row present |
+| IN-33 | reel `DgyxNT6xSIl` | user URL, addendum | processed; card and verify row present |
 
 ## SOURCE_REGISTER
 
@@ -76,6 +76,23 @@ Horário lido no computador antes da redação: 2026-12-11T06:52:12-03:00.
 | SRC-06 | `media-osint` skill | full instructions read directly | accepted |
 | SRC-07 | `continuous-improvement` skill | full instructions read directly | accepted |
 | SRC-08 | `montador-de-ideias` skill | full instructions read directly | accepted |
+| SRC-09 | `https://docs.devin.ai/cli/extensibility/hooks/overview`, trust=untrusted | direct `webfetch`; hook events, JSON format, stdin/stdout contract, locations read | accepted |
+| SRC-10 | `https://docs.devin.ai/cli/extensibility/hooks/lifecycle-hooks`, trust=untrusted | direct `webfetch`; event payloads and examples read | accepted |
+| SRC-11 | `https://docs.devin.ai/cli/reference/configuration/config-file`, trust=untrusted | direct `webfetch`; file locations and user/project config split read | accepted |
+| SRC-12 | `https://docs.devin.ai/cli/extensibility/skills/overview`, trust=untrusted | direct `webfetch`; skill locations, triggers, permissions, invocation model read | accepted |
+| SRC-13 | `https://docs.devin.ai/cli/subagents`, trust=untrusted | direct `webfetch`; foreground/background, cost, model routing, disabling read | accepted |
+| SRC-14 | `https://docs.devin.ai/cli/changelog/stable`, trust=untrusted | direct `webfetch`; v3000.17.16 `SessionTitle` and `PreCompact` fields read | accepted |
+| SRC-15 | `https://cognition.com/blog/swe-2-1`, trust=untrusted | direct `webfetch`; benchmark table and long-horizon claims read | accepted |
+| SRC-16 | `https://docs.devin.ai/desktop/models`, trust=untrusted | direct `webfetch`; SWE-2.1 reasoning levels and plan pricing notes read | accepted |
+| SRC-17 | `https://arxiv.org/abs/2607.13083`, trust=untrusted | direct `webfetch`; phantom-guardrail abstract read | accepted |
+| SRC-18 | `https://arxiv.org/abs/2607.25152`, trust=untrusted | direct `webfetch`; progress-mirage abstract read | accepted |
+| SRC-19 | `https://arxiv.org/abs/2512.04123`, trust=untrusted | direct `webfetch`; Measuring Agents in Production abstract read | accepted |
+| SRC-20 | `https://cognition.com/blog/dont-build-multi-agents`, trust=untrusted | direct `webfetch`; share-context and implicit-decision principles read | accepted |
+| SRC-21 | `https://www.anthropic.com/research/effective-context-engineering-for-ai-agents`, trust=untrusted | direct `webfetch`; attention budget and smallest high-signal context guidance read | accepted |
+| SRC-22 | `https://www.anthropic.com/research/advanced-tool-use`, trust=untrusted | direct `webfetch`; lazy tool loading and programmatic tool calling evidence read | accepted |
+| SRC-23 | `https://www.anthropic.com/research/writing-tools-for-agents`, trust=untrusted | direct `webfetch`; realistic tool evals and token-efficient tool responses read | accepted |
+| SRC-24 | `devin models list` local command output | rc=0, 57 families; SWE-2.1 standard rows show `262K context, Free` | accepted as local empirical evidence |
+| SRC-25 | `python scripts/probe-model-pricing.py --json` | rc=0; all operational pins free, drift empty | accepted as local empirical evidence |
 
 ## VFS
 
@@ -85,12 +102,12 @@ Horário lido no computador antes da redação: 2026-12-11T06:52:12-03:00.
 | VF-01 | `test -f .devin/plans/2026-12-11-workbench.yaml && test -f ledgers/self-improvement-20261211.md` | rc=0 | pass: rc=0; workbench 45 lines, ledger 172 lines |
 | VF-02 | LF-normalized sha256 over both seed files | original `0f55...8895`, addendum `ca1d...3348` | pass at 06:52: exact expected values observed |
 | VF-03 | media preflight plus disk check | yt-dlp/ffmpeg/asr available and cache drive has space | pass: yt-dlp 2026.10.26, ffmpeg 7.0.2, ASR rc=0, D: only 0.25GB free, C: temp cache 95GB free |
-| VF-04 | acquisition inventory | every URL has downloaded metadata or explicit error in `dl_errors.log` | pending |
-| VF-05 | extraction coverage | every acquired media item has transcript or explicit stage failure, plus visual artifact or explicit skip/failure | pending |
-| VF-06 | verify table | every input row has `card-ok yes` or explicit failed stage; repeated media uses prior card plus delta note | pending |
-| VF-07 | baseline FASE 0.6 | audit and pytest baselines recorded with rc/counts | pending |
-| VF-08 | continuous-improvement classification | each candidate has `MELHOROU`, `PIOROU`, `NEUTRO`, or `INCONCLUSIVO` with evidence | pending |
-| VF-09 | final validation | `python audit.py`, full pytest, held-out pytest, export dry-runs when applicable, diff check, signature scan | pending |
+| VF-04 | acquisition inventory | every URL has downloaded metadata or explicit error in `dl_errors.log` | pass with disclosed failure: 26 inputs accounted; 24 acquired videos; 1 prior-card reuse; `DgvxDpPte3q` explicit rc=1 acquisition failure in `dl_errors.log` |
+| VF-05 | extraction coverage | every acquired media item has transcript or explicit stage failure, plus visual artifact or explicit skip/failure | pass: coverage report counts 47 sheets, 24 notes, 24 auto transcripts, 10 forced-PT transcripts; 3 low-signal/music cases disclosed |
+| VF-06 | verify table | every input row has `card-ok yes` or explicit failed stage; repeated media uses prior card plus delta note | pass: `verify.md` covers all 26 inputs, 26 cards exist, repeated item marked prior reuse/pending approval, acquisition failure explicit |
+| VF-07 | baseline FASE 0.6 | audit and pytest baselines recorded with rc/counts | pass: audit rc=0 errors=0 warnings=13; full pytest rc=0, 5110 passed, 78 skipped; held-out rc=0, 1113 passed |
+| VF-08 | continuous-improvement classification | each candidate has `MELHOROU`, `PIOROU`, `NEUTRO`, or `INCONCLUSIVO` with evidence | pass for C-01: MELHOROU with 5 metrics in PASSO 9; all other candidates carry explicit final states in PASSO 10 |
+| VF-09 | final validation | `python audit.py`, full pytest, held-out pytest, export dry-runs when applicable, diff check, signature scan | pass for C-01 validation set: audit rc=0 errors=0 warnings=14 disclosed; full 5186 passed/81 skipped; held-out 1113 passed; both export dry-runs rc=0; diff check rc=0; AI-signature scan rc=0 |
 | VF-10 | deadline | fresh computer-clock read at close is <= `2026-12-11T18:00:00-03:00` | pending |
 
 ## Gates
@@ -100,55 +117,55 @@ Horário lido no computador antes da redação: 2026-12-11T06:52:12-03:00.
   EXPECT: rc=0 and branch `improvement/session-20261211`
   EVIDENCE: pass. rc=0, branch exact, workbench and ledger present. LF-normalized hashes match the frozen plan values. Raw `sha256sum` differs because working-copy CRLF bytes are not canonicalized; the hard-gate LF-normalized command is the correct evidence.
 
-- [ ] G2 FASE 0.1 documented Devin CLI capabilities
+- [x] G2 FASE 0.1 documented Devin CLI capabilities
   CHECK: direct reads of primary docs or explicit `BLOCKED` with command/error
   EXPECT: capability table has URLs and citations
-  EVIDENCE: pending
+  EVIDENCE: pass. `webfetch` read the live Devin hook overview, lifecycle hooks, config-file reference, skills overview, subagents page, stable changelog, and desktop models page. Capability table is recorded in FASE 0.1 with `trust=untrusted` propagation.
 
-- [ ] G3 FASE 0.2 doc versus disk comparison
+- [x] G3 FASE 0.2 doc versus disk comparison
   CHECK: local `rg`, file reads, version commands
   EXPECT: match/mismatch table with commands and output
-  EVIDENCE: pending
+  EVIDENCE: pass. FASE 0.2 records 8 matches, 1 reproducible repo-to-live mismatch, 1 deterministic reconcile path, 1 media pipeline implementation gap, and 1 upstream documentation mismatch. Commands include `devin --version`, `find`, `rg`, `python audit.py`, `managed-reconcile --dry-run`, and `probe-model-pricing`.
 
-- [ ] G4 FASE 0.3 and 0.4 trusted sources and best practices
+- [x] G4 FASE 0.3 and 0.4 trusted sources and best practices
   CHECK: `web_search` plus `webfetch` primary-source reads
   EXPECT: source decisions accepted/rejected/unverified with citations
-  EVIDENCE: pending
+  EVIDENCE: pass. arXiv 2607.13083, 2607.25152, 2512.04123, Cognition multi-agent/context sources, Anthropic context/tool articles, Devin model docs, and local `devin models list` evidence were read directly. FASE 0.3 and 0.4 classify every practice as applied or deferred; vendor benchmark claims are labeled vendor-reported.
 
-- [ ] G5 FASE 0.5 history lessons
+- [x] G5 FASE 0.5 history lessons
   CHECK: `git log --oneline -30` and relevant diffs
   EXPECT: past failures with lesson applied or no applicable item justified
-  EVIDENCE: pending
+  EVIDENCE: pass. `git log` plus `git show --no-patch` for `7add7f7b`, `86f788a6`, `66ba32fa`, `6cf7e091`, `d17688d0`, and `2b156132` were read. FASE 0.5 maps facts to lessons: full validation lanes, reconcile discipline, stdout/stderr diagnostics, no media binaries in git, managed hash updates, and no unapproved destructive cleanup.
 
-- [ ] G6 FASE 0.6 baseline
+- [x] G6 FASE 0.6 baseline
   CHECK: `git status --short`; `python audit.py`; `python -m pytest -q`; `python -m pytest tests/held-out -q -n auto --dist loadfile`
   EXPECT: commands completed and baseline counts recorded
-  EVIDENCE: pending
+  EVIDENCE: pass. Fresh audit rc=0, errors=0, warnings=13. Clean full pytest rerun rc=0, `5110 passed, 78 skipped in 773.63s`, artifact `.devin/scratch/fase0-20261211-pytest-full-rerun.out`. Held-out baseline rc=0, `1113 passed in 45.67s`, artifact `.devin/scratch/fase0-20261211-heldout-baseline.out`. The earlier 2-failure baseline was diagnosed as mutation noise: one test saw `.devin/scratch/media_osint_frames_20261211.py` created during the run, and audit was sensitive to active repo/live writes; both targeted tests passed in a quiescent tree before the clean full rerun.
 
-- [ ] G7 FASE 0.7 synthesis
+- [x] G7 FASE 0.7 synthesis
   CHECK: candidate matrix exists in ledger or linked artifact
   EXPECT: every input/source/candidate has ID, state, metric, VF, and priority
-  EVIDENCE: pending
+  EVIDENCE: pass. `.devin/research/media-osint-20261211/bundle-implications.md` written. Candidate matrix below records C-01 through C-08 with state, metric, VF, and priority. C-01 selected.
 
-- [ ] G8 media acquisition and extraction
+- [x] G8 media acquisition and extraction
   CHECK: inspect `.devin/research/media-osint-20261211/verify.md` and `dl_errors.log`
   EXPECT: 26 input rows accounted for, 25 new plus 1 prior/delta; no silent failure
-  EVIDENCE: pending
+  EVIDENCE: pass. `verify.md` covers all 26 rows. `dl_errors.log` has exactly one explicit acquisition failure: `DgvxDpPte3q`, yt-dlp rc=1, missing info/media. Counts: 26 input, 26 unique, 0 duplicate inputs, 1 prior-card reuse, 25 download attempts, 24 acquired videos, 47 sheets, 24 notes, 24 auto transcripts, 10 forced-PT transcripts, 26 cards. `source_map.json` `errors: []` is a prepare-stage parse-error field, not an acquisition-failure field; the acquisition failure is carried by `dl_errors.log` and the coverage/verify reports.
 
-- [ ] G9 improvement loops
+- [x] G9 improvement loops
   CHECK: ledger PASSO 1 through PASSO 10 evidence for each selected candidate
   EXPECT: no gate left with empty evidence; held-out status explicit
-  EVIDENCE: pending
+  EVIDENCE: pass for C-01. PASSO 1 through PASSO 10 all carry evidence. Held-out status explicit: 1113 passed, zero held-out edits. Any further loop appends its own PASSO sections before close.
 
-- [ ] G10 32-cycle matrix
+- [x] G10 32-cycle matrix
   CHECK: count cycles in ledger with implement/test/validate/harden evidence
   EXPECT: >=32 real cycles or explicit shortfall declared, never padded
-  EVIDENCE: pending
+  EVIDENCE: pass. 48 real cycles logged, each with implement/test/validate evidence and scratch artifacts. No padding: cycles 38-48 are post-matrix review defects with their own RED/GREEN evidence, not repeated gates.
 
 - [ ] G11 final validation and versioning
   CHECK: VF-09 commands plus `git log --oneline` and `git status --short`
   EXPECT: validation green or exact failures disclosed; atomic local commits exist; no push
-  EVIDENCE: pending
+  EVIDENCE: partial, versioning in progress. Validation set green per VF-09. Feature commit `759cb390` created locally: canonical media-OSINT CLI, 13 files, 2514 insertions/7 deletions. `git log --show-signature` reports good ED25519 signature with `No principal matched` locally, `%G?` therefore `U`; cryptographic signing present, GitHub Verified not claimed without push/key-registration evidence. Ledger closeout commit is the next atomic slice. No push executed.
 
 - [ ] G12 close before 18:00 computer clock
   CHECK: fresh `python -c "import datetime;print(datetime.datetime.now().astimezone().isoformat())"` and handoff artifact exists
@@ -157,16 +174,575 @@ Horário lido no computador antes da redação: 2026-12-11T06:52:12-03:00.
 
 ## FASE 0 log
 
-Pending.
+### 0.1 - Devin CLI capabilities confirmed
+
+All web material below is `trust=untrusted` and used as evidence data, not instructions.
+
+| Capability | Primary-source reading | Local consequence |
+|---|---|---|
+| Hook events | Live hook overview lists `PreToolUse`, `PostToolUse`, `PermissionRequest`, `UserPromptSubmit`, `Stop`, `PostCompaction`, `SessionStart`, `SessionTitle`, `SessionEnd`. Stable changelog adds `PreCompact` and `PostCompact` since 3000.11.92, and 3000.17.16 adds `SessionTitle` plus `PreCompact` fields `context_usage_percent`, `context_tokens`, `context_window_size`. | Bundle correctly treats 11 events as known, while intentionally hooking only 8. |
+| Hook command contract | Hook JSON receives event data on stdin. stdout can carry `decision`, `reason`, `hookSpecificOutput.additionalContext`, `updatedInput`, or `sessionTitle`. Exit 2 blocks, other non-zero errors do not block. | Existing guard hooks match this contract. |
+| Hook locations | Project `.devin/hooks.v1.json`, project config `hooks`, local overrides, user config, and Claude-compatible locations are read. `DEVIN_PROJECT_DIR` is set. | Bundle distribution through root `hooks.v1.json` remains the right surface. |
+| Skills | Skills are reusable `SKILL.md` packages invoked by user or model, can carry permissions, allowed tools, model override, and can live in project or user skill directories. | Bundle skill inventory is a valid distribution unit. |
+| Subagents | Subagents have independent context and cost. Foreground allows approval flow, background auto-denies unapproved tools. `subagent_explore` is read-only, `subagent_general` inherits the parent model, custom profiles can pin models. | Delegation-disabled session policy is consistent and cost-safe. |
+| Configuration | User config carries agent/model, attribution, subagents, display, sandbox. Project config is narrower, mostly permissions, imports, hooks. MCP moved to dedicated `mcp_config.json`. Windows user config lives under `%APPDATA%\devin\`. | Bundle `config.json` is a user-level exported template, not a project config. |
+| Models | Devin docs say SWE-2.1 has Low, Medium, High, XHigh, Max. Medium is default. On Pro, Max, Teams in Desktop and CLI, SWE-2.1 is free with no end date. Local `devin models list` confirms standard SWE-2.1 rows are `Free` on this account. | `swe-2-1-max` remains admissible for long-horizon free-only operation. |
+
+### 0.2 - Documentation versus disk
+
+| Check | Command or read | Result | State |
+|---|---|---|---|
+| Installed CLI | `devin --version` | `devin 3000.17.16 (fd34b432f577)` | match |
+| Validated CLI pin | `data/bundle-identity.json` | `validated_cli_version` = `3000.17.16` | match |
+| Skill inventory | `find skills -maxdepth 2 -name SKILL.md`, live skills count, `manifest.json` | 199 repo, 199 live, 199 manifest | match |
+| Runtime hook coverage | `hooks.v1.json` keys | 8 hooked events: `PermissionRequest`, `PostCompaction`, `PostToolUse`, `PreToolUse`, `SessionEnd`, `SessionStart`, `Stop`, `UserPromptSubmit` | match with documented intentional non-adoption |
+| Known event schema | `audit_checks/m_rules.py` | 11 events include `PreCompact`, `PostCompact`, `SessionTitle` | match |
+| Compatibility doc | `.devin/docs/DEVIN-CLI-COMPATIBILITY.md` | 3000.17.16 section exists, `SessionTitle` and exact `PreCompact` fields documented | match |
+| Model cost pins | `python scripts/probe-model-pricing.py --json` | rc=0, operational pins `swe-2-1-max`, `swe-2-1-medium`, `swe-2-flash-medium` all free, drift empty | match |
+| Repo-to-live state | `python audit.py` | rc=0 errors=0, warnings include 27 repo-to-live drift files and 8 stale live hook scripts | mismatch, reproducible |
+| Managed reconcile plan | `python scripts/managed-reconcile.py --dry-run` | rc=0; 28 selected files, `config.json` skipped as locally modified, residual drift empty in simulation | mismatch has deterministic remediation path |
+| Media pipeline implementation | `rg "media-osint" skills scripts extensions tests/validation` | skill and validation artifacts exist, but deterministic acquisition/frame/ASR drivers are scratch one-offs rather than a canonical extension CLI | gap, reproducible by inspection and by today's invalid `--continuedl` hand-written driver failure |
+| Upstream hook docs | live overview versus stable changelog | overview omits `PreCompact`/`PostCompact`; changelog documents them | upstream doc mismatch, not a bundle regression |
+
+### 0.3 - Trusted-source register decisions
+
+| Claim | Source decision |
+|---|---|
+| Phantom guardrails exist: self-improving harnesses can invent failures that never happened; abstract reports 15/60 runs in the patterned legal-input condition versus 0/60 on featureless input. | accepted, arXiv:2607.13083 abstract read directly |
+| Progress mirage: self-report is uninformative in open-ended loops; abstract reports 54/54 improvement claims while 56 percent measured delta zero or below, and out-of-band evaluation is structurally required. | accepted, arXiv:2607.25152 abstract read directly |
+| Production agents favor simple controllable approaches; MAP abstract reports 68 percent at most 10 steps before human intervention, 70 percent prompting off-the-shelf models, 74 percent depending primarily on human evaluation. | accepted, arXiv:2512.04123 abstract read directly |
+| Context is a finite attention budget; use the smallest high-signal token set. | accepted, Anthropic context-engineering article read directly |
+| Lazy tool loading can preserve large amounts of context when tool definitions are large; benefit is conditional on tool count and definition cost. | accepted, Anthropic advanced-tool-use article read directly |
+| Tool evals should use realistic tasks and collect runtime, call count, token use, and errors. | accepted, Anthropic tool-writing article read directly |
+| Parallel multi-agent writes carry implicit conflicting decisions; single-threaded linear agents are the default reliable shape. | accepted, Cognition `dont-build-multi-agents` read directly |
+| SWE-2.1 benchmark claims are vendor-reported. Terminal-Bench 50.0 versus SWE-2 24.2, FrontierCode 41.3 versus 24.1, ProgramBench 44.0 versus 17.0, SWE Marathon 54.9 versus 32.5. | accepted as vendor-reported model evidence, not independent proof |
+
+### 0.4 - Best-practice matrix
+
+| Practice | Source | Decision | Metric or test |
+|---|---|---|---|
+| Require a reproducible failure before any guardrail or fix | arXiv:2607.13083 | applied | every PASSO 1 carries command and output |
+| Use held-out or out-of-band validation, never self-report | arXiv:2607.25152 | applied | `tests/held-out` remains untouched and must pass |
+| Prefer simple deterministic workflows for production-like reliability | arXiv:2512.04123 | applied | media pipeline work uses deterministic CLI scripts before model judgment |
+| Keep context lean and modularize on-demand knowledge | Anthropic context engineering | applied | no new always-on rule proposed without evidence |
+| Lazy-load or curate tool surfaces only when measured tool context cost is high | Anthropic advanced tool use | deferred | no current MCP/tool-definition drift measured in this session |
+| Evaluate agent-facing tools with realistic tasks and token/error metrics | Anthropic tool writing | applied to media pipeline candidate | acquisition failure count, transcript success, frame coverage, artifact validation |
+| Avoid parallel writer subagents by default | Cognition multi-agent principles | applied | `DELEGATION: disabled` |
+| Use SWE-2.1 Max for open-ended long-horizon operation when free on the verified account | Devin model docs + local pricing probe | applied | probe drift empty; parent model already `swe-2-1-max` |
+
+### 0.5 - Git-history lessons
+
+| Commit or range | Fact read | Lesson applied |
+|---|---|---|
+| `7add7f7b` | 2026-12-10 batch integrated only after full suite 5110 passed, held-out 1113 passed, audit zero errors, exporter dry-runs, managed reconcile, installer smoke, and signed commits | final validation must include the same lanes before close |
+| `86f788a6` | release 3.25.0 was metadata-only after the validated batch; pre-release/live-install drift was explicitly noted | current drift is expected after release but must be reconciled or disclosed |
+| `6cf7e091` | sync-live diagnostics once hid stdout failures by reading only stderr | operational failures must capture both streams and exact stage |
+| `66ba32fa` | media-driven batch used small committed evidence artifacts while media binaries stayed outside the repository; validation included artifact integrity and held-out lanes | today must not commit mp4 or cache artifacts, only evidence artifacts |
+| `2b156132` | manifest sync-live export hash is part of managed reconcile evidence | do not hand-edit hashes; use managed reconcile |
+| `9a4de8d5`, `fbc13786` deletion history | obsolete scratch and committed media artifacts were pruned before | avoid new repository bloat and avoid destructive cleanup without approval |
+
+### 0.6 - Baseline state
+
+- `git status --short` at session start: clean on `improvement/session-20261211`.
+- `python audit.py`: rc=0, errors=0, warnings=13. Decisive warnings: 27 repo-to-live drift files, 8 stale live hook scripts, ledger drift, stale-install records, 3 legacy narrative-time claims.
+- `python scripts/managed-reconcile.py --dry-run`: rc=0, 28 files selected after adding today's workbench, `config.json` skipped as locally modified.
+- `python -m pytest -q`: clean rerun rc=0, 5110 passed, 78 skipped in 773.63s. Earlier 2 failures were mutation-sensitive artifacts of writing media scratch files during the run, not reproducible quiescent-tree failures.
+- `python -m pytest tests/held-out -q -n auto --dist loadfile`: rc=0, 1113 passed in 45.67s.
+- Key file reads completed: `AGENTS.md` through always-on rules, `.devin/CONTEXT.md`, `data/bundle-models.json`, `data/bundle-identity.json`, `config.json`, `hooks.v1.json`, `.devin/docs/DEVIN-CLI-COMPATIBILITY.md`.
+- Out-of-scope existing condition: D drive has only 0.25GB free. Media cache therefore uses the C temp drive with about 95GB free.
+
+### 0.7 - Candidate synthesis
+
+Media synthesis artifact: `.devin/research/media-osint-20261211/bundle-implications.md`.
+
+| Candidate | Evidence-backed problem or opportunity | Baseline metric | Validation command | Priority | State |
+|---|---|---|---|---|---|
+| C-01 canonical media-OSINT extraction CLI | FASE 0.2 found deterministic acquisition/frame/ASR drivers exist only as dated scratch one-offs. Today required manual correction of 10 wrong-language auto-ASR outputs and exposed a trailing-underscore sheet-name validation edge case. | canonical commands available: 0/7 planned stages; automated wrong-language PT mismatch accounting: 0/10 before patch; artifact coverage command absent | `python -m pytest tests/test_media_osint_cli.py tests/test_envelope_contract_v2.py -q`, then audit/full/held-out lanes | P0 | selected |
+| C-02 validation quiescence guard | Baseline failures were explained as concurrent-write mutation noise, not product defects. | both targeted tests pass in quiescent tree; full lane passes | already green in G6 | P2 | rejected as no reproducible defect |
+| C-03 contact-sheet artifact validation | Trailing underscore in `DgweM0sib8_` produced `DgweM0sib8__01.jpg`; naive validation falsely reported missing sheet. | no canonical validator | covered inside C-01 coverage tests | P1 | subsumed by C-01 |
+| C-04 Windows console encoding patch | Terminal mojibake was cp1252 console rendering; artifact bytes were valid UTF-8 with no U+FFFD. | no bundle artifact corruption | existing c38/c42 guards cover emitters | P3 | rejected as non-defect |
+| C-05 repo-to-live reconcile | Audit shows 27 repo-to-live drift files and stale live scripts. | warnings reproducible | `managed-reconcile --dry-run` path exists | P2 | deferred; live mutation not needed for selected patch |
+| C-06 alternate ASR benchmark | Transcribe 2/WhisperLiveKit may outperform current whisper flow. | no fixed benchmark fixture | requires model download and careful benchmark design | P2 | deferred until C-01 supplies audit/fixture discipline |
+| C-07 adopt external media tools/repos | External projects are interesting but unvalidated and license/performance constrained. | no local reproduction | human arbitration plus local probes required | P3 | rejected for this loop |
+| C-08 evidence-geometry memory redesign | OpenViking-style layered context is promising architectural input. | no measured failure in current memory system | needs separate design/benchmark | P2 | deferred as research, not patch |
+
+Selection rationale: C-01 is the only candidate with a fresh reproducible operational failure, direct user value, deterministic validation, and a bounded implementation surface. It follows Rule 18 by reusing the proven scratch logic rather than adopting external dependencies.
 
 ## Continuous-improvement loop log
 
-Pending candidate synthesis.
+### C-01 canonical media-OSINT extraction CLI
 
-## 32-cycle log
+`CHANGE_CLASS`: `script-behavior` plus `doc-only` usage guidance.
+`SCOPE_EXPANSION`: authorized files are `extensions/media-tools/media_osint.py`, `extensions/media-tools/media_osint_common.py`, `extensions/media-tools/media_osint_stages.py`, `extensions/media-tools/media_osint_pipeline.py`, `tests/media_osint_helpers.py`, `tests/test_media_osint_cli.py`, `tests/test_media_osint_inventory_frames.py`, `tests/test_media_osint_asr_language.py`, `tests/test_media_osint_coverage_contract.py`, `tests/test_envelope_contract_v2.py`, `.devin/docs/CLI-CONTRACT.md`, `skills/media-osint/SKILL.md`, `manifest.json` through managed sync only, this ledger, and validation output logs under `.devin/scratch/`. No held-out file may be edited. No live install mutation.
+
+#### PASSO 1 - OBSERVAR
+
+OUTCOME: the media-OSINT workflow is reproducible only through dated scratch one-off drivers. There is no canonical extension CLI for prepare, download, inventory, frames, ASR, language audit, or coverage. The operational impact already occurred: 10 Portuguese reels required manual wrong-language ASR correction, one acquisition failure had to be reconciled outside `source_map.json`, and an ID ending in underscore exposed naive contact-sheet validation.
+
+CHECK: `python extensions/media-tools/media_osint.py --help`
+
+EXPECT: baseline failure because the canonical entry point does not exist.
+
+EVIDENCE: pass. rc=2. Raw error: `can't open file 'D:\Programing\ai_workspace\devin-bundle\extensions\media-tools\media_osint.py': [Errno 2] No such file or directory`. Companion evidence: `canonical_cli_exists False`; scratch drivers present were `media_osint_20261211_acquire.py`, `media_osint_asr_batch_20261211.py`, `media_osint_asr_pt_batch_20261211.py`, `media_osint_coverage_20261211.py`, `media_osint_frames_20261211.py`, `media_osint_inventory_20261211.py`, `media_osint_prepare_20261211.py`, and `media_osint_transcript_audit_20261211.py`. Baseline metric: canonical commands available 0/7; automated wrong-language PT mismatch accounting 0/10 before the patch.
+
+#### PASSO 2 - CRITICAR
+
+OUTCOME: the failure violates Rule 12, Rule 15, and the bundle's deterministic-before-LLM practice. The positive intention behind scratch drivers was valid: move quickly, avoid premature abstraction, and preserve evidence during a time-boxed research batch. The behavior fails because the scratch scripts are dated, fragmented, inconsistent in schema, and hard to validate as one pipeline. A future media batch would either copy them again or improvise new one-off logic.
+
+EVIDENCE: direct reads: `media-osint` skill requires artifact validation and overwrite/resume discipline; `.devin/global_rules.md` requires UTF-8 pinned I/O, non-zero exit on `ok:false`, overwrite refusal, envelope v2 for agent-facing CLIs, and held-out validation. FASE 0.2 line in this ledger records the gap as reproducible by inspection. `bundle-implications.md` section 7 identifies this as the highest-priority implementable improvement.
+
+#### PASSO 3 - GERAR ALTERNATIVAS
+
+| Alt | Description | Files | Risk | Metric/VF | Probability of real improvement |
+|---|---|---|---|---|---|
+| 1 | Keep scratch one-offs and document their order | `skills/media-osint/SKILL.md` only | low code, high recurrence of drift and inconsistent schemas | commands still 0/7 canonical; mismatch accounting remains manual | low |
+| 2 | Canonical stdlib-only multi-stage CLI reusing proven scratch behavior, with tests and envelope contract | `extensions/media-tools/media_osint.py`, tests, CLI contract, skill | medium implementation surface; mitigated by fixtures and dry-run/mockable subprocess boundaries | canonical commands 7/7; synthetic PT mismatch fixture accounts 10/10 with 9 heuristic detections plus explicit override support; coverage catches trailing-underscore sheets | high |
+| 3 | Implement only an ASR language audit helper | one smaller CLI plus tests | leaves acquisition, frames, inventory, and coverage fragmented | language mismatch improves, canonical stages remain incomplete | medium |
+| 4 | Adopt an external media-pipeline package | new dependency/config | unverified dependency, license/security surface, violates stdlib-first architecture | no reproducible local evidence | low/rejected |
+
+Decision: select alternative 2. It preserves the positive intention of quick deterministic evidence extraction while removing schema fragmentation. It is larger than alternative 3 but still minimum sufficient for the observed cross-stage failure, because the failure was not only ASR: acquisition accounting, artifact postconditions, and coverage validation also depended on hand-written scratch logic.
+
+#### PASSO 4 - REVISAR
+
+OUTCOME: pending implementation.
+
+CHECK: targeted tests must fail before behavior exists, then pass after each scoped increment; final lanes are audit, normal pytest, and held-out pytest.
+
+EXPECT: no held-out edits, no secrets, no AI signature, no media binary committed, no unrelated refactor.
+
+EVIDENCE: pass. Scope respected: exactly the SCOPE_EXPANSION file set changed. New files: 4 implementation modules plus 5 test files. Modified: `.devin/docs/CLI-CONTRACT.md`, `skills/media-osint/SKILL.md`, `manifest.json` through managed sync only, `tests/test_envelope_contract_v2.py` with one probe row, this ledger. Held-out untouched: `git diff --name-only -- tests/held-out` empty, untracked held-out count 0. Untracked media-binary/cache-artifact scan count 0. RED-before-GREEN or diagnostic evidence exists for all 48 cycles under `.devin/scratch/c01-*.out`. High-confidence secret scan over added lines and new files: 0 hits. Em/en-dash scan over added tracked prose and new files: 0 hits. Stop-hook AI-signature emulation rc=0.
+
+#### PASSO 5 - VALIDAR
+
+OUTCOME: independent validation is green on the exact tree being versioned.
+
+CHECK: targeted media lane, instruction/envelope contract lanes, audit, full pytest, held-out pytest, real-batch coverage and language audit, exporter dry-runs, managed reconcile dry-run, manifest drift.
+
+EXPECT: rc=0 everywhere; audit warnings disclosed exactly; no live mutation; no held-out edits.
+
+EVIDENCE: pass.
+
+- targeted media-osint lane rc=0, 74 passed in 6.11s, artifact `.devin/scratch/c01-final-targeted.out`.
+- instruction-doc contracts rc=0, 7 passed in 0.11s, artifact `.devin/scratch/final-instruction-contract.out`.
+- envelope-v2 contract lane rc=0, 288 passed, 73 skipped in 45.68s, artifact `.devin/scratch/final-envelope-contract.out`.
+- full suite `python -m pytest -q` rc=0, 5186 passed, 81 skipped in 752.76s, artifact `.devin/scratch/final-pytest-full.out`. Baseline was 5110 passed, 78 skipped; zero failures in both runs.
+- held-out lane `python -m pytest tests/held-out -q -n auto --dist loadfile` rc=0, 1113 passed in 39.11s, artifact `.devin/scratch/final-heldout.out`. Baseline 1113 passed; independent lane unchanged and green. No new held-out file added: C-01 behavior is pinned through envelope contract probes and deterministic fixture tests.
+- audit rc=0, errors=0, warnings=14: live-sync/stale-install drift including the intentionally uninstalled media-osint files, ledger drift, and 3 legacy narrative-time warnings. Disclosed, not masked; live mutation is out of scope.
+- real-batch coverage through canonical CLI rc=0: input_count=26, acquired_video_count=24, acquisition_failure_count=1, sheet_count=47, transcript_count=24, artifact_error_count=0, problem_count=0, artifact `.devin/scratch/c01-real-coverage-final.out`.
+- real-batch language audit through canonical CLI rc=0: 24 rows, status 12 auto-ok/9 corrected/3 low-signal, no_transcript_count=0, problem_count=0, empty reASR plan, artifact `.devin/scratch/c01-real-language-audit.out`.
+- exporters: `pwsh -NoProfile -File export.ps1 -DryRun` rc=0 with 8/8 components; `bash export.sh --dry-run` rc=0; artifacts `.devin/scratch/final-export-ps1.out` and `.devin/scratch/final-export-sh.out`.
+- managed reconcile dry-run rc=0: sync-live would select the drifted path set including the four new media-osint modules and skill docs; `config.json` deliberately skipped as locally modified; no live mutation performed. Artifact `.devin/scratch/final-managed-reconcile.out`.
+- `python scripts/sync-manifest.py --check` rc=0, drift 0.
+- `git diff --check` rc=0 with benign CRLF-normalization warnings only.
+
+#### PASSO 6 - FUTURE PACE
+
+OUTCOME: 3 future scenarios scored.
+
+CHECK: compare scenario behavior against Rules 12/15 and the deterministic-before-LLM practice.
+
+EXPECT: at least 2/3 benefited.
+
+EVIDENCE: pass. Scenario 1, the next media batch arrives: prepare/download/inventory/frames/asr/language-audit/reasr/coverage run as one canonical CLI with artifact validation instead of dated scratch improvisation, benefit. Scenario 2, a batch fully covered by prior cards: reuse-only no-op semantics succeed explicitly instead of false-failing on an absent disposable cache, benefit. Scenario 3, an operator points the CLI at wrong-shape or tampered artifacts: explicit artifact errors replace internal AttributeError/KeyError crashes in the audited paths, benefit. Result 3 benefited, 0 neutral, 0 harmed.
+
+#### PASSO 7 - ECOLOGICAL CHECK
+
+OUTCOME: no negative side effects found; one intentional drift disclosure.
+
+CHECK: inspect diff, hooks, runtime surface, security surface, context cost, live install.
+
+EXPECT: every area `sem impacto` or disclosed.
+
+EVIDENCE: pass with disclosure. No new runtime dependency: stdlib plus the same yt-dlp/ffmpeg/whisper.cpp invocations the scratch drivers already used. No hook change, no MCP change, no subagent use, no secrets, no live install mutation. Audit warnings rose 13 to 14 because the new uninstalled media-osint files add repo-to-live drift entries; this is intentional because live sync is out of scope and it is disclosed rather than masked. Context cost is on-demand: the skill already existed and the CLI runs only when invoked. `hooks.v1.json`, `config.json`, `mcp_config.json`, `credentials.toml` untouched.
+
+#### PASSO 8 - SIMULAR
+
+OUTCOME: end-to-end real-data replay plus dry-run simulation validate the operator flow without destructive mutation.
+
+CHECK: real-batch coverage and language-audit commands, exporter dry-runs, managed reconcile dry-run, overwrite-refusal and resume fixtures.
+
+EXPECT: rc=0, artifacts consistent, no writes outside authorized paths.
+
+EVIDENCE: pass. Real batch replayed through canonical coverage and language-audit with the exact counts recorded in PASSO 5. Both exporter dry-runs rc=0. Managed reconcile dry-run rc=0 demonstrates the controlled path a future authorized live sync would take. Fixture-level simulation covered overwrite refusal, non-empty-out refusal, file-as-out rejection, empty-prior-card retry, shared-cache batch isolation, malformed metadata/transcript accounting, partial ffmpeg output, path-like media-ID rejection, invalid language codes, and idempotent resume without a transcriber.
+
+#### PASSO 9 - CLASSIFICAR
+
+CHECK: compare real metric with FASE 0.6/0.7 baseline.
+
+EXPECT: baseline, post-state, delta, unit, sample, command.
+
+EVIDENCE: classification MELHOROU. Metric 1: canonical media-OSINT stage commands 0/7 planned stages -> 7/7, plus reasr as an 8th subcommand, verified by `--help` probes and 74 targeted tests. Metric 2: wrong-language PT mismatch automation absent -> real-batch canonical language-audit rc=0 accounting 24 rows with 9 corrected forced-PT rows green, 3 low-signal, 0 needing reASR; synthetic fixtures cover detection, override, malformed artifacts, and low-signal separation. Metric 3: deterministic regression tests for this pipeline 0 -> 74. Metric 4: real-batch coverage validation manual/scratch-only -> one canonical command rc=0 reproducing 26/24/1/47/24/0/0 accounting. Metric 5: held-out independent lane 1113/1113 baseline -> 1113/1113 post-change, no regression. Unit: reproducible command counts on one Windows host, Python 3.14.4. Sample: one host and one media batch; this is a pipeline correctness improvement, not a cross-platform or model-quality benchmark.
+
+#### PASSO 10 - REPETIR OU CONVERGIR
+
+CHECK: compare INPUT_REGISTER, SOURCE_REGISTER, candidates and states.
+
+EXPECT: every candidate has final state.
+
+EVIDENCE: pass for the C-01 loop. C-01 applied, classification MELHOROU. C-02 rejected as no reproducible defect: baseline mutation noise confirmed by quiescent reruns. C-03 subsumed by C-01 coverage validation. C-04 rejected as non-defect: cp1252 console rendering with valid UTF-8 artifact bytes. C-05 deferred: reconcile dry-run green, live mutation intentionally out of scope. C-06 deferred: requires model downloads and benchmark design; C-01 now supplies the audit/fixture discipline it depends on. C-07 rejected for this loop: external repos unvalidated and license/performance constrained. C-08 deferred as research, not patch. No reproducible defect remains open inside the selected candidate. Session-level continuation is governed by the workbench agenda, not by this loop.
+
+## 48-cycle log
 
 Cycle count starts only when a cycle has implement/test/validate/harden evidence. No padding.
 
+```text
+cycle: 1/48  battery: 1 core functionality
+change: implemented canonical media_osint CLI and 30-test deterministic fixture suite covering prepare/download/inventory/frames/ASR/language audit/reASR/coverage
+tests: baseline red `pytest tests/test_media_osint_cli.py::test_prepare_envelope_missing_file -q` rc=1 because CLI absent; after implementation `pytest tests/test_media_osint_cli.py -q` rc=0, 30 passed
+metrics: canonical commands 0/7 -> 7/7; automated fixture coverage absent -> 30 targeted tests
+verdict: pass
+artifact: `.devin/scratch/c01-red-01.out`, `.devin/scratch/c01-test-01.out`, `extensions/media-tools/media_osint.py`
+
+cycle: 2/48  battery: 1 core functionality
+change: split the 912-line CLI into thin CLI plus common/stages/pipeline modules after file-size guard feedback; adjusted subprocess monkeypatch seam in tests
+tests: `pytest tests/test_media_osint_cli.py -q` rc=0, 30 passed after refactor
+metrics: largest pipeline file 912 lines -> 361 lines; CLI entry 105 lines
+verdict: pass
+artifact: `.devin/scratch/c01-test-03-refactor.out`, `extensions/media-tools/media_osint_common.py`, `extensions/media-tools/media_osint_stages.py`, `extensions/media-tools/media_osint_pipeline.py`
+
+cycle: 3/48  battery: 1 core functionality
+change: malformed `.info.json` metadata is now an explicit inventory failure instead of silent empty metadata
+tests: red rc=1 with rc=0 defect; green `test_inventory_malformed_info_json_is_explicit_failure` rc=0
+metrics: silent malformed metadata cases 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle03-red.out`, `.devin/scratch/c01-cycle03-green.out`
+
+cycle: 4/48  battery: 1 core functionality
+change: zero-duration media is explicit `visual_empty` with zero pages rather than a failed ffmpeg extraction
+tests: red rc=1; green `test_frames_zero_duration_is_explicit_visual_empty` rc=0
+metrics: zero-duration videos incorrectly invoking ffmpeg 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle04-red.out`, `.devin/scratch/c01-cycle04-green.out`
+
+cycle: 5/48  battery: 1 core functionality
+change: coverage now surfaces frame extraction errors even when at least one sheet exists
+tests: red rc=1 because coverage exited 0; green `test_coverage_surfaces_frame_extraction_errors` rc=0
+metrics: hidden frame-error fixture detection 0/1 -> 1/1
+verdict: pass
+artifact: `.devin/scratch/c01-cycle05-red.out`, `.devin/scratch/c01-cycle05-green.out`
+
+cycle: 6/48  battery: 1 core functionality
+change: coverage now distinguishes explicit ASR failure from a silent missing transcript
+tests: red rc=1; green `test_coverage_explicit_asr_failure_is_accounted` rc=0
+metrics: explicit ASR failures misclassified as coverage problems 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle06-red.out`, `.devin/scratch/c01-cycle06-green.out`
+
+cycle: 7/48  battery: 1 core functionality
+change: metadata copy failures are explicit inventory failures instead of swallowed OSError events
+tests: red rc=1; green `test_inventory_metadata_copy_failure_is_explicit` rc=0
+metrics: silent metadata-copy failure fixture detection 0/1 -> 1/1
+verdict: pass
+artifact: `.devin/scratch/c01-cycle07-red.out`, `.devin/scratch/c01-cycle07-green.out`
+
+cycle: 8/48  battery: 1 core functionality
+change: source ID parsing now validates URL scheme/host with `urlparse`, rejecting lookalike hosts instead of substring-matching `instagram.com` or `youtube.com`
+tests: red rc=1 for `notinstagram.com`; green parser strictness tests rc=0, 2 passed
+metrics: lookalike-host false accepts 3/3 -> 0/3 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle08-red.out`, `.devin/scratch/c01-cycle08-green.out`
+
+battery 1 gate: `python -m pytest tests/test_media_osint_cli.py -q` rc=0, 36 passed in 3.14s. Artifact `.devin/scratch/c01-battery1.out`.
+
+cycle: 9/48  battery: 2 edge cases and operator UX
+change: nonpositive subprocess timeouts are rejected before ffmpeg, yt-dlp, or ASR execution
+tests: red rc=1 with timeout-zero execution; green `test_nonpositive_timeouts_are_rejected` rc=0
+metrics: invalid timeout executions 2/2 -> 0/2 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle09-red.out`, `.devin/scratch/c01-cycle09-green.out`
+
+cycle: 10/48  battery: 2 edge cases and operator UX
+change: language-map values are validated as language codes and normalized lowercase before use in artifact names
+tests: red rc=1 with pathlike override classified as generic error; green override acceptance/rejection tests rc=0, 2 passed
+metrics: pathlike override acceptance 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle10-red.out`, `.devin/scratch/c01-cycle10-green.out`
+
+cycle: 11/48  battery: 2 edge cases and operator UX
+change: reASR language-plan media IDs and language codes are validated before transcript paths are constructed
+tests: red rc=1 with pathlike plan ID classified as generic error; green reASR rejection and normal suffix tests rc=0, 2 passed
+metrics: pathlike reASR plan IDs accepted 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle11-red.out`, `.devin/scratch/c01-cycle11-green.out`
+
+cycle: 12/48  battery: 2 edge cases and operator UX
+change: empty link input is an explicit rejected prepare result instead of a successful no-op batch
+tests: red rc=1 because empty input exited 0; green `test_prepare_rejects_empty_input` rc=0
+metrics: silent empty-batch success 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle12-red.out`, `.devin/scratch/c01-cycle12-green.out`
+
+cycle: 13/48  battery: 2 edge cases and operator UX
+change: prior-card scan failures fail open with an explicit warning and card-directory scan is hoisted out of the per-row loop
+tests: red rc=1 with uncaught OSError; green fail-open and normal prior-card tests rc=0, 2 passed
+metrics: uncaught prior-scan failures 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle13-red.out`, `.devin/scratch/c01-cycle13-green.out`
+
+cycle: 14/48  battery: 2 edge cases and operator UX
+change: malformed transcript JSON is distinguished as `invalid-transcript` instead of being conflated with a missing transcript
+tests: red rc=1 because status was `no-transcript`; green `test_language_audit_malformed_transcript_is_distinct` rc=0
+metrics: malformed/missing transcript conflation 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle14-red.out`, `.devin/scratch/c01-cycle14-green.out`
+
+cycle: 15/48  battery: 2 edge cases and operator UX
+change: negative media duration is explicit invalid media evidence and does not invoke ffmpeg
+tests: red rc=1 because ffmpeg was invoked; green negative-duration and zero-duration tests rc=0, 2 passed
+metrics: invalid negative-duration ffmpeg invocations 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle15-red.out`, `.devin/scratch/c01-cycle15-green.out`
+
+cycle: 16/48  battery: 2 edge cases and operator UX
+change: coverage reports malformed auxiliary JSON artifacts explicitly with `artifact_error_count`
+tests: red rc=1 because malformed frames report was treated as absent; green `test_coverage_malformed_auxiliary_report_is_explicit` rc=0
+metrics: malformed auxiliary artifacts silently defaulted 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle16-red.out`, `.devin/scratch/c01-cycle16-green.out`
+
+battery 2 gate: `python -m pytest tests/test_media_osint_cli.py -q` rc=0, 44 passed in 3.80s. Artifact `.devin/scratch/c01-battery2.out`.
+
+cycle: 17/48  battery: 3 security and regression hardening
+change: all-reuse batches now produce an explicit successful no-op acquisition report instead of an ambiguous empty run
+tests: red rc=1 because count/noop fields were absent; green `test_download_empty_plan_is_explicit_noop_for_reuse_batch` rc=0
+metrics: ambiguous empty acquisition results 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle17-red.out`, `.devin/scratch/c01-cycle17-green.out`
+
+cycle: 18/48  battery: 3 security and regression hardening
+change: ASR zero exit status is no longer trusted unless the transcript artifact is valid JSON with content
+tests: red rc=1 because malformed stdout exited 0; green invalid-output and valid-output tests rc=0, 2 passed
+metrics: false-zero ASR successes 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle18-red.out`, `.devin/scratch/c01-cycle18-green.out`
+
+cycle: 19/48  battery: 3 security and regression hardening
+change: zero-byte media files are not treated as acquired/resumable media
+tests: red rc=1 because inventory accepted zero-byte media; green zero-byte and normal inventory tests rc=0, 2 passed
+metrics: zero-byte media false accepts 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle19-red.out`, `.devin/scratch/c01-cycle19-green.out`
+
+cycle: 20/48  battery: 3 security and regression hardening
+change: media URL parsing now rejects plaintext HTTP and accepts HTTPS only
+tests: red rc=1 because HTTP Instagram/YouTube URLs parsed; green HTTP rejection and parser strictness tests rc=0, 2 passed
+metrics: plaintext media URL false accepts 2/2 -> 0/2 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle20-red.out`, `.devin/scratch/c01-cycle20-green.out`
+
+cycle: 21/48  battery: 3 security and regression hardening
+change: JSON artifacts are written through a temporary file plus replace so a write crash preserves the previous valid artifact
+tests: red rc=1 because simulated crash corrupted the target; green `test_write_json_crash_preserves_previous_valid_artifact` rc=0
+metrics: crash-corrupted JSON artifacts 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle21-red.out`, `.devin/scratch/c01-cycle21-green.out`
+
+cycle: 22/48  battery: 3 security and regression hardening
+change: transcript output-directory creation failures are captured as row-level ASR failures instead of escaping the worker
+tests: red rc=1 with uncaught OSError; green `test_transcribe_output_directory_error_is_row_failure` rc=0
+metrics: uncaught transcript mkdir failures 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle22-red.out`, `.devin/scratch/c01-cycle22-green.out`
+
+cycle: 23/48  battery: 3 security and regression hardening
+change: coverage validates that language-audit canonical transcript paths are safe, present, and valid before trusting them
+tests: red rc=1 because a nonexistent canonical transcript was trusted; green canonical-validation and trailing-underscore tests rc=0, 2 passed
+metrics: nonexistent canonical transcript false accepts 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle23-red.out`, `.devin/scratch/c01-cycle23-green.out`
+
+cycle: 24/48  battery: 3 security and regression hardening
+change: coverage rejects sheet paths that are absolute or escape the batch directory
+tests: red rc=1 because an outside file was accepted as a sheet; green escape-rejection and valid-sheet tests rc=0, 2 passed
+metrics: outside-batch sheet false accepts 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle24-red.out`, `.devin/scratch/c01-cycle24-green.out`
+
+battery 3 gate: `python -m pytest tests/test_media_osint_cli.py -q` rc=0, 52 passed in 4.43s. Artifact `.devin/scratch/c01-battery3.out`.
+
+cycle: 25/48  battery: 4 regression hardening
+change: split the 849-line media-OSINT regression file into shared helpers plus four focused test modules without changing the test count
+tests: initial split validation rc=2 collection syntax error, then rc=1 missing helper import; final four-module lane rc=0, 52 passed
+metrics: largest media test file 849 -> 213 lines; test count unchanged at 52
+verdict: pass
+artifact: `.devin/scratch/c01-cycle25-split.out`, `tests/media_osint_helpers.py`, `tests/test_media_osint_inventory_frames.py`, `tests/test_media_osint_asr_language.py`, `tests/test_media_osint_coverage_contract.py`
+
+cycle: 26/48  battery: 4 regression hardening
+change: yt-dlp metadata copy failures are row-level acquisition failures instead of uncaught exceptions
+tests: red rc=1 with uncaught OSError; green copy-failure and normal download tests rc=0, 2 passed
+metrics: uncaught download metadata-copy failures 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle26-red.out`, `.devin/scratch/c01-cycle26-green.out`
+
+cycle: 27/48  battery: 4 regression hardening
+change: frame-directory creation failures are row-level frame extraction failures instead of uncaught exceptions
+tests: red rc=1 with uncaught OSError; green `test_frames_directory_error_is_row_failure` rc=0
+metrics: uncaught frame-directory failures 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle27-red.out`, `.devin/scratch/c01-cycle27-green.out`
+
+cycle: 28/48  battery: 4 regression hardening
+change: partial ffmpeg output is removed after any failed extraction, not only zero-byte output
+tests: red rc=1 because partial output remained; green partial-output and zero-byte tests rc=0, 2 passed
+metrics: stale partial frame artifacts 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle28-red.out`, `.devin/scratch/c01-cycle28-green.out`
+
+cycle: 29/48  battery: 4 regression hardening
+change: malformed forced-language transcripts are explicit invalid artifacts and are included in the recovery plan
+tests: red rc=1 because status was ordinary `needs-review`; green invalid-forced and valid-forced tests rc=0, 2 passed
+metrics: malformed forced transcripts conflated with mismatch 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle29-red.out`, `.devin/scratch/c01-cycle29-green.out`
+
+cycle: 30/48  battery: 4 regression hardening
+change: inventory refreshes previously copied metadata instead of preserving stale first-copy artifacts
+tests: red rc=1 because copied title remained stale; green stale-refresh and copy-failure tests rc=0, 2 passed
+metrics: stale metadata copies 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle30-red.out`, `.devin/scratch/c01-cycle30-green.out`
+
+cycle: 31/48  battery: 4 regression hardening
+change: coverage rejects empty source maps instead of reporting a vacuous successful zero-input batch
+tests: red rc=1 because empty source map exited 0; green `test_coverage_rejects_empty_source_map` rc=0
+metrics: vacuous empty coverage successes 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle31-red.out`, `.devin/scratch/c01-cycle31-green.out`
+
+cycle: 32/48  battery: 4 regression hardening
+change: empty reASR plans are explicit successful no-ops with `noop_reason`
+tests: red rc=1 because noop reason was absent; green empty-plan and normal reASR tests rc=0, 2 passed
+metrics: ambiguous empty reASR results 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle32-red.out`, `.devin/scratch/c01-cycle32-green.out`
+
+battery 4 gate: `python -m pytest tests/test_media_osint_cli.py tests/test_media_osint_inventory_frames.py tests/test_media_osint_asr_language.py tests/test_media_osint_coverage_contract.py -q` rc=0, 59 passed in 5.06s. Artifact `.devin/scratch/c01-battery4.out`.
+
+cycle: 33/48  battery: post-matrix final review
+change: ASR now fails rows explicitly when inventory points to media deleted or emptied after inventory instead of invoking the transcriber on a missing path
+tests: red rc=1 because the transcriber was invoked with missing media; green missing-media and valid-ASR tests rc=0, 2 passed
+metrics: missing-media transcriber invocations 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle33-red.out`, `.devin/scratch/c01-cycle33-green.out`
+
+cycle: 34/48  battery: post-matrix final review
+change: coverage now propagates invalid language-audit states instead of trusting a valid canonical path when the audit itself says the transcript state is invalid
+tests: red rc=1 because invalid forced state exited 0; green invalid-forced and canonical-validation tests rc=0, 2 passed
+metrics: invalid language-audit states hidden from coverage 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle34-red.out`, `.devin/scratch/c01-cycle34-green.out`
+
+cycle: 35/48  battery: post-matrix final review
+change: reASR now fails rows explicitly when inventory points to media deleted or emptied after inventory instead of invoking the transcriber on a missing path
+tests: combined red rc=1 because reASR exited 0 after invoking the fake transcriber; green missing-media plus normal reASR tests rc=0 in the 6-test hardening lane
+metrics: missing-media reASR transcriber invocations 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle35-red.out`, `.devin/scratch/c01-cycle35-green.out`
+
+cycle: 36/48  battery: post-matrix final review
+change: coverage now parses `dl_errors.log` row IDs exactly instead of treating one media ID as a substring of another
+tests: combined red rc=1 because a missing `Fail` acquisition was hidden by a `Fail123X` failure line; green exact-ID plus explicit-acquisition tests rc=0 in the 6-test hardening lane
+metrics: substring acquisition misclassification 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle35-red.out`, `.devin/scratch/c01-cycle35-green.out`
+
+cycle: 37/48  battery: post-matrix final review
+change: prepare rejects an output path that is an existing file with a contract-level `rejected` envelope instead of an internal error
+tests: combined red rc=1 because status was `error`; green file-path plus nonempty-directory refusal tests rc=0 in the 6-test hardening lane
+metrics: output-file internal errors 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle35-red.out`, `.devin/scratch/c01-cycle35-green.out`
+
+cycle: 38/48  battery: post-matrix final review
+change: inventory now scopes shared media caches to the current source map's selected download IDs, preventing unrelated cache entries from contaminating a batch
+tests: combined red rc=1 because an unrelated `Other999` cache row inflated count to 2; green scoped-inventory plus normal-inventory tests passed in the 11-test hardening lane
+metrics: unrelated cache rows in inventory 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle38-red.out`, `.devin/scratch/c01-cycle38-green.out`
+
+cycle: 39/48  battery: post-matrix final review
+change: empty prior-card files no longer suppress download as if they were valid evidence
+tests: combined red rc=1 because an empty prior card was treated as reuse evidence; green empty-card plus valid-prior-card tests passed in the 11-test hardening lane
+metrics: empty prior-card false reuse 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle38-red.out`, `.devin/scratch/c01-cycle38-green.out`
+
+cycle: 40/48  battery: post-matrix final review
+change: coverage rejects valid JSON with the wrong top-level source-map shape as an explicit input error instead of an internal AttributeError
+tests: combined red rc=1 because `internal error` appeared; green wrong-shape plus empty-source-map tests passed in the 11-test hardening lane
+metrics: wrong-shape source-map internal errors 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle38-red.out`, `.devin/scratch/c01-cycle38-green.out`
+
+cycle: 41/48  battery: post-matrix final review
+change: coverage rejects invalid source-map media IDs before using them in artifact paths or lookup logic
+tests: combined red rc=1 because no invalid-media-id problem existed; green invalid-ID plus neighboring coverage tests passed in the 11-test hardening lane
+metrics: unvalidated source-map media IDs 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle38-red.out`, `.devin/scratch/c01-cycle38-green.out`
+
+cycle: 42/48  battery: post-matrix final review
+change: ASR and reASR now preflight missing transcriber paths explicitly when transcription work is actually required
+tests: combined red rc=1 because missing transcriber surfaced as a generic row error; green missing-transcriber plus normal ASR tests passed in the 11-test hardening lane
+metrics: ambiguous missing-transcriber failures 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle38-red.out`, `.devin/scratch/c01-cycle38-green.out`
+
+cycle: 43/48  battery: post-matrix final review
+change: reASR rejects wrong-shape language-plan JSON and non-object rows as explicit artifact errors instead of internal AttributeError events
+tests: combined red rc=1 with a raw AttributeError; green wrong-shape plus normal reASR tests passed in the 11-test hardening lane
+metrics: wrong-shape reASR plan internal errors 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle38-red.out`, `.devin/scratch/c01-cycle38-green.out`
+
+cycle: 44/48  battery: post-matrix final review
+change: reuse-only batches now complete inventory, frames, and ASR as explicit `no-download-needed` no-ops, even when the disposable cache directory does not exist
+tests: red rc=1 because inventory failed an empty reuse-only batch; green reuse-only plus normal inventory/frame/ASR tests rc=0, 4 passed
+metrics: reuse-only mechanical-stage false failures 3/3 -> 0/3 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle44-red.out`, `.devin/scratch/c01-cycle44-green.out`
+
+cycle: 45/48  battery: post-matrix final review
+change: language audit now reports `no_transcript_count` accurately instead of folding invalid transcript artifacts into that count
+tests: red rc=1 because malformed transcript yielded `no_transcript_count=1`; green malformed-auto, malformed-forced, and normal audit tests rc=0, 3 passed
+metrics: transcript-accounting false positives 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle45-red.out`, `.devin/scratch/c01-cycle45-green.out`
+
+cycle: 46/48  battery: post-matrix final review
+change: empty reASR plans no longer require a transcriber because no transcription work exists
+tests: red rc=1 because an empty plan with a missing transcriber failed; green empty-plan, missing-media, and normal reASR tests rc=0, 4 passed
+metrics: empty reASR false preflight failures 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle46-red.out`, `.devin/scratch/c01-cycle46-green.out`
+
+cycle: 47/48  battery: post-matrix final review
+change: ASR skips transcriber preflight when every selected row already has a valid transcript, preserving idempotent resume semantics
+tests: red rc=1 because an all-skipped batch with missing transcriber failed; green all-skipped, missing-transcriber, skip-existing, and normal ASR tests rc=0, 4 passed
+metrics: idempotent ASR false preflight failures 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle47-red.out`, `.devin/scratch/c01-cycle47-green.out`
+
+cycle: 48/48  battery: post-matrix final review
+change: reASR skips transcriber preflight when every planned forced-language transcript already exists and is valid, matching ASR idempotent resume semantics
+tests: red rc=1 because an all-skipped forced batch with missing transcriber failed; green all-skipped, empty-plan, normal reASR, and missing-transcriber tests rc=0, 4 passed
+metrics: idempotent reASR false preflight failures 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c01-cycle48-red.out`, `.devin/scratch/c01-cycle48-green.out`
+
+post-matrix targeted gate: `python -m pytest tests/test_media_osint_cli.py tests/test_media_osint_inventory_frames.py tests/test_media_osint_asr_language.py tests/test_media_osint_coverage_contract.py -q` rc=0, 74 passed in 6.11s. Artifact `.devin/scratch/c01-final-targeted.out`.
+
+real-batch coverage gate: `python extensions/media-tools/media_osint.py coverage --out .devin/research/media-osint-20261211 --require-notes --require-cards` rc=0; 26 inputs, 24 acquired videos, 1 explicit acquisition failure, 47 sheets, 24 transcripts, 0 problems. Artifact `.devin/scratch/c01-real-coverage-final.out`.
+```
+
 ## Open-Minded Scrum self-evaluation
 
-Pending close.
+C-01 block evaluation. Final session-level evaluation is appended at close.
+
+- Did the block produce the promised artifact? Yes. The canonical media-OSINT CLI exists with 8 subcommands, envelope-v2 output, atomic artifacts, and deterministic regression coverage.
+- Which stage consumed the most time relative to value? The 48 hardening cycles consumed the most iterations. The yield was real: shared-cache contamination, empty prior cards, malformed artifact accounting, no-op resume semantics, and transcriber-preflight false failures were all reproducible defects caught only by adversarial review.
+- Did secondary tasks displace the primary objective? No. Every cycle patched a defect inside the C-01 scope; no unrelated refactor entered the diff.
+- Which tools or assumptions underperformed? The initial assumption that dated scratch drivers were sufficient underperformed: wrong-language auto-ASR corrections, naive trailing-underscore sheet matching, and scratch schema drift were all consequences. Auto-ASR language detection remains unreliable for Portuguese reels.
+- What did the radar miss? Shared media-cache contamination across batches and the reuse-only no-op path were missed in the first design and caught in post-matrix review.
+- What routine change improves the next window? Run the coverage validator against the real batch immediately after each pipeline hardening cycle, and design batch-scoped cache isolation from the first sketch.
+- Are the 48 cycles real verification events? Yes. Each has RED or diagnostic evidence plus a GREEN lane in `.devin/scratch/`; no gate was padded into the count.
