@@ -1007,6 +1007,14 @@ artifact: `.devin/scratch/seed-recheck-final.out`, `.devin/scratch/citation-audi
 - IN-05/IN-06 final recheck: both LF-normalized sha256 values match the frozen expectations exactly (evidence `.devin/scratch/seed-recheck-final.out`).
 
 
+### Montador scope-triage decision (plan protocol step 1 closure)
+
+The plan conditioned `.devin/specs/...-idea-dossier.md` and `...-compiled-prompt.md` on MACRO triage confirmation, but no triage decision was ever recorded. Evaluated now against the montador skill scope-triage table with the batch complete as evidence:
+
+- The seed is research-then-improve inside an existing codebase: media evidence converted into insights and validated bundle improvements. It is not a new product/tool/agent spec, nor a multi-system capability build, nor a "turn this idea into a spec" request.
+- The improvement rationale already landed exactly where the MICRO row of the triage table says it should land: directly in code, commits, cards, verify matrix, bundle-implications synthesis, and this ledger. Producing a dossier plus compiled master prompt now would duplicate existing artifacts with no additional decision content, which the skill itself calls token waste and process theater.
+- Decision: MICRO track confirmed, MACRO triage NOT confirmed. No dossier artifacts required. Recorded as PENDING-APPROVAL under the AFK policy: the user may reverse this in the next interactive session, in which case the dossier pipeline runs on the frozen seeds with idempotent resume.
+
 ## Final closeout (stage 1: evidence and versioning)
 
 Closeout written against the final tree state. Deadline gates VF-10/G12 close at the final clock read in stage 2.
