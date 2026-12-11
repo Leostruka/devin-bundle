@@ -14,8 +14,7 @@ import sys
 
 from media_envelope import _dumps, _stamp
 from media_osint_common import (
-    failure, find_media, is_low_signal, metadata_language, sheet_name,
-    source_id, valid_transcript,
+    failure, metadata_language, sheet_name, source_id,
 )
 from media_osint_pipeline import (
     cmd_asr, cmd_coverage, cmd_language_audit, cmd_reasr,
