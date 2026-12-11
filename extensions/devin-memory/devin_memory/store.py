@@ -12,23 +12,21 @@ import stat
 import unicodedata
 from uuid import uuid4
 
+from . import activation as activation_flow
+from .errors import MemoryFailure
+
 
 BODY_LIMIT = 8192
 HISTORY_PAGE = 20
-LAYOUT = 4
+LAYOUT = 5
 RELATIONS = ("related_to", "depends_on", "supersedes")
+ACTORS = activation_flow.ACTORS
 EVIDENCE = ("declared", "derived")
 KEY = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}")
 PROJECT_ID = re.compile(r"project:[0-9a-f]{32}")
 VERSION = re.compile(r"[0-9a-f]{64}")
 PRIVATE_KEY = re.compile(r"-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----")
 TOKEN = re.compile(r"[^\W_]+")
-
-
-class MemoryFailure(Exception):
-    def __init__(self, code: str, message: str):
-        super().__init__(message)
-        self.code = code
 
 
 def _regular(path: Path, mode: int) -> bool:
@@ -200,7 +198,7 @@ def _recall_schema(db):
     )
     db.execute("CREATE INDEX relations_by_target ON relations(dst, src) WHERE approved = 1 AND kind = 'related_to'")
     _rebuild_cues(db)
-    db.execute(f"PRAGMA user_version = {LAYOUT}")
+    db.execute("PRAGMA user_version = 4")
 
 
 def _schema(db: sqlite3.Connection) -> None:
@@ -212,7 +210,10 @@ def _schema(db: sqlite3.Connection) -> None:
             db.execute("ALTER TABLE origins RENAME TO origins_v2")
             _origin_schema(db)
             db.execute("INSERT INTO origins(entry_id, source) SELECT entry_id, source FROM origins_v2")
-        _recall_schema(db)
+        if layout < 4:
+            _recall_schema(db)
+        if layout < LAYOUT:
+            activation_flow.schema(db, LAYOUT)
         return
     db.execute("CREATE TABLE IF NOT EXISTS state (id INTEGER PRIMARY KEY, revision INTEGER NOT NULL)")
     db.execute("INSERT OR IGNORE INTO state VALUES (1, 0)")
@@ -250,6 +251,7 @@ def _schema(db: sqlite3.Connection) -> None:
         )
         db.execute("INSERT INTO origins(entry_id, source) SELECT id, source FROM entries")
     _recall_schema(db)
+    activation_flow.schema(db, LAYOUT)
 
 
 @contextmanager
@@ -326,9 +328,12 @@ def _approved_cues(db, entry_id):
     return " ".join(dict.fromkeys(islice(terms(), 64)))
 
 
-def _activate(db: sqlite3.Connection, target: sqlite3.Row, current: sqlite3.Row | None) -> None:
+def _activate(db: sqlite3.Connection, target: sqlite3.Row, current: sqlite3.Row | None,
+              activation=None) -> None:
     if current is not None:
         if current["id"] == target["id"]:
+            if activation is not None:
+                activation_flow.record(db, target, activation)
             return
         _retire(db, current, "superseded")
     index = _index(target["scope"])
@@ -340,6 +345,8 @@ def _activate(db: sqlite3.Connection, target: sqlite3.Row, current: sqlite3.Row 
     cues = _approved_cues(db, target["id"])
     db.execute("UPDATE entries SET state = 'active', approved_cues = ? WHERE id = ?", (cues, target["id"]))
     _index_cues(db, target["id"], target["scope"], target["key"], cues)
+    if activation is not None:
+        activation_flow.record(db, target, activation)
     _bump_revision(db)
 
 
@@ -423,13 +430,58 @@ def _curate(root: Path, key: str, scope: str):
         yield db, scope_id
 
 
-def approve(root: Path, key: str, scope: str, version: str) -> dict:
+def grandfather(root: Path, scope: str | None, provenance=None, apply: bool = False) -> dict:
+    """Record one retroactive activation event for every active version that
+    carries no activation record at all. User decision 2026-12-09: entries
+    activated before provenance existed are honestly labeled
+    retroactive-grandfather instead of staying unrecorded forever. Versions
+    with any recorded activation are never touched, so the operation is a
+    no-op on repeat runs. Preview (apply=False) writes nothing."""
+    activation = activation_flow.context(provenance, "retroactive-grandfather")
+    path = _database()
+    if not path.is_file():
+        raise _not_found()
+    with _write(path) as db:
+        if scope == "global":
+            scopes = ["global"]
+        elif scope == "project":
+            project = _project(db, root)
+            scopes = [project] if project else []
+        else:
+            scopes = ["global"]
+            project = _project(db, root)
+            if project:
+                scopes.append(project)
+        placeholders = ",".join("?" for _ in scopes)
+        rows = db.execute(
+            "SELECT e.id, e.scope, e.key, e.version FROM entries e "
+            "WHERE e.state = 'active' AND e.scope IN (" + placeholders + ") "
+            "AND NOT EXISTS (SELECT 1 FROM activations a WHERE a.entry_id = e.id) "
+            "ORDER BY e.scope, e.key",
+            scopes,
+        ).fetchall()
+        entries = [{"scope": row["scope"], "key": row["key"], "version": row["version"]}
+                   for row in rows]
+        if apply and rows:
+            for row in rows:
+                activation_flow.record(db, row, activation)
+            _bump_revision(db)
+        return {
+            "apply": bool(apply),
+            "count": len(entries) if apply else len(rows),
+            "entries": entries,
+            "scopes": scopes,
+        }
+
+
+def approve(root: Path, key: str, scope: str, version: str, provenance=None) -> dict:
     _check_version(version)
+    activation = activation_flow.context(provenance, "cli-review-approve")
     with _curate(root, key, scope) as (db, scope_id):
         target = _version_row(db, scope_id, key, version)
         if target is None:
             raise _not_found()
-        _activate(db, target, _active(db, scope_id, key))
+        _activate(db, target, _active(db, scope_id, key), activation)
         return dict(_version_ref(target), state="active")
 
 
@@ -482,10 +534,13 @@ def review(root: Path, key: str, scope: str | None = None, before: int | None = 
             (scope_id, key, scope_id, key),
         ).fetchone()[0])
         page = rows[:HISTORY_PAGE]
-        versions = {
-            row["id"]: {field: row[field] for field in ("version", "state", "body", "source")}
-            for row in page
-        }
+        versions = {}
+        for row in page:
+            versions[row["id"]] = {
+                field: row[field] for field in ("version", "state", "body", "source")
+            }
+            versions[row["id"]]["activation_count"] = 0
+            versions[row["id"]]["activation"] = None
         if versions and layout >= 2:
             metadata = "legacy" if layout >= 3 else "'' AS legacy"
             placeholders = ",".join("?" for _ in versions)
@@ -496,6 +551,20 @@ def review(root: Path, key: str, scope: str | None = None, before: int | None = 
                 versions[origin["entry_id"]].setdefault("origins", []).append(
                     _origin(origin["source"], origin["legacy"])
                 )
+        if versions and layout >= 5:
+            placeholders = ",".join("?" for _ in versions)
+            for activation in db.execute(
+                "SELECT entry_id, activated_at, actor, mechanism, command, session_id "
+                f"FROM activations WHERE entry_id IN ({placeholders}) "
+                "ORDER BY entry_id, id DESC", tuple(versions),
+            ):
+                entry = versions[activation["entry_id"]]
+                entry["activation_count"] += 1
+                if entry["activation"] is None:
+                    entry["activation"] = {
+                        field: activation[field]
+                        for field in ("activated_at", "actor", "mechanism", "command", "session_id")
+                    }
     return {
         "key": key, "scope": scope_id, "conflict": conflict,
         "versions": list(versions.values()),
@@ -631,8 +700,9 @@ def _relation_specs(relations):
 
 
 def remember(root: Path, scope: str, key: str, source: Path, base_version: str | None = None,
-             relations=()) -> dict:
+             relations=(), provenance=None) -> dict:
     _key(key)
+    activation = activation_flow.context(provenance, "cli-remember")
     edges = tuple(_relation_specs(relations))
     stale = "The active version changed or is absent. Run review before editing."
     if base_version is not None:
@@ -687,7 +757,7 @@ def remember(root: Path, scope: str, key: str, source: Path, base_version: str |
             ((target["id"], dst, kind, source.name) for dst, kind in destinations),
         )
         changed = bool(origin or db.total_changes != changes)
-        _activate(db, target, current)
+        _activate(db, target, current, activation)
         if changed and current is not None and current["id"] == target["id"]:
             _bump_revision(db)
         return _version_ref(target)

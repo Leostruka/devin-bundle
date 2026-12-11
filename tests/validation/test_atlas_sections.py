@@ -47,10 +47,10 @@ def test_every_section_has_data():
         assert key in keys, f"section '{sec}' needs data['{key}'] in build.py"
 
 
-LISTABLE = {"skills", "agents", "apps", "adr", "docs", "scripts", "hooks"}
+LISTABLE = {"skills", "agents", "apps", "adr", "docs", "manual", "scripts", "hooks"}
 
 # Sections rendered through dedicated reader paths instead of _renderers.
-READER_SECTIONS = {"adr", "docs"}
+READER_SECTIONS = {"adr", "docs", "manual"}
 
 
 def test_every_section_has_a_renderer():

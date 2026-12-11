@@ -1,0 +1,6 @@
+# Visual notes: DgpgAEuAiXl
+validated_by: none (prose-only research artifact)
+
+Sheets `frames/DgpgAEuAiXl_01.jpg` and `_02.jpg` show a Portuguese UNIPDS instructor at a desk explaining what a software architect does. Visible diagrams start with a platform architecture containing web/mobile apps, API gateway, auth, orders, catalog, PostgreSQL, OpenSearch, Redis, and notifications. Slides say the architect decides, guarantees, and communicates. Decision examples contrast Kafka, direct calls, and IA/AI. An architecture-test diagram covers app/API/database plus observability. Another diagram shows an AI Gateway between order/pedido traffic and models, with documentation and provider trade-offs. A visible job posting for a senior solutions architect in generative AI lists R$26 mil to R$34 mil and responsibilities around reference architecture, risk/cost evaluation, RAG, LLM orchestration, and observability.
+
+The second sheet becomes an explicit course advertisement for `Arquitetura de Software com IA Aplicada` from UNIPDS. Visible claims include 12 modules, a decision module covering AI Gateway with 3 models and fallback, a migration module, 100% online/practical format, MEC recognition, no TCC, and up to R$3000 off. No syllabus artifact, instructor credentials, independent outcome data, or course-quality proof beyond the marketing frames is visible.

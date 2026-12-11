@@ -1,0 +1,133 @@
+{
+ "schema_version": 1,
+ "template_type": "category_scorecard",
+ "category": "code-graph",
+ "comparison": {
+  "incumbent_id": "regex-fts-baseline",
+  "alternative_id": "tree-sitter-precise-backend",
+  "alternative_evaluation": "measured",
+  "unevaluated_alternatives": []
+ },
+ "alternative_evaluations": {
+  "tree-sitter-precise-backend": {
+   "status": "measured",
+   "evidence": ".devin/evals/codegraph/report-20261210.json"
+  },
+  "trail-code": {
+   "status": "measured",
+   "evidence": ".devin/evals/codegraph/trail-report-20261210.json",
+   "supplemental_evidence": [
+    ".devin/evals/codegraph/trail-lsp-report-20261210.json",
+    ".devin/evals/codegraph/latency-repeats-20261210.json"
+   ]
+  }
+ },
+ "reviewed_at": "2026-12-10",
+ "hard_constraints_first": true,
+ "dimensions": [
+  {
+   "id": "target_outcome",
+   "incumbent": {
+    "macro_precision": 0.366,
+    "macro_recall": 0.45
+   },
+   "alternative": {
+    "macro_precision": 1.0,
+    "macro_recall": 1.0
+   },
+   "gold_target": 1.0,
+   "evidence": "report-20261210: regex/FTS incumbent macro P/R 0.366/0.45 versus tree-sitter precise alternative 1.0/1.0 across the enlarged 20-task gold corpus. Trail-Code LSP reached 0.95/0.829; the precision deficit is an empty-result scoring artifact on one refs task, not a false-positive noise hit."
+  },
+  {
+   "id": "technical_quality",
+   "incumbent": {
+    "noise": 19,
+    "missed": 27
+   },
+   "alternative": {
+    "noise": 0,
+    "missed": 0
+   },
+   "gold_target": 1.0,
+   "evidence": "report-20261210 task-level noise/miss totals: regex/FTS 19 noise and 27 missed; precise 0 noise and 0 missed. Trail-Code structural had 0 noise and 15 missed; LSP had 0 noise and 9 missed."
+  },
+  {
+   "id": "compute_cost",
+   "incumbent": 0.29,
+   "alternative": 5.13,
+   "gold_target": null,
+   "evidence": "Index build cost in report-20261210: regex/FTS 0.29s versus precise 5.13s over 793 files and 9910 definitions. Trail-Code structural build was 12.18s over 786 scoped files; pyright LSP build was 61.74s, about 5.1x structural on the same projection, plus a 93MB pyright install. The Trail-Code projection excludes the root audit.py file and .devin, so cross-system build-cost comparison is directional rather than exact."
+  },
+  {
+   "id": "financial_cost",
+   "incumbent": 0.0,
+   "alternative": 0.0,
+   "gold_target": 0.0,
+   "evidence": "regex/FTS and precise have zero marginal license or hosted cost. Trail-Code 0.30.5 is MIT and local use cost $0, but its scratch dependency tree occupied 310MB and each graph occupied about 52MB."
+  },
+  {
+   "id": "latency",
+   "incumbent": 112.4,
+   "alternative": 264.9,
+   "gold_target": null,
+   "evidence": "Mean one-pass query latency in report-20261210: regex/FTS 112.4ms versus precise 264.9ms. Repeated rotated measurement in latency-repeats-20261210 gives medians over 5 runs: defs baseline 130.5ms, precise 257.0ms, Trail structural 669.4ms, Trail LSP 699.2ms; refs baseline 104.3ms, precise 245.6ms, Trail structural 616.9ms, Trail LSP 611.7ms. Bare CLI startup medians were 103.6ms for the Python query help path and 548.8ms for Trail-Code, so Node startup is the dominant Trail-Code latency limiter. The refs baseline emitted only 3 output bytes because it returned an empty result, so its speed is not evidence of useful work."
+  },
+  {
+   "id": "local_operability",
+   "incumbent": "operational-default",
+   "alternative": "operational-opt-in",
+   "gold_target": "operational",
+   "evidence": "regex/FTS is the default query engine; precise is local and operational behind --engine precise. Trail-Code ran locally from scratch with telemetry disabled, but it is not integrated into bundle runtime. LSP mode requires pyright-langserver on PATH."
+  },
+  {
+   "id": "security_privacy",
+   "incumbent": "local",
+   "alternative": "local",
+   "gold_target": "no unexpected network egress",
+   "evidence": "Both measured in-repo arms run locally. Trail-Code structural and LSP builds needed no API key, deep summaries were not used, and every benchmark query carried DO_NOT_TRACK=1 with --no-refresh. Telemetry status explicitly reported telemetry and update checks off under DO_NOT_TRACK."
+  },
+  {
+   "id": "bundle_integration",
+   "incumbent": "integrated-default",
+   "alternative": "integrated-opt-in-engine-flag",
+   "gold_target": "integrated",
+   "evidence": "Both measured in-repo arms are exposed by extensions/code-graph/query.py; precise requires --engine precise. Trail-Code is not integrated. Hygienic builds used --no-gitignore and --no-ignore and left no root .gitignore, .ignore, or .graft writes. trail init was not run because it wires host agent hooks."
+  },
+  {
+   "id": "upstream_maintenance",
+   "incumbent": "local",
+   "alternative": "local",
+   "gold_target": "maintained",
+   "evidence": "Both in-repo arms are maintained locally. Trail-Code 0.30.5 is an external MIT npm package. The 2026-12-09 source-build failure on Windows remains historical context; the pinned published package was evaluated again on 2026-12-10."
+  }
+ ],
+ "facts": [
+  "bench.json version 2 enlarged the independently curated gold corpus from 11 to 20 tasks, adding class constructors, private cross-module calls, overload collisions, monkeypatch-string negative controls, and a bare dispatch-table reference",
+  "report-20261210 precise macro_precision=1.0 macro_recall=1.0 over 20 tasks",
+  "report-20261210 baseline macro_precision=0.366 macro_recall=0.45, with 19 noise files and 27 missed files",
+  "precise index build 5.13s versus baseline 0.29s over 793 files and 9910 definitions",
+  "trail-report-20261210 macro_precision=0.95 macro_recall=0.721 over the same 20 tasks; defs recall=1.0 but refs recall=0.492; total noise=0 and missed=15",
+  "trail-lsp-report-20261210 macro_precision=0.95 macro_recall=0.829; refs recall=0.689 and missed=9",
+  "Trail-Code macro precision 0.95 is lowered by an empty result on refs-dispatch-table-01; all nonempty Trail-Code answer sets in both modes had zero noise files",
+  "Trail-Code pyright LSP build took 61.74s versus 12.18s structural and added 1263 lsp_resolved edges; pyright disk cost was 93MB",
+  "Trail-Code cold structural graph build parsed 786 files, produced 10686 nodes and 24315 edges, and occupied 52MB; the dependency tree occupied 310MB",
+  "Repeated rotated latency medians over 5 runs were 616.9-699.2ms for Trail-Code versus 245.6-257.0ms for precise and 104.3-130.5ms for baseline, with zero nonzero exits",
+  "Bare Trail-Code CLI startup median was 548.8ms versus 103.6ms for the Python query help path, identifying runtime startup as the dominant measured latency limiter",
+  "Trail-Code residual LSP misses concentrate in test references, dynamic module loading, and bare non-call references such as the dispatch-table use of _ocr_image",
+  "Trail-Code upstream claims remain self-reported and are not local evidence"
+ ],
+ "inferences": [
+  "The precise backend remains the strongest measured local alternative on precision and recall after corpus enlargement, with no loss on the newly added adversarial cases.",
+  "The precision gain carries measurable cost: precise queries were about 2.0-2.4x slower than regex/FTS in repeated medians and index build about 17.7x slower in this local run.",
+  "Trail-Code matched precise recall on all definition tasks. Its best measured LSP configuration still missed about 31.1% of reference-task files on macro average, so it is not a substitute for the precise backend on this enlarged gold corpus.",
+  "Trail-Code LSP narrowed macro recall loss from 0.721 to 0.829 and refs recall loss from 0.492 to 0.689, but cost about 5.1x more build time than structural mode and required a 93MB pyright install.",
+  "Trail-Code query latency is dominated by Node CLI startup, but even after accounting for that floor it does not compensate for the measured recall gap.",
+  "Trail-Code may remain a non-adopted reference for team learnings, but integration wiring risk, disk cost, and measured retrieval loss still require explicit human arbitration."
+ ],
+ "human_judgment": {
+  "required": true,
+  "user_decision": null,
+  "notes": "Do not adopt, complement, or substitute without user arbitration. Precise-backend cost tradeoff still requires review. Trail-Code is measured in structural and pyright LSP modes with telemetry disabled; even the better LSP mode is not a substitute on the enlarged gold corpus."
+ },
+ "verdict": "defer"
+}

@@ -1,0 +1,4 @@
+# Visual notes: DgvSWL4stp3
+validated_by: none (prose-only research artifact)
+
+Sheets `frames/DgvSWL4stp3_01.jpg` and `_02.jpg` show a polished explainer about running Qwen 4 on a phone. Visible evidence includes a chat/terminal interface on a folding phone with token-rate readouts around 19-20 tokens/sec, Hugging Face-style model documentation, and screenshots of a public post attributed to Paolo Rosson. Captions claim Gemini Neon wrote a raw-C, one-model/one-chip engine, without llama.cpp, for a Galaxy Z Fold-class AI chip/NPU. Diagrams claim an 11.5 GB memory table in storage, 12 GB phone RAM, streaming directly into an AI chip/NPU with about 8 MB per expert layer, avoiding normal RAM residency. Later frames repeat claims that the engine was built in about a day and runs around 20 tokens/sec, with a follow/comment CTA. No source repository, build instructions, model artifact hash, or independent benchmark is visible.

@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "protocol": {
+    "cadence_days": 180,
+    "decision_order": [
+      "hard_constraints",
+      "semantic_equivalence",
+      "benchmarks"
+    ],
+    "required_inputs": [
+      "food_sources",
+      "alternatives",
+      "gold_corpus",
+      "benchmark",
+      "scorecard"
+    ],
+    "outputs": [
+      "verdict",
+      "evidence",
+      "adr_when_replacing",
+      "memory_lesson",
+      "next_review_at"
+    ],
+    "human_arbitration_required": true,
+    "quality_doubt_rule": "Any quality doubt, tie, subjective tradeoff, or criterion conflict escalates to the user."
+  },
+  "entries": [
+    {
+      "category": "video-render",
+      "due_at": "2027-06-08",
+      "cadence_days": 180,
+      "owner": "user",
+      "status": "scheduled",
+      "action": "Re-evaluate the video-render incumbent and registered alternatives against the gold benchmark and scorecard; escalate visual-quality doubts and license/toolchain tradeoffs to the user.",
+      "human_arbitration_required": true,
+      "source": "data/tool-categories.json#categories.video-render.next_review_at"
+    },
+    {
+      "category": "code-graph",
+      "due_at": "2027-06-08",
+      "cadence_days": 180,
+      "owner": "user",
+      "status": "scheduled",
+      "action": "Re-evaluate the code-graph incumbent and registered alternatives against the gold benchmark and scorecard; escalate quality doubts to the user.",
+      "human_arbitration_required": true,
+      "source": "data/tool-categories.json#categories.code-graph.next_review_at"
+    }
+  ]
+}

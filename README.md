@@ -61,7 +61,7 @@ Depois da instalação, abra o Devin CLI no repositório em que deseja trabalhar
 | Git | Versionamento, branches e worktrees | `git --version` |
 | Windows, Linux, macOS ou WSL | Ambiente suportado | — |
 
-A versão validada do Devin CLI é `3000.16.16`. Consulte [.devin/docs/DEVIN-CLI-COMPATIBILITY.md](.devin/docs/DEVIN-CLI-COMPATIBILITY.md).
+A versão validada do Devin CLI é `3000.17.16`. Consulte [.devin/docs/DEVIN-CLI-COMPATIBILITY.md](.devin/docs/DEVIN-CLI-COMPATIBILITY.md).
 
 ## Como o ecossistema funciona
 
@@ -214,7 +214,7 @@ Os hooks são controles determinísticos ao redor do modelo. Eles recebem JSON p
 | `SessionEnd` | Salva artefatos e registra o estado da memória |
 | `PermissionRequest` | Evento suportado, atualmente sem handler ativo |
 
-Há 84 scripts Python em `scripts/`: 14 entry points de hooks (6 consolidados que executam módulos de check in-process via `_hookrun`, 8 diretos), mais utilitários (`render-user-hooks.py`, `validate-*`, `spec-consistency.py`, `audit.py` auxiliares) e 1 helper JavaScript para Mermaid.
+Há 90 scripts Python em `scripts/`: 14 entry points de hooks (6 consolidados que executam módulos de check in-process via `_hookrun`, 8 diretos), mais utilitários (`render-user-hooks.py`, `validate-*`, `spec-consistency.py`, `audit.py` auxiliares) e 1 helper JavaScript para Mermaid.
 
 ### 6. Configuração e distribuição
 

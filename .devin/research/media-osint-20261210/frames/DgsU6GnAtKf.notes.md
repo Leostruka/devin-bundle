@@ -1,0 +1,4 @@
+# Visual notes: DgsU6GnAtKf
+validated_by: none (prose-only research artifact)
+
+Sheets `frames/DgsU6GnAtKf_01.jpg` and `_02.jpg` show a Portuguese Blender/3D-art tutorial about square UVs in stylized character models. The creator compares pixelated versus clean black line art on a model, shows UV editors, wireframes, bitmap-versus-vector explanations, texture-size selectors (512/1024/2048/4096), and mesh topology adjustments. Game screenshots reminiscent of Arc System Works-style cel shading illustrate the target look. The tutorial acknowledges trade-offs: extra geometry may be needed for specific line shapes, UV islands can develop strong internal distortion, and manual work remains necessary for triangles. Later frames demonstrate selecting a UV island and using an add-on/button or `Follow Active Quads` to rectangularize UVs. The evidence is a genuine workflow demonstration, though exact add-on identity is not legible in the frames.

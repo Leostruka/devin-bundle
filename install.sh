@@ -802,9 +802,32 @@ if [[ -d "$ext_src" ]]; then
     elif [[ $DRY_RUN -eq 1 ]]; then
       skip "would run: cargo build --release in $rc_dir and stage .so artifacts"
     else
-      if cargo build --release --quiet --manifest-path "$rc_dir/Cargo.toml"; then
+      # Windows/MSVC hosts: the default msvc toolchain links through link.exe,
+      # but on Git Bash/MSYS that name resolves to GNU coreutils link(1), which
+      # is not a linker driver (measured 2026-12-09: 'link: extra operand' on
+      # a host without Visual Studio). A real MSVC linker prints a Microsoft
+      # banner on its first line. Target-only fallback is insufficient because
+      # build scripts still compile for the MSVC host; use a GNU toolchain.
+      cargo_cmd=(cargo)
+      release_dir="target/release"
+      case "$(uname -s)" in
+        MINGW*|MSYS*|CYGWIN*)
+          if ! link.exe 2>&1 | head -1 | grep -qi microsoft; then
+            gnu_toolchain="$(rustup toolchain list 2>/dev/null | awk '$1 ~ /x86_64-pc-windows-gnu$/ {print $1; exit}')"
+            if [[ -n "$gnu_toolchain" ]]; then
+              cargo_cmd=(rustup run "$gnu_toolchain" cargo)
+              skip "MSVC linker not in PATH -- building rust-core with $gnu_toolchain"
+            else
+              warn "MSVC linker not in PATH and no x86_64-pc-windows-gnu toolchain found -- skipping rust-core build"
+              record_skip "rust-core build (MSVC linker and GNU toolchain missing)"
+              cargo_cmd=()
+            fi
+          fi
+          ;;
+      esac
+      if [[ ${#cargo_cmd[@]} -gt 0 ]] && "${cargo_cmd[@]}" build --release --quiet --manifest-path "$rc_dir/Cargo.toml"; then
         staged=0
-        for lib in "$rc_dir"/target/release/*.so "$rc_dir"/target/release/*.dylib "$rc_dir"/target/release/*.dll; do
+        for lib in "$rc_dir/$release_dir"/*.so "$rc_dir/$release_dir"/*.dylib "$rc_dir/$release_dir"/*.dll; do
           [[ -f "$lib" ]] || continue
           base="$(basename "$lib")"            # libfast_math.so / libfast_math.dylib / fast_math.dll
           mod="${base#lib}"                    # fast_math.so / fast_math.dylib / fast_math.dll
@@ -816,7 +839,7 @@ if [[ -d "$ext_src" ]]; then
           staged=$((staged+1))
           ok "rust extension staged: $mod"
         done
-        [[ $staged -eq 0 ]] && warn "cargo build ok but no cdylib artifacts found in target/release"
+        [[ $staged -eq 0 ]] && warn "cargo build ok but no cdylib artifacts found in $release_dir"
       else
         warn "rust-core cargo build failed -- continuing without compiled extensions"
       fi

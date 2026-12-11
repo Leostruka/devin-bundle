@@ -1,0 +1,4 @@
+# Visual notes: Dgkv_jEJSEu
+validated_by: none (prose-only research artifact)
+
+Sheet `frames/Dgkv_jEJSEu_01.jpg` shows a Portuguese talking-head creator in front of a stylized modular-synth/repo-grid background. The opening overlay asks whether Claude makes videos like the example. Visible repository/tool cards include `reanimate` (copies animation frame by frame), `motion-design-skill`, `huashu-art-motion`, `blender-skills`, `react-postprocessing`, `EffectCraft` (open-source compositing written in Rust), `motionmaxxing`, `librosa` (beat detection for music-synced motion), `Remotion Skills`, and `FFmpeg`. Later frames show a dense white directory/list view. The grid visually supports the claim that many animation/video-building repositories exist, but it does not demonstrate installation, quality, compatibility, or an end-to-end render.

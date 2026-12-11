@@ -36,6 +36,13 @@
       "os": ["nt"],
       "guard": "os.name == \"nt\"",
       "why": "/d/x -> D:\\x translation is MSYS/Git-Bash-on-Windows only; on POSIX /d/x is a real absolute path."
+    },
+    {
+      "id": "staged-artifact-guard/msys-drive",
+      "file": "scripts/staged-artifact-guard.py",
+      "os": ["nt"],
+      "guard": "os.name == \"nt\"",
+      "why": "/d/x -> D:\\x translation is MSYS/Git-Bash-on-Windows only; on POSIX /d/x is a real absolute path."
     }
   ]
 }

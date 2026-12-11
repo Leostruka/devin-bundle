@@ -1,0 +1,548 @@
+{
+ "ok": true,
+ "bench_version": 2,
+ "tool": {
+  "id": "trail-code",
+  "package": "@trailhq/trail-code",
+  "version": "0.30.5",
+  "license": "MIT",
+  "node": "v26.5.0"
+ },
+ "telemetry": {
+  "do_not_track": "1",
+  "query_refresh": "disabled with --no-refresh",
+  "deep_summaries": "not used",
+  "trail_init": "not run"
+ },
+ "adapter_semantics": {
+  "defs": "matches[].symbol.path only",
+  "refs": "matches[].hits[].path only; definitions and import edges excluded because gold measures usage files"
+ },
+ "tasks": [
+  {
+   "id": "defs-unique-01",
+   "type": "defs",
+   "symbol": "free_window_expiry",
+   "trail_code": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "returned": [
+     "scripts/context-pressure.py"
+    ],
+    "hits": [
+     "scripts/context-pressure.py"
+    ],
+    "missed": [],
+    "noise": [],
+    "query_latency_ms": 584.1
+   }
+  },
+  {
+   "id": "refs-crossfile-01",
+   "type": "refs",
+   "symbol": "free_window_expiry",
+   "trail_code": {
+    "precision": 1.0,
+    "recall": 0.333,
+    "returned": [
+     "scripts/context-pressure.py"
+    ],
+    "hits": [
+     "scripts/context-pressure.py"
+    ],
+    "missed": [
+     "audit_checks/m_lifecycle.py",
+     "tests/held-out/test_swe2_flash_contract.py"
+    ],
+    "noise": [],
+    "query_latency_ms": 566.0
+   }
+  },
+  {
+   "id": "defs-single-01",
+   "type": "defs",
+   "symbol": "_count_scene_cuts",
+   "trail_code": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "returned": [
+     "extensions/media-tools/media_verify.py"
+    ],
+    "hits": [
+     "extensions/media-tools/media_verify.py"
+    ],
+    "missed": [],
+    "noise": [],
+    "query_latency_ms": 610.9
+   }
+  },
+  {
+   "id": "defs-overload-01",
+   "type": "defs",
+   "symbol": "find_tool",
+   "trail_code": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "returned": [
+     "extensions/media-tools/jxl.py",
+     "extensions/media-tools/media_verify.py"
+    ],
+    "hits": [
+     "extensions/media-tools/jxl.py",
+     "extensions/media-tools/media_verify.py"
+    ],
+    "missed": [],
+    "noise": [],
+    "query_latency_ms": 647.0
+   }
+  },
+  {
+   "id": "defs-overload-02",
+   "type": "defs",
+   "symbol": "_tokens",
+   "trail_code": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "returned": [
+     "extensions/media-tools/media_verify.py",
+     "scripts/skill-picker.py",
+     "skills/skill-docs/scripts/skill_docs.py"
+    ],
+    "hits": [
+     "extensions/media-tools/media_verify.py",
+     "scripts/skill-picker.py",
+     "skills/skill-docs/scripts/skill_docs.py"
+    ],
+    "missed": [],
+    "noise": [],
+    "query_latency_ms": 647.7
+   }
+  },
+  {
+   "id": "refs-intrafile-01",
+   "type": "refs",
+   "symbol": "find_tool",
+   "trail_code": {
+    "precision": 1.0,
+    "recall": 0.667,
+    "returned": [
+     "extensions/media-tools/jxl.py",
+     "extensions/media-tools/media_verify.py"
+    ],
+    "hits": [
+     "extensions/media-tools/jxl.py",
+     "extensions/media-tools/media_verify.py"
+    ],
+    "missed": [
+     "tests/test_jxl.py"
+    ],
+    "noise": [],
+    "query_latency_ms": 615.5
+   }
+  },
+  {
+   "id": "refs-intrafile-02",
+   "type": "refs",
+   "symbol": "_count_scene_cuts",
+   "trail_code": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "returned": [
+     "extensions/media-tools/media_verify.py"
+    ],
+    "hits": [
+     "extensions/media-tools/media_verify.py"
+    ],
+    "missed": [],
+    "noise": [],
+    "query_latency_ms": 623.0
+   }
+  },
+  {
+   "id": "refs-crossfile-02",
+   "type": "refs",
+   "symbol": "iter_files",
+   "trail_code": {
+    "precision": 1.0,
+    "recall": 0.75,
+    "returned": [
+     "extensions/code-graph/detect_changes.py",
+     "extensions/code-graph/index.py",
+     "skills/dma/tools/mine.py"
+    ],
+    "hits": [
+     "extensions/code-graph/detect_changes.py",
+     "extensions/code-graph/index.py",
+     "skills/dma/tools/mine.py"
+    ],
+    "missed": [
+     "tests/test_code_graph.py"
+    ],
+    "noise": [],
+    "query_latency_ms": 644.3
+   }
+  },
+  {
+   "id": "defs-overload-03",
+   "type": "defs",
+   "symbol": "_answered_by",
+   "trail_code": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "returned": [
+     "extensions/agent-reach/wrapper.py",
+     "extensions/ai-tools/ai_envelope.py",
+     "extensions/api-bridge/bridge.py",
+     "extensions/asr/asr_envelope.py",
+     "extensions/blender-operator/camera_blocking.py",
+     "extensions/blender-operator/wrapper.py",
+     "extensions/code-graph/detect_changes.py",
+     "extensions/code-graph/query.py",
+     "extensions/comfyui-operator/wrapper.py",
+     "extensions/computer-use/cu_envelope.py",
+     "extensions/design-intelligence/design_envelope.py",
+     "extensions/devin-memory/wrapper.py",
+     "extensions/diagram-tools/plantuml_renderer.py",
+     "extensions/gcal/wrapper.py",
+     "extensions/harness-tree/ns.py",
+     "extensions/harness-tree/tree.py",
+     "extensions/hyperframes/wrapper.py",
+     "extensions/image-forensics/forensics_envelope.py",
+     "extensions/laya-compactor/compact.py",
+     "extensions/laya-tools/laya_envelope.py",
+     "extensions/media-tools/media_envelope.py",
+     "extensions/mesh-utils/meshops.py",
+     "extensions/offsec-tools/wrapper.py",
+     "extensions/ppisp-prep/photo_qc.py",
+     "extensions/ppisp-prep/ppisp_runner.py",
+     "extensions/ppisp-prep/synth_harness.py",
+     "extensions/rea-ops/wrapper.py",
+     "extensions/remotion-render/remotion_envelope.py",
+     "extensions/rz-ops/wrapper.py",
+     "extensions/scrape-tools/st_common.py",
+     "extensions/stock-footage/fetch.py",
+     "extensions/ui-dsl/ui_envelope.py",
+     "extensions/voicebox/wrapper.py",
+     "skills/context-hygiene/scripts/fold_store.py"
+    ],
+    "hits": [
+     "extensions/agent-reach/wrapper.py",
+     "extensions/ai-tools/ai_envelope.py",
+     "extensions/api-bridge/bridge.py",
+     "extensions/asr/asr_envelope.py",
+     "extensions/blender-operator/camera_blocking.py",
+     "extensions/blender-operator/wrapper.py",
+     "extensions/code-graph/detect_changes.py",
+     "extensions/code-graph/query.py",
+     "extensions/comfyui-operator/wrapper.py",
+     "extensions/computer-use/cu_envelope.py",
+     "extensions/design-intelligence/design_envelope.py",
+     "extensions/devin-memory/wrapper.py",
+     "extensions/diagram-tools/plantuml_renderer.py",
+     "extensions/gcal/wrapper.py",
+     "extensions/harness-tree/ns.py",
+     "extensions/harness-tree/tree.py",
+     "extensions/hyperframes/wrapper.py",
+     "extensions/image-forensics/forensics_envelope.py",
+     "extensions/laya-compactor/compact.py",
+     "extensions/laya-tools/laya_envelope.py",
+     "extensions/media-tools/media_envelope.py",
+     "extensions/mesh-utils/meshops.py",
+     "extensions/offsec-tools/wrapper.py",
+     "extensions/ppisp-prep/photo_qc.py",
+     "extensions/ppisp-prep/ppisp_runner.py",
+     "extensions/ppisp-prep/synth_harness.py",
+     "extensions/rea-ops/wrapper.py",
+     "extensions/remotion-render/remotion_envelope.py",
+     "extensions/rz-ops/wrapper.py",
+     "extensions/scrape-tools/st_common.py",
+     "extensions/stock-footage/fetch.py",
+     "extensions/ui-dsl/ui_envelope.py",
+     "extensions/voicebox/wrapper.py",
+     "skills/context-hygiene/scripts/fold_store.py"
+    ],
+    "missed": [],
+    "noise": [],
+    "query_latency_ms": 680.3
+   }
+  },
+  {
+   "id": "refs-integration-01",
+   "type": "refs",
+   "symbol": "lookup_defs",
+   "trail_code": {
+    "precision": 1.0,
+    "recall": 0.667,
+    "returned": [
+     "extensions/code-graph/precise.py",
+     "extensions/code-graph/query.py"
+    ],
+    "hits": [
+     "extensions/code-graph/precise.py",
+     "extensions/code-graph/query.py"
+    ],
+    "missed": [
+     "tests/test_codegraph_precise.py"
+    ],
+    "noise": [],
+    "query_latency_ms": 631.8
+   }
+  },
+  {
+   "id": "refs-integration-02",
+   "type": "refs",
+   "symbol": "lookup_users",
+   "trail_code": {
+    "precision": 1.0,
+    "recall": 0.667,
+    "returned": [
+     "extensions/code-graph/precise.py",
+     "extensions/code-graph/query.py"
+    ],
+    "hits": [
+     "extensions/code-graph/precise.py",
+     "extensions/code-graph/query.py"
+    ],
+    "missed": [
+     "tests/test_codegraph_precise.py"
+    ],
+    "noise": [],
+    "query_latency_ms": 644.7
+   }
+  },
+  {
+   "id": "defs-class-01",
+   "type": "defs",
+   "symbol": "EventBuffer",
+   "trail_code": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "returned": [
+     "extensions/computer-use/browser_events.py"
+    ],
+    "hits": [
+     "extensions/computer-use/browser_events.py"
+    ],
+    "missed": [],
+    "noise": [],
+    "query_latency_ms": 658.4
+   }
+  },
+  {
+   "id": "defs-private-crossfile-01",
+   "type": "defs",
+   "symbol": "_ensure_index",
+   "trail_code": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "returned": [
+     "extensions/devin-memory/devin_memory/store.py"
+    ],
+    "hits": [
+     "extensions/devin-memory/devin_memory/store.py"
+    ],
+    "missed": [],
+    "noise": [],
+    "query_latency_ms": 582.3
+   }
+  },
+  {
+   "id": "defs-overload-04",
+   "type": "defs",
+   "symbol": "_env_int",
+   "trail_code": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "returned": [
+     "scripts/check-push-green.py",
+     "scripts/file-size-guard.py"
+    ],
+    "hits": [
+     "scripts/check-push-green.py",
+     "scripts/file-size-guard.py"
+    ],
+    "missed": [],
+    "noise": [],
+    "query_latency_ms": 596.4
+   }
+  },
+  {
+   "id": "defs-overload-05",
+   "type": "defs",
+   "symbol": "_free_port",
+   "trail_code": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "returned": [
+     "extensions/computer-use/cu_browser.py",
+     "extensions/design-intelligence/rendered_capture.py"
+    ],
+    "hits": [
+     "extensions/computer-use/cu_browser.py",
+     "extensions/design-intelligence/rendered_capture.py"
+    ],
+    "missed": [],
+    "noise": [],
+    "query_latency_ms": 584.9
+   }
+  },
+  {
+   "id": "refs-class-constructor-01",
+   "type": "refs",
+   "symbol": "EventBuffer",
+   "trail_code": {
+    "precision": 1.0,
+    "recall": 0.5,
+    "returned": [
+     "extensions/computer-use/browser_events.py"
+    ],
+    "hits": [
+     "extensions/computer-use/browser_events.py"
+    ],
+    "missed": [
+     "tests/test_cu_browser_events.py"
+    ],
+    "noise": [],
+    "query_latency_ms": 630.1
+   }
+  },
+  {
+   "id": "refs-private-crossfile-03",
+   "type": "refs",
+   "symbol": "_ensure_index",
+   "trail_code": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "returned": [
+     "extensions/devin-memory/devin_memory/merge.py",
+     "extensions/devin-memory/devin_memory/store.py"
+    ],
+    "hits": [
+     "extensions/devin-memory/devin_memory/merge.py",
+     "extensions/devin-memory/devin_memory/store.py"
+    ],
+    "missed": [],
+    "noise": [],
+    "query_latency_ms": 657.4
+   }
+  },
+  {
+   "id": "refs-monkeypatch-control-01",
+   "type": "refs",
+   "symbol": "_free_port",
+   "trail_code": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "returned": [
+     "extensions/computer-use/cu_browser.py",
+     "extensions/design-intelligence/rendered_capture.py"
+    ],
+    "hits": [
+     "extensions/computer-use/cu_browser.py",
+     "extensions/design-intelligence/rendered_capture.py"
+    ],
+    "missed": [],
+    "noise": [],
+    "query_latency_ms": 595.4
+   }
+  },
+  {
+   "id": "refs-dispatch-table-01",
+   "type": "refs",
+   "symbol": "_ocr_image",
+   "trail_code": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "returned": [],
+    "hits": [],
+    "missed": [
+     "extensions/computer-use/cu_terminal.py",
+     "tests/test_cu_terminal_ocr.py"
+    ],
+    "noise": [],
+    "query_latency_ms": 590.5
+   }
+  },
+  {
+   "id": "refs-crossmodule-private-01",
+   "type": "refs",
+   "symbol": "_parse_dt",
+   "trail_code": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "returned": [
+     "extensions/gcal/caldav.py",
+     "extensions/gcal/gcal.py"
+    ],
+    "hits": [
+     "extensions/gcal/caldav.py",
+     "extensions/gcal/gcal.py"
+    ],
+    "missed": [],
+    "noise": [],
+    "query_latency_ms": 603.4
+   }
+  }
+ ],
+ "aggregate": {
+  "macro_precision": 0.95,
+  "macro_recall": 0.829,
+  "mean_query_latency_ms": 619.7,
+  "max_query_latency_ms": 680.3
+ },
+ "reproduction": {
+  "harness": ".devin/evals/codegraph/bench_trail_code.py",
+  "install": "npm install @trailhq/trail-code@0.30.5 --ignore-scripts in an isolated scratch prefix",
+  "build": "node <trail.js> --dir <scratch-graph> build -e .py --no-gitignore --no-ignore",
+  "run": "python .devin/evals/codegraph/bench_trail_code.py --graph <scratch-graph> --cost-metadata .devin/evals/codegraph/trail-code-cost-20261209.json --out <new-report>"
+ },
+ "limitations": [
+  "external package and graph live in scratch, not distributed runtime resources",
+  "refs recall is limited by Trail-Code graph edges and by the file-set projection",
+  "upstream marketing claims are not evidence; only this local gold report counts"
+ ],
+ "cost": {
+  "schema_version": 1,
+  "measured_at": "2026-12-10",
+  "pyright_install": {
+   "method": "npm install pyright@1.1.414 --ignore-scripts --no-audit --no-fund in an isolated scratch prefix",
+   "version": "1.1.414",
+   "license": "MIT",
+   "published_at": "2026-09-09T20:42:01.701Z",
+   "elapsed_s_observed": 47,
+   "node_modules_disk_mb": 93
+  },
+  "graph_build": {
+   "command_shape": "PATH=<pyright-bin>:$PATH node <trail.js> --dir <scratch-graph> build . -e .py --no-gitignore --no-ignore --only-dir audit_checks --only-dir extensions --only-dir scripts --only-dir site --only-dir skills --only-dir tests --only-dir tmp --lsp",
+   "cold_elapsed_s": 61.74,
+   "files_parsed": 786,
+   "nodes": 10686,
+   "edges": 25578,
+   "lsp_resolved_edges": 1263,
+   "graph_disk_mb": 52,
+   "repo_status_after": "clean except the intentionally edited bench.json"
+  },
+  "comparison_to_structural_build": {
+   "structural_cold_elapsed_s": 12.18,
+   "lsp_build_slowdown_x": 5.1,
+   "structural_edges": 24315,
+   "added_edges": 1263,
+   "pyright_required_on_path": true,
+   "scope_note": "Both 2026-12-10 builds used the same only-dir projection. The 5.1x slowdown is not directly comparable to the 10.9x ratio from 2026-12-09 because scope and corpus size changed."
+  },
+  "integration_observations": [
+   "pyright-langserver was not present on the host PATH before the scratch install.",
+   "The LSP probe added 1263 compiler-grade call edges over the structural graph on the expanded tracked corpus projection.",
+   "Dynamic loading, bare dispatch-table references, and non-call references remain outside compiler-grade outgoing-call resolution.",
+   "trail init was not run because it wires host agent hooks and statusline configuration.",
+   "The host-side timing wrapper crashed after the completed build while printing Unicode checkmark output through cp1252; the captured subprocess returncode was 0, elapsed time was printed before the crash, and the graph directory was produced."
+  ],
+  "financial_cost_usd": 0.0,
+  "telemetry_status": {
+   "cli_returncode": 0,
+   "summary": "telemetry off because DO_NOT_TRACK is set",
+   "update_check": "off because DO_NOT_TRACK is set",
+   "verification_command": "DO_NOT_TRACK=1 node <trail.js> telemetry status"
+  }
+ }
+}

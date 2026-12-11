@@ -1,0 +1,173 @@
+{
+ "schema_version": 1,
+ "measured_at": "2026-12-10",
+ "artifact": "raea local probe after constraint pinning",
+ "status": "local_probe_completed",
+ "tool": {
+  "id": "raea",
+  "version": "0.1.17",
+  "release_tag": "v0.1.17",
+  "license": "FSL-1.1-ALv2",
+  "upstream_head_inspected": "a0b45f50a4ec7bfef92ed6199ad5347e91157645"
+ },
+ "acquisition": {
+  "method": "manual GitHub release asset download; upstream installer not executed",
+  "asset": "raea-0.1.17-windows-x86_64.zip",
+  "asset_bytes": 360362310,
+  "sha256": "0837dc99b672dc54c86f90a99e4bded3569de7c022850fdfa89d9a10e6c3e594",
+  "sha256_match": true,
+  "extracted_tree_mb": 992,
+  "raea_exe_mb": 423,
+  "extract_scope": ".devin/scratch/raea-runtime-20261210 only"
+ },
+ "privacy": {
+  "offline_env": "RAEA_OFFLINE=1",
+  "network_claim_evidence": "upstream source implements RAEA_OFFLINE checks in io/home, io/net, io/npm, shell network, Bevy HTTP asset source, generation, and model setup paths; scoped render succeeded with the variable set",
+  "not_proven": "universal absence of network egress outside the scoped offline render path"
+ },
+ "host": {
+  "os": "Windows x86_64",
+  "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "driver": "610.62",
+  "vulkan_instance": "1.4.341",
+  "ffmpeg": "7.0.2-full_build-www.gyan.dev"
+ },
+ "commands": [
+  {
+   "id": "version",
+   "rc": 0,
+   "median_elapsed_ms": 86.93,
+   "runs": 5,
+   "classification": "portable CLI starts quickly outside render initialization"
+  },
+  {
+   "id": "help",
+   "rc": 0,
+   "classification": "offline help lists render, media, check, play, export, and agent-facing commands"
+  },
+  {
+   "id": "initial_frame",
+   "rc": 0,
+   "classification": "visible Hello frame rendered; missing Inter font warning and top-left layout"
+  },
+  {
+   "id": "initial_mp4",
+   "rc": 1,
+   "elapsed_ms": 12880.14,
+   "classification": "decodeable MP4 produced but nonzero exit because font-missing warning plus safe-area/floor check failure; safe-area"
+  },
+  {
+   "id": "flex_mp4",
+   "rc": 1,
+   "elapsed_ms": 12237.04,
+   "classification": "decodeable MP4 produced but nonzero exit because full-frame text metadata made the floor safe-area check fire even though visual text was centered"
+  },
+  {
+   "id": "clean_frame",
+   "rc": 0,
+   "classification": "nested explicitly positioned text produced centered visible Hello frame with zero warnings"
+  },
+  {
+   "id": "clean_mp4",
+   "rc": 0,
+   "elapsed_ms": 12204.8,
+   "engine_ms_per_frame": 7.3,
+   "classification": "90-frame MP4 rendered offline and automatic raea check passed 5 checks with 0 errors and 0 warnings"
+  },
+  {
+   "id": "repeat_frame",
+   "rc": 0,
+   "runs": 3,
+   "median_total_elapsed_ms": 11651.27,
+   "min_total_elapsed_ms": 11477.17,
+   "max_total_elapsed_ms": 12484.41,
+   "classification": "single-frame CLI invocations are dominated by about 11.5 to 12.5 seconds of render initialization even though internal frame time is 36-50ms"
+  }
+ ],
+ "artifacts": {
+  "clean_frame": {
+   "path_created_under_scratch": true,
+   "bytes": 48029,
+   "sha256": "7250095fe19f9ce38e7565d50e49952a919577f7a07b3fe8bbfa96d95b65b33b",
+   "metadata_text": {
+    "text": "Hello",
+    "box": [
+     823.5,
+     471.0,
+     273.9,
+     138.0
+    ],
+    "ink": [
+     823.5,
+     471.0,
+     273.5,
+     138.0
+    ],
+    "opacity": 1.0,
+    "family": "Arial",
+    "size": 120.0,
+    "lines": 1
+   },
+   "metadata_findings": []
+  },
+  "clean_mp4": {
+   "path_created_under_scratch": true,
+   "bytes": 52143,
+   "sha256": "be5b3f813dedfa248535242b1ef69ab040db8c198456783399ddfc29818b2da6",
+   "ffprobe": {
+    "codec": "h264",
+    "width": 1920,
+    "height": 1080,
+    "avg_frame_rate": "30/1",
+    "nb_frames": 90,
+    "duration_s": 3.0,
+    "pix_fmt": "yuv420p",
+    "probe_score": 100
+   },
+   "raea_check": {
+    "passed": true,
+    "checks": [
+     "frames",
+     "place",
+     "captions",
+     "floor",
+     "render"
+    ],
+    "findings": []
+   }
+  }
+ },
+ "visual_inspection": {
+  "method": "rendered PNG opened and inspected directly",
+  "initial_frame_text": "Hello at top left",
+  "clean_frame_text": "Hello",
+  "clean_frame_position": "centered",
+  "clean_frame_background": "black"
+ },
+ "quality_gate_observation": {
+  "positive": "raea emits per-frame structured text boxes, opacity, font family, exposure, render metadata, and check JSON; this is genuinely agent-queryable evidence",
+  "negative": "the first full-screen AbsoluteFill text form produced metadata box 0,0 1920x1080 and a safe-area failure even when flex-centering made the visible text centered; explicit nested positioning was required",
+  "encoder_warning": "OpenH264 stderr warned that bitrate cannot be controlled for the selected quality mode without frame skip; output still decoded cleanly"
+ },
+ "integration": {
+  "adopted": false,
+  "integrated": false,
+  "remotion_replaced": false,
+  "backend_flag_added": false,
+  "skills_modified": false
+ },
+ "limits": [
+  "This probe is not visual-quality equivalence evidence against Remotion.",
+  "not visual-quality equivalence",
+  "No Remotion render arm, no 10-20x speed reproduction, no source build, no npm/bun toolchain validation, and no long-form representative scene corpus were run.",
+  "Offline success does not prove universal network behavior; it proves the scoped local composition path can render with RAEA_OFFLINE=1.",
+  "The release tree is large: about 992MB extracted plus a 344MB downloaded zip in scratch."
+ ],
+ "next_constraints_before_any_backend_decision": [
+  "user-approved visual gold corpus",
+  "license/redistribution arbitration",
+  "interleaved Remotion and raea render measurements",
+  "independent visual inspection plus machine decodeability checks",
+  "supply-chain review of the large binary release"
+ ]
+}

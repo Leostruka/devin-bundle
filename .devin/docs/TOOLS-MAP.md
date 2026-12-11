@@ -101,7 +101,7 @@ thermo-nuclear-review-subagent, triage-labels, ux-researcher, video-fixer. 29 pe
 validados (parity com `agents/*.md` + `.devin/agents/*.md` garantida por
 `tests/validation/test_profile_parity.py`).
 
-## Hooks (8 eventos, 14 entry points, 84 scripts)
+## Hooks (8 eventos, 14 entry points, 90 scripts)
 
 Duas camadas: `hooks.v1.json` liga 14 comandos (6 entry points consolidados + 8 diretos); cada
 entry point agregador executa seus scripts internos num único processo
@@ -114,11 +114,11 @@ renderizada para `config.json.hooks` no install (ver
 
 | Evento | Matcher | Entry point | Scripts internos (ordem) | fail_closed |
 |---|---|---|---|---|
-| PreToolUse | `^exec$` | `pre-exec-guard.py` (300s) | destructive-gate, architecture-gate, check-ai-signature, check-push-green, validate-tool-args, no-em-dash, laya-guard | sim |
+| PreToolUse | `^(exec\|write_to_process)$` | `pre-exec-guard.py` (300s) | destructive-gate, architecture-gate, check-ai-signature, staged-artifact-guard, check-push-green, validate-tool-args, no-em-dash, laya-guard | sim |
 | PreToolUse | `^(write\|edit\|notebook_edit)$` | `pre-write-guard.py` (90s) | always: architecture-gate, validate-tool-args, no-em-dash, ledger-time-claims; + check-ai-signature, validate-mermaid apenas em `write`/`edit` | sim |
-| PostToolUse | `^(exec\|write_to_process\|mcp_call_tool)$` | `post-exec-guard.py` (40s) | roteamento por tool: dep-audit-gate + post-exec (nested: silent-error-review, context-pressure, compact-gate, memory-post-exec, gh-pr-assignee, stuck-detect, git-diff-stat) + untrusted-content-gate (exec/mcp) | não |
+| PreToolUse | `^(run_subagent\|mcp_call_tool\|mcp_read_resource\|webfetch\|web_search\|skill\|request_scope\|ask_user_question\|todo_write\|browser_preview)$` | `validate-tool-args.py` (30s) | direto; valida argumentos de ferramentas sensiveis antes da execucao | sim |
+| PostToolUse | `^(exec\|write_to_process\|mcp_call_tool\|mcp_read_resource)$` | `post-exec-guard.py` (40s) | roteamento por tool: exec -> dep-audit-gate + post-exec + untrusted-content-gate; write_to_process -> dep-audit-gate + untrusted-content-gate; mcp_call_tool -> post-exec + untrusted-content-gate; mcp_read_resource -> untrusted-content-gate; post-exec nested: silent-error-review, context-pressure, compact-gate, memory-post-exec, gh-pr-assignee, stuck-detect, git-diff-stat | não |
 | PostToolUse | `^(webfetch\|web_search)$` | `untrusted-content-gate.py` (15s) | direto; advisory trust=untrusted cooldown-limitado, nunca bloqueia | não |
-| PostToolUse | `^exec$` | `dep-audit-gate.py` (35s) | dep-audit install pre-filter + scanner check; [DEP-AUDIT] additionalContext em findings; fail-open | não |
 | PostToolUse | `^(write\|edit)$` | `post-write-guard.py` (30s) | memory-post-edit, compact-gate, file-size-guard, design-lint-gate | não |
 | PostCompaction | (nenhum) | `constraint-pinning.py` (5s) + `context-pressure.py` + `compact-gate.py` | diretos; pinning + reset do marcador de pressao/estado do gate pos-compaction | não |
 | UserPromptSubmit | (nenhum) | `user-prompt.py` (20s) | constraint-pinning, behavioral-nudge, memory-retrieval, skill-picker, compact-gate, token-saver | não |
@@ -135,8 +135,9 @@ stdout não-JSON vai para stderr; um script interno que falha é fail-open
 hooks.v1.json cobre apenas falha do próprio entry point.
 
 **Eventos disponíveis no runtime mas não utilizados pelo bundle:**
-- `PreCompact` (3000.11.92): dispara antes da compactação; matcher `manual`/`auto`; falhas não bloqueiam. Não ligado: nenhum script do bundle precisa agir antes da compactação; `compact-gate.py` já decide o trigger antes.
+- `PreCompact` (3000.11.92): dispara antes da compactação; matcher `manual`/`auto`; falhas não bloqueiam. Desde 3000.17.16 o payload documenta `context_usage_percent`, `context_tokens` e `context_window_size`. Não ligado: o evento ocorre depois da decisão de compactar; `compact-gate.py` já decide o trigger antes.
 - `PostCompact` (3000.11.92): contrato novo, coexiste com `PostCompaction` (legacy, ainda suportado). `PostCompaction` é o evento canônico do pinning hoje; `PostCompact` fica deliberadamente desligado para não disparar `constraint-pinning.py` duas vezes por compactação. Se o CLI deprecar `PostCompaction`, migrar o matcher para `PostCompact` com um marker por `session_id` para idempotência.
+- `SessionTitle` (3000.17.16): dispara uma vez quando o título gerado fica pronto; pode devolver `hookSpecificOutput.sessionTitle`. Não ligado: o bundle não tem política própria de reescrita de títulos e `/rename` continua soberano.
 
 **Campos de hook novos (3000.11.205 / 3000.11.234):**
 - `fail_closed: true` na entrada do hook: falha do próprio hook bloqueia a ação guardada. Adotado nos dois matchers `PreToolUse` (verificado empiricamente); demais hooks seguem fail-open.
@@ -169,7 +170,7 @@ hooks.v1.json cobre apenas falha do próprio entry point.
 | agents/ | `./agents/` | `~/.config/devin/agents/` | 22 perfis user-level |
 | .devin/agents/ | `./.devin/agents/` | — | 4 perfis project-local + README (ver `.devin/agents/README.md`) |
 | skills/ | `./skills/` | `~/.config/devin/skills/` | 199 skills || extensions/ | `./extensions/` | `~/.config/devin/extensions/` | Utilitários locais (`computer-use` - GUI automation; `system-control` - OS autorizado; `scrape-tools` - fetch/parse web via Scrapling, ver `extensions/scrape-tools/USAGE.md`; `asr` - whisper.cpp local; `gcal` - Google Calendar free/busy + roteiro + escrita `add`/`apply` (gated por `--confirm`); `code-graph` - índice estrutural FTS5; `harness-tree` - árvore c1..c8 diff/validate/snapshot; `design-intelligence` - BM25 + corpus design 34 domínios) |
-| scripts/ | `./scripts/` | `~/.config/devin/scripts/` | 84 scripts Python + 1 JS |
+| scripts/ | `./scripts/` | `~/.config/devin/scripts/` | 90 scripts Python + 1 JS |
 | docs/ (dissolvida) | `./.devin/{docs,plans,templates}/` | `~/.config/devin/docs/` | Documentação do bundle |
 | MODEL-GUIDE.md | `./.devin/docs/MODEL-GUIDE.md` | `~/.config/devin/docs/MODEL-GUIDE.md` | Guia de modelos (veja `data/bundle-models.json`) |
 | SKILL-TIERS.md | `./.devin/docs/SKILL-TIERS.md` | `~/.config/devin/docs/SKILL-TIERS.md` | Discovery por domínio + custos |

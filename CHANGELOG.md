@@ -6,6 +6,19 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- fix(install): run the rust-core Windows fallback through an installed x86_64-pc-windows-gnu toolchain because target-only cross-builds still compile build scripts for the MSVC host (#735)
+- fix(docs): align hook matcher tables with hooks.v1.json and pin matcher drift contracts for write_to_process, mcp_read_resource, and validate-tool-args routing (#735)
+- feat(skills): LEO situational action menu - situation-aware options, numbered Other selection, and finish-current-branch routing on a clean tree (#735)
+- feat(cli-alignment): validate Devin CLI 3000.17.16 - SessionTitle/PreCompact lifecycle coverage, permission parity, and compatibility regression ladder extension (#735)
+- fix(hooks): add staged-artifact-guard against accidental destructive shell mutations to files already staged in git, with explicit environment-controlled exceptions that accept foreign-separator relative paths without dropping exact POSIX backslash filenames (#735)
+- fix(camera-blocking): reject shotlist JSON nesting above 128 containers before decode so Python 3.14 parser capacity cannot bypass deep-input protection (#735)
+- fix(blender-operator): keep status envelope output valid when process inventory times out or a port probe returns malformed JSON (#735)
+- test(ci): isolate parallel envelope probe output paths and computer-use task artifacts from no-write assertions (#735)
+- fix(hooks): refine command parsing for write_to_process, nested shell invocations, MSYS-style paths, and ADS-looking prose without weakening destructive or staged-artifact gates (#735)
+- fix(skills): canonicalize montador-de-ideias seed hashes as LF-normalized digests and pin the verification contract (#735)
+- docs(research): persist the 32-source media OSINT evidence chain, source cards, corrective transcripts, external verification, and bundle implications (#735)
+- docs(evals): record Trail-Code, Sculta, raea, and Mirage benchmark evidence as reference-only pending human arbitration (#735)
+- feat(bundle): media-driven batch + self-improvement session 2026-12-08 (#733)
 - docs(performance): require identical timing methods on control and candidate, explicitly rejecting profiler-instrumented versus uninstrumented comparisons
 - fix(hooks): suppress silent-error noise from grep-prefixed source literals and resolved Markdown failure history while preserving runtime failure detection
 - fix(destructive-gate): keep enforcement-state redirect detection within the shell target token so heredoc prose containing the word "state" is not blocked while path-prefixed state writes remain blocked

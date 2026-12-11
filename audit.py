@@ -1,6 +1,7 @@
 import sys
 import re
 from audit_checks._ctx import Ctx
+from audit_checks import m_categories
 from audit_checks import m_contract
 from audit_checks import m_evidence
 from audit_checks import m_integrity
@@ -140,6 +141,7 @@ m_lifecycle.c31(ctx)
 
 print('[31b] Model free-window transitions')
 m_lifecycle.c31b(ctx)
+m_lifecycle.c31c(ctx)
 
 print('[32] CHANGELOG [Unreleased] merge coverage')
 m_lifecycle.c32(ctx)
@@ -191,6 +193,9 @@ m_evidence.c47(ctx)
 
 print('[48] Independent-review provenance (report-only)')
 m_evidence.c48(ctx)
+
+print('[49] Tool-category registry')
+m_categories.c49(ctx)
 
 print()
 print('=== SUMMARY ===')

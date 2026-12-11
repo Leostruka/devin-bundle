@@ -134,7 +134,7 @@ def c7(ctx):
 
 
 def c7b(ctx):
-    HOOK_EVENTS = ['PreToolUse', 'PostToolUse', 'PreCompact', 'PostCompact', 'PostCompaction', 'UserPromptSubmit', 'SessionStart', 'SessionEnd', 'Stop', 'PermissionRequest']
+    HOOK_EVENTS = ['PreToolUse', 'PostToolUse', 'PreCompact', 'PostCompact', 'PostCompaction', 'UserPromptSubmit', 'SessionStart', 'SessionTitle', 'SessionEnd', 'Stop', 'PermissionRequest']
     config_errors = []
     if not isinstance(ctx.config.get('version'), int):
         config_errors.append('version must be an integer')

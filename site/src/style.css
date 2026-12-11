@@ -283,3 +283,10 @@ main{flex:1;max-width:1200px;width:100%;margin:0 auto;padding:28px 20px 60px}
 #issues-board .pri.pP1{color:var(--red,#ff5555)}
 #issues-board .pri.pP2{color:var(--amber,#ffb454)}
 #issues-board .pri.pP3{color:var(--dim)}
+
+/* manual self-checks */
+.doc details.quiz{border:1px dashed var(--cyan);background:var(--panel);margin:1em 0;padding:0}
+.doc details.quiz summary{cursor:pointer;color:var(--cyan);padding:8px 12px;font-weight:700}
+.doc details.quiz summary::before{content:"? ";color:var(--amber)}
+.doc details.quiz[open] summary{border-bottom:1px dashed var(--line);color:var(--green)}
+.doc details.quiz .quiz-answer{padding:9px 12px;color:var(--fg);opacity:.9}

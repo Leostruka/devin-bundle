@@ -1,0 +1,1 @@
+Corrigir a falha reproduzivel de rastreabilidade em que montador-de-ideias manda hashear bytes brutos da seed, mas o repositorio normaliza arquivos texto para LF, fazendo o hash registrado deixar de reproduzir apos commit ou checkout quando a captura usou CRLF.

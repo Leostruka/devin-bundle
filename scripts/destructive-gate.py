@@ -76,6 +76,7 @@ import sys, json, os, re, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import _hookrun
+import _shellmask
 
 
 def _any_fragment(text, fragments):
@@ -1053,9 +1054,12 @@ SHELL_WRAPPER = _lazy_compile(
 # (empirically the dominant ADS-gate friction class, 2026-12-08 probe:
 # 3 prose shapes blocked, all cleared by this tightening with zero
 # true-positive loss across 5 stream shapes incl. '::$DATA').
+# '*', '?', and '<' are invalid in literal Win32 base file names, so
+# regex/group syntax containing them before the colon cannot form an ADS
+# target. They remain legal in NTFS stream names and stay matchable there.
 _ADS_BASENAME = (r"(?:[^\s|;&>\"']*[\\/])*"
                  r"(?![A-Za-z](?::[\\/]|:\s|:$))"
-                 r"(?<![^\s|;&>\"'\\/])[^\s|;&>\"'/\\@]+:[^\s|;&>\"'/\\:`]")
+                 r"(?<![^\s|;&>\"'\\/])[^\s|;&>\"'/\\@*?<]+:[^\s|;&>\"'/\\:`]")
 ADS_REDIRECT = _lazy_compile(r">{1,2}\s*[\"']?" + _ADS_BASENAME)
 ADS_VERB = _lazy_compile(
     r"\b(?:tee|touch|mkdir|cp|mv|ln|install)\b(?:\s+-[\w-]+)*\s+[^|;&]*?"
@@ -1391,22 +1395,27 @@ def strip_commit_message(command):
     return stripped[0] if stripped else command
 
 
-def build_scan_command(command):
+def build_scan_command(command, allow_data_mask=False):
     """Build the raw/de-escaped scan union without duplicating identical text.
 
-    Every downstream gate scans the returned string, so concatenating the
-    de-escaped form when it is byte-identical doubles regex cost without
-    adding any detection surface. Different forms still scan both views.
+    Shell-data masking runs independently on each spelling. That ordering is
+    security-critical: an escape/quote transform cannot launder a shadowing
+    or pipeline shape out of both views, because the transformed view still
+    receives its own fail-closed analysis before being masked.
     """
-    scan_command = _unwrap_quoted_tokens(strip_commit_message(command))
-    deescaped = _deescape_shell(scan_command)
+    base = _unwrap_quoted_tokens(strip_commit_message(command))
+    scan_command = (_shellmask.mask_shell_data(base)
+                    if allow_data_mask else base)
+    deescaped_base = _deescape_shell(base)
+    deescaped = (_shellmask.mask_shell_data(deescaped_base)
+                 if allow_data_mask else deescaped_base)
     # Union with the bash-resolved form: every gate below searches the
     # combined text, so an escaped spelling hits the same arm as its
     # resolved word. `;` joins the variants - a hard boundary every
     # operand span ([^|;&...]) stops at, so a line-1 tail cannot read a
     # line-2 head as its operand (the \n joiner made `lvremove\nman`
     # look like `lvremove man`).
-    if deescaped != scan_command:
+    if deescaped_base != base:
         scan_command += ";" + deescaped
     return scan_command
 
@@ -1474,8 +1483,18 @@ def main():
         sys.exit(0)
 
     # Scan only the actual command, not commit message text, and union the
-    # bash-resolved form only when de-escaping changes the bytes.
+    # bash-resolved form only when de-escaping changes the bytes. Data-context
+    # masking is limited to one-shot exec calls: persistent shells can carry
+    # functions/aliases that make a nominally inert producer executable.
+    allow_data_mask = tool_name == "exec" and not (
+        tool_input.get("shell_id") or data.get("shell_id"))
     scan_command = build_scan_command(command)
+    # The ADS/NUL/dot write-shape gates are the only gates that may use the
+    # data-masked view. Every destructive-operation gate keeps the legacy raw
+    # scan: writing a destructive command into a file is data in this shell
+    # invocation, but can become executable state in a later invocation.
+    write_scan_command = (build_scan_command(command, allow_data_mask=True)
+                          if allow_data_mask else scan_command)
 
     # Gate 1: rm -rf dangerous paths
     try:
@@ -1666,26 +1685,27 @@ def main():
     except Exception:
         pass
 
-    # SECURITY NOTE (2026-11-26 review, verdict UNSAFE on narrowing):
-    # heredoc bodies are deliberately NOT stripped before scanning. A
-    # regex-based stripper was tried and an independent adversarial
-    # review verified 7 working bypasses (fake operators in comments/
-    # quotes, delimiter truncation, multiple heredocs, indirect shell
-    # recipients, cmd recipient, deescape-union synthesis). Heredoc
-    # stdin for interpreters is executable code (os.system et al), so
-    # the 'inert data' premise is false. False-positive cost accepted;
-    # workaround: write the payload with the write tool to a file and
-    # execute the file. Do NOT re-narrow without a real shell parser.
-    write_shape = _write_shape_possible(scan_command)
+    # SECURITY NOTE (2026-12-09 shell-aware data mask): _shellmask may blank
+    # only literal echo/printf arguments and cat/tee heredoc bodies, and only
+    # for one-shot exec calls whose every simple command is in its whitelist
+    # of non-executing data commands. Interpreter/shell stdin, eval/xargs/
+    # launcher commands, expansions, process substitution, aliases/functions,
+    # PATH manipulation, malformed structure, persistent shell channels, and
+    # any unknown command keep the legacy raw scan. Masked bytes are removed
+    # only from write_scan_command; scan_command remains raw for destructive
+    # gates. This is not the rejected regex narrowing: executable-heredoc
+    # bytes remain visible because python, sh, bash, cmd and other executors
+    # are outside the whitelist.
+    write_shape = _write_shape_possible(write_scan_command)
 
     # Gate 9: Windows reserved device name outside a cmd/powershell wrapper
     # (literal ghost artifact or silent discard in bash). Windows-only: on
     # POSIX, `nul`/`con`/`aux` are ordinary legal filenames.
     try:
         if os.name == "nt" and write_shape \
-                and (RESERVED_REDIRECT.search(scan_command)
-                     or RESERVED_VERB.search(scan_command)) \
-                and not SHELL_WRAPPER.search(scan_command):
+                and (RESERVED_REDIRECT.search(write_scan_command)
+                     or RESERVED_VERB.search(write_scan_command)) \
+                and not SHELL_WRAPPER.search(write_scan_command):
             block(
                 "bash has no NUL/CON/AUX/PRN/COM1-9/LPT1-9 device: that "
                 "name creates a literal ghost file/dir (or silently "
@@ -1703,8 +1723,8 @@ def main():
     # Windows-only; ':' is a legal POSIX filename char.
     try:
         ads_match = write_shape and (
-            ADS_REDIRECT.search(scan_command)
-            or ADS_VERB.search(scan_command))
+            ADS_REDIRECT.search(write_scan_command)
+            or ADS_VERB.search(write_scan_command))
         if os.name == "nt" and ads_match:
             block(
                 "redirect/verb target basename contains ':' - on Windows "
@@ -1718,8 +1738,8 @@ def main():
                 "stdin is executable code). If this is a false positive, "
                 "report it - but note the gate fails closed by design.")
         if os.name == "nt" and write_shape \
-                and (DOT_REDIRECT.search(scan_command)
-                     or DOT_VERB.search(scan_command)):
+                and (DOT_REDIRECT.search(write_scan_command)
+                     or DOT_VERB.search(write_scan_command)):
             block(
                 "redirect/verb target ends in a dot or space - Win32 "
                 "strips it, so the write silently lands on the stripped "

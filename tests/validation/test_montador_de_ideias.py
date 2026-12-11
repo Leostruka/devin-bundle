@@ -117,11 +117,13 @@ def test_leo_and_ask_bundle_route_to_montador_de_ideias():
     assert "`montador-de-ideias`" in ask_text, "ask-bundle SKILL.md missing montador-de-ideias route"
     assert "`montador-de-ideias`" in flows_text, "flows-detail.md missing montador-de-ideias"
 
-    # Quick-start menu must expose montador-de-ideias and stay within 4 bullets
+    # Quick-start fallback must expose montador-de-ideias and stay within 4 bullets.
+    # Dynamic routing instructions above the fallback use nested bullets and are not menu choices.
     leo_qs = leo_text.split("## Quick-start menu", 1)[1].split("## Quick AFK issue creation", 1)[0]
     assert "`montador-de-ideias`" in leo_qs, "leo Quick-start menu missing montador-de-ideias"
-    leo_bullets = [line for line in leo_qs.splitlines() if line.strip().startswith("- **")]
-    assert 2 <= len(leo_bullets) <= 4, f"leo Quick-start menu must have 2-4 options, found {len(leo_bullets)}"
+    leo_fallback = leo_qs.split("Static fallback", 1)[1]
+    leo_bullets = [line for line in leo_fallback.splitlines() if line.strip().startswith("- **")]
+    assert 2 <= len(leo_bullets) <= 4, f"leo Quick-start fallback must have 2-4 options, found {len(leo_bullets)}"
 
     # ask-bundle quick-start menu must also expose montador-de-ideias (2-4 options)
     ask_qs = ask_text.split("## Quick-start menu", 1)[1].split("## Quick AFK issue creation", 1)[0]
@@ -147,3 +149,10 @@ def test_manifest_and_skill_tiers_include_montador_de_ideias():
 
     tiers = (ROOT / ".devin" / "docs" / "SKILL-TIERS.md").read_text(encoding="utf-8")
     assert "`montador-de-ideias`" in tiers, "SKILL-TIERS.md missing montador-de-ideias"
+
+
+def test_seed_hash_commands_are_lf_normalized():
+    text = skill_text()
+    needle = r".replace(b'\r\n', b'\n')"
+    assert "LF-normalized" in text, "SKILL.md must name the canonical LF seed hash"
+    assert text.count(needle) >= 2, "capture and verification hash commands must normalize CRLF to LF"

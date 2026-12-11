@@ -1,0 +1,4 @@
+# Visual notes: DgfFpcERuZt
+validated_by: none (prose-only research artifact)
+
+Sheets `frames/DgfFpcERuZt_01.jpg` and `_02.jpg` show polished third-person gameplay of a dark fantasy soulslike. An armored player character crosses a stone temple/arena with arches, fire bowls, water reflections, a giant ornate idol, and a huge boss. Captions say Astra 6.2 made the 3D/scenario in Blender, Sol 6.2 wrote the Godot code, and Fable 5.2 coordinated the agents. Visible claims include 20 generated 3D models, a 42-meter idol from Tripo, 4K rendering above 144 fps, a real NASA Milky Way image in the sky, and a 12-meter boss whose attacks include sweeps, stomps, jumps, and a second-phase collapse. Later frames show melee combat, dodges, the boss striking the player, and YouTube end cards. No editor, code, asset pipeline, prompt, or performance capture is visible beyond the finished gameplay.

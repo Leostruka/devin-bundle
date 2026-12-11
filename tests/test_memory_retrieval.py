@@ -124,3 +124,22 @@ def test_empty_cue_values_score_zero():
     n = _note("t", "b", cues=[("keyword", ""), ("symbol", ""),
                               ("path", "")])
     assert m.score(n, "anything at all") == 0
+
+
+def test_memory_retrieval_skips_unreadable_note(tmp_path):
+    mem = tmp_path / "mem"
+    mem.mkdir()
+    (mem / "good.md").write_text(
+        "---\ntitle: T\ncategory: ops\nstatus: active\n"
+        "  - keyword: compaction\n---\nbody line one\n",
+        encoding="utf-8")
+    (mem / "bad.md").write_bytes(b"\xff\xfe\x00bad")
+    env = dict(os.environ, BUNDLE_MEMORY_DIR=str(mem))
+    p = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "memory-retrieval.py")],
+        input=json.dumps({"hook_event_name": "UserPromptSubmit",
+                          "prompt": "compaction please"}),
+        capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=30)
+    assert p.returncode == 0
+    assert "additionalContext" in p.stdout
+    assert "skipping unreadable note" in p.stderr

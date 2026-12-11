@@ -36,8 +36,9 @@ def test_config_uses_available_free_primary_model():
         "context_pressure", ROOT / "scripts" / "context-pressure.py")
     cp = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(cp)
-    assert cp.is_currently_free(primary), (
-        f"{primary} free window closed - free-primary policy violated;"
+    account_tier = registry.get("account_context", {}).get("tier", "")
+    assert cp.is_currently_free(primary, account_tier=account_tier), (
+        f"{primary} is not free for verified account tier {account_tier!r};"
         " re-pin or update policy deliberately")
 
 

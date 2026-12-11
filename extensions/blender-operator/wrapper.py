@@ -123,23 +123,34 @@ def _alive(port):
     try:
         r = _request(port, {"id": "ping", "op": "ping"}, timeout=3)
         return r.get("ok"), r
-    except OSError:
+    except (OSError, json.JSONDecodeError):
         return False, {}
 
 
 # ---------- process helpers ----------
 
 def _find_pids(image=None, cmdline_contains=None):
+    """Find process ids whose image/cmdline match all requested needles."""
+    if isinstance(cmdline_contains, str):
+        needles = (cmdline_contains,) if cmdline_contains else ()
+    elif cmdline_contains:
+        needles = tuple(str(x) for x in cmdline_contains)
+    else:
+        needles = ()
+    if not image and not needles:
+        return []
     pids = []
     if os.name == "nt":
-        q = "Get-CimInstance Win32_Process"
+        def psq(value):
+            return str(value).replace("'", "''")
+        clauses = []
         if image:
-            q += f" | Where-Object {{$_.Name -eq '{image}'"
-            if cmdline_contains:
-                q += f" -and $_.CommandLine -like '*{cmdline_contains}*'"
-            q += "}"
-        elif cmdline_contains:
-            q += f" | Where-Object {{$_.CommandLine -like '*{cmdline_contains}*'}}"
+            clauses.append("$_.Name -eq '%s'" % psq(image))
+        for needle in needles:
+            clauses.append("$_.CommandLine -like '*%s*'" % psq(needle))
+        q = "Get-CimInstance Win32_Process"
+        q += " | Where-Object {" + " -and ".join(
+            "(" + clause + ")" for clause in clauses) + "}"
         q += " | Select-Object -ExpandProperty ProcessId"
         out = subprocess.run(
             ["powershell", "-NoProfile", "-Command", q],
@@ -156,8 +167,8 @@ def _find_pids(image=None, cmdline_contains=None):
             parts = line.split(None, 2)
             if len(parts) < 3:
                 continue
-            ok = (image and image in parts[1]) or (
-                cmdline_contains and cmdline_contains in parts[2])
+            ok = (not image or image in parts[1]) and all(
+                needle in parts[2] for needle in needles)
             if ok and "wrapper.py" not in parts[2]:
                 pids.append(int(parts[0]))
     return pids
@@ -277,15 +288,24 @@ def cmd_launch(args):
 def cmd_status(args):
     alive, info = _alive(args.port)
     state = _load_state()
-    return {"ok": True,
-            "server": "up" if alive else "down",
-            "port": args.port,
-            "blender": info.get("blender"),
-            "scene": info.get("scene"),
-            "pid": state.get("pid"),
-            "exe": state.get("blender") or find_blender(args.exe),
-            "blender_pids": _find_pids(image="blender.exe" if os.name == "nt"
-                                       else "blender")}
+    try:
+        blender_pids = _find_pids(
+            image="blender.exe" if os.name == "nt" else "blender")
+        pids_error = None
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        blender_pids = []
+        pids_error = str(exc) or type(exc).__name__
+    out = {"ok": True,
+           "server": "up" if alive else "down",
+           "port": args.port,
+           "blender": info.get("blender"),
+           "scene": info.get("scene"),
+           "pid": state.get("pid"),
+           "exe": state.get("blender") or find_blender(args.exe),
+           "blender_pids": blender_pids}
+    if pids_error:
+        out["blender_pids_error"] = pids_error
+    return out
 
 
 def cmd_exec(args):
@@ -316,19 +336,17 @@ def cmd_kill(args):
         time.sleep(1)
     state = _load_state()
     killed = []
-    pid = state.get("pid")
-    if pid:
-        try:
-            os.kill(pid, 0)
-        except OSError:
-            pass
-        else:
-            _kill_pid(pid)
-            killed.append(pid)
+    needles = ("blender_server.py", "--port %s" % args.port)
     image = "blender.exe" if os.name == "nt" else "blender"
-    leftover = [p for p in _find_pids(
-        cmdline_contains="blender_server.py")]
-    for p in leftover:
+    matching = _find_pids(image=image, cmdline_contains=needles)
+    matching_set = set(matching)
+    pid = state.get("pid")
+    if pid in matching_set:
+        _kill_pid(pid)
+        killed.append(pid)
+    for p in matching:
+        if p == pid:
+            continue
         _kill_pid(p)
         killed.append(p)
     try:

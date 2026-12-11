@@ -38,6 +38,10 @@ def test_harness_runs_end_to_end(tmp_path):
     for arm in ("baseline", "precise"):
         assert "macro_precision" in report["aggregate"][arm]
         assert "macro_recall" in report["aggregate"][arm]
+        assert report["aggregate"][arm]["mean_query_latency_ms"] > 0
+        assert report["aggregate"][arm]["max_query_latency_ms"] > 0
+    assert all("query_latency_ms" in row[arm]
+               for row in report["tasks"] for arm in ("baseline", "precise"))
     assert report["cost"]["precise_files"] > 100
 
 

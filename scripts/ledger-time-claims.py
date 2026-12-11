@@ -27,6 +27,29 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _hookrun  # noqa: F401  (consistent stdio pinning pattern)
 
 _CLAIM_WORD = re.compile(r"\b(measured|medido|medida|verified|verificado|verificada)\b", re.I)
+_CLAIM_PROXIMITY_CHARS = 40
+
+
+def _sentence_boundary_between(line, left, right):
+    return any(ch in ".!?" for ch in line[left:right])
+
+
+def _claim_near_time(line, start, end):
+    window = _CLAIM_PROXIMITY_CHARS
+    for claim in _CLAIM_WORD.finditer(line):
+        if claim.start() <= end + window and claim.end() >= start - window:
+            if claim.end() <= start:
+                between = (claim.end(), start)
+            elif end <= claim.start():
+                between = (end, claim.start())
+            else:
+                between = (0, 0)
+            if _sentence_boundary_between(line, *between):
+                continue
+            return True
+    return False
+
+
 _METHOD_TOKEN = re.compile(
     r"(git log|git show|\bexec\b|mtime|\bstat\b|pytest|python|audit\.py"
     r"|\bdate\b|reconcile|powershell|pwsh|bash|output|\bxdist\b"
@@ -49,7 +72,8 @@ def _violations(line):
     stripped = _IPPORT.sub("", stripped)
     stripped = _HMS.sub("", stripped)
     stripped = _IN_DUR.sub("", stripped)
-    return [m.group() for m in _TOD.finditer(stripped)]
+    return [m.group() for m in _TOD.finditer(stripped)
+            if _claim_near_time(stripped, m.start(), m.end())]
 
 
 def _heading_has_section_method(lines, index):

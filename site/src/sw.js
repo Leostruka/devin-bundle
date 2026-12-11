@@ -1,7 +1,7 @@
 /* Atlas service worker: offline shell + lazy bodies.
    Precaches the app shell; runtime-caches data/*.html and raw/* with
    stale-while-revalidate so new deploys flow through automatically.
-   Cache version bumps on deploy via ?v= query on sw.js registration. */
+   Cache version is rewritten per deploy by site/build.py. */
 const CACHE = "atlas-v1";
 const SHELL = ["./", "index.html", "app.js", "style.css"];
 

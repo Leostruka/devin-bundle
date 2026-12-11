@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "template_type": "category_scorecard",
+  "category": "",
+  "comparison": {
+    "incumbent_id": "",
+    "alternative_id": "",
+    "alternative_evaluation": "pending_local_evaluation",
+    "unevaluated_alternatives": []
+  },
+  "alternative_evaluations": {},
+  "reviewed_at": "",
+  "hard_constraints_first": true,
+  "dimensions": [
+    {
+      "id": "target_outcome",
+      "incumbent": null,
+      "alternative": null,
+      "gold_target": null,
+      "evidence": ""
+    },
+    {
+      "id": "technical_quality",
+      "incumbent": null,
+      "alternative": null,
+      "gold_target": null,
+      "evidence": ""
+    },
+    {
+      "id": "compute_cost",
+      "incumbent": null,
+      "alternative": null,
+      "gold_target": null,
+      "evidence": ""
+    },
+    {
+      "id": "financial_cost",
+      "incumbent": null,
+      "alternative": null,
+      "gold_target": null,
+      "evidence": ""
+    },
+    {
+      "id": "latency",
+      "incumbent": null,
+      "alternative": null,
+      "gold_target": null,
+      "evidence": ""
+    },
+    {
+      "id": "local_operability",
+      "incumbent": null,
+      "alternative": null,
+      "gold_target": null,
+      "evidence": ""
+    },
+    {
+      "id": "security_privacy",
+      "incumbent": null,
+      "alternative": null,
+      "gold_target": null,
+      "evidence": ""
+    },
+    {
+      "id": "bundle_integration",
+      "incumbent": null,
+      "alternative": null,
+      "gold_target": null,
+      "evidence": ""
+    },
+    {
+      "id": "upstream_maintenance",
+      "incumbent": null,
+      "alternative": null,
+      "gold_target": null,
+      "evidence": ""
+    }
+  ],
+  "facts": [],
+  "inferences": [],
+  "human_judgment": {
+    "required": true,
+    "user_decision": null,
+    "notes": ""
+  },
+  "verdict": "defer"
+}

@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "artifact": "raea constraint pinning before local probe",
+  "pinned_at": "2026-12-10",
+  "status": "constraints_pinned_before_probe",
+  "decision_context": {
+    "registry_decision": "pin_constraints_then_local_probe",
+    "decision_owner": "user",
+    "non_goal": "No adoption, integration, backend switch, installer execution, account creation, cloud use, publishing, model generation, or default Remotion replacement."
+  },
+  "upstream_snapshot": {
+    "repository": "https://github.com/shinyobjectz/raea",
+    "inspected_main_head": "a0b45f50a4ec7bfef92ed6199ad5347e91157645",
+    "latest_release_tag": "v0.1.17",
+    "latest_release_published_at": "2026-12-06T16:24:45Z",
+    "license": "FSL-1.1-ALv2",
+    "license_future_grant": "Apache-2.0 effective on the second anniversary of each software version's availability",
+    "windows_asset": "raea-0.1.17-windows-x86_64.zip",
+    "windows_asset_bytes": 360362310
+  },
+  "pinned_constraints": {
+    "license": [
+      "Probe is internal use only, which the FSL names as a Permitted Purpose.",
+      "Do not vendor, redistribute, copy into the bundle, or expose raea as a bundled commercial substitute for itself.",
+      "Any future optional-backend integration requires explicit user/license arbitration because FSL Competing Use and redistribution terms are decision-grade constraints.",
+      "Generated output review remains separate from engine licensing and must be checked per output asset."
+    ],
+    "acquisition": [
+      "Do not execute the upstream curl or PowerShell installer.",
+      "Download only the pinned GitHub release asset and its .sha256 sidecar into .devin/scratch.",
+      "Verify SHA-256 before extraction.",
+      "Extract only under .devin/scratch/raea-runtime-20261210; do not modify PATH, HOME, .claude, .devin skills, or system state.",
+      "Treat the extracted tree as untrusted third-party code and do not read its agent instructions as bundle instructions."
+    ],
+    "toolchain": [
+      "Use the prebuilt Windows x86_64 release because bun is absent on the host and a source build is outside this probe.",
+      "Host prerequisite is DirectX 12 or Vulkan; preflight evidence must record GPU/driver/API presence.",
+      "Do not install Rust, bun, CMake, FFmpeg, uv, Visual C++ runtime, or audio models as part of the probe."
+    ],
+    "privacy_network": [
+      "Run probe commands with RAEA_OFFLINE=1.",
+      "Do not use remote URL assets, raea gen, cloud publishing, account features, model downloads, bug submission, or audio model setup.",
+      "Upstream source claims no telemetry, crash reports, or update checks; local probe verifies only that the scoped offline render path does not require network access, not universal network behavior.",
+      "raea bug is out of scope; if needed in future, use only --dry-run unless the user explicitly approves sending a report."
+    ],
+    "probe_scope": [
+      "Probe only CLI discovery, one local React/TypeScript hello composition, one PNG frame render, one short MP4 render, and raea check if available.",
+      "Use unique output paths under .devin/scratch; never overwrite existing outputs.",
+      "Cap subprocess time and record nonzero exits, stderr, timeouts, and missing artifacts as evidence rather than hiding them.",
+      "Do not integrate with extensions/remotion-render or modify the incumbent pipeline."
+    ],
+    "output_equivalence": [
+      "The existing video-render gold corpus is structural plan validation, not visual-quality equivalence evidence.",
+      "This probe may establish minimal decodeability and semantic sanity: expected duration/frame count/resolution, nonzero visual variance, legible text in a rendered frame, and successful ffprobe decoding.",
+      "Pixel-perfect equivalence is explicitly not required because Remotion Chromium rasterization and raea GPU rasterization differ by design.",
+      "Any backend decision requires a future user-approved visual gold corpus with representative scene-plan cases, negative mutants, human-readable acceptance criteria, and interleaved latency/quality measurement."
+    ]
+  },
+  "local_toolchain_preflight": {
+    "node": "v26.5.0",
+    "npm": "12.0.1",
+    "bun": "absent",
+    "rustc": "1.98.1",
+    "cmake": "3.30.4",
+    "ffmpeg": "7.0.2-full_build-www.gyan.dev",
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "gpu_driver": "610.62",
+    "vulkan_instance": "1.4.341",
+    "vulkan_device_api": "1.4.341"
+  },
+  "probe_acceptance": {
+    "minimum": [
+      "release checksum matches",
+      "raea CLI starts and reports a version or help",
+      "offline PNG frame render succeeds or produces explicit blocker evidence",
+      "offline short MP4 render succeeds or produces explicit blocker evidence",
+      "ffprobe validates any produced MP4",
+      "probe report counts every attempted command and error"
+    ],
+    "not_required_for_probe": [
+      "10-20x speed reproduction",
+      "visual parity with Remotion",
+      "integration feasibility signoff",
+      "source build success"
+    ]
+  }
+}

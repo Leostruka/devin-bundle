@@ -1,0 +1,30 @@
+{
+ "all_free": true,
+ "cli_status": "ok",
+ "drift": [],
+ "generated_at": "2026-12-10T00:06:46Z",
+ "live_model_rows": 1151,
+ "pins": {
+  "swe-2-1-max": {
+   "detail": "262K context, Free",
+   "drift": false,
+   "free": true,
+   "live_status": "free"
+  },
+  "swe-2-1-medium": {
+   "detail": "262K context, Free",
+   "drift": false,
+   "free": true,
+   "live_status": "free"
+  },
+  "swe-2-flash-medium": {
+   "detail": "262K context, Free",
+   "drift": false,
+   "free": true,
+   "live_status": "free"
+  }
+ },
+ "policy": "free_only",
+ "source_command": "devin models list",
+ "verification": "complete"
+}

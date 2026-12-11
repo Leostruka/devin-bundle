@@ -82,7 +82,8 @@ def test_mcp_config_schema():
 def test_hooks_v1_json_has_known_events():
     hooks = load_json('hooks.v1.json')
     known = {'PreToolUse', 'PostToolUse', 'PreCompact', 'PostCompaction',
-             'UserPromptSubmit', 'SessionStart', 'SessionEnd', 'Stop', 'PermissionRequest'}
+             'UserPromptSubmit', 'SessionStart', 'SessionTitle', 'SessionEnd',
+             'Stop', 'PermissionRequest'}
     for event in hooks:
         assert event in known, f'unknown event {event} in hooks.v1.json'
 

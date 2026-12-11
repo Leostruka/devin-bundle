@@ -45,6 +45,7 @@ CASES = [
     ("context-pressure.py", {"argparse"}),
     ("gh-pr-assignee.py", {"subprocess"}),
     ("git-diff-stat.py", {"subprocess"}),
+    ("staged-artifact-guard.py", {"subprocess", "shlex"}),
     ("memory-post-exec.py", {"glob"}),
     ("untrusted-content-gate.py",
      {"argparse", "bundle_envelope", "hashlib", "pathlib", "shlex",

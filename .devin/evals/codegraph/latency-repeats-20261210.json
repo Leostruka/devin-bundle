@@ -1,0 +1,477 @@
+{
+ "schema_version": 1,
+ "measured_at": "2026-12-10",
+ "method": "5 repetitions per arm per task; arm order rotated each repetition; each query is a real CLI subprocess; output bytes and nonzero exits counted",
+ "tasks": [
+  {
+   "id": "defs-overload-03",
+   "type": "defs",
+   "symbol": "_answered_by"
+  },
+  {
+   "id": "refs-crossfile-02",
+   "type": "refs",
+   "symbol": "iter_files"
+  }
+ ],
+ "summary": {
+  "defs-overload-03": {
+   "baseline": {
+    "runs": 5,
+    "median_ms": 130.5,
+    "min_ms": 124.3,
+    "max_ms": 140.9,
+    "errors": 0,
+    "output_bytes_min": 3266,
+    "output_bytes_max": 3266
+   },
+   "precise": {
+    "runs": 5,
+    "median_ms": 257.0,
+    "min_ms": 245.0,
+    "max_ms": 269.7,
+    "errors": 0,
+    "output_bytes_min": 4320,
+    "output_bytes_max": 4320
+   },
+   "trail_structural": {
+    "runs": 5,
+    "median_ms": 669.4,
+    "min_ms": 601.6,
+    "max_ms": 739.5,
+    "errors": 0,
+    "output_bytes_min": 18911,
+    "output_bytes_max": 18911
+   },
+   "trail_lsp": {
+    "runs": 5,
+    "median_ms": 699.2,
+    "min_ms": 656.0,
+    "max_ms": 709.8,
+    "errors": 0,
+    "output_bytes_min": 18911,
+    "output_bytes_max": 18911
+   }
+  },
+  "refs-crossfile-02": {
+   "baseline": {
+    "runs": 5,
+    "median_ms": 104.3,
+    "min_ms": 97.3,
+    "max_ms": 114.4,
+    "errors": 0,
+    "output_bytes_min": 3,
+    "output_bytes_max": 3
+   },
+   "precise": {
+    "runs": 5,
+    "median_ms": 245.6,
+    "min_ms": 236.7,
+    "max_ms": 261.1,
+    "errors": 0,
+    "output_bytes_min": 200,
+    "output_bytes_max": 200
+   },
+   "trail_structural": {
+    "runs": 5,
+    "median_ms": 616.9,
+    "min_ms": 596.7,
+    "max_ms": 634.8,
+    "errors": 0,
+    "output_bytes_min": 1284,
+    "output_bytes_max": 1284
+   },
+   "trail_lsp": {
+    "runs": 5,
+    "median_ms": 611.7,
+    "min_ms": 587.5,
+    "max_ms": 698.6,
+    "errors": 0,
+    "output_bytes_min": 1421,
+    "output_bytes_max": 1421
+   }
+  }
+ },
+ "rows": [
+  {
+   "task": "defs-overload-03",
+   "rep": 1,
+   "arm": "baseline",
+   "ms": 130.5,
+   "rc": 0,
+   "output_bytes": 3266,
+   "stderr": ""
+  },
+  {
+   "task": "defs-overload-03",
+   "rep": 1,
+   "arm": "precise",
+   "ms": 257.0,
+   "rc": 0,
+   "output_bytes": 4320,
+   "stderr": ""
+  },
+  {
+   "task": "defs-overload-03",
+   "rep": 1,
+   "arm": "trail_structural",
+   "ms": 652.8,
+   "rc": 0,
+   "output_bytes": 18911,
+   "stderr": ""
+  },
+  {
+   "task": "defs-overload-03",
+   "rep": 1,
+   "arm": "trail_lsp",
+   "ms": 656.0,
+   "rc": 0,
+   "output_bytes": 18911,
+   "stderr": ""
+  },
+  {
+   "task": "defs-overload-03",
+   "rep": 2,
+   "arm": "precise",
+   "ms": 269.7,
+   "rc": 0,
+   "output_bytes": 4320,
+   "stderr": ""
+  },
+  {
+   "task": "defs-overload-03",
+   "rep": 2,
+   "arm": "trail_structural",
+   "ms": 739.5,
+   "rc": 0,
+   "output_bytes": 18911,
+   "stderr": ""
+  },
+  {
+   "task": "defs-overload-03",
+   "rep": 2,
+   "arm": "trail_lsp",
+   "ms": 709.2,
+   "rc": 0,
+   "output_bytes": 18911,
+   "stderr": ""
+  },
+  {
+   "task": "defs-overload-03",
+   "rep": 2,
+   "arm": "baseline",
+   "ms": 140.9,
+   "rc": 0,
+   "output_bytes": 3266,
+   "stderr": ""
+  },
+  {
+   "task": "defs-overload-03",
+   "rep": 3,
+   "arm": "trail_structural",
+   "ms": 703.2,
+   "rc": 0,
+   "output_bytes": 18911,
+   "stderr": ""
+  },
+  {
+   "task": "defs-overload-03",
+   "rep": 3,
+   "arm": "trail_lsp",
+   "ms": 709.8,
+   "rc": 0,
+   "output_bytes": 18911,
+   "stderr": ""
+  },
+  {
+   "task": "defs-overload-03",
+   "rep": 3,
+   "arm": "baseline",
+   "ms": 135.8,
+   "rc": 0,
+   "output_bytes": 3266,
+   "stderr": ""
+  },
+  {
+   "task": "defs-overload-03",
+   "rep": 3,
+   "arm": "precise",
+   "ms": 253.9,
+   "rc": 0,
+   "output_bytes": 4320,
+   "stderr": ""
+  },
+  {
+   "task": "defs-overload-03",
+   "rep": 4,
+   "arm": "trail_lsp",
+   "ms": 699.2,
+   "rc": 0,
+   "output_bytes": 18911,
+   "stderr": ""
+  },
+  {
+   "task": "defs-overload-03",
+   "rep": 4,
+   "arm": "baseline",
+   "ms": 129.1,
+   "rc": 0,
+   "output_bytes": 3266,
+   "stderr": ""
+  },
+  {
+   "task": "defs-overload-03",
+   "rep": 4,
+   "arm": "precise",
+   "ms": 258.8,
+   "rc": 0,
+   "output_bytes": 4320,
+   "stderr": ""
+  },
+  {
+   "task": "defs-overload-03",
+   "rep": 4,
+   "arm": "trail_structural",
+   "ms": 601.6,
+   "rc": 0,
+   "output_bytes": 18911,
+   "stderr": ""
+  },
+  {
+   "task": "defs-overload-03",
+   "rep": 5,
+   "arm": "baseline",
+   "ms": 124.3,
+   "rc": 0,
+   "output_bytes": 3266,
+   "stderr": ""
+  },
+  {
+   "task": "defs-overload-03",
+   "rep": 5,
+   "arm": "precise",
+   "ms": 245.0,
+   "rc": 0,
+   "output_bytes": 4320,
+   "stderr": ""
+  },
+  {
+   "task": "defs-overload-03",
+   "rep": 5,
+   "arm": "trail_structural",
+   "ms": 669.4,
+   "rc": 0,
+   "output_bytes": 18911,
+   "stderr": ""
+  },
+  {
+   "task": "defs-overload-03",
+   "rep": 5,
+   "arm": "trail_lsp",
+   "ms": 691.9,
+   "rc": 0,
+   "output_bytes": 18911,
+   "stderr": ""
+  },
+  {
+   "task": "refs-crossfile-02",
+   "rep": 1,
+   "arm": "baseline",
+   "ms": 114.4,
+   "rc": 0,
+   "output_bytes": 3,
+   "stderr": ""
+  },
+  {
+   "task": "refs-crossfile-02",
+   "rep": 1,
+   "arm": "precise",
+   "ms": 247.4,
+   "rc": 0,
+   "output_bytes": 200,
+   "stderr": ""
+  },
+  {
+   "task": "refs-crossfile-02",
+   "rep": 1,
+   "arm": "trail_structural",
+   "ms": 596.7,
+   "rc": 0,
+   "output_bytes": 1284,
+   "stderr": ""
+  },
+  {
+   "task": "refs-crossfile-02",
+   "rep": 1,
+   "arm": "trail_lsp",
+   "ms": 698.6,
+   "rc": 0,
+   "output_bytes": 1421,
+   "stderr": ""
+  },
+  {
+   "task": "refs-crossfile-02",
+   "rep": 2,
+   "arm": "precise",
+   "ms": 261.1,
+   "rc": 0,
+   "output_bytes": 200,
+   "stderr": ""
+  },
+  {
+   "task": "refs-crossfile-02",
+   "rep": 2,
+   "arm": "trail_structural",
+   "ms": 616.9,
+   "rc": 0,
+   "output_bytes": 1284,
+   "stderr": ""
+  },
+  {
+   "task": "refs-crossfile-02",
+   "rep": 2,
+   "arm": "trail_lsp",
+   "ms": 611.7,
+   "rc": 0,
+   "output_bytes": 1421,
+   "stderr": ""
+  },
+  {
+   "task": "refs-crossfile-02",
+   "rep": 2,
+   "arm": "baseline",
+   "ms": 104.3,
+   "rc": 0,
+   "output_bytes": 3,
+   "stderr": ""
+  },
+  {
+   "task": "refs-crossfile-02",
+   "rep": 3,
+   "arm": "trail_structural",
+   "ms": 607.5,
+   "rc": 0,
+   "output_bytes": 1284,
+   "stderr": ""
+  },
+  {
+   "task": "refs-crossfile-02",
+   "rep": 3,
+   "arm": "trail_lsp",
+   "ms": 644.5,
+   "rc": 0,
+   "output_bytes": 1421,
+   "stderr": ""
+  },
+  {
+   "task": "refs-crossfile-02",
+   "rep": 3,
+   "arm": "baseline",
+   "ms": 106.3,
+   "rc": 0,
+   "output_bytes": 3,
+   "stderr": ""
+  },
+  {
+   "task": "refs-crossfile-02",
+   "rep": 3,
+   "arm": "precise",
+   "ms": 242.7,
+   "rc": 0,
+   "output_bytes": 200,
+   "stderr": ""
+  },
+  {
+   "task": "refs-crossfile-02",
+   "rep": 4,
+   "arm": "trail_lsp",
+   "ms": 587.5,
+   "rc": 0,
+   "output_bytes": 1421,
+   "stderr": ""
+  },
+  {
+   "task": "refs-crossfile-02",
+   "rep": 4,
+   "arm": "baseline",
+   "ms": 97.3,
+   "rc": 0,
+   "output_bytes": 3,
+   "stderr": ""
+  },
+  {
+   "task": "refs-crossfile-02",
+   "rep": 4,
+   "arm": "precise",
+   "ms": 245.6,
+   "rc": 0,
+   "output_bytes": 200,
+   "stderr": ""
+  },
+  {
+   "task": "refs-crossfile-02",
+   "rep": 4,
+   "arm": "trail_structural",
+   "ms": 625.7,
+   "rc": 0,
+   "output_bytes": 1284,
+   "stderr": ""
+  },
+  {
+   "task": "refs-crossfile-02",
+   "rep": 5,
+   "arm": "baseline",
+   "ms": 98.8,
+   "rc": 0,
+   "output_bytes": 3,
+   "stderr": ""
+  },
+  {
+   "task": "refs-crossfile-02",
+   "rep": 5,
+   "arm": "precise",
+   "ms": 236.7,
+   "rc": 0,
+   "output_bytes": 200,
+   "stderr": ""
+  },
+  {
+   "task": "refs-crossfile-02",
+   "rep": 5,
+   "arm": "trail_structural",
+   "ms": 634.8,
+   "rc": 0,
+   "output_bytes": 1284,
+   "stderr": ""
+  },
+  {
+   "task": "refs-crossfile-02",
+   "rep": 5,
+   "arm": "trail_lsp",
+   "ms": 592.6,
+   "rc": 0,
+   "output_bytes": 1421,
+   "stderr": ""
+  }
+ ],
+ "startup_floor_probe": {
+  "method": "5 bare CLI startup repetitions after the latency matrix, same host",
+  "trail_version_ms": [
+   591.2,
+   542.7,
+   544.6,
+   600.8,
+   548.8
+  ],
+  "trail_version_median_ms": 548.8,
+  "python_query_help_ms": [
+   114.0,
+   106.2,
+   98.8,
+   103.6,
+   103.3
+  ],
+  "python_query_help_median_ms": 103.6,
+  "inference": "most Trail-Code query latency is Node CLI startup before graph query execution; compare marginal query cost only after accounting for this floor"
+ }
+}

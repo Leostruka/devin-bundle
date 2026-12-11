@@ -1,0 +1,4 @@
+# Visual notes: DgQHcsCuVp5
+validated_by: none (prose-only research artifact)
+
+Sheets `frames/DgQHcsCuVp5_01.jpg` and `_02.jpg` show a Portuguese talking-head creator demonstrating website sections for a solar-energy business. Visible labels enumerate three agent skills: `1 GSAP SKILLS`, `2 Emilkowalski skills`, and `3 img2threejs`. Examples include a polished solar-panel landing page, an iPhone product-animation mockup, and a card/list of design-engineering skills (design engineering, animate, choreograph, Apple design). The `img2threejs` GitHub panel is visible and describes recreating an object from a reference image as animated Three.js. A flat solar-panel image is transformed into a rotating 3D-looking panel, then embedded in the landing page. Final frames repeat the finished hero sections and a comment CTA `devlab`. No repository internals, prompt, install/run commands, or performance verification are visible.

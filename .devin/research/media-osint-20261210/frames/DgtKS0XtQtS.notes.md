@@ -1,0 +1,4 @@
+# Visual notes: DgtKS0XtQtS
+validated_by: none (prose-only research artifact)
+
+Sheets `frames/DgtKS0XtQtS_01.jpg` and `_02.jpg` show a Windows terminal/desktop walkthrough. The creator runs `ollama list`, confirms a previously downloaded local model, then launches a Hermes Desktop agent flow (`ollama launch hermes-desktop` in the graphic overlay). Terminal frames show installation and model selection; final frames show a desktop UI titled `Welcome to Hermes`. Captions/transcript claim the open-source agent connects to a local model, uses tools, executes code, maintains memory, and performs multi-step workflows. The final narration explicitly frames use with a local uncensored/abliterated model. The recording demonstrates the setup path visually, but no complex objective, safety boundary, memory audit, or tool-execution verification is shown.

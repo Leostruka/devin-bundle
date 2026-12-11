@@ -1,0 +1,1 @@
+Prevenir que artefatos grandes ou binarios gerados em sessoes entrem acidentalmente em commits git locais, sem bloquear fixtures pequenas intencionais, usando evidencia reproduzivel e uma saida clara para o agente corrigir antes do commit.

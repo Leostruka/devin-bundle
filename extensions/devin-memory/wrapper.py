@@ -80,6 +80,9 @@ def _parser(as_json):
     remember.add_argument("--base-version", help="Edit against the active version SHA-256; requires --scope")
     remember.add_argument("--relate", action="append", default=[], metavar="TYPE:KEY@VERSION",
                           help="Declare a relation to an active version in this scope")
+    remember.add_argument("--actor", choices=store.ACTORS,
+                          help="Declare who activated the note; omitted means unknown")
+    remember.add_argument("--session-id", help="Optional ASCII alphanumeric session identifier for activation provenance")
     propose = commands.add_parser("propose", help="Save a note as a pending proposal; never searchable until approved")
     propose.add_argument("--scope", choices=("project", "global"), help="Defaults to project for new notes")
     propose.add_argument("--key", required=True)
@@ -93,6 +96,19 @@ def _parser(as_json):
     selection = review.add_mutually_exclusive_group()
     selection.add_argument("--approve", help="Activate the version with this SHA-256; requires --scope")
     selection.add_argument("--before", type=int, help="Continue at the history cursor shown by review")
+    review.add_argument("--actor", choices=store.ACTORS,
+                        help="Declare who approved the version; omitted means unknown")
+    review.add_argument("--session-id", help="Optional ASCII alphanumeric session identifier for activation provenance")
+    grandfather = commands.add_parser(
+        "grandfather",
+        help="Record one retroactive activation event for active versions with no activation record")
+    grandfather.add_argument("--scope", choices=("project", "global"),
+                             help="Restrict to one scope; omitted means both")
+    grandfather.add_argument("--actor", choices=store.ACTORS, required=True,
+                             help="Declare who retroactively marks the entries")
+    grandfather.add_argument("--session-id", help="Optional ASCII alphanumeric session identifier for activation provenance")
+    grandfather.add_argument("--apply", action="store_true",
+                             help="Write the events; omitted means preview only")
     archive = commands.add_parser("archive", help="Remove a note from search without deleting history")
     archive.add_argument("key")
     archive.add_argument("--scope", choices=("project", "global"), required=True)
@@ -128,7 +144,11 @@ def _result(args):
     if args.command == "remember":
         if args.base_version is not None and args.scope is None:
             raise store.MemoryFailure("E_FORMAT", "Specify --scope when editing a note.")
-        return store.remember(root, args.scope or "project", args.key, args.file, args.base_version, args.relate)
+        provenance = {"actor": args.actor, "session_id": args.session_id}
+        return store.remember(
+            root, args.scope or "project", args.key, args.file, args.base_version, args.relate,
+            provenance,
+        )
     if args.command == "propose":
         return store.propose(root, args.scope or "project", args.key, args.file)
     if args.command == "review":
@@ -136,8 +156,14 @@ def _result(args):
         if args.approve is not None:
             if args.scope is None:
                 raise store.MemoryFailure("E_FORMAT", "Specify --scope when approving a version.")
-            return store.approve(root, key, args.scope, args.approve)
+            provenance = {"actor": args.actor, "session_id": args.session_id}
+            return store.approve(root, key, args.scope, args.approve, provenance)
+        if args.actor is not None or args.session_id is not None:
+            raise store.MemoryFailure("E_FORMAT", "Activation provenance requires --approve.")
         return store.review(root, key, args.scope, args.before)
+    if args.command == "grandfather":
+        provenance = {"actor": args.actor, "session_id": args.session_id}
+        return store.grandfather(root, args.scope, provenance, args.apply)
     if args.command == "archive":
         return store.archive(root, args.key, args.scope)
     if args.command == "export":
@@ -184,6 +210,13 @@ def _show(command, result):
             print("Inspect a note: review RELATIVE_PATH --scope project --legacy-path")
         if "warning" in result:
             print(result["warning"])
+    elif command == "grandfather":
+        verb = "Grandfathered" if result["apply"] else "Would grandfather"
+        print(f"{verb} {result['count']} active version(s) without activation records.")
+        for entry in result["entries"][:20]:
+            print(f"  - {entry['key']} ({entry['scope']})")
+        if not result["apply"] and result["count"]:
+            print("Repeat with --apply to record the events.")
     elif command == "review":
         if "versions" not in result:
             print(f"Approved {result['key']} ({result['scope']}): {result['version']}")
@@ -193,6 +226,16 @@ def _show(command, result):
                 print("Conflict: no version is searchable until you approve one.")
             for record in result["versions"]:
                 print(_plain(f"{record['version']} [{record['state']}, {record['source']}]"))
+                activation = record.get("activation")
+                if activation is None:
+                    print("  Activation: unrecorded")
+                else:
+                    session = activation["session_id"] or "no session"
+                    print(_plain(
+                        f"  Activation: {activation['activated_at']} declared actor {activation['actor']} "
+                        f"via {activation['mechanism']} ({session}); "
+                        f"{record['activation_count']} event(s)"
+                    ))
                 for origin in record.get("origins", ()):
                     if "legacy" in origin:
                         details = json.dumps(origin["legacy"], ensure_ascii=False)

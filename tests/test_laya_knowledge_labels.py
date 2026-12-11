@@ -121,6 +121,10 @@ def test_no_persistence_no_writes(tmp_path, span):
                 and ".pytest_cache" not in p.parts
                 and ".git" not in p.parts
                 and p.suffix != ".pyc"
+                # cu_tasks runner rows are computer-use harness artifacts;
+                # sibling xdist workers create them while this measurement
+                # runs. They are never knowledge-label persistence writes.
+                and "cu_tasks" not in p.parts
                 # hook-trace infrastructure (subagent-trace.jsonl and its
                 # atomic-write .tmp sibling) can appear mid-run when hooks
                 # fire in the harness environment - never knowledge writes,

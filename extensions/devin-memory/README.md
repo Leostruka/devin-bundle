@@ -27,6 +27,15 @@ store associates the root with a local project ID, not the folder name.
 Edit using `remember --base-version SHA` and an explicit scope.
 `review KEY --scope global` lists versions and origins; `archive KEY
 --scope global` removes a note from search without deleting history.
+Activation events record UTC time, mechanism, semantic command, optional
+`--actor user|agent|unknown`, and optional ASCII alphanumeric
+`--session-id` (maximum 128 characters). The actor is
+caller-declared provenance, not proof of who pressed the key; omission is
+stored as `unknown`. Repeated explicit approval appends a new event; prior
+activation history is never rewritten. Versions activated before schema v5
+have `activation_count: 0` and no fabricated provenance. Approving the
+same active SHA after upgrade records a new explicit event without
+rewriting older history.
 `remember --relate depends_on:OTHER_KEY@SHA` (also `related_to` or
 `supersedes`) declares a relation to an active version in the same scope.
 Relations are tied to versions. Search cites the source and reason, with
@@ -45,7 +54,7 @@ the activation key.
 python $memory propose --scope project --key session-distilled-x --file candidate.md
 python $memory status          # reports pending count when nonzero
 python $memory review session-distilled-x --scope project
-python $memory review session-distilled-x --scope project --approve SHA
+python $memory review session-distilled-x --scope project --approve SHA --actor user
 ```
 
 Proposals are new keys only (`E_EXISTS` otherwise); curating an existing
@@ -220,7 +229,9 @@ registered destination; project notes cannot become global.
 preview. Reapplying the same plan is a no-op; `E_PLAN_STALE` means to
 repeat the preview. Identical data and distinct origins are retained
 without duplicate versions. Divergences stay available for review but
-are withheld from search. Imported versions start pending.
+are withheld from search. Imported versions start pending. Activation
+provenance is local operational metadata and is not exported; approval in
+the destination store creates a new local activation event.
 
 Migration reads `.devin/memory/` without changing it. Use `--source DIR`
 to select an alternate Markdown directory explicitly. To review a

@@ -1,0 +1,4 @@
+# Visual notes: DeNzw8bsfqJ
+validated_by: none (prose-only research artifact)
+
+Sheets `frames/DeNzw8bsfqJ_01.jpg` and `_02.jpg` show an English talking-head creator discussing agentic change management for very large agent-authored pull requests. Visible overlays include "don't be a meat proxy", "UNDERSTAND", and "Agentic Change Management". Screen recordings show a huge PR with roughly 13,847 added lines, then CodeRabbit-style review UI for a `College Finder enrichment pipeline`. The UI breaks the review into layers/files with summaries, security blast radius, logical units such as parsing CDS documents, ranked-school enrichment, crawling/searching, catalog merging, findings, committable suggestions, and GitHub check results. Later frames show green checks and detailed review finding tables. The video visibly demonstrates a review decomposition workflow, but no independent correctness outcome or reproducible benchmark is shown.

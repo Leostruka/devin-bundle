@@ -306,3 +306,19 @@ def test_cascade_regenerates_skill_tiers_after_manifest_repair(tmp_path):
     assert "GENERATED-SKILL-ESCAPE-HATCH:START" in text
     assert "`sk-a`" in text
     assert "o índice completo das 1 é" in text
+
+
+def test_evaluation_evidence_is_repo_only_not_distribution_contract():
+    source = open(os.path.join(ROOT, "scripts", "managed-reconcile.py"),
+                  encoding="utf-8").read()
+    assert 'os.path.join(".devin", "evals")' not in source
+    assert '.devin/evals' not in source
+    doc = open(os.path.join(ROOT, ".devin", "docs", "EVALUATION-EVIDENCE.md"),
+               encoding="utf-8").read()
+    validated_by = next(line for line in doc.splitlines()[:4]
+                        if line.startswith("validated_by: "))
+    assert "tests/test_managed_reconcile.py" in validated_by
+    assert "tests/validation/test_tool_categories.py" in validated_by
+    assert "development evidence" in doc
+    assert "not distributed runtime resources" in doc
+    assert "legacy live copies" in doc.lower()

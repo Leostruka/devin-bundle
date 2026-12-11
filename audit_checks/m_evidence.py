@@ -150,6 +150,30 @@ def c47(ctx):
 
 
 _CLAIM_WORD = re.compile(r"\b(measured|medido|medida|verified|verificado|verificada)\b", re.I)
+_CLAIM_PROXIMITY_CHARS = 40
+
+
+def _sentence_boundary_between(line, left, right):
+    return any(ch in ".!?" for ch in line[left:right])
+
+
+def _claim_near_time(line, start, end):
+    """Whether a claim-word is close enough to qualify this time token."""
+    window = _CLAIM_PROXIMITY_CHARS
+    for claim in _CLAIM_WORD.finditer(line):
+        if claim.start() <= end + window and claim.end() >= start - window:
+            if claim.end() <= start:
+                between = (claim.end(), start)
+            elif end <= claim.start():
+                between = (end, claim.start())
+            else:
+                between = (0, 0)
+            if _sentence_boundary_between(line, *between):
+                continue
+            return True
+    return False
+
+
 # Prose scanning must use exactly the same method evidence as the JSON/text
 # scan; a second copy previously drifted and kept emitting already-fixed FPs.
 _METHOD_TOKEN = _MEASUREMENT
@@ -190,6 +214,8 @@ def scan_ledger_prose_claims(path):
                 continue
         stripped = _strip_non_claims(line)
         for m in _TOD.finditer(stripped):
+            if not _claim_near_time(stripped, m.start(), m.end()):
+                continue
             findings.append((lineno, m.group(), line.strip()[:120]))
     return findings
 

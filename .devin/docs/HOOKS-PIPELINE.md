@@ -22,9 +22,9 @@ of truth for wiring: `hooks.v1.json` (ADR 005). Aggregation mechanics:
 
 | Entry point | Event / matcher | Inner scripts (order) |
 |---|---|---|
-| `pre-exec-guard.py` | PreToolUse `^(exec\|write_to_process)$` | destructive-gate, architecture-gate, check-ai-signature, check-push-green, validate-tool-args, no-em-dash, laya-guard |
+| `pre-exec-guard.py` | PreToolUse `^(exec\|write_to_process)$` | destructive-gate, architecture-gate, check-ai-signature, staged-artifact-guard, check-push-green, validate-tool-args, no-em-dash, laya-guard |
 | `pre-write-guard.py` | PreToolUse `^(write\|edit\|notebook_edit)$` | ALWAYS: architecture-gate, validate-tool-args, no-em-dash; TEXT_ONLY (write/edit only): check-ai-signature, validate-mermaid |
-| `post-exec-guard.py` | PostToolUse `^(exec\|write_to_process\|mcp_call_tool)$` | routes by tool: exec -> dep-audit-gate + post-exec + untrusted-content-gate; write_to_process -> dep-audit-gate; mcp_call_tool -> post-exec + untrusted-content-gate |
+| `post-exec-guard.py` | PostToolUse `^(exec\|write_to_process\|mcp_call_tool\|mcp_read_resource)$` | routes by tool: exec -> dep-audit-gate + post-exec + untrusted-content-gate; write_to_process -> dep-audit-gate + untrusted-content-gate; mcp_call_tool -> post-exec + untrusted-content-gate; mcp_read_resource -> untrusted-content-gate |
 | `untrusted-content-gate.py` | PostToolUse `^(webfetch\|web_search)$` | direct (advisory trust labels, never blocks) |
 | `post-write-guard.py` | PostToolUse `^(write\|edit)$` | memory-post-edit, compact-gate, file-size-guard, design-lint-gate |
 | `user-prompt.py` | UserPromptSubmit | constraint-pinning, behavioral-nudge, memory-retrieval, skill-picker, compact-gate, token-saver |
@@ -67,7 +67,10 @@ of truth for wiring: `hooks.v1.json` (ADR 005). Aggregation mechanics:
   gate sees the real commands (C90-C93). Pending input-line text is
   buffered per `session|event|shell` under `state/wtp-*.txt` (phase-keyed
   so pre/post hooks model the same stream independently; C-c/C-u/C-g
-  clear). Buffers are JSON `{p, i, o}` records: `i` (input hash) makes
+  clear). `staged-artifact-guard` additionally keeps conservative
+  per-shell cwd state for bare `cd` submissions. Compound or conditional
+  shell state is not modeled, so scanning remains a fail-open heuristic.
+  Buffers are JSON `{p, i, o}` records: `i` (input hash) makes
   extraction idempotent so downstream gates always re-extract - a
   caller-supplied `command` or trust flag on wtp is never trusted
   (C98). Line-edit/recall controls map to a `\x1e` sentinel; a submit

@@ -33,8 +33,9 @@ Size the seed like `task-sizer`; wrong sizing is the main way this skill wastes 
 Never run the MACRO pipeline on a MICRO seed: a dossier for a one-file fix is token waste and process theater.
 
 <HARD-GATE>
-1. ORIGINAL PROMPT IMMUTABILITY: Write the verbatim seed to `.devin/specs/<slug>-seed.txt`, then compute `original_prompt_sha256` over that file (exact command below). NEVER alter, delete, dilute, or silently reinterpret any requirement from the original prompt.
-   - `python -c "import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" .devin/specs/<slug>-seed.txt`
+1. ORIGINAL PROMPT IMMUTABILITY: Write the verbatim seed to `.devin/specs/<slug>-seed.txt`, then compute `original_prompt_sha256` over LF-normalized file bytes (exact command below). NEVER alter, delete, dilute, or silently reinterpret any requirement from the original prompt.
+   - `python -c "import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],'rb').read().replace(b'\r\n', b'\n')).hexdigest())" .devin/specs/<slug>-seed.txt`
+   - LF-normalized means CRLF bytes are canonicalized before hashing. Text artifacts in this bundle are committed with `eol=lf`, so a CRLF working-copy capture must reproduce the same hash after commit or checkout.
 2. GUIDANCE BEFORE ANY PROMPT CHANGE: Before adding, modifying, or reframing any part of the original prompt, you MUST ask the user via `ask_user_question` (1-4 questions per call, 2-4 concrete options with trade-offs + recommended stance) to align on the tool's philosophy, the core problem it solves, the acute pain point it heals, and which proposed expansions they approve.
    - BATCH: collect ALL Phase-0 questions into the fewest `ask_user_question` calls possible (max 4 questions/call is a ceiling, not a quota). Same for Phase 5: one Prompt Evolution Table round, not a drip-feed.
    - AFK/AUTONOMOUS (`/goal`, `afk-loop`, unattended): user gates cannot block. Mark the dossier `status: DRAFT-AUTO`, record every unapproved delta in section 2 of the compiled prompt as `PENDING-APPROVAL`, and proceed with the option you recommend. The next interactive session converts PENDING rows via a single `ask_user_question` round.
@@ -122,8 +123,8 @@ Read `reference/contact-surfaces-excellence.md`. Enumerate every surface where a
 2. Write `.devin/specs/<slug>-idea-dossier.md` using `templates/idea-dossier.md`.
 3. Write `.devin/specs/<slug>-compiled-prompt.md` using `templates/compiled-prompt.md` (containing the verbatim original prompt + `original_prompt_sha256` + approved delta log + the self-contained Master Prompt).
 4. Verify with commands, not inspection (Rule 15):
-   - Recompute the seed hash and prove the verbatim block inside the compiled prompt matches the frozen seed:
-     `python -c "import hashlib;print(hashlib.sha256(open('.devin/specs/<slug>-seed.txt','rb').read()).hexdigest())"`
+   - Recompute the LF-normalized seed hash and prove the verbatim block inside the compiled prompt matches the frozen seed:
+     `python -c "import hashlib;print(hashlib.sha256(open('.devin/specs/<slug>-seed.txt','rb').read().replace(b'\r\n', b'\n')).hexdigest())"`
      must equal `original_prompt_sha256` in both artifact frontmatters.
    - `rg -n "TBD|TODO|<[A-Z_]+>" .devin/specs/<slug>-*.md` must return nothing outside the frozen original prompt block.
    - Both files exist and are non-empty; `status:` reflects reality (`APPROVED` only after user approval; `DRAFT-AUTO` if AFK).

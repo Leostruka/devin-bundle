@@ -1,0 +1,1 @@
+Corrigir as falhas reproduziveis de precisao do parser em staged-artifact-guard: um comentario shell trailing como `git commit -m x # --dry-run` suprime indevidamente a varredura, enquanto wrappers com opcoes como `env -i git commit -m x` e `time -p git commit -m x` nao sao reconhecidos como invocacoes reais de commit.

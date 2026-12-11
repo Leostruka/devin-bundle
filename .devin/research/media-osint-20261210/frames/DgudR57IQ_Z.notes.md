@@ -1,0 +1,4 @@
+# Visual notes: DgudR57IQ_Z
+validated_by: none (prose-only research artifact)
+
+Sheet `frames/DgudR57IQ_Z_01.jpg` shows a physical monitor running a dark code-graph interface branded/labelled as LOTL. Overlay text says "Lotl Saving me from Bloated Code". The interface displays dense node-link diagrams over a dot-grid canvas, colored dependency edges, a right-side analysis panel, file/analysis navigation tabs, and zoom/pan interaction. A finger points at clustered nodes in several frames. One visible detail panel has subject text about reading legacy saves and storing selection plans, kind `Function`, a classification badge, and `AnalyzeQueryBuilder.svelte` under uses. Later frames show orange plan/note nodes linked into the graph and code-like red/green text on the right. The demo is visibly interactive but does not expose benchmark numbers, installation, or reproducible commands.

@@ -271,7 +271,7 @@
     {
       "name": "camera-blocking",
       "purpose": "Use when turning a product or scene into a camera-directed hero video - blockout low-poly scene in headless Blender, keyframe a camera path, playblast to MP4, then hand a second-by-second prompt template to a video-repaint model (Seedance-class) and scaffold the result as a scroll-bound web hero.",
-      "export_hash": "772f67098ef110f62dab149453fbe85f5c9e6d3653604ee61b818b32f98f2803",
+      "export_hash": "287a8b856a038c1873041746f20ee9bc918f8bd905a9960e761496b7b7caf8e6",
       "exported_at": "2026-11-06T11:47:27.072797",
       "path": "skills/camera-blocking/SKILL.md",
       "maturity": "standard"
@@ -952,7 +952,7 @@
       "source": "devin-bundle",
       "purpose": "Use when routing and orchestrating any work across this Devin bundle through one universal entry point, including direct specialist skills, multi-skill flows, and local AFK issues.",
       "original_path": "%APPDATA%\\devin\\skills\\leo",
-      "export_hash": "77fa28520deda1c1b91fceed85d7532cf91995e20aed14d7731d17d77a4d8fb1",
+      "export_hash": "fe34c3eed7d944afd2835c771c2766c15435279dd6d19e2aca80fe1cfe6d8e9f",
       "exported_at": "2026-11-02T20:52:47.097911",
       "maturity": "standard"
     },
@@ -1090,7 +1090,7 @@
       "source": "devin-bundle",
       "original_path": "%APPDATA%\\devin\\skills\\montador-de-ideias",
       "purpose": "Use when assembling, expanding, or elevating a raw project idea or initial prompt into an ultra-detailed, first-principles dossier and compiled master prompt with journalistic OSINT market research, Tech Lead and Staff Architect justifications, atomic and modular hardening/optimization, and high-impact contact surfaces.",
-      "export_hash": "21e8d60c35b7552b4e110b8ef603888b46e47f289682d4023eefa05ae43169e5",
+      "export_hash": "dd97beb0158d1a87f599703b7d6cfb57be80128d45abeed423eaf5507a45c313",
       "exported_at": "2026-11-13T22:11:17.993979",
       "maturity": "standard"
     },
@@ -1846,8 +1846,14 @@
     {
       "name": "_hookrun.py",
       "purpose": "Shared in-process hook runner — merges N hook checks into one spawn",
-      "export_hash": "a8b939e4fe9e65d040cc3da9044550ed0630f96907ebcd57ab3655a3b0ab6e4d",
+      "export_hash": "1fd5b40f333ed84289dd38034df888b3ef564d6cb9b4a23ca951cefb6ea62728",
       "exported_at": "2026-11-17"
+    },
+    {
+      "name": "_shellmask.py",
+      "purpose": "Conservative shell data-context masker for destructive-gate literal echo/printf arguments and cat/tee heredoc bodies",
+      "export_hash": "7d4184726364d880a6e288853fe266763a89d76dc6bdb54bd5084553e4e6195c",
+      "exported_at": "2026-12-09"
     },
     {
       "name": "architecture-gate.py",
@@ -1929,7 +1935,7 @@
     {
       "name": "context-pressure.py",
       "purpose": "PostToolUse hook — estimates cumulative context-window pressure and warns at thresholds",
-      "export_hash": "AF8EE12A085C2823969A3C9EB457B2546ECE121291384B0B053A757A650BEEB0",
+      "export_hash": "c7169ff56dbd269753dd22778bd7251a713fc152181901bfaa7db540862aca25",
       "exported_at": "2026-11-25"
     },
     {
@@ -1962,7 +1968,7 @@
     {
       "name": "destructive-gate.py",
       "purpose": "PreToolUse hook — gates destructive operations",
-      "export_hash": "0a6cef3493c380d43b521c1686006dd57e85ed84deac7c0d2dec0c37ee1f428c",
+      "export_hash": "999ed684b429d1472a14847cccde416c7e701cee83188a5ea485abb6d2a400aa",
       "exported_at": "2026-11-17"
     },
     {
@@ -2035,7 +2041,7 @@
     {
       "name": "install-ledger.py",
       "purpose": "Install drift ledger - record-all/record snapshots after install, reconcile reports Current/Outdated/Modified/Removed/Foreign (M2_06)",
-      "export_hash": "822efc07906b954a2323d9c11c06cd40ed28f03fb03cb3498c240514ead16908",
+      "export_hash": "1e0c57c67518f7c1f4a4d5cdcd2bf5a4a551917cde53847511e919ab3199c659",
       "exported_at": "2026-11-17"
     },
     {
@@ -2053,7 +2059,7 @@
     {
       "name": "ledger-time-claims.py",
       "purpose": "PreToolUse hook inner module (pre-write-guard) - blocks narrative time-of-day claims carrying claim-words without measurement-method citation in .devin/ledgers/**.md at write time; write scans added lines only so grandfathered content never blocks updates (C148 conversion)",
-      "export_hash": "dad4edda52e0d946adf6259f0df9f209c3bb80b9a8b36cdb4e02bba723b433bf",
+      "export_hash": "5989fca1c4f8204efd6c345fffbf0ce1b4b8be6e0b6b9fef69432b1c0c984626",
       "exported_at": "2026-11-30"
     },
     {
@@ -2120,7 +2126,7 @@
     {
       "name": "post-exec-guard.py",
       "purpose": "PostToolUse exec/write_to_process/mcp consolidated guard - one spawn, routes children by tool",
-      "export_hash": "ff69332c016921e93c81e8fd4cb479e82273038262ccdd88793fd679f22ddfe9",
+      "export_hash": "459082096c4ae8bf2bfc22bb8e7303eed98b48ee1daca090442bb640bd97a21d",
       "exported_at": "2026-11-17"
     },
     {
@@ -2137,8 +2143,8 @@
     },
     {
       "name": "pre-exec-guard.py",
-      "purpose": "PreToolUse exec consolidated guard (destructive+arch+signature+push-green+tool-args+em-dash)",
-      "export_hash": "FA6D1F9E0B0BFEFF0E9E8402FC9256AF53BA76E0374DCD50CE3EFC1F48F8D30E",
+      "purpose": "PreToolUse exec/write_to_process consolidated guard (destructive+arch+signature+staged-artifact+push-green+tool-args+em-dash)",
+      "export_hash": "ba9278d2071018b096496813b4b580b2f4baadbe88a96efe5146b6cdc315c811",
       "exported_at": "2026-11-17"
     },
     {
@@ -2146,6 +2152,18 @@
       "purpose": "PreToolUse write/edit/notebook_edit consolidated guard (arch+tool-args+em-dash[+signature+mermaid])",
       "export_hash": "4a48682dc76542e23ede10fda04fc14290155112aecf8bac256ee12c013cefa0",
       "exported_at": "2026-11-17"
+    },
+    {
+      "name": "probe-host-capabilities.py",
+      "purpose": "Read-only host capability matrix for arbitration-gated benchmarks; probes tools, disk, dependencies, GPU visibility, and opt-in network state without inferring license or telemetry policy",
+      "export_hash": "13c8c149ff6fe0604aa9f9a640550188ba7c763021888e271b4958fb9027f3a2",
+      "exported_at": "2026-12-09"
+    },
+    {
+      "name": "probe-model-pricing.py",
+      "purpose": "Free-only policy early warning: compares live `devin models list` cost truth against operational model pins, records drift state for offline audit check c31c",
+      "export_hash": "367c6f36967c34ea5d5d493efe846e120899f7c407e557d3940941267dd7d572",
+      "exported_at": "2026-12-09"
     },
     {
       "name": "pulse.py",
@@ -2246,6 +2264,12 @@
       "exported_at": "2026-11-17"
     },
     {
+      "name": "staged-artifact-guard.py",
+      "purpose": "PreToolUse exec/write_to_process guard - blocks accidental git commits containing oversized or generated binary artifacts already staged in the index",
+      "export_hash": "f46c7f888f07c3d7eafc3903b139b9808f5b4cf2491033def17a613a01d46162",
+      "exported_at": "2026-12-10"
+    },
+    {
       "name": "status_vocab.py",
       "purpose": "Shared issue-status vocabulary (done/terminal/non-actionable/in-flight) for roadmap-board and site/build - issues #405/#407",
       "export_hash": "6ca45b696ec6603935be0acea6e4c6e979d8dcc35047550b7eb5e11b226cd80b",
@@ -2272,7 +2296,7 @@
     {
       "name": "sync-live.py",
       "purpose": "Utility - one-step repo-to-live sync for managed files (copy + install-ledger record + envelope v2); closes the wiring-cascade friction where forgotten sync steps surfaced as egm validation failures",
-      "export_hash": "c9f57a0080a421e3c9e97175781f14a2841852ffd38bcfaf2ac5739f27061279",
+      "export_hash": "29f93a4e86f8740562ce05ecac4f95d6398b2714e71ecee761f232f7f2c76784",
       "exported_at": "2026-11-30"
     },
     {
@@ -2348,9 +2372,19 @@
       "name": "build-capability-index.py",
       "purpose": "Deterministic machine-readable capability index over skills/scripts/extensions with cost+permission metadata - input layer for progressive activation (media-driven-improvements issue 05, synthesis R3)",
       "export_hash": "fc3b6cd9f29610874341e280f7203af8555661a80be6500a71482db50783507e"
+    },
+    {
+      "name": "check-tool-categories.py",
+      "purpose": "Tool-category registry validator - extension coverage, schema, and code-graph pilot benchmark references (ISSUE-07 P1)",
+      "export_hash": "a12c910aba83580563e38c685e7b031e993e5d75ca346a638ea3554b539f5cb3"
+    },
+    {
+      "name": "tool-category-curation.py",
+      "purpose": "Human gold-artifact curation CLI - lists pending ISSUE-07 corpus entries and records write-once user approve/reject decisions with provenance",
+      "export_hash": "aa1426c384e27f24850c4444e4e2443419bf78e28ff7dae0654f28ce024361d4"
     }
   ],
-  "script_count": 84,
+  "script_count": 90,
   "mcp_count": 1,
   "agent_count": 22,
   "tool_count": 28,

@@ -1,8 +1,31 @@
 # Model Guide
 
-validated_by: tests/validation/test_model_pin_contract.py, tests/validation/test_context_pressure.py, tests/held-out/test_swe2_flash_contract.py
+validated_by: tests/validation/test_model_pin_contract.py, tests/validation/test_context_pressure.py, tests/validation/test_model_account_pricing.py, tests/held-out/test_swe2_flash_contract.py
 
 Política de modelos do bundle, nativa SWE-2. O roteamento é por **nível de esforço** (Medium/High/Max) mais a **fast lane** da família Flash, não por tamanho de modelo. Valores concretos estão em `data/bundle-models.json`; as variáveis de ambiente `BUNDLE_DEFAULT_MODEL`, `BUNDLE_MAX_MODEL`, `BUNDLE_MEDIUM_MODEL` e `BUNDLE_FAST_MODEL` podem sobrescrever os padrões. A versão validada do CLI está em `data/bundle-identity.json`.
+
+## Precificação plano-dependente (correção verificada em 2026-12-09)
+
+A política distingue três fatos que versões anteriores misturavam:
+
+1. `free_until` preserva janelas promocionais de trial/free-plan. É um fato histórico, não a verdade de custo da conta atual.
+2. `free_on_plans` registra inclusão gratuita por plano conforme documentação do vendor. Em 2026-12-09, SWE-2.1 consta como free sem data de fim no Desktop/CLI para Pro, Max e Teams.
+3. `account_context` registra a conta verificada deste bundle: `Devin Pro`, comando `devin auth status`, verificado em `2026-12-09T09:27:14Z`. `devin models list` mostrou os pins operacionais SWE-2.1 como Free nessa conta.
+
+Consequência operacional: para esta instalação, swe-2-1-medium e swe-2-1-max permanecem lanes gratuitas depois de 2026-12-08 porque a conta é Pro. Em trial/free-plan, a janela promocional e o pricing posterior continuam relevantes. O audit resolve custo contra o `account_context`; o resolver sem tier explícito mantém a semântica promocional legada usada pelo contrato held-out.
+
+## Política de custo: free-only com alerta precoce (decisão do usuário, 2026-12-09)
+
+D1 resolvido pelo usuário em 2026-12-09: **manter apenas free tier** em todos os pins operacionais e ser informado sobre qualquer troca o quanto antes. Verificação live no momento da decisão (`devin models list`): swe-2-1, swe-2 e swe-2-flash nos tiers padrão constavam Free nesta conta.
+
+Mecânica do alerta precoce:
+
+1. `scripts/probe-model-pricing.py` executa `devin models list`, classifica cada modelo como Free/pago e compara os pins operacionais (roles do registry + pins de config). Drift = pin pago, ou pin ausente da listagem.
+2. O probe grava estado offline em `.devin/scratch/model-pricing-probe.json` (não versionado, estado local).
+3. Audit check c31c lê esse estado: drift vira **erro** (política free-only violada na realidade), evidência com mais de 7 dias ou incompleta vira warning de re-probe.
+4. Em drift: notificar o usuário imediatamente; nunca continuar silenciosamente num pin pago; re-pinar para modelo free ou aguardar decisão explícita.
+
+O contrato da decisão está em `data/bundle-models.json` bloco `cost_policy`. c31b continua vigiando janelas promocionais declaradas; c31c cobre a verdade live da conta, que fatos estáticos não enxergam.
 
 ## Comparação técnica: SWE-2.1 vs SWE-2 vs SWE-2 Flash (2026-11-25)
 
@@ -34,12 +57,12 @@ teto de qualidade. Ordem de qualidade esperada: SWE-2.1 > SWE-2 > Flash.
 | Throughput | ~60 tok/s | ~60 tok/s | ~200 tok/s (3.3x) |
 | Contexto | 262K | 262K | 262K |
 | Effort tiers | low/medium/default/high/xhigh/max (6) | medium/high/max (3) | medium/high/max (3) |
-| Free até | **2026-12-08** | 2026-11-30 | 2026-12-04 (flash-medium: permanente) |
-| Depois do free | desconto até 2027-01-30 | pago | flash-high/max pagos; flash-medium continua free |
+| Free em Pro/Max/Teams | sem data de fim (vendor, 2026-12-09) | sem data de fim (vendor, 2026-12-09) | sem data de fim (vendor, 2026-12-09) |
+| Promoção trial/free-plan | SWE-2.1 até 2026-12-08 Pacific, depois bridge pricing até 2027-01-30 | janela promocional encerrada em 2026-11-30 | janela high/max encerrada em 2026-12-04; flash-medium disponível no Free plan |
 | Ultrafast | Cerebras 10x, pago ($5/$25 por 1M) | lightning pago | lightning pago |
 
 Leitura-chave: SWE-2.1 **domina estritamente** SWE-2 - mesma velocidade, mesmo
-contexto, mesma classe de custo, qualidade muito maior, janela free mais longa.
+contexto, mesma classe de custo na conta Pro, qualidade muito maior.
 Não existe razão para pinar swe-2-* onde swe-2-1-* existe no mesmo esforço.
 O tradeoff real é contra o Flash: 3.3x throughput vs teto de qualidade menor.
 
@@ -63,7 +86,7 @@ cadeia de confiança. performance-engineer: interpretação de profiling é
 julgamento sobre medição. art-director: output é artefato final sem validação
 por execução - não existe loop auto-corretivo, qualidade é tudo.
 
-**`data-analyst` re-pinado para `swe-2-flash-medium`** (2026-12-01, decisão do usuário): a janela free do flash-high fecha 2026-12-04; flash-medium é permanentemente free na mesma velocidade (~200 tok/s). SQL-first é auto-corretivo -
+**`data-analyst` re-pinado para `swe-2-flash-medium`** (2026-12-01, decisão do usuário): throughput de ~200 tok/s e disponibilidade no Free plan sustentam a lane. SQL-first é auto-corretivo -
 erros de query surfam imediatamente na execução, e o trabalho é iterativo por
 natureza (exploração). Throughput de iteração domina; quando uma análise é
 conclusiva e cara, o parent (2.1-max) revisa.
@@ -71,21 +94,23 @@ conclusiva e cara, o parent (2.1-max) revisa.
 **Volume mecânico / triagem - 5 profiles permanecem `swe-2-flash-medium`**
 (chief-of-staff, copywriter, issue-tracker, sentinel, triage-labels): trabalho
 mecânico constrainado por template/contrato, teto de qualidade do flash
-suficiente, e flash-medium é o único modelo permanentemente free - depois de
-2026-12-08 é a única lane gratuita garantida. copywriter é borderline (texto é
-artefato final), mas o trabalho é spec-constrainado com claims traceability -
-mecânico por design.
+suficiente, e throughput alto. A justificativa de custo absoluto mudou em
+2026-12-09: nesta conta Pro, SWE-2.1 também é free; flash-medium continua sendo
+o fallback mais portátil para Free plan e a lane de maior velocidade. copywriter
+é borderline (texto é artefato final), mas o trabalho é spec-constrainado com
+claims traceability - mecânico por design.
 
 **Parent/default -> `swe-2-1-max`**: mesmo raciocínio de dominância.
 
 **Fast lane (`fast_role_model`) re-pinada para `swe-2-flash-medium`** (2026-12-01,
-decisão do usuário): a lane existe para throughput em trabalho bounded e o
-flash-medium é permanentemente free na mesma velocidade do flash-high - a lane
-preserva velocidade E custo zero após o fechamento da janela do flash-high
-(2026-12-04). Trade-off aceito: esforço medium em vez de high na lane; trabalho
+decisão do usuário): a lane existe para throughput em trabalho bounded.
+flash-medium mantém a mesma velocidade do flash-high e é a variante Flash mais
+portátil para Free plan. Nesta conta Pro, o custo não é mais o diferencial
+principal, porque SWE-2.1 e Flash constam como Free; o diferencial operacional
+é throughput. Trade-off aceito: esforço medium em vez de high na lane; trabalho
 bounded auto-corretivo não depende do tier de esforço. `swe-2-flash-high` e
-`swe-2-flash-max` continuam disponíveis via override `BUNDLE_FAST_MODEL` para
-quem aceitar o custo pós-janela.
+`swe-2-flash-max` continuam disponíveis via override `BUNDLE_FAST_MODEL` quando
+o esforço maior justificar a lane.
 
 **Novos tiers aproveitáveis**: `swe-2-1-xhigh` fica entre high e max - candidato
 futuro para papéis que estão em max por completude mas não por profundidade
@@ -99,11 +124,11 @@ No SWE-2.1 (e legado SWE-2), esforço é o nível de raciocínio embutido no `mo
 
 | Nível | model_uid | Quando usar | Custo |
 |---|---|---|---|
-| **Medium** | `swe-2-1-medium` | Tarefas simples, ajustes pontuais, scripts isolados, edições mecânicas. Spec claro; sucesso verificável por um teste/build. | **Free até 2026-12-08** (`free_until`); depois pago |
-| **High** | `swe-2-1-high` | Tarefas que atravessam múltiplos arquivos, debugging bounded, decisões com várias constraints. **Default geral.** | **Free até 2026-12-08**; depois pago |
-| **Max** | `swe-2-1-max` | Tarefas abertas, refatorações globais, long-horizon coding, decisão custosa/irreversível. | **Free até 2026-12-08**; depois pago |
-| legado | `swe-2-{medium,high,max}` | Geração anterior, dominada estritamente pela 2.1 (ver comparação no topo) - não pinar. | free até 2026-11-30 |
-| **Fast** | `swe-2-flash-{medium,high,max}` | Fast lane Flash (~200 tok/s, 3x SWE-2): execução bounded, volume mecânico, coding rotineiro. | **Free até 2026-12-04 18:00 UTC**; depois só `swe-2-flash-medium` permanece free |
+| **Medium** | `swe-2-1-medium` | Tarefas simples, ajustes pontuais, scripts isolados, edições mecânicas. Spec claro; sucesso verificável por um teste/build. | Free nesta conta Pro; promoção trial terminou em 2026-12-08 |
+| **High** | `swe-2-1-high` | Tarefas que atravessam múltiplos arquivos, debugging bounded, decisões com várias constraints. **Default geral.** | Free nesta conta Pro; promoção trial terminou em 2026-12-08 |
+| **Max** | `swe-2-1-max` | Tarefas abertas, refatorações globais, long-horizon coding, decisão custosa/irreversível. | Free nesta conta Pro; promoção trial terminou em 2026-12-08 |
+| legado | `swe-2-{medium,high,max}` | Geração anterior, dominada estritamente pela 2.1 (ver comparação no topo) - não pinar. | Free nesta conta Pro; promoção trial encerrada |
+| **Fast** | `swe-2-flash-{medium,high,max}` | Fast lane Flash (~200 tok/s, 3x SWE-2): execução bounded, volume mecânico, coding rotineiro. | Free nesta conta Pro; flash-medium é a variante mais portátil para Free plan |
 
 **Regra prática:** comece no nível que corresponde à forma da tarefa. Suba um nível quando a verificação falhar, não antes. Ver `context-hygiene` para a base empírica.
 
@@ -120,7 +145,7 @@ Roteadores de produção pinam modelo **por tarefa**, não por chamada: prompt c
 
 ## Primary model (parent)
 
-O modelo primário (parent) é definido por `BUNDLE_DEFAULT_MODEL` (ou `data/bundle-models.json.default_parent_model`). Default do bundle: **`swe-2-1-max`** (Max effort, 262K, free até 2026-12-08).
+O modelo primário (parent) é definido por `BUNDLE_DEFAULT_MODEL` (ou `data/bundle-models.json.default_parent_model`). Default do bundle: **`swe-2-1-max`** (Max effort, 262K, Free nesta conta Pro verificada em 2026-12-09).
 
 | Atributo | Valor | Fonte |
 |---|---|---|
@@ -158,19 +183,19 @@ Subagents usam os variantes SWE-2 e SWE-2 Flash, escolhidos por nível de esfor�
 
 | Campo | Descrição | Effort | Custo | Notas |
 |---|---|---|---|---|
-| `swe-2-1-max` | Parent + Subagent Max | max | **Free até 2026-12-08** | Default do bundle; julgamento, exploração, review |
-| `swe-2-1-high` | Execução correctness-critical | high | **Free até 2026-12-08** | implementer/debugger/qa-ci/perf-engineer/art-director |
-| `swe-2-1-medium` | Variante Medium (`BUNDLE_MEDIUM_MODEL`) | medium | **Free até 2026-12-08** | Nenhum profile pinado; disponível p/ overrides |
-| `swe-2-1-{low,xhigh}` | Tiers novos sem pin ainda | low/xhigh | **Free até 2026-12-08** | Candidatos futuros; adoção exige evidência |
-| `swe-2-{medium,high,max}` | Legado (geração anterior) | - | free até 2026-11-30 | Dominado pela 2.1; não pinar |
-| `swe-2-flash-high` | Fast lane high (`fast_role_model`) | high | **Free até 2026-12-04 18:00 UTC** | Execução técnica bounded; depois ~$0.10/1M in, $0.50/1M out |
-| `swe-2-flash-medium` | Fast lane medium | medium | **Free permanente** (`free_tier_permanent: true`) | Volume mecânico, triagem; único modelo free após 2026-12-04 |
-| `swe-2-flash-max` | Fast lane max | max | **Free até 2026-12-04 18:00 UTC** | Escalonamento barato dentro da janela |
+| `swe-2-1-max` | Parent + Subagent Max | max | Free nesta conta Pro | Default do bundle; julgamento, exploração, review |
+| `swe-2-1-high` | Execução correctness-critical | high | Free nesta conta Pro | implementer/debugger/qa-ci/perf-engineer/art-director |
+| `swe-2-1-medium` | Variante Medium (`BUNDLE_MEDIUM_MODEL`) | medium | Free nesta conta Pro | Nenhum profile pinado; disponível p/ overrides |
+| `swe-2-1-{low,xhigh}` | Tiers novos sem pin ainda | low/xhigh | Free nesta conta Pro | Candidatos futuros; adoção exige evidência |
+| `swe-2-{medium,high,max}` | Legado (geração anterior) | - | Free nesta conta Pro | Dominado pela 2.1; não pinar |
+| `swe-2-flash-high` | Fast lane high (`fast_role_model`) | high | Free nesta conta Pro | Execução técnica bounded; custo fora dos planos incluídos segue pricing vendor |
+| `swe-2-flash-medium` | Fast lane medium | medium | **Free permanente** (`free_tier_permanent: true`) | Volume mecânico, triagem; fallback mais portátil |
+| `swe-2-flash-max` | Fast lane max | max | Free nesta conta Pro | Escalonamento de throughput dentro dos planos incluídos |
 
 **⚠️ CRÍTICO**: aliases não canônicos podem apontar para um modelo pago - **não use** sem verificar `data/bundle-models.json`.
 Os agents/ devem fazer pin com os variantes canônicos (`swe-2-1-max` / `swe-2-1-high` / `swe-2-flash-high` / `swe-2-flash-medium`) do bundle.
 
-**Nota swe-2-flash (2026-11-04):** familia `swe-2-flash-{medium,high,max}` (262K, `devin models list`) - lane rapida para volume: automacoes, code review mecanico, docs, feature dev simples. ~200 tok/s (3x SWE-2), post-train de Inkling-Small 276B/12B; benchmarks self-reported, sem API nem pesos publicos. **Janela free ate 2026-12-04 18:00 UTC**; apos a janela, somente `swe-2-flash-medium` permanece no plano Free (`free_tier_permanent: true`) e `flash-high`/`flash-max` passam a ~$0.10/1M input, $0.50/1M output, $0.01/1M cache read, $0.125/1M cache write. Prefira Flash para subagents de execucao bounded.
+**Nota swe-2-flash (atualizada 2026-12-09):** familia `swe-2-flash-{medium,high,max}` (262K, `devin models list`) - lane rapida para volume: automacoes, code review mecanico, docs, feature dev simples. ~200 tok/s (3x SWE-2), post-train de Inkling-Small 276B/12B; benchmarks self-reported, sem API nem pesos publicos. Na conta Pro verificada, as variantes aparecem como Free. Fora dos planos incluídos, aplicam-se as janelas promocionais e o pricing vendor; `swe-2-flash-medium` permanece o fallback mais portátil. Prefira Flash para subagents de execucao bounded quando throughput dominar qualidade.
 
 **⚠️ CRÍTICO - `subagent_explore` (built-in) pode ser pago**: o profile built-in
 `subagent_explore` roda no default router do CLI, que pode cobrar por token.

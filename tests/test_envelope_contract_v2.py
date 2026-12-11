@@ -31,6 +31,12 @@ PROBES = [
     ("scripts/validate-eval-manifest.py", ["nonexistent-probe.json", "--json"],
      "validate-eval-manifest"),
     ("scripts/build-capability-index.py", ["--json"], "build-capability-index"),
+    ("scripts/probe-host-capabilities.py", ["--json"], "probe-host-capabilities"),
+    ("scripts/probe-model-pricing.py", ["--json", "--no-write", "--timeout", "5"],
+     "probe-model-pricing"),
+    ("scripts/tool-category-curation.py",
+     ["pending", "--registry", "nonexistent-probe.json"],
+     "tool-category-curation"),
     ("scripts/sync-live.py", ["x", "--dry-run", "--live", "z"], "sync-live"),
     ("scripts/hook-cost-report.py",
      ["--metrics", "nonexistent-metrics.jsonl", "--json"],
@@ -121,7 +127,7 @@ PROBES = [
     ("extensions/ai-tools/weight_patch.py", [], "ai-tools"),
     ("extensions/media-tools/ascii_mancer.py", [], "media-tools"),
     ("extensions/media-tools/ansi_wallpaper.py",
-     ["--input", "nonexistent-probe.png", "--out", "probe.ansi"],
+     ["--input", "nonexistent-probe.png", "--out", "{tmp_path}/probe.ansi"],
      "media-tools"),
     ("extensions/media-tools/media_verify.py",
      ["nope.mp4", "--plan", "nope.json"], "media-tools"),
@@ -137,7 +143,8 @@ PROBES = [
     ("extensions/media-tools/update_tooooools_db.py",
      ["--dry-run"], "media-tools"),
     ("extensions/remotion-render/composite.py",
-     ["-o", "probe-x.out", "a.png", "b.png"], "remotion-render"),
+     ["-o", "{tmp_path}/probe-composite.out", "a.png", "b.png"],
+     "remotion-render"),
     ("extensions/remotion-render/plan_check.py", [], "remotion-render"),
     ("extensions/remotion-render/render.py",
      ["--workdir", "nope", "plan.json"], "remotion-render"),
@@ -156,7 +163,7 @@ PROBES = [
     # reports, missing-input errors, resume/diff on absent state - all
     # offline deterministic.
     ("extensions/laya-compactor/compact.py",
-     ["-o", "probe-x.out", "nope"], "laya-compactor"),
+     ["-o", "{tmp_path}/probe-compact.out", "nope"], "laya-compactor"),
     ("extensions/ppisp-prep/photo_qc.py", ["nope"], "ppisp-prep"),
     ("extensions/ppisp-prep/ppisp_runner.py", ["doctor"], "ppisp-prep"),
     # GPU training harness: --doctor is the offline no-training surface.
@@ -176,12 +183,13 @@ PROBES = [
      ["--manifest", "nope"], "laya-tools"),
     ("extensions/laya-tools/layad.py", [], "laya-tools"),
     ("extensions/laya-tools/capture_eval.py",
-     ["--draft", "nope", "--config", "x", "--out", "x"], "laya-tools"),
+     ["--draft", "nope", "--config", "x", "--out",
+      "{tmp_path}/capture-eval.out"], "laya-tools"),
     ("extensions/laya-tools/doc_coverage.py",
      ["--changed", "x", "--map", "nope"], "laya-tools"),
     ("extensions/laya-tools/eval_decisions.py",
-     ["--manifest", "nope", "--mode", "evaluate", "--out", "x"],
-     "laya-tools"),
+     ["--manifest", "nope", "--mode", "evaluate", "--out",
+      "{tmp_path}/eval-decisions.out"], "laya-tools"),
     ("extensions/laya-tools/shadow_compare.py",
      ["--incumbent", "nope", "--challenger", "nope2", "--cases", "nope3"],
      "laya-tools"),
@@ -193,7 +201,7 @@ PROBES = [
     ("extensions/laya-tools/review_gate.py", [], "laya-tools"),
     ("extensions/laya-tools/bootstrap.py", ["--dry-run"], "laya-tools"),
     ("extensions/blender-operator/camera_blocking.py",
-     ["--out", "probe-x.out"], "blender-operator"),
+     ["--out", "{tmp_path}/camera-probe"], "blender-operator"),
     ("extensions/code-graph/detect_changes.py", [], "code-graph"),
     ("scripts/check-tools.py", ["--json"], "check-tools"),
     ("scripts/context-budget.py", ["--json"], "context-budget"),
@@ -273,6 +281,8 @@ PROBES = [
      ["nonexistent"], "grilling"),
     ("skills/skill-docs/scripts/skill_docs.py",
      ["manifest"], "skill-docs"),
+    ("skills/leo/scripts/leo_menu.py",
+     ["menu", "--root", "."], "leo-menu"),
     ("skills/mcp-governance/scripts/mcp-pin.py",
      ["check", "--config", "nonexistent.json"], "mcp-pin"),
 ]
@@ -285,6 +295,19 @@ PROBE_ENV = {k: v for k, v in os.environ.items()
 def test_all_listed_wrappers_exist():
     missing = [w for w, _, _ in PROBES if not (ROOT / w).is_file()]
     assert not missing, f"wrapper paths missing: {missing}"
+
+
+def test_probe_output_paths_use_tmp_isolation():
+    """Parallel probes must not share user-named output paths."""
+    offenders = []
+    for rel, argv, wrapper in PROBES:
+        for i, arg in enumerate(argv[:-1]):
+            if arg in ("--out", "-o", "--output", "--output-json",
+                       "--output-md"):
+                target = argv[i + 1]
+                if not target.startswith("{tmp_path}/"):
+                    offenders.append((rel, wrapper, arg, target))
+    assert not offenders, f"shared probe output paths: {offenders}"
 
 
 def test_wrappers_emit_api_version_and_provenance():
@@ -306,8 +329,9 @@ def test_wrapper_emits_contract_v2(rel, argv, wrapper, tmp_path):
     if wrapper == "devin-memory":
         state = str(tmp_path / "local-state")
         env = dict(PROBE_ENV, LOCALAPPDATA=state, XDG_STATE_HOME=state)
+    run_argv = [arg.replace("{tmp_path}", str(tmp_path)) for arg in argv]
     proc = subprocess.run(
-        [sys.executable, str(ROOT / rel)] + argv,
+        [sys.executable, str(ROOT / rel)] + run_argv,
         capture_output=True, text=True, encoding="utf-8",
         errors="replace", timeout=90, env=env, cwd=str(ROOT))
     payload = json.loads(proc.stdout)

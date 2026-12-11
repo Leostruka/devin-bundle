@@ -1,0 +1,1 @@
+Corrigir a falha reproduzivel em que destructive-gate bloqueia heredocs Python legitimos contendo construcoes regex como (?: ou (?=...:...), interpretando o ':' como stream NTFS mesmo que '?', '*' e '<' no nome base nao possam formar um arquivo Windows literal; preservar o bloqueio de streams NTFS cujos nomes usem caracteres permitidos.

@@ -222,6 +222,14 @@ def test_install_sh_resolves_appdata_on_windows():
     assert '${APPDATA:-}' in content
 
 
+def test_export_sh_resolves_appdata_on_windows():
+    """Git Bash export must read the same Windows live config as the CLI."""
+    content = read_script('export.sh')
+    assert 'MINGW*|MSYS*|CYGWIN*' in content
+    assert 'cygpath' in content
+    assert '${APPDATA:-}' in content
+
+
 def test_install_ps1_skips_empty_extension_dirs():
     """Parity with the install.sh R6 guard."""
     content = read_script('install.ps1')

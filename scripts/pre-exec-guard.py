@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""PreToolUse(^exec$) consolidated guard — one spawn for all pre-exec checks.
+"""PreToolUse exec/write_to_process consolidated guard, one spawn for all pre-exec checks.
 
 Runs in-process: destructive-gate, architecture-gate, check-ai-signature,
-check-push-green, validate-tool-args. Semantics identical to running each
-script separately; see _hookrun.py for merge rules.
+staged-artifact-guard, check-push-green, validate-tool-args, no-em-dash,
+laya-guard. Semantics identical to running each script separately; see
+_hookrun.py for merge rules.
 """
 import os
 import sys
@@ -16,6 +17,7 @@ if __name__ == '__main__':
         'destructive-gate.py',
         'architecture-gate.py',
         'check-ai-signature.py',
+        'staged-artifact-guard.py',
         'check-push-green.py',
         'validate-tool-args.py',
         'no-em-dash.py',

@@ -1,0 +1,497 @@
+{
+ "schema_version": 1,
+ "measured_at": "2026-12-10",
+ "artifact": "Mirage acceleration and context investigation before gold benchmark execution",
+ "status": "gold_benchmark_blocked",
+ "tool": {
+  "id": "mirage",
+  "python_package": "cactus-compute",
+  "package_version": "4.3.1",
+  "package_license": "Apache-2.0",
+  "engine_version": "4.2.2",
+  "engine_revision": "7a7cdaecce37d83bea9060a1b8be81daba02c00c",
+  "engine_manifest_sha256": "bf121e6c66e933b0a310d39e36606509aff1e1aa4ff63aa7544683ee32b5e1a7",
+  "windows_wheel": "cactus_runtime-4.2.2-py3-none-win_amd64.whl",
+  "windows_wheel_sha256": "cedadc582783275ca081971b3d83881bb4636d6e22e6c6311d4f37172f5ff4e2",
+  "windows_wheel_manifest_match": true,
+  "model_revision": "76c1e9e53381aca8fc3843c636216c96ff220122",
+  "model_sha256": "4249a0f7515272ff76b9414bec17d7e7daf84b15b66c7fb4f17fce1e66f9f237",
+  "upstream_source_snapshot": "f16bf49d96925a636cfc296c6512a4cc7f08836f"
+ },
+ "host": {
+  "os": "Windows 11 x86_64",
+  "cpu": "12th Gen Intel(R) Core(TM) i5-12500H",
+  "logical_cpus": 16,
+  "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "gpu_driver": "610.62"
+ },
+ "privacy_and_supply_chain": {
+  "telemetry_disabled_with": [
+   "CACTUS_TELEMETRY=0",
+   "DO_NOT_TRACK=1"
+  ],
+  "weights_sha256_verified": true,
+  "engine_manifest_sha256_verified": true,
+  "wheel_sha256_verified_against_manifest": true,
+  "note": "The client pins engine revision, manifest SHA-256, model revision, and model SHA-256. Hugging Face unauthenticated-request warnings appeared but downloads were checksum-verified."
+ },
+ "acceleration": {
+  "api_surface": {
+   "cpu_thread_control": true,
+   "cpu_thread_control_api": "cactus.set_threads(threads), documented as the CPU thread count",
+   "gpu_device_option": false,
+   "gpu_backend_option": false,
+   "gpu_extra_is_training": true,
+   "gpu_extra_evidence": "upstream llms.txt says GPU training uses [train,gpu] CUDA or [train,metal]; package metadata maps extra gpu to jax[cuda12], while Mirage uses the native engine",
+   "mlx_note": "the separate MLX path is Apple-silicon/Nemotron-oriented in the inspected package docs and is not a Mirage Windows acceleration path"
+  },
+  "windows_binary_static_triage": {
+   "dll_bytes": 2068480,
+   "sha256": "b0e7cdb1258a7463c450376f642ca235fc630e2472ba1b6bf5585a31f86c5841",
+   "imported_dlls": [
+    "KERNEL32.dll",
+    "api-ms-win-crt-convert-l1-1-0.dll",
+    "api-ms-win-crt-filesystem-l1-1-0.dll",
+    "api-ms-win-crt-math-l1-1-0.dll",
+    "api-ms-win-crt-private-l1-1-0.dll",
+    "api-ms-win-crt-runtime-l1-1-0.dll",
+    "api-ms-win-crt-stdio-l1-1-0.dll",
+    "api-ms-win-crt-string-l1-1-0.dll",
+    "api-ms-win-crt-heap-l1-1-0.dll",
+    "api-ms-win-crt-locale-l1-1-0.dll",
+    "api-ms-win-crt-time-l1-1-0.dll",
+    "api-ms-win-crt-multibyte-l1-1-0.dll"
+   ],
+   "gpu_runtime_imports": [],
+   "exported_symbols_include": [
+    "cactus_init",
+    "cactus_load",
+    "cactus_describe",
+    "cactus_set_threads"
+   ],
+   "exact_token_counts": {
+    "CUDA": 0,
+    "cudart": 0,
+    "Vulkan": 0,
+    "DirectML": 0,
+    "DirectX": 0,
+    "OpenCL": 0,
+    "OpenVINO": 0,
+    "GPU": 0,
+    "Metal": 0,
+    "AVX": 0,
+    "AVX2": 0,
+    "AVX512": 0,
+    "NEON": 0,
+    "SSE": 0,
+    "NPU": 0
+   },
+   "positive_cpu_evidence": [
+    "KERNEL32 GetLogicalProcessorInformationEx import",
+    "GetSystemInfo import",
+    "threading primitives",
+    "cactus_set_threads export"
+   ],
+   "caveat": "static import/string absence is strong evidence for this pinned Windows runtime, not mathematical proof about every possible dynamic loading path or other platform build"
+  },
+  "runtime_gpu_probe": {
+   "method": "12 repeated code-screen inferences in one Python child process while nvidia-smi compute-apps was sampled eight times",
+   "completed_iterations": 12,
+   "child_rc": 0,
+   "samples": 8,
+   "child_pid_present_samples": 0,
+   "python_process_lines_observed": 0,
+   "interpretation": "no Python inference process appeared as a GPU compute client during the probe; desktop GPU utilization was already nonzero and is not attributed to Mirage"
+  },
+  "thread_scaling": {
+   "image": "code-screen",
+   "source_width": 720,
+   "source_height": 1280,
+   "threads_api": "cactus.set_threads",
+   "rows": [
+    {
+     "threads": 0,
+     "rc": 0,
+     "init_ms": 1140.04,
+     "warm_ms": 1900.74,
+     "median_measured_ms": 1797.3,
+     "measured_ms": [
+      1784.97,
+      1809.63
+     ],
+     "object_counts": [
+      10,
+      10
+     ]
+    },
+    {
+     "threads": 1,
+     "rc": 0,
+     "init_ms": 1038.16,
+     "warm_ms": 3689.48,
+     "median_measured_ms": 3584.45,
+     "measured_ms": [
+      3554.93,
+      3613.98
+     ],
+     "object_counts": [
+      10,
+      10
+     ]
+    },
+    {
+     "threads": 2,
+     "rc": 0,
+     "init_ms": 1098.7,
+     "warm_ms": 2191.7,
+     "median_measured_ms": 2358.05,
+     "measured_ms": [
+      2243.55,
+      2472.55
+     ],
+     "object_counts": [
+      10,
+      10
+     ]
+    },
+    {
+     "threads": 4,
+     "rc": 0,
+     "init_ms": 1072.51,
+     "warm_ms": 1891.81,
+     "median_measured_ms": 1810.34,
+     "measured_ms": [
+      1818.71,
+      1801.97
+     ],
+     "object_counts": [
+      10,
+      10
+     ]
+    },
+    {
+     "threads": 8,
+     "rc": 0,
+     "init_ms": 1034.19,
+     "warm_ms": 1370.71,
+     "median_measured_ms": 1376.12,
+     "measured_ms": [
+      1354.59,
+      1397.64
+     ],
+     "object_counts": [
+      10,
+      10
+     ]
+    },
+    {
+     "threads": 12,
+     "rc": 0,
+     "init_ms": 1095.92,
+     "warm_ms": 1150.49,
+     "median_measured_ms": 1217.73,
+     "measured_ms": [
+      1144.35,
+      1291.11
+     ],
+     "object_counts": [
+      10,
+      10
+     ]
+    },
+    {
+     "threads": 16,
+     "rc": 0,
+     "init_ms": 1092.38,
+     "warm_ms": 1309.64,
+     "median_measured_ms": 1351.42,
+     "measured_ms": [
+      1349.27,
+      1353.57
+     ],
+     "object_counts": [
+      10,
+      10
+     ]
+    }
+   ],
+   "best_threads": 12,
+   "best_median_measured_ms": 1217.73,
+   "speedup_vs_one_thread": 2.94,
+   "speedup_vs_default_zero": 1.48,
+   "realtime_suitable": false,
+   "interpretation": "CPU thread count materially changes latency, with 12 threads fastest in this probe, but even the best median is about 1.22s per complex screen. This does not satisfy realtime computer-use pre-perception."
+  },
+  "conclusion": "No Windows GPU acceleration path for Mirage native inference is established. The measured acceleration lever is CPU threading, and it remains too slow for realtime screen perception on this host."
+ },
+ "context": {
+  "model_config": {
+   "model_type": "mirage",
+   "text": 8192,
+   "dim": 512,
+   "canvas": 512,
+   "stem": [
+    32,
+    64,
+    128,
+    256,
+    512
+   ],
+   "max_tokens": 1536,
+   "buckets": [
+    512,
+    1024,
+    1536
+   ],
+   "detections": 64,
+   "regions": 32,
+   "reads": 8,
+   "read_width": 320,
+   "cact_bits": 2,
+   "dtype": "float32"
+  },
+  "input_token_accounting": "not established",
+  "input_token_accounting_note": "The config exposes fields named text, canvas, max_tokens, and buckets, and the binary contains context-window error strings, but public docs do not define how image pixels become tokens or whether text=8192 is a context length rather than another architecture parameter. This investigation therefore does not claim an exact vision input token budget.",
+  "resolution_scaling": {
+   "threads": 12,
+   "source_width": 720,
+   "source_height": 1280,
+   "rows": [
+    {
+     "width": 180,
+     "height": 320,
+     "input_rgb_bytes": 172800,
+     "median_measured_ms": 1010.62,
+     "measured_ms": [
+      1005.91,
+      1015.34
+     ],
+     "object_counts": [
+      6,
+      6
+     ],
+     "text_line_counts": [
+      11,
+      11
+     ],
+     "settings": [
+      null,
+      null
+     ]
+    },
+    {
+     "width": 360,
+     "height": 640,
+     "input_rgb_bytes": 691200,
+     "median_measured_ms": 1134.38,
+     "measured_ms": [
+      1151.1,
+      1117.66
+     ],
+     "object_counts": [
+      10,
+      10
+     ],
+     "text_line_counts": [
+      15,
+      15
+     ],
+     "settings": [
+      "indoor",
+      "indoor"
+     ]
+    },
+    {
+     "width": 720,
+     "height": 1280,
+     "input_rgb_bytes": 2764800,
+     "median_measured_ms": 1168.89,
+     "measured_ms": [
+      1162.24,
+      1175.54
+     ],
+     "object_counts": [
+      10,
+      10
+     ],
+     "text_line_counts": [
+      19,
+      19
+     ],
+     "settings": [
+      "indoor",
+      "indoor"
+     ]
+    },
+    {
+     "width": 1440,
+     "height": 2560,
+     "input_rgb_bytes": 11059200,
+     "median_measured_ms": 1226.06,
+     "measured_ms": [
+      1221.46,
+      1230.66
+     ],
+     "object_counts": [
+      10,
+      10
+     ],
+     "text_line_counts": [
+      19,
+      19
+     ],
+     "settings": [
+      "indoor",
+      "indoor"
+     ]
+    }
+   ],
+   "input_pixel_ratio_min_to_max": 64,
+   "latency_ratio_min_to_max": 1.21,
+   "fixed_canvas_evidence": "suggestive_not_proof",
+   "interpretation": "Latency rose only about 1.21x while input pixels rose 64x, and object/text counts saturated by 360-720px width. This is consistent with fixed internal normalization near the configured 512px canvas, but does not prove the exact resize/token pipeline."
+  },
+  "max_token_probe": {
+   "image": "code-screen",
+   "threads": 12,
+   "rows": [
+    {
+     "max_tokens": null,
+     "rc": 0,
+     "elapsed_ms": 1192.0,
+     "object_count": 10,
+     "text_line_count": 19
+    },
+    {
+     "max_tokens": 8,
+     "rc": 0,
+     "elapsed_ms": 682.02,
+     "object_count": 0,
+     "text_line_count": 19
+    },
+    {
+     "max_tokens": 64,
+     "rc": 0,
+     "elapsed_ms": 773.17,
+     "object_count": 0,
+     "text_line_count": 19
+    },
+    {
+     "max_tokens": 128,
+     "rc": 0,
+     "elapsed_ms": 915.32,
+     "object_count": 7,
+     "text_line_count": 19
+    },
+    {
+     "max_tokens": 256,
+     "rc": 0,
+     "elapsed_ms": 1118.75,
+     "object_count": 10,
+     "text_line_count": 19,
+     "payload_equal_default": false,
+     "reasoning_equal_default": true
+    },
+    {
+     "max_tokens": 512,
+     "rc": 0,
+     "elapsed_ms": 1109.03,
+     "object_count": 10,
+     "text_line_count": 19,
+     "payload_equal_default": true,
+     "reasoning_equal_default": true
+    },
+    {
+     "max_tokens": 1024,
+     "rc": 0,
+     "elapsed_ms": 1138.16,
+     "object_count": 10,
+     "text_line_count": 19
+    },
+    {
+     "max_tokens": 1536,
+     "rc": 0,
+     "elapsed_ms": 1164.31,
+     "object_count": 10,
+     "text_line_count": 19,
+     "payload_equal_default": true,
+     "reasoning_equal_default": true
+    },
+    {
+     "max_tokens": 2048,
+     "rc": 0,
+     "elapsed_ms": 1140.61,
+     "object_count": 10,
+     "text_line_count": 19
+    }
+   ],
+   "interpretation": "max_tokens is an output/detail budget with quality cost: 8 or 64 tokens returned zero objects, 128 returned 7 of 10, 256 returned 10 objects but not the default-exact payload, and 512 or higher matched the default payload in this single-image probe. Restrictive budgets reduce latency but cannot be treated as free acceleration."
+  },
+  "quality_context_risks": [
+   "small UI/code text was noisy in the 2026-12-09 probe",
+   "180px-wide downscale lost objects and OCR lines in this probe",
+   "input resizing can destroy small-text evidence before model inference",
+   "object identity errors and blank-image hallucination from the prior probe remain unresolved"
+  ]
+ },
+ "gold_benchmark": {
+  "approved_in_principle": true,
+  "executed": false,
+  "blocked": true,
+  "blocking_inputs": [
+   "user-approved gold corpus has not been supplied or approved",
+   "explicit acceleration/context requirements have not been pinned: latency target, quality floor, input resolutions, OCR granularity, object taxonomy, thread count, and max_tokens policy",
+   "no Windows GPU acceleration path is established for the pinned native runtime",
+   "human oracle requirements remain undefined for object identity, OCR correctness, hallucination, and blank negatives",
+   "exact Mirage vision input token accounting is not established from public documentation"
+  ],
+  "minimum_future_corpus_requirements": [
+   "real computer-use screens at user-approved resolutions",
+   "positive and negative object identity cases",
+   "small and large OCR cases",
+   "blank or near-blank mutants",
+   "adversarial noisy UI/code screens",
+   "human-verified labels independent of Mirage output"
+  ],
+  "minimum_future_requirements": [
+   "explicit latency budget per screen",
+   "explicit quality floor per task type",
+   "fixed thread count and max_tokens policy declared before measurement",
+   "input resize policy declared before measurement",
+   "no adaptive weakening of oracle expectations"
+  ]
+ },
+ "integration": {
+  "adopted": false,
+  "integrated": false,
+  "computer_use_integrated": false,
+  "skills_modified": false
+ },
+ "facts": [
+  "The pinned Windows runtime DLL imports only KERNEL32 and CRT API modules, with no CUDA, Vulkan, DirectX, DirectML, OpenCL, OpenVINO, or vendor GPU runtime imports.",
+  "Exact ASCII token counts for CUDA, Vulkan, DirectML, DirectX, OpenCL, GPU, Metal, AVX, NEON, SSE, and NPU were zero in the inspected DLL strings.",
+  "The public Python API exposes CPU thread control but no GPU device/backend selection for Mirage native inference.",
+  "Twelve repeated inference iterations completed while no Python process appeared in eight nvidia-smi compute-app samples.",
+  "CPU thread scaling improved median complex-screen latency from 3584.45ms at 1 thread to 1217.73ms at 12 threads.",
+  "Latency increased only about 1.21x across a 64x input-pixel range, while recognition detail saturated or degraded, suggesting fixed internal input normalization without proving exact token accounting.",
+  "Restrictive max_tokens settings reduce latency but lose object/detail completeness."
+ ],
+ "inferences": [
+  "Mirage native inference on this Windows host is best treated as CPU-bound unless upstream provides a verified GPU backend and local evidence reproduces it.",
+  "A realtime computer-use perception loop is not justified on this host even after CPU thread tuning.",
+  "The gold benchmark cannot be executed honestly until the user supplies the corpus and explicit acceleration/context requirements; otherwise the oracle and latency target would be agent-invented."
+ ],
+ "limits": [
+  "no C++ engine source build or disassembly beyond static triage",
+  "no CUDA runtime injection test",
+  "no cross-platform binary comparison",
+  "single complex-screen image used for latency/context microbenchmarks",
+  "max_tokens payload equivalence tested on one image only",
+  "GPU process absence on Windows WDDM is supportive evidence, not standalone proof"
+ ],
+ "human_judgment": {
+  "required": true,
+  "user_decision": null,
+  "notes": "Do not integrate Mirage. Do not execute the approved-in-principle gold benchmark until the user supplies/approves the gold corpus and explicit acceleration/context requirements."
+ }
+}

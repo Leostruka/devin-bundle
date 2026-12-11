@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "measured_at": "2026-12-09",
+  "pyright_install": {
+    "method": "npm install pyright@1.1.414 --ignore-scripts in an isolated scratch prefix",
+    "version": "1.1.414",
+    "license": "MIT",
+    "published_at": "2026-09-09T20:42:01.701Z",
+    "elapsed_s_observed": 53.65,
+    "node_modules_disk_mb": 93
+  },
+  "graph_build": {
+    "command_shape": "PATH=<pyright-bin>:$PATH node <trail.js> --dir <scratch-graph> build -e .py --no-gitignore --no-ignore --lsp",
+    "cold_elapsed_s": 77.15,
+    "files_parsed": 773,
+    "nodes": 10470,
+    "edges": 25042,
+    "lsp_resolved_edges": 1237,
+    "graph_disk_mb": 51,
+    "repo_status_after": "clean"
+  },
+  "comparison_to_structural_build": {
+    "structural_cold_elapsed_s": 7.06,
+    "lsp_build_slowdown_x": 10.9,
+    "structural_edges": 23771,
+    "added_edges": 1271,
+    "pyright_required_on_path": true
+  },
+  "integration_observations": [
+    "pyright-langserver was not present on the host PATH before the scratch install.",
+    "The LSP probe resolved cross-file member calls that the structural graph missed.",
+    "Dynamic loading and non-call references remain outside compiler-grade outgoing-call resolution.",
+    "trail init was not run because it wires host agent hooks and statusline configuration."
+  ],
+  "financial_cost_usd": 0.0,
+  "telemetry_status": {
+    "cli_returncode": 0,
+    "summary": "telemetry off because DO_NOT_TRACK is set",
+    "update_check": "off because DO_NOT_TRACK is set",
+    "verification_command": "DO_NOT_TRACK=1 node <trail.js> telemetry status"
+  }
+}

@@ -6,10 +6,10 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------------- tabs / router ---------------- */
-const SECTIONS = ["boot","skills","agents","hooks","scripts","adr","docs","issues","changelog","apps"];
+const SECTIONS = ["boot","manual","skills","agents","hooks","scripts","adr","docs","issues","changelog","apps"];
 const TAB_COUNT = () => ({
   skills: D.counts?.skills, agents: D.counts?.agents, scripts: D.counts?.scripts,
-  adr: D.counts?.adrs, docs: D.counts?.docs, apps: D.counts?.apps,
+  adr: D.counts?.adrs, docs: D.counts?.docs, apps: D.counts?.apps, manual: D.counts?.manual,
   issues: (D.issues||[]).reduce((n,g) => n + (g.count - g.resolved), 0) || null,
   hooks: (D.hooks||[]).reduce((n,e) => n + e.hooks.length, 0) || null,
 });
@@ -36,6 +36,7 @@ function go(sec){
   const rp = $("#repl-path"); if(rp) rp.textContent = (sec === "boot" ? "~" : "~/" + sec) + "$";
   if(sec === "adr" && !$("#adr-body").innerHTML) openDoc("adr", 0);
   if(sec === "docs" && !$("#docs-body").innerHTML) openDoc("docs", 0);
+  if(sec === "manual" && !$("#manual-body").innerHTML) openDoc("manual", 0);
   if(sec !== "boot") document.title = `devin-bundle // atlas — ${sec}`;
   window.scrollTo(0,0);
   _linking = false;
@@ -241,7 +242,7 @@ _renderers.scripts = () => {
 
 /* ---------------- readers (adr / docs) ---------------- */
 async function openDoc(kind, i){
-  const list = kind === "adr" ? D.adrs : D.docs;
+  const list = kind === "adr" ? D.adrs : kind === "manual" ? D.manual : D.docs;
   const body = $(`#${kind}-body`), idx = $(`#${kind}-index`);
   if(!list || !list.length){ body.innerHTML = "<p>empty</p>"; return; }
   i = Math.max(0, Math.min(i, list.length-1));
@@ -256,7 +257,7 @@ async function openDoc(kind, i){
   body.scrollTop = 0;
 }
 document.addEventListener("click", e => {
-  const b = e.target.closest("#adr-index button, #docs-index button");
+  const b = e.target.closest("#adr-index button, #docs-index button, #manual-index button");
   if(b) openDoc(b.dataset.kind, +b.dataset.i);
 });
 
@@ -497,6 +498,7 @@ function openThing(t){
   if(t.kind === "skill") htmlOf(t.s).then(h => openModal(`skills/${t.s.dir}/SKILL.md`, h, `skill/${t.s.dir}`, t.s.raw_ref));
   else if(t.kind === "agent") htmlOf(t.a).then(h => openModal(`agents/${t.a.name}.md`, h, `agent/${t.a.name}`, t.a.raw_ref));
   else if(t.kind === "app") htmlOf(t.ap).then(h => openModal(t.ap.file, h, `app/${t.ap.name}`, t.ap.raw_ref));
+  else if(t.kind === "manual"){ go("manual"); openDoc("manual", t.i); }
   else { go(t.kind === "adr" ? "adr" : "docs"); openDoc(t.kind, t.i); }
   return true;
 }
@@ -546,6 +548,7 @@ function replRun(raw){
     if(t === "skills") rprint((D.skills||[]).map(s => ["", s.dir]));
     else if(t === "agents") rprint((D.agents||[]).map(a => ["", a.name]));
     else if(t === "apps") rprint((D.apps||[]).map(a => ["", a.name]));
+    else if(t === "manual") rprint((D.manual||[]).map(x => ["", `${x.axis}. ${x.title}`]));
     else if(t === "adr" || t === "docs") rprint((D[t === "adr" ? "adrs" : "docs"]||[]).map(x => ["", x.file]));
     else if(t === "scripts") rprint((D.scripts||[]).map(x => ["", x.file]));
     else if(t === "hooks") rprint((D.hooks||[]).map(e => ["", `${e.event}  (${e.hooks.length} hooks)`]));
@@ -646,15 +649,15 @@ document.addEventListener("keydown", e => {
   if(e.key === "Escape"){ pal.hidden = true; closeModal(); return; }
   if(e.key === "q" && !typing && !modal.hidden){ closeModal(); return; }
   if(typing || !modal.hidden || !pal.hidden) return;
-  if((curSec === "adr" || curSec === "docs") && ["[","]","j","k","ArrowLeft","ArrowRight"].includes(e.key)){
-    const list = D[curSec === "adr" ? "adrs" : "docs"] || [];
+  if((curSec === "adr" || curSec === "docs" || curSec === "manual") && ["[","]","j","k","ArrowLeft","ArrowRight"].includes(e.key)){
+    const list = D[curSec === "adr" ? "adrs" : curSec === "manual" ? "manual" : "docs"] || [];
     const idx = [...$(`#${curSec}-index`).children].findIndex(b => b.getAttribute("aria-current") === "true");
     const dir = ["[","k","ArrowLeft"].includes(e.key) ? -1 : 1;
     const next = Math.max(0, Math.min(list.length - 1, (idx < 0 ? 0 : idx) + dir));
     openDoc(curSec, next); e.preventDefault(); return;
   }
   const n = +e.key;
-  if(e.key === "0" && SECTIONS.length >= 10){ go(SECTIONS[9]); return; }
+  if(e.key === "0" && SECTIONS.length >= 10){ go(SECTIONS[SECTIONS.length-1]); return; }
   if(n >= 1 && n <= SECTIONS.length){ go(SECTIONS[n-1]); return; }
   // type-anywhere: printable chars drop into the repl like a real terminal
   if(e.key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey){
@@ -674,6 +677,7 @@ const HERO = (() => {
     ...(D.apps||[]).map(a => ({k:"app", n:a.name, d:a.intent, run:()=>htmlOf(a).then(h => openModal(a.file, h, `app/${a.name}`))})),
     ...(D.adrs||[]).map((x,i) => ({k:"adr", n:x.title, d:x.file, run:()=>{go("adr");openDoc("adr",i);}})),
     ...(D.docs||[]).map((x,i) => ({k:"doc", n:x.title, d:x.file, run:()=>{go("docs");openDoc("docs",i);}})),
+    ...(D.manual||[]).map((x,i) => ({k:"manual", n:x.title, d:x.file, run:()=>{go("manual");openDoc("manual",i);}})),
     ...(D.scripts||[]).map(s => ({k:"script", n:s.file, d:s.doc, run:()=>go("scripts")})),
   ];
   const render = () => {
@@ -743,7 +747,7 @@ function matrixRain(){
 }
 
 const _h = location.hash.slice(1);
-if(/^(skill|agent|app|adr|doc)\//.test(_h)){
+if(/^(skill|agent|app|adr|doc|manual)\//.test(_h)){
   const [kind, name] = _h.split("/", 2);
   _linking = true;
   if(kind === "skill"){ const s = (D.skills||[]).find(x => x.dir === name || x.name === name);
@@ -752,6 +756,11 @@ if(/^(skill|agent|app|adr|doc)\//.test(_h)){
     if(a){ go("agents"); _linking = true; htmlOf(a).then(h => openModal(`agents/${a.name}.md`, h)); _modalHash = _h; } else go("agents"); }
   else if(kind === "app"){ const ap = (D.apps||[]).find(x => x.name === name);
     if(ap){ go("apps"); _linking = true; htmlOf(ap).then(h => openModal(ap.file, h)); _modalHash = _h; } else go("apps"); }
+  else if(kind === "manual"){
+    const i = (D.manual||[]).findIndex(x =>
+      x.title.toLowerCase().includes(name.toLowerCase()) || String(x.axis) === name);
+    go("manual"); if(i >= 0) openDoc("manual", i);
+  }
   else if(kind === "adr" || kind === "doc"){
     const k = kind === "adr" ? "adr" : "docs";
     const i = (D[k === "adr" ? "adrs" : "docs"]||[]).findIndex(x =>
