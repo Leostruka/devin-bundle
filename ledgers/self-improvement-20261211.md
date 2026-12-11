@@ -1082,6 +1082,14 @@ Operational reminders for the next operator: media cache on C temp only because 
 
 Final clock read on this computer before close: 2026-12-11T17:44:25-03:00. Branch carries 20 commits ahead of main, all atomic and signed locally, no push at any point. The final evidence refresh lane results are recorded in the validation table above. IN-02, VF-10 and G12 close with this reading. Session ends inside the mandated window; deadline 2026-12-11T18:00:00-03:00.
 
+### Post-close user decisions (2026-12-11 evening, user-directed)
+
+Three pending human decisions resolved explicitly by the user after close:
+
+1. Live sync APPROVED and executed. `managed-reconcile` apply mode rc=0, all stages green, verify clean, final audit rc=0. Audit warnings dropped 14 to 2. The only drift is `config.json` Modified=1, deliberately preserved as local user preference by design; the other warning is the 3 historical narrative-time claims in prior-session ledgers (non-actionable record integrity). Foreign count 0. The media-osint skill edit for the reuse policy was synced to live afterward through `sync-live.py`. Live install now carries all session improvements.
+2. GitHub signing-key registration. Verified ALREADY REGISTERED since 2026-11-25, exact key match confirmed through `gh api user/ssh_signing_keys` after the user completed the browser device-flow scope grant for `admin:ssh_signing_key`. No duplicate created. Verified badges will render when a push happens.
+3. Reuse-plus-delta policy for repeated media APPROVED as standing policy, documented in `skills/media-osint/SKILL.md` and IN-07, committed in `ae8884f9`.
+
 ### Residual limits
 
 - Detection verification covers one language pair (pt/en) and one platform mix; new compositions need re-measurement.
