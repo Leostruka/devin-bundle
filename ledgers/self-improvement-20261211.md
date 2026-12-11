@@ -735,6 +735,65 @@ post-matrix targeted gate: `python -m pytest tests/test_media_osint_cli.py tests
 real-batch coverage gate: `python extensions/media-tools/media_osint.py coverage --out .devin/research/media-osint-20261211 --require-notes --require-cards` rc=0; 26 inputs, 24 acquired videos, 1 explicit acquisition failure, 47 sheets, 24 transcripts, 0 problems. Artifact `.devin/scratch/c01-real-coverage-final.out`.
 ```
 
+### C-09 language-audit forced-transcript evidence (post-commit follow-up)
+
+`CHANGE_CLASS`: `script-behavior` plus `doc-only` skill contract sentence.
+`SCOPE_EXPANSION`: `extensions/media-tools/media_osint_pipeline.py`, `tests/test_media_osint_asr_language.py`, `skills/media-osint/SKILL.md`, `manifest.json` through managed sync only, this ledger, validation logs under `.devin/scratch/`. No held-out edits. No live mutation.
+
+#### PASSO 1 - OBSERVAR
+
+OUTCOME: after the C-01 commit, real-batch validation exposed a reproducible misclassification. `DgLWIWFhnN1` is a Portuguese reel whose auto transcript is wrong-language English, yet canonical language-audit reported `auto-ok` with the auto transcript as canonical because the metadata heuristic returned `unknown` and the forced-transcript scan was gated on `expected != "unknown"`. The audit contradicted `verify.md`, which correctly used the forced-PT transcript as canonical.
+
+CHECK: `python extensions/media-tools/media_osint.py language-audit --out .devin/research/media-osint-20261211` row inspection.
+
+EVIDENCE: pass. Row before patch: status `auto-ok`, `canonical_transcript: transcripts/DgLWIWFhnN1.json`, expected unknown, detected en, scores all zero. Auto transcript body is translation-flavored English; forced PT body is verbatim-coherent Portuguese. Root cause verified in source: `forced_path` was only constructed when expected was not unknown, so existing forced files were invisible for exactly the rows where metadata was least informative.
+
+#### PASSO 2 - CRITICAR
+
+The failure violates the pipeline's own evidence contract: operator correction evidence (a valid forced transcript) must never be invisible to the audit. The positive intention of the original gate was simplicity; the behavior fails because the audit's canonical pick diverged from human-verified canonical evidence on real data.
+
+#### PASSO 3 - GERAR ALTERNATIVAS
+
+| Alt | Description | Risk | Decision |
+|---|---|---|---|
+| 1 | Scan forced transcripts only when expected is unknown | leaves the same blind spot when metadata guesses the wrong known language | rejected |
+| 2 | Scan all valid forced transcripts, prefer expected-language match, treat language disagreement with auto as correction evidence | small behavioral surface change, mitigated by fixtures pinning non-regression | selected |
+| 3 | Always require operator `--lang-map` | pushes mechanical work onto the operator even when correction evidence already exists on disk | rejected |
+
+#### PASSO 4-10 condensed evidence
+
+PASSO 4 REVISAR: red-before-green evidence exists for every change; scope respected; no held-out edits; no secrets. PASSO 5 VALIDAR: targeted lane rc=0, 78 passed in 7.11s; full suite rc=0, 5190 passed, 81 skipped in 757.94s; held-out rc=0, 1113 passed in 42.53s; audit rc=0, errors=0, warnings=14 unchanged disclosed set; artifacts `.devin/scratch/c09-pytest-full.out`, `.devin/scratch/c09-heldout.out`, `.devin/scratch/c09-audit.out`. PASSO 6 FUTURE PACE: scenario 1, forced correction exists with empty metadata -> now corrected automatically, benefit; scenario 2, forced file matches auto language -> explicit `forced-present`, benefit; scenario 3, forced file in the same wrong language as auto -> metadata mismatch still surfaces as `needs-review`, benefit. 3/3 benefited. PASSO 7 ECOLOGICAL: no new dependency, no surface expansion beyond the audited rows, one skill contract sentence added, manifest drift 0 after managed sync. PASSO 8 SIMULAR: real-batch replay rc=0, corrected_count 9 -> 10, `DgLWIWFhnN1` status corrected with canonical `transcripts/DgLWIWFhnN1.pt.json`, coverage still green with identical counts. PASSO 9 CLASSIFICAR: MELHOROU. Metric: forced-transcript invisibility on the real batch 1/1 -> 0/1; audit-verify canonical agreement 23/24 -> 24/24 rows; regression tests 74 -> 78. PASSO 10 CONVERGIR: converged for this defect class; no further reproducible language-audit defect known.
+
+```text
+cycle: 49/52  battery: post-commit real-data review
+change: language-audit scans existing valid forced transcripts in every language instead of only the metadata-expected one; correction evidence uses language disagreement with auto
+tests: RED 3 failed (forced invisible when expected unknown); green after patch plus test-invocation fix, 25 passed in the ASR file
+metrics: forced-transcript invisibility in fixture 3/3 -> 0/3
+verdict: pass
+artifact: `.devin/scratch/c09-real-language-audit.out` (post-fix real batch)
+
+cycle: 50/52  battery: post-commit real-data review
+change: self-review caught a regression in the first patch: a forced transcript in the same wrong language as auto would have masked a metadata mismatch; condition refined so only a genuine language gap counts as correction, otherwise the mismatch still surfaces as needs-review with a reASR plan
+tests: RED 1 failed (row wrongly corrected, rc=0); green 26 passed in the ASR file, 78 passed in the targeted lane
+metrics: mismatch-masking false corrections 1/1 -> 0/1 in fixture
+verdict: pass
+artifact: `.devin/scratch/c09-pytest-full.out` lane includes the pin test
+
+cycle: 51/52  battery: post-commit real-data review
+change: canonical language-audit rerun on the real batch
+tests: real batch rc=0, corrected_count 9 -> 10, status distribution 11 auto-ok/10 corrected/3 low-signal, `DgLWIWFhnN1` corrected with canonical forced PT; coverage rc=0 unchanged counts
+metrics: audit-verify canonical agreement 23/24 -> 24/24 rows
+verdict: pass
+artifact: `.devin/scratch/c09-real-language-audit.out`, `.devin/scratch/c09-real-coverage.out`
+
+cycle: 52/52  battery: validation and versioning
+change: full validation set and atomic local commit for the follow-up fix
+tests: audit rc=0 errors=0 warnings=14; full 5190 passed/81 skipped in 757.94s; held-out 1113 passed in 42.53s
+metrics: full suite baseline for this fix 5186 -> 5190 passed with 4 new tests, zero failures
+verdict: pass
+artifact: `.devin/scratch/c09-audit.out`, `.devin/scratch/c09-pytest-full.out`, `.devin/scratch/c09-heldout.out`
+```
+
 ## Open-Minded Scrum self-evaluation
 
 C-01 block evaluation. Final session-level evaluation is appended at close.
