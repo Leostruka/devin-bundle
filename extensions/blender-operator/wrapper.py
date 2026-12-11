@@ -123,7 +123,7 @@ def _alive(port):
     try:
         r = _request(port, {"id": "ping", "op": "ping"}, timeout=3)
         return r.get("ok"), r
-    except OSError:
+    except (OSError, json.JSONDecodeError):
         return False, {}
 
 
@@ -288,15 +288,24 @@ def cmd_launch(args):
 def cmd_status(args):
     alive, info = _alive(args.port)
     state = _load_state()
-    return {"ok": True,
-            "server": "up" if alive else "down",
-            "port": args.port,
-            "blender": info.get("blender"),
-            "scene": info.get("scene"),
-            "pid": state.get("pid"),
-            "exe": state.get("blender") or find_blender(args.exe),
-            "blender_pids": _find_pids(image="blender.exe" if os.name == "nt"
-                                       else "blender")}
+    try:
+        blender_pids = _find_pids(
+            image="blender.exe" if os.name == "nt" else "blender")
+        pids_error = None
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        blender_pids = []
+        pids_error = str(exc) or type(exc).__name__
+    out = {"ok": True,
+           "server": "up" if alive else "down",
+           "port": args.port,
+           "blender": info.get("blender"),
+           "scene": info.get("scene"),
+           "pid": state.get("pid"),
+           "exe": state.get("blender") or find_blender(args.exe),
+           "blender_pids": blender_pids}
+    if pids_error:
+        out["blender_pids_error"] = pids_error
+    return out
 
 
 def cmd_exec(args):

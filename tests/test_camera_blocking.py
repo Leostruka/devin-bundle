@@ -363,6 +363,36 @@ def test_find_pids_windows_query_uses_image_and_all_needles(monkeypatch):
     assert " -and " in query
 
 
+def test_wrapper_status_tolerates_pid_inventory_timeout(monkeypatch):
+    wr = _load("blender_wrapper_status_timeout", BO / "wrapper.py")
+
+    class Args:
+        port = 19693
+        exe = None
+
+    def timeout_find_pids(image=None, cmdline_contains=None):
+        raise wr.subprocess.TimeoutExpired(["powershell"], 15)
+
+    monkeypatch.setattr(wr, "_alive", lambda port: (False, {}))
+    monkeypatch.setattr(wr, "_load_state", lambda: {})
+    monkeypatch.setattr(wr, "find_blender", lambda explicit=None: None)
+    monkeypatch.setattr(wr, "_find_pids", timeout_find_pids)
+    out = wr.cmd_status(Args())
+    assert out["ok"] is True
+    assert out["blender_pids"] == []
+    assert "blender_pids_error" in out
+
+
+def test_alive_invalid_json_is_down_not_a_crash(monkeypatch):
+    wr = _load("blender_wrapper_alive_json", BO / "wrapper.py")
+
+    def bad_request(port, payload, timeout=30):
+        raise json.JSONDecodeError("Expecting value", "not-json", 0)
+
+    monkeypatch.setattr(wr, "_request", bad_request)
+    assert wr._alive(19693) == (False, {})
+
+
 def test_camera_run_aborts_blank_exposure_before_ingest(tmp_path, monkeypatch):
     _fake_run_env(monkeypatch, tmp_path)
     mp4 = tmp_path / "shot.mp4"
