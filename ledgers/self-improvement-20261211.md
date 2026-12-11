@@ -794,6 +794,70 @@ verdict: pass
 artifact: `.devin/scratch/c09-audit.out`, `.devin/scratch/c09-pytest-full.out`, `.devin/scratch/c09-heldout.out`
 ```
 
+### C-10 non-finite duration crash in frames (post-commit adversarial follow-up)
+
+`CHANGE_CLASS`: `script-behavior`.
+`SCOPE_EXPANSION`: `extensions/media-tools/media_osint_stages.py`, `tests/test_media_osint_inventory_frames.py`, validation logs under `.devin/scratch/`. No held-out edits. No live mutation.
+
+#### PASSO 1 - OBSERVAR
+
+OUTCOME: time-boxed adversarial review of the inventory/frames stages found a reproducible internal crash. Metadata duration values NaN or Infinity are accepted by the `json` parser (both constants are valid in `json.loads`), pass through inventory, and reach `math.ceil` in `frame_one`, which raises ValueError for NaN and OverflowError for Infinity. The CLI contract requires explicit evidence states, never internal crashes on adversarial metadata.
+
+CHECK: read-only primitive probe of `json.loads` plus `math.ceil` behavior, then RED regression tests reproducing both crashes.
+
+EVIDENCE: pass. `test_frames_nan_duration_is_explicit_invalid_media` and `test_frames_infinite_duration_is_explicit_invalid_media` both failed pre-patch with the exact predicted exceptions.
+
+#### PASSO 2 - CRITICAR
+
+The failure violates the pipeline's own no-crash contract on untrusted input. Metadata is operator/hostile-controlled data; a non-finite float is trivially producible by a malformed yt-dlp info.json and must degrade to an explicit invalid-media state with structured error, not a traceback.
+
+#### PASSO 3 - GERAR ALTERNATIVAS
+
+| Alt | Description | Risk | Decision |
+|---|---|---|---|
+| 1 | Treat non-finite duration as missing metadata | silent data loss; hides corrupted metadata from accounting | rejected |
+| 2 | Unify non-finite with the existing negative-duration invalid-media path | one condition change, no new surface | selected |
+| 3 | Clamp to zero/one frame | fabricates visual evidence from invalid input | rejected |
+
+#### PASSO 4-10 condensed evidence
+
+PASSO 4 REVISAR: red-before-green evidence exists; scope respected; no held-out edits; no secrets. PASSO 5 VALIDAR: targeted lane rc=0, 80 passed in 6.96s; full suite rc=0, 5192 passed, 81 skipped in 754.07s; held-out rc=0, 1113 passed in 42.70s; audit rc=0, errors=0, warnings=14 unchanged disclosed set; sync-manifest drift 0; artifacts `.devin/scratch/c10-pytest-full.out`, `.devin/scratch/c10-heldout.out`, `.devin/scratch/c10-audit.out`. PASSO 6 FUTURE PACE: scenario 1, NaN duration in metadata -> explicit invalid-media, benefit; scenario 2, Infinity duration -> explicit invalid-media, benefit; scenario 3, valid positive duration -> unchanged behavior, benefit. 3/3 benefited. PASSO 7 ECOLOGICAL: one condition changed in one function, two regression tests added, no new dependency, no surface expansion, manifest hash unchanged (extension code is outside the skill export hash, verified by sync-manifest drift 0). PASSO 8 SIMULAR: fixture replay covers both crash shapes; the pre-existing negative-duration test still passes with the unified `invalid duration` error because it pins the `invalid_duration` flag rather than the message string. PASSO 9 CLASSIFICAR: MELHOROU. Metric: non-finite duration crashes 2/2 -> 0/2 in fixtures; regression tests 78 -> 80 in the targeted lane. PASSO 10 CONVERGIR: converged for this defect class; coverage-internals review beyond this point shows diminishing returns on exotic edges.
+
+```text
+cycle: 53/56  battery: adversarial inventory/frames review
+change: none yet; RED reproduction of the non-finite duration crash
+tests: RED 2 failed with exact predicted crashes (ValueError nan, OverflowError inf)
+metrics: non-finite duration crashes in fixture 2/2 reproduced
+verdict: pass (defect confirmed reproducible before any patch)
+artifact: `.devin/scratch/c10-red.out`
+
+cycle: 54/56  battery: adversarial inventory/frames review
+change: `frame_one` treats any non-finite duration as invalid-media with unified `invalid duration` error, sharing the existing negative-duration path
+tests: green 19/19 in the inventory-frames file, then 80/80 in the targeted media lane in 6.96s
+metrics: non-finite duration crashes in fixture 2/2 -> 0/2
+verdict: pass
+artifact: `.devin/scratch/c10-targeted.out`
+
+cycle: 55/56  battery: candidate evaluation with held-out evidence
+change: no code change; the word-overlap wrong-language detection candidate was evaluated on the held-out 2026-12-10 batch and REJECTED
+tests: corrected rows overlap 0.00-0.16 versus auto-ok minimum 0.096 with 2/18 false positives at the best threshold; false positives risk evidence corruption because needs-review rows enter the reASR plan automatically
+metrics: candidate rejected before implementation; zero illusory gains added to the codebase
+verdict: pass (negative result documented)
+artifact: `.devin/research/media-osint-20261211/coherence-signal-analysis.md`
+
+cycle: 56/56  battery: validation and versioning
+change: full validation set and atomic local signed commit `ef612ce8` for the frames fix
+tests: audit rc=0 errors=0 warnings=14; full 5192 passed/81 skipped in 754.07s; held-out 1113 passed in 42.70s; sync-manifest drift 0
+metrics: full suite baseline for this fix 5190 -> 5192 passed with 2 new tests, zero failures
+verdict: pass
+artifact: `.devin/scratch/c10-audit.out`, `.devin/scratch/c10-pytest-full.out`, `.devin/scratch/c10-heldout.out`
+```
+
+### Research evidence versioning (media-OSINT objective closeout activity)
+
+- `DgQHcsCuVp5` card and verify row updated with measured engagement delta: credential-free yt-dlp probe on 2026-12-11 re-verified upload_date 20261127 and title unchanged versus the prior card; like_count 896 -> 900 (+4), comment_count 722 -> 727 (+5). The earlier unverified claim ("no fresh metadata delta credential-free") was replaced by observed evidence; card evidence-quality now 3 observed, 0 unverified. The delta half of the reuse-plus-delta policy is demonstrated to produce quantitative evidence at zero download cost.
+- Evidence chain committed in `de434886`: 104 files mirroring the 2026-12-10 precedent (cards, transcripts json, frame notes, verify matrix, coverage/inventory/frames/ASR reports, language-audit artifacts, input lists, explicit-failure log). Excluded per precedent: media binaries, frame JPEGs, raw meta dumps, build logs, byte-identical duplicate input list, intermediate drafts. Audit green after staging: rc=0, errors=0, warnings=14 unchanged disclosed set.
+
 ## Open-Minded Scrum self-evaluation
 
 C-01 block evaluation. Final session-level evaluation is appended at close.
