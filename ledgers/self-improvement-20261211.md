@@ -968,6 +968,37 @@ verdict: pass
 artifact: `.devin/scratch/c14-audit.out`, `.devin/scratch/c14-pytest-full.out`, `.devin/scratch/c14-heldout.out`
 ```
 
+### C-15 second-batch detection replication (held-out composition)
+
+`CHANGE_CLASS`: none (validation-only, no code change).
+
+OUTCOME: the C-13 batch-scale verification covered one batch composition. The durable artifact itself declared the held-out honesty gap: one batch, one language pair. Replication against the untouched 2026-12-10 batch cache closes that gap at low cost and simultaneously tests whether the coherence-analysis false-positive rows were genuine misfires of the rejected heuristic.
+
+EVIDENCE: pass. All 32 clips re-transcribed rc=0 at production model small in 964s wall time. 30/32 direct confirmations, 0 contradictions, 0 missed wrong-language rows. All 9 corrected rows detect pt at 0.99-1.00; all 21 speech auto-ok rows detect en at 0.95-1.00. The 2 low-confidence rows (0.49, 0.46) are exactly the two music reels. The coherence false-positive rows `DgtgpAKN47A` and `DgtA_nISv1z` both detect en at 1.00, confirming them as genuinely English and retrospectively validating the rejection of the overlap heuristic. Cross-batch aggregate: 51/53 rows confirm operator-evidence labels, remainder are low-confidence music, zero misfires on 32 English speech rows across two compositions. Artifacts `.devin/scratch/c15-verify-1210/`, `.devin/scratch/c15-runner.out`, `.devin/scratch/c15-compare.out`; durable summary updated in `.devin/research/media-osint-20261211/asr-detection-verification.md`.
+
+Ancillary closeout evidence gathered in the same window: seed hashes rechecked exact (LF-normalized sha256 matches both frozen values, `.devin/scratch/seed-recheck-final.out`); acquisition failure `DgvxDpPte3q` re-probed credential-free in the afternoon and still fails rc=1 with authentication-required, confirming the failure as persistent rather than transient; citation audit over the ledger resolves 121/122 scratch artifact citations with the 2 misses being intentional glob patterns; export dry-runs green (pwsh rc=0 components 8/8, bash rc=0); diff hygiene rc=0; AI-signature scan rc=0; em-dash count in ledger 0; managed-reconcile dry-run rc=0 with 35 files that would sync, config.json deliberately skipped, zero mutation performed.
+
+```text
+cycle: 65/66  battery: cross-batch replication
+change: no code change; detection verification replicated on all 32 clips of the untouched 2026-12-10 batch
+tests: 30/32 confirmations, 0 contradictions, 0 missed rows; music rows correctly low-confidence
+metrics: cross-batch agreement 51/53 rows; detection misfires on English speech 0/32 across two compositions
+verdict: pass
+artifact: `.devin/scratch/c15-verify-1210/`, `.devin/scratch/c15-compare.out`
+
+cycle: 66/66  battery: evidence-integrity hardening
+change: no code change; coherence false-positive rows resolved, seed hashes rechecked, acquisition failure persistence confirmed, citation audit run, export/reconcile/hygiene gates pre-run
+tests: DgtgpAKN47A and DgtA_nISv1z both detect en 1.00 (overlap-heuristic rejection validated); both LF-normalized seed hashes exact; DgvxDpPte3q still rc=1 auth-required; 121/122 citations resolve (2 intentional globs)
+metrics: zero broken non-glob citations in the ledger; zero drift in seed integrity
+verdict: pass
+artifact: `.devin/scratch/seed-recheck-final.out`, `.devin/scratch/citation-audit.py` output, `.devin/scratch/final-export-ps1-c15.out`, `.devin/scratch/final-export-sh-c15.out`, `.devin/scratch/final-reconcile-c15.out`
+```
+
+### INPUT_REGISTER corrections (closeout accuracy)
+
+- IN-07 prior text claimed "fresh credential-free delta unavailable". Corrected: the delta probe succeeded on 2026-12-11 (likes 896 to 900, comments 722 to 727, upload_date and title unchanged). The reuse-plus-delta policy remains PENDING-APPROVAL, now with demonstrated delta evidence.
+- IN-05/IN-06 final recheck: both LF-normalized sha256 values match the frozen expectations exactly (evidence `.devin/scratch/seed-recheck-final.out`).
+
 ## Open-Minded Scrum self-evaluation
 
 C-01 block evaluation. Final session-level evaluation is appended at close.

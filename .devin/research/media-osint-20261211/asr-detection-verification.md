@@ -52,8 +52,27 @@ labels in `asr-language-audit.json` (`c13-compare.py`, output in
    claims need future batches; detection confidence distributions should be
    re-measured whenever the batch composition changes.
 
+## Second-batch replication (2026-12-10, held-out composition)
+
+The same procedure ran against all 32 clips of the untouched 2026-12-10 batch
+cache (`.devin/scratch/c15-verify-1210/`, runner 964s wall time), compared
+against that batch's canonical audit labels:
+
+- 30/32 direct confirmations, 0 contradictions, 0 missed wrong-language rows.
+- All 9 corrected rows detect pt at 0.99-1.00; all 21 speech auto-ok rows
+  detect en at 0.95-1.00.
+- 2 low-confidence rows (0.49, 0.46) are exactly the two music reels.
+- The two lowest-overlap auto-ok rows from the coherence analysis
+  (`DgtgpAKN47A` 0.10, `DgtA_nISv1z` 0.15) both detect en at 1.00, confirming
+  them as genuinely English and retrospectively validating the rejection of
+  the overlap heuristic: those rows would have been false positives.
+
+Cross-batch aggregate: 51/53 rows confirm their operator-evidence labels, the
+3 remainder are low-confidence music rows, zero detection misfires on 32
+English speech rows across two batch compositions.
+
 ## Cost note
 
-Total wall time 652s for 24 clips (~35 min of audio) with 3 workers on this
-host. Verification artifacts are scratch-resident and regenerable; this
-document is the durable summary.
+Total wall time 652s for 24 clips (2026-12-11 batch) and 964s for 32 clips
+(2026-12-10 batch) with 3 workers on this host. Verification artifacts are
+scratch-resident and regenerable; this document is the durable summary.
