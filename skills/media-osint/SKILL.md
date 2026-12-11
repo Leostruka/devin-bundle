@@ -105,7 +105,13 @@ Notes:
   malformed transcript JSON, negative durations, zero-byte media, and
   partial ffmpeg output are explicit evidence states, not silent defaults.
 - `language-audit` compares metadata language evidence with auto-ASR
-  language. When metadata is empty but operator review establishes the
+  language. Existing valid forced transcripts are never invisible: a
+  forced transcript whose language differs from the auto detection is
+  operator correction evidence and becomes the canonical transcript
+  (`corrected`), a same-language forced transcript is `forced-present`,
+  and an invalid forced transcript is an explicit artifact error. A
+  forced transcript in the auto language never masks a metadata
+  mismatch. When metadata is empty but operator review establishes the
   expected language, write a small JSON map such as `{"<id>":"pt"}` and
   pass `--lang-map <file>`. The audit never decides semantics alone; it
   surfaces `needs-review` rows for transcript-description coherence review.

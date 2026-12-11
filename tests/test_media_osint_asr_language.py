@@ -352,3 +352,52 @@ def test_reasr_uses_language_plan_and_writes_suffix(tmp_path, monkeypatch):
     assert rc == 0
     assert (out / "transcripts" / "Pt12345.pt.json").exists()
     assert _json(out / "asr-reasr-report.json")["ok_count"] == 1
+
+
+def test_language_audit_forced_corrects_unknown_expected(tmp_path):
+    out, _ = _language_batch(tmp_path, desc="")
+    _write_json(out / "transcripts" / "Pt12345.pt.json", {
+        "ok": True, "text": "Isto é português", "detected_lang": "pt"})
+    proc = _run(["language-audit", "--out", str(out)])
+    assert proc.returncode == 0, proc.stdout
+    payload = json.loads(proc.stdout)
+    row = payload["result"]["rows"][0]
+    assert row["status"] == "corrected"
+    assert row["canonical_transcript"] == "transcripts/Pt12345.pt.json"
+
+
+def test_language_audit_same_language_forced_is_present_not_corrected(tmp_path):
+    out, _ = _language_batch(tmp_path, desc="")
+    _write_json(out / "transcripts" / "Pt12345.en.json", {
+        "ok": True, "text": "English transcript", "detected_lang": "en"})
+    proc = _run(["language-audit", "--out", str(out)])
+    assert proc.returncode == 0, proc.stdout
+    payload = json.loads(proc.stdout)
+    row = payload["result"]["rows"][0]
+    assert row["status"] == "forced-present"
+    assert row["canonical_transcript"] == "transcripts/Pt12345.en.json"
+
+
+def test_language_audit_invalid_forced_unknown_expected_plans_forced_lang(tmp_path):
+    out, _ = _language_batch(tmp_path, desc="")
+    (out / "transcripts" / "Pt12345.pt.json").write_text("{bad", encoding="utf-8")
+    proc = _run(["language-audit", "--out", str(out), "--write-plan"])
+    assert proc.returncode != 0
+    payload = json.loads(proc.stdout)
+    row = payload["result"]["rows"][0]
+    assert row["status"] == "invalid-forced-transcript"
+    plan = _json(out / "asr-language-plan.json")
+    assert plan["rows"][0]["lang"] == "pt"
+
+
+def test_language_audit_same_lang_forced_does_not_mask_metadata_mismatch(tmp_path):
+    out, _ = _language_batch(tmp_path)
+    _write_json(out / "transcripts" / "Pt12345.en.json", {
+        "ok": True, "text": "Still English", "detected_lang": "en"})
+    proc = _run(["language-audit", "--out", str(out), "--write-plan"])
+    assert proc.returncode != 0
+    payload = json.loads(proc.stdout)
+    row = payload["result"]["rows"][0]
+    assert row["status"] == "needs-review"
+    plan = _json(out / "asr-language-plan.json")
+    assert plan["rows"][0]["lang"] == "pt"

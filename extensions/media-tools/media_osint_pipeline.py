@@ -169,7 +169,22 @@ def cmd_language_audit(args):
             continue
         detected = auto.get("detected_lang") or "unknown"
         text = auto.get("text") or ""
-        forced_path = transcripts / f"{sid}.{expected}.json" if expected != "unknown" else None
+        forced_entries = []
+        if transcripts.is_dir():
+            for candidate in sorted(transcripts.glob(f"{sid}.*.json")):
+                lang = candidate.name[len(sid) + 1:-len(".json")]
+                if valid_language_code(lang):
+                    forced_entries.append((lang, candidate))
+        preferred = None
+        if expected != "unknown":
+            preferred = next(
+                (entry for entry in forced_entries if entry[0] == expected), None)
+        if preferred is None and forced_entries:
+            differing = next(
+                (entry for entry in forced_entries if entry[0] != detected), None)
+            preferred = differing or forced_entries[0]
+        forced_lang = preferred[0] if preferred else None
+        forced_path = preferred[1] if preferred else None
         forced = None
         forced_error = None
         if forced_path and forced_path.exists():
@@ -177,19 +192,21 @@ def cmd_language_audit(args):
         forced_invalid = bool(forced_path and forced_path.exists() and forced is None)
         forced_valid = bool(
             forced and forced.get("ok") is True and
-            (not forced.get("detected_lang") or forced.get("detected_lang") == expected)
+            (not forced.get("detected_lang") or forced.get("detected_lang") == forced_lang)
         )
         low_signal = is_low_signal(text)
         mismatch = expected != "unknown" and detected != expected
-        if forced_valid:
-            status = "corrected" if mismatch else "forced-present"
+        language_gap = bool(
+            forced_lang and detected != "unknown" and forced_lang != detected)
+        if forced_valid and (language_gap or not mismatch):
+            status = "corrected" if language_gap else "forced-present"
             canonical = posix_rel(forced_path, out)
         elif forced_invalid:
             status = "invalid-forced-transcript"
             canonical = posix_rel(auto_path, out)
             needs_plan.append({
-                "id": sid, "lang": expected, "reason":
-                f"forced {expected} transcript is invalid json",
+                "id": sid, "lang": forced_lang, "reason":
+                f"forced {forced_lang} transcript is invalid json",
             })
         elif low_signal:
             status = "low-signal"
