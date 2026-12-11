@@ -1094,7 +1094,7 @@ Three pending human decisions resolved explicitly by the user after close:
 
 - Detection verification covers one language pair (pt/en) and one platform mix; new compositions need re-measurement.
 - Music rows produce honest detection of sung language; detection alone must never become an automatic reASR trigger.
-- `.devin/specs` older seeds remain a separate hygiene decision.
+- `.devin/specs` hygiene resolved by inspection (2026-12-11 evening): tracked seeds are frozen inputs required for hash reproducibility of historical sessions; untracked dossier/compiled-prompt outputs are gitignored by policy and serve montador idempotent resume. No deletion justified; state is coherent as-is.
 - No push, no release framing, no version bump, no live mutation, no held-out edits at any point in the session.
 
 ## Open-Minded Scrum self-evaluation
