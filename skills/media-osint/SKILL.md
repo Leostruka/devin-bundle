@@ -100,7 +100,7 @@ Notes:
   non-empty prior card, download, inventory, frames, and ASR are successful
   explicit no-ops. `inventory` scopes shared media caches to the current
   batch's selected download IDs, so unrelated cache entries do not contaminate
-  the batch.
+  the batch. For media repeated from a prior batch, the approved standing policy (user decision 2026-12-11) is prior-card reuse plus a credential-free delta probe of engagement and metadata, recording both in the new batch evidence rather than full reprocessing.
 - JSON stage artifacts are atomically replaced. Malformed metadata,
   malformed transcript JSON, negative durations, zero-byte media, and
   partial ffmpeg output are explicit evidence states, not silent defaults.

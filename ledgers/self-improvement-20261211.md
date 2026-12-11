@@ -36,7 +36,7 @@ Horário lido no computador antes da redação: 2026-12-11T06:52:12-03:00.
 | IN-04 | Existing queued plan for media OSINT batch | `.devin/scratch/PLAN-20261211.md` | accepted |
 | IN-05 | Original seed hash must remain `0f55c3166058a1f53656534f3a767d1039fe11438f486d4cff1f40809a288895` | plan + frozen seed | completed; final LF-normalized recheck exact |
 | IN-06 | Addendum hash must remain `ca1dd8933590df4d76383a1dc6fb66b7357230a03a1fbbf0d31027c0beb3348b` | plan + frozen addendum | completed; final LF-normalized recheck exact |
-| IN-07 | Repeated media `DgQHcsCuVp5`: choose full reprocess or prior evidence plus delta check | plan decision pending | PENDING-APPROVAL; prior evidence reused; delta probe succeeded with measured engagement delta (likes 896 to 900, comments 722 to 727) |
+| IN-07 | Repeated media `DgQHcsCuVp5`: choose full reprocess or prior evidence plus delta check | plan decision pending | APPROVED by user 2026-12-11 post-close: reuse-plus-delta is the standing policy; prior evidence reused, delta probe measured (likes 896 to 900, comments 722 to 727) |
 | IN-08 | reel `DgQHcsCuVp5` | user URL, repeated | accounted through prior-card reuse |
 | IN-09 | reel `DgwhmU-IPnt` | user URL | processed; card and verify row present |
 | IN-10 | reel `DgweM0sib8_` | user URL | processed; card and verify row present |
