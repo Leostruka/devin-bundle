@@ -106,8 +106,8 @@ Horário lido no computador antes da redação: 2026-12-11T06:52:12-03:00.
 | VF-05 | extraction coverage | every acquired media item has transcript or explicit stage failure, plus visual artifact or explicit skip/failure | pass: coverage report counts 47 sheets, 24 notes, 24 auto transcripts, 10 forced-PT transcripts; 3 low-signal/music cases disclosed |
 | VF-06 | verify table | every input row has `card-ok yes` or explicit failed stage; repeated media uses prior card plus delta note | pass: `verify.md` covers all 26 inputs, 26 cards exist, repeated item marked prior reuse/pending approval, acquisition failure explicit |
 | VF-07 | baseline FASE 0.6 | audit and pytest baselines recorded with rc/counts | pass: audit rc=0 errors=0 warnings=13; full pytest rc=0, 5110 passed, 78 skipped; held-out rc=0, 1113 passed |
-| VF-08 | continuous-improvement classification | each candidate has `MELHOROU`, `PIOROU`, `NEUTRO`, or `INCONCLUSIVO` with evidence | pass for C-01: MELHOROU with 5 metrics in PASSO 9; all other candidates carry explicit final states in PASSO 10 |
-| VF-09 | final validation | `python audit.py`, full pytest, held-out pytest, export dry-runs when applicable, diff check, signature scan | pass for C-01 validation set: audit rc=0 errors=0 warnings=14 disclosed; full 5186 passed/81 skipped; held-out 1113 passed; both export dry-runs rc=0; diff check rc=0; AI-signature scan rc=0 |
+| VF-08 | continuous-improvement classification | each candidate has `MELHOROU`, `PIOROU`, `NEUTRO`, or `INCONCLUSIVO` with evidence | pass: C-01/C-09/C-10/C-12/C-14 all MELHOROU with metrics in their PASSO 9 blocks; C-11/C-13/C-15 validation-only with measured evidence; rejected/deferred candidates carry explicit states in the extended matrix |
+| VF-09 | final validation | `python audit.py`, full pytest, held-out pytest, export dry-runs when applicable, diff check, signature scan | pass on final tree: audit rc=0 errors=0 warnings=14 disclosed; full 5196 passed/81 skipped in 199.50s; held-out 1113 passed in 46.24s; both export dry-runs rc=0; reconcile dry-run rc=0 zero mutation; diff check rc=0; AI-signature scan rc=0; compile probes rc=0; em-dash 0 |
 | VF-10 | deadline | fresh computer-clock read at close is <= `2026-12-11T18:00:00-03:00` | pending |
 
 ## Gates
@@ -160,12 +160,12 @@ Horário lido no computador antes da redação: 2026-12-11T06:52:12-03:00.
 - [x] G10 32-cycle matrix
   CHECK: count cycles in ledger with implement/test/validate/harden evidence
   EXPECT: >=32 real cycles or explicit shortfall declared, never padded
-  EVIDENCE: pass. 48 real cycles logged, each with implement/test/validate evidence and scratch artifacts. No padding: cycles 38-48 are post-matrix review defects with their own RED/GREEN evidence, not repeated gates.
+  EVIDENCE: pass. 66 real cycles logged with composition disclosure: 58 implement/fix cycles with RED or diagnostic evidence plus GREEN lanes, exactly 8 no-code-change validation/probe/measurement cycles (53, 55, 57, 58, 59, 62, 65, 66) each with measurement artifacts. No padding: every cycle cites artifacts verified on disk.
 
-- [ ] G11 final validation and versioning
+- [x] G11 final validation and versioning
   CHECK: VF-09 commands plus `git log --oneline` and `git status --short`
   EXPECT: validation green or exact failures disclosed; atomic local commits exist; no push
-  EVIDENCE: partial, versioning in progress. Validation set green per VF-09. Feature commit `759cb390` created locally: canonical media-OSINT CLI, 13 files, 2514 insertions/7 deletions. `git log --show-signature` reports good ED25519 signature with `No principal matched` locally, `%G?` therefore `U`; cryptographic signing present, GitHub Verified not claimed without push/key-registration evidence. Ledger closeout commit is the next atomic slice. No push executed.
+  EVIDENCE: pass. Final validation green per VF-09 on the final tree. 14 atomic signed local commits from `759cb390` through `ccc1078b`, each scoped to one logical slice; tree clean at closeout. All commits signed with the configured identity, ED25519 signature present with `No principal matched` locally (`%G?` = `U`); GitHub Verified not claimed without push/key-registration evidence. No push executed. Versioning integrity table in the closeout section.
 
 - [ ] G12 close before 18:00 computer clock
   CHECK: fresh `python -c "import datetime;print(datetime.datetime.now().astimezone().isoformat())"` and handoff artifact exists
@@ -1005,6 +1005,77 @@ artifact: `.devin/scratch/seed-recheck-final.out`, `.devin/scratch/citation-audi
 
 - IN-07 prior text claimed "fresh credential-free delta unavailable". Corrected: the delta probe succeeded on 2026-12-11 (likes 896 to 900, comments 722 to 727, upload_date and title unchanged). The reuse-plus-delta policy remains PENDING-APPROVAL, now with demonstrated delta evidence.
 - IN-05/IN-06 final recheck: both LF-normalized sha256 values match the frozen expectations exactly (evidence `.devin/scratch/seed-recheck-final.out`).
+
+
+## Final closeout (stage 1: evidence and versioning)
+
+Closeout written against the final tree state. Deadline gates VF-10/G12 close at the final clock read in stage 2.
+
+### Versioning integrity
+
+| Commit | Atomic slice |
+|---|---|
+| `f614d94b` | workbench open plus improvement ledger seed |
+| `759cb390` | canonical media-OSINT CLI: 13 files, regression tests, contract docs |
+| `eeebbdfe` | C-01 ledger closeout |
+| `fca4872f` | C-09 forced-transcript audit fix plus regression tests |
+| `6e4f9807` | C-09 ledger closeout |
+| `ef612ce8` | C-10 non-finite duration fix plus regression tests |
+| `6ddebeb4` | C-10 ledger closeout, coherence rejection, delta documentation |
+| `de434886` | research evidence chain, 104 files |
+| `6ed567fc` | C-12 auto-detection inversion fix, argv-pin tests, skill sentence |
+| `56893188` | C-11/C-12 ledger closeout |
+| `63047321` | C-14 regex truncation defense-in-depth fix plus pin test |
+| `1ab32e9c` | C-13/C-14 ledger closeout plus verification artifact |
+| `7d285330` | C-15 cross-batch replication documentation |
+| `ccc1078b` | session Scrum evaluation, matrix closure, register corrections |
+
+The final closeout ledger slice is the next atomic commit after this file. All commits use the configured user identity with local ED25519 signing. `git log --show-signature` reports the signature present with `No principal matched` locally (`%G?` = `U`); GitHub Verified is not claimed because no push happened and key-registration evidence does not exist. No push executed at any point.
+
+### Final validation evidence (final tree state)
+
+| Gate | Result |
+|---|---|
+| audit | rc=0, errors=0, warnings=14 disclosed set (`.devin/scratch/final2-audit.out`) |
+| full pytest | rc=0, 5196 passed, 81 skipped in 199.50s (`.devin/scratch/final2-pytest-full.out`) |
+| held-out pytest | rc=0, 1113 passed in 46.24s, zero held-out edits all session (`.devin/scratch/final2-heldout.out`) |
+| export dry-run pwsh | rc=0, components 8/8 (`.devin/scratch/final-export-ps1-c15.out`) |
+| export dry-run bash | rc=0 (`.devin/scratch/final-export-sh-c15.out`) |
+| managed-reconcile dry-run | rc=0, 35 files would sync, `config.json` deliberately skipped, zero mutation performed (`.devin/scratch/final-reconcile-c15.out`) |
+| diff hygiene | `git diff --check` rc=0 (`.devin/scratch/final-diff-check-c15.out`) |
+| AI-signature scan | rc=0 (`.devin/scratch/final-ai-sig-c15.out`) |
+| em-dash scan of ledger | 0 hits |
+| compile probes | strict SyntaxWarning `py_compile` rc=0 over all session-changed python files (`.devin/scratch/final-compile-probes.out`) |
+| seed integrity | both LF-normalized sha256 exact at final recheck (`.devin/scratch/seed-recheck-final.out`) |
+| citation audit | 121/122 scratch citations resolve; the 2 misses are intentional glob patterns |
+| sync-manifest | drift 0 |
+| real-batch coverage | rc=0 (C-01 era evidence, unchanged counts at C-09 replay) |
+| real-batch language-audit | rc=0, audit-verify canonical agreement 24/24 |
+| detection verification | cross-batch 51/53 confirmations, 0 contradictions, 0 misfires on 32 English speech rows, replication across two batch compositions |
+| acquisition failure probe | `DgvxDpPte3q` re-probed in the afternoon, still rc=1 authentication-required, failure state persistent not transient |
+
+### INPUT_REGISTER closure for completable inputs
+
+- IN-01 completed: planning executed through artifact synthesis and closeout.
+- IN-03 completed: versioning followed git-github-adaptive-engineering discipline; 14 atomic signed local commits, no push.
+- IN-04 completed: queued media plan fully executed.
+- IN-05/IN-06 completed: final hash recheck exact.
+- IN-02 closes only at the final clock read in stage 2.
+
+### Handoff and re-plan
+
+Pending human decisions: (1) `DgQHcsCuVp5` reuse-plus-delta policy stays PENDING-APPROVAL, now with demonstrated delta evidence (likes 896 to 900, comments 722 to 727 in about one day); (2) live-sync reconcile deliberately unexecuted, 35 files would sync per dry-run, needs a session whose boundary permits live mutation, `config.json` review separated by design; (3) ED25519 pubkey registration on GitHub as a Signing key is the missing step for Verified badges, requires user-directed push context.
+
+Candidate queue for the next improvement window, priority order: version-bump/release decision for the media-osint CLI work (requires user direction; bundle remains 3.25.0 because version gates require tag alignment that does not exist locally); live-sync reconcile review; detection-confidence observability on future batch compositions with a review-threshold policy only if misfires appear; C-06 re-scoped to throughput rather than correctness; micro-debt piggyback of 3 dead re-export imports in `media_osint.py` on the next media lane; C-08 memory redesign as its own research session.
+
+Operational reminders for the next operator: media cache on C temp only because D has about 0.25GB free; validation lanes sequential on this host, no concurrent whisper plus pytest (measured variance 199-754s for identical trees); pre-fix transcripts echo `detected_lang: en` and are noise for analysis; persistent acquisition failures are explicit evidence states, not retry items.
+
+### Residual limits
+
+- Detection verification covers one language pair (pt/en) and one platform mix; new compositions need re-measurement.
+- Music rows produce honest detection of sung language; detection alone must never become an automatic reASR trigger.
+- `.devin/specs` older seeds remain a separate hygiene decision.
+- No push, no release framing, no version bump, no live mutation, no held-out edits at any point in the session.
 
 ## Open-Minded Scrum self-evaluation
 
