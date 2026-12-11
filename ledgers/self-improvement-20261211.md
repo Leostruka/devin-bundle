@@ -1044,12 +1044,12 @@ The final closeout ledger slice is the next atomic commit after this file. All c
 
 | Gate | Result |
 |---|---|
-| audit | rc=0, errors=0, warnings=14 disclosed set (`.devin/scratch/final2-audit.out`) |
-| full pytest | rc=0, 5196 passed, 81 skipped in 199.50s (`.devin/scratch/final2-pytest-full.out`) |
-| held-out pytest | rc=0, 1113 passed in 46.24s, zero held-out edits all session (`.devin/scratch/final2-heldout.out`) |
-| export dry-run pwsh | rc=0, components 8/8 (`.devin/scratch/final-export-ps1-c15.out`) |
-| export dry-run bash | rc=0 (`.devin/scratch/final-export-sh-c15.out`) |
-| managed-reconcile dry-run | rc=0, 35 files would sync, `config.json` deliberately skipped, zero mutation performed (`.devin/scratch/final-reconcile-c15.out`) |
+| audit | rc=0, errors=0, warnings=14 disclosed set, final refresh 16:47 (`.devin/scratch/final3-audit.out`) |
+| full pytest | rc=0, 5196 passed, 81 skipped in 196.59s, final refresh on final tree (`.devin/scratch/final3-pytest-full.out`) |
+| held-out pytest | rc=0, 1113 passed in 45.53s, zero held-out edits all session (`.devin/scratch/final3-heldout.out`) |
+| export dry-run pwsh | rc=0, final refresh (`.devin/scratch/final3-export-ps1.out`) |
+| export dry-run bash | rc=0, final refresh (`.devin/scratch/final3-export-sh.out`) |
+| managed-reconcile dry-run | rc=0, final refresh, would-sync set unchanged, `config.json` deliberately skipped, zero mutation performed (`.devin/scratch/final3-reconcile.out`) |
 | diff hygiene | `git diff --check` rc=0 (`.devin/scratch/final-diff-check-c15.out`) |
 | AI-signature scan | rc=0 (`.devin/scratch/final-ai-sig-c15.out`) |
 | em-dash scan of ledger | 0 hits |
