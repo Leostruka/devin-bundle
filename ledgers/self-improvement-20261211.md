@@ -858,6 +858,80 @@ artifact: `.devin/scratch/c10-audit.out`, `.devin/scratch/c10-pytest-full.out`, 
 - `DgQHcsCuVp5` card and verify row updated with measured engagement delta: credential-free yt-dlp probe on 2026-12-11 re-verified upload_date 20261127 and title unchanged versus the prior card; like_count 896 -> 900 (+4), comment_count 722 -> 727 (+5). The earlier unverified claim ("no fresh metadata delta credential-free") was replaced by observed evidence; card evidence-quality now 3 observed, 0 unverified. The delta half of the reuse-plus-delta policy is demonstrated to produce quantitative evidence at zero download cost.
 - Evidence chain committed in `de434886`: 104 files mirroring the 2026-12-10 precedent (cards, transcripts json, frame notes, verify matrix, coverage/inventory/frames/ASR reports, language-audit artifacts, input lists, explicit-failure log). Excluded per precedent: media binaries, frame JPEGs, raw meta dumps, build logs, byte-identical duplicate input list, intermediate drafts. Audit green after staging: rc=0, errors=0, warnings=14 unchanged disclosed set.
 
+### C-11 held-out operational validation of canonical language-audit
+
+`CHANGE_CLASS`: none (validation-only cycle, no code change).
+
+OUTCOME: the canonical language-audit was built and tuned on the 2026-12-11 batch. Running it against the untouched 2026-12-10 batch is the first batch-level held-out operational test of the shipped logic, including the C-09 forced-scan correction.
+
+EVIDENCE: pass. `language-audit --out .devin/research/media-osint-20261210` rc=0, 32 rows. Agreement with on-disk operator evidence 32/32: the 9 rows with valid forced-pt files are exactly the 9 rows classified corrected with canonical `.pt.json`; 22 auto-ok rows show no false correction; 1 low-signal. Artifact `.devin/scratch/c11-heldout-audit.out` plus comparison script output. Interpretation bounded honestly: held-out at the data level; both batches share operator correction discipline.
+
+### C-12 auto-language-detection inversion (root cause of the wrong-language failure class)
+
+`CHANGE_CLASS`: `script-behavior` plus `doc-only` skill contract sentence.
+`SCOPE_EXPANSION`: `extensions/asr/transcribe.py`, `tests/test_asr_bootstrap.py`, `skills/media-osint/SKILL.md`, `manifest.json` through managed sync, validation logs under `.devin/scratch/`. No held-out edits. No live mutation.
+
+#### PASSO 1 - OBSERVAR
+
+OUTCOME: investigation of why `lang_confidence` is absent from all 24 real transcripts exposed a root-causing inversion. Raw whisper-cli probe on a known-Portuguese clip shows the processing line `lang = en` and no detection activity: whisper-cli defaults to English when `-l` is absent, and transcribe.py only passed `-l` for non-auto languages. Auto-detection never ran in any batch. `detected_lang: en` in every transcript is an echo of the whisper default line parsed by the bare-code regex fallback, not detection evidence.
+
+CHECK: read-only replication of the exact whisper invocation, then a `-l auto` confirmation probe, then RED argv-shape tests.
+
+EVIDENCE: pass. With `-l auto` the same binary emits `whisper_full_with_state: auto-detected language: pt (p = 0.999011)` and produces verbatim-coherent Portuguese on the same clip that pre-fix produced translation-flavored English (`The N-8N team, which is the tool of automation...` versus post-fix `A equipe do N8N, que é aquela ferramenta de automação...`).
+
+#### PASSO 2 - CRITICAR
+
+This is the single highest-leverage defect found in the session: it root-causes the dominant operational failure class (10/24 manual corrections on 2026-12-11, 9/32 on 2026-12-10). Every downstream artifact labeled with the echo `detected_lang` was informational noise, and the low-confidence warning path in transcribe.py was dead code because no probability ever existed.
+
+#### PASSO 3 - GERAR ALTERNATIVAS
+
+| Alt | Description | Risk | Decision |
+|---|---|---|---|
+| 1 | Always pass `-l` with the lang value including auto | one-line change; regression risk bounded to detection misfiring on English content, measured in the C-13 batch verification | selected |
+| 2 | Keep inversion, document that auto means English | preserves the failure class permanently | rejected |
+| 3 | Detect language in Python before invoking whisper | new dependency surface, duplicates whisper's own detection | rejected |
+
+#### PASSO 4-10 condensed evidence
+
+PASSO 4 REVISAR: red-before-green evidence exists; scope respected; no held-out edits; no secrets. PASSO 5 VALIDAR: targeted lane rc=0, 330 passed, 73 skipped in 47.32s; full suite rc=0, 5195 passed, 81 skipped in 201.66s; held-out rc=0, 1113 passed in 42.87s; audit rc=0, errors=0, warnings=14 unchanged disclosed set; artifacts `.devin/scratch/c12-audit.out`, `.devin/scratch/c12-pytest-full.out`, `.devin/scratch/c12-heldout.out`. PASSO 6 FUTURE PACE: scenario 1, Portuguese reel -> detected pt, correct transcript, no manual correction, benefit; scenario 2, English reel -> detected en, unchanged outcome with tiny detection overhead, benefit; scenario 3, forced reASR with explicit lang -> identical behavior, benefit. 3/3 benefited. PASSO 7 ECOLOGICAL: one argv construction line changed, three regression tests added, one skill contract sentence, no new dependency, sibling scan confirms no other direct whisper-cli consumer exists in the bundle. PASSO 8 SIMULAR: end-to-end CLI run on the real Portuguese clip yields detected_lang pt with lang_confidence 0.999011 and coherent verbatim text; batch-scale verification on all 24 cached clips runs as C-13. PASSO 9 CLASSIFICAR: MELHOROU. Metric: auto-detection actually running 0/24 -> 1/1 probe plus batch-scale measurement in C-13; lang_confidence presence 0/24 -> present on new transcripts; wrong-language failure class root cause eliminated at source. PASSO 10 CONVERGIR: converged for the inversion; residual risk quantified by batch-scale verification.
+
+```text
+cycle: 57/61  battery: held-out operational validation
+change: no code change; canonical language-audit executed on the untouched 2026-12-10 batch
+tests: rc=0, 32 rows; corrected ids exactly match the 9 on-disk forced-pt files; no false corrections
+metrics: audit-operator agreement on held-out batch 32/32 rows
+verdict: pass
+artifact: `.devin/scratch/c11-heldout-audit.out`
+
+cycle: 58/61  battery: root-cause investigation
+change: no code change; raw whisper-cli probe replicating the exact production argv
+tests: stderr processing line shows `lang = en` with zero detection activity; explains detected_lang echo and missing confidence in all 24 batch transcripts
+metrics: defect class identified: auto-detection runs 0/24 in the batch
+verdict: pass (root cause isolated before any patch)
+artifact: `.devin/scratch/c11-whisper-probe.json`, raw stderr capture in probe output
+
+cycle: 59/61  battery: root-cause confirmation
+change: no code change; same binary invoked with explicit `-l auto` on the same clip
+tests: stderr emits `auto-detected language: pt (p = 0.999011)`; output text becomes verbatim-coherent Portuguese
+metrics: pre/post comparison on identical input: wrong-language garbage 1/1 -> correct PT 1/1
+verdict: pass
+artifact: `.devin/scratch/c12-confirm.py` output, `.devin/scratch/c12-e2e.json`
+
+cycle: 60/61  battery: regression-first implementation
+change: transcribe.py always passes `-l` with the lang value including auto; three argv-shape pin tests; skill contract sentence
+tests: RED 2 failed (auto and default lang missing `-l` entirely); GREEN 330 passed/73 skipped targeted lane; e2e CLI run yields detected_lang pt, lang_confidence 0.999011
+metrics: argv contract pinned 3/3 fixtures; explicit-lang passthrough non-regression pinned
+verdict: pass
+artifact: `.devin/scratch/c12-red.out`, `.devin/scratch/c12-green.out`, `.devin/scratch/c12-e2e.json`
+
+cycle: 61/61  battery: validation and versioning
+change: full validation set and atomic local signed commit `6ed567fc`
+tests: audit rc=0 errors=0 warnings=14; full 5195 passed/81 skipped in 201.66s; held-out 1113 passed in 42.87s; sync-manifest applied for skill hash
+metrics: full suite baseline for this fix 5192 -> 5195 passed with 3 new tests, zero failures
+verdict: pass
+artifact: `.devin/scratch/c12-audit.out`, `.devin/scratch/c12-pytest-full.out`, `.devin/scratch/c12-heldout.out`
+```
+
 ## Open-Minded Scrum self-evaluation
 
 C-01 block evaluation. Final session-level evaluation is appended at close.
