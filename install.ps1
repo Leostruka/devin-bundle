@@ -344,7 +344,7 @@ function Copy-FilteredDir($src, $dst, $exclude = $null) {
     $rel = $_.Substring($srcBase.Length).TrimStart('\', '/')
     $target = Join-Path $dst $rel
     New-Item -ItemType Directory -Force -Path (Split-Path $target -Parent) | Out-Null
-    Copy-Item $_ $target -Force
+    Copy-Item -LiteralPath $_ $target -Force
   }
 }
 

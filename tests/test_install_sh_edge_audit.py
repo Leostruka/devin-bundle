@@ -694,3 +694,77 @@ def test_ignored_extension_cache_and_recon_payloads_not_installed(tmp_path):
     assert second.returncode == 0, second.stderr
     assert 'extensions/asr (unchanged)' in second.stdout
     assert 'extensions/api-bridge (unchanged)' in second.stdout
+
+
+
+def _run_splice(tmp_path, scenario_body, inject_cp=True):
+    content = read_script('install.sh')
+    fns = '\n'.join(shell_function_block(content, name) for name in (
+        'copy_ext_payload', 'replace_ext_payload',
+        'venv_reusable_for_requirements'))
+    cp_override = (
+        'cp() {\n'
+        '  for a in "$@"; do case "$a" in *poisoned*) return 1;; esac; done\n'
+        '  command cp "$@"\n'
+        '}\n') if inject_cp else ''
+    script = tmp_path / 'harness.sh'
+    script.write_text(
+        'set -uo pipefail\n' + fns + '\n' + cp_override + '\n' + scenario_body,
+        encoding='utf-8')
+    return subprocess.run(
+        [BASH, str(script)], capture_output=True, text=True,
+        encoding='utf-8', errors='replace', timeout=60)
+
+
+@requires_bash
+def test_copy_ext_payload_mid_loop_failure_propagates(tmp_path):
+    src = tmp_path / 'src'
+    src.mkdir()
+    (src / 'ok.txt').write_text('ok\n', encoding='utf-8')
+    (src / 'poisoned.txt').write_text('boom\n', encoding='utf-8')
+    dst = tmp_path / 'dst'
+    posix = lambda p: str(p).replace('\\', '/')
+    proc = _run_splice(
+        tmp_path,
+        'copy_ext_payload "%s" "%s"\necho fn_rc=$?\n' % (posix(src), posix(dst)))
+    assert 'fn_rc=1' in proc.stdout, proc.stdout + proc.stderr
+
+
+@requires_bash
+def test_replace_ext_payload_copy_failure_keeps_original(tmp_path):
+    src = tmp_path / 'src'
+    src.mkdir()
+    (src / 'updated.txt').write_text('new\n', encoding='utf-8')
+    (src / 'poisoned.txt').write_text('boom\n', encoding='utf-8')
+    dst = tmp_path / 'parent' / 'demoext'
+    dst.mkdir(parents=True)
+    (dst / 'original.txt').write_text('old\n', encoding='utf-8')
+    posix = lambda p: str(p).replace('\\', '/')
+    proc = _run_splice(
+        tmp_path,
+        'if replace_ext_payload "%s" "%s"; then echo replace_rc=0; else echo replace_rc=1; fi\n'
+        'ls "%s"\n' % (posix(src), posix(dst), posix(dst)))
+    assert 'replace_rc=1' in proc.stdout, proc.stdout + proc.stderr
+    assert (dst / 'original.txt').read_text(encoding='utf-8') == 'old\n'
+    assert not (dst / 'updated.txt').exists()
+    leftovers = [p for p in dst.parent.iterdir() if '.new.' in p.name]
+    assert leftovers == []
+
+
+@requires_bash
+def test_replace_ext_payload_clean_copy_swaps_payload(tmp_path):
+    src = tmp_path / 'src'
+    src.mkdir()
+    (src / 'updated.txt').write_text('new\n', encoding='utf-8')
+    dst = tmp_path / 'parent' / 'demoext'
+    dst.mkdir(parents=True)
+    (dst / 'original.txt').write_text('old\n', encoding='utf-8')
+    posix = lambda p: str(p).replace('\\', '/')
+    proc = _run_splice(
+        tmp_path,
+        'if replace_ext_payload "%s" "%s"; then echo replace_rc=0; else echo replace_rc=1; fi\n'
+        % (posix(src), posix(dst)),
+        inject_cp=False)
+    assert 'replace_rc=0' in proc.stdout, proc.stdout + proc.stderr
+    assert (dst / 'updated.txt').read_text(encoding='utf-8') == 'new\n'
+    assert not (dst / 'original.txt').exists()

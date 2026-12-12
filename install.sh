@@ -160,9 +160,21 @@ backup_file() {
 # is portable across the bash versions shipped with macOS, Linux, and Git Bash.
 copy_ext_payload() {
   local src="$1" dst="$2"
-  local payload_path rel
-  mkdir -p "$dst"
-  (
+  local payload_path rel copy_failed=0
+  [[ -d "$src" ]] || return 1
+  mkdir -p "$dst" || return 1
+  # Process substitution keeps the loop in the current shell so cp/mkdir
+  # failures are captured in copy_failed; a piped while would mask
+  # mid-loop failures and report truncated copies as success.
+  while IFS= read -r -d '' payload_path; do
+    rel="${payload_path#./}"
+    [[ "$rel" == "." || -z "$rel" ]] && continue
+    if [[ -d "$src/$rel" && ! -L "$src/$rel" ]]; then
+      mkdir -p "$dst/$rel" || copy_failed=1
+    else
+      mkdir -p "$dst/$(dirname "$rel")" && cp -p -P "$src/$rel" "$dst/$rel" || copy_failed=1
+    fi
+  done < <(
     cd "$src" 2>/dev/null && find . \
       \( -type d \( -name '.venv' -o -name 'target' -o -name '_cache' -o -name '__pycache__' \) -prune \) \
       -o \( -type d -print0 \) \
@@ -175,16 +187,8 @@ copy_ext_payload() {
         ! -name '*.so' \
         ! -name '*.dylib' \
         -print0 \)
-  ) | while IFS= read -r -d '' payload_path; do
-    rel="${payload_path#./}"
-    [[ "$rel" == "." || -z "$rel" ]] && continue
-    if [[ -d "$src/$rel" && ! -L "$src/$rel" ]]; then
-      mkdir -p "$dst/$rel"
-    else
-      mkdir -p "$dst/$(dirname "$rel")"
-      cp -p -P "$src/$rel" "$dst/$rel"
-    fi
-  done
+  )
+  return $copy_failed
 }
 
 # Replace an installed extension with staged payload. A marker-current .venv
