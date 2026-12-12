@@ -467,3 +467,78 @@ def test_consume_rejects_malformed_metadata_fields(tmp_path,
         r = policy.consume_confirmation(req, token)
         assert r == {"ok": False, "reason": "unknown_confirmation"}, meta
         assert not path.exists()
+
+
+def test_consume_retries_transient_claimed_unlink(tmp_path, monkeypatch):
+    monkeypatch.setattr(policy, "STATE_DIR", tmp_path)
+    req = request("process.cancel", {})
+    token = policy.issue_confirmation(req)["confirmation_id"]
+    real_unlink = Path.unlink
+    calls = {"n": 0}
+
+    def flaky_unlink(self, *args, **kwargs):
+        if self.name.endswith(".claimed"):
+            calls["n"] += 1
+            if calls["n"] <= 2:
+                raise PermissionError("transient lock")
+        return real_unlink(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "unlink", flaky_unlink)
+    r = policy.consume_confirmation(req, token)
+    assert r == {"ok": True, "reason": "confirmed"}
+    assert calls["n"] == 3
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_consume_cleans_orphaned_claimed_leftover(tmp_path, monkeypatch):
+    monkeypatch.setattr(policy, "STATE_DIR", tmp_path)
+    req = request("process.cancel", {})
+    token = policy.issue_confirmation(req)["confirmation_id"]
+    leftover = tmp_path / f".consume-{token}.claimed"
+    leftover.write_text("{}", encoding="utf-8")
+
+    r = policy.consume_confirmation(req, token)
+
+    assert r == {"ok": True, "reason": "confirmed"}
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_dead_claim_cleanup_removes_claimed_leftover(tmp_path, monkeypatch):
+    monkeypatch.setattr(policy, "STATE_DIR", tmp_path)
+    req = request("process.cancel", {})
+    token = "b" * 64
+    claim = tmp_path / f".consume-{token}.claim"
+    claim.write_bytes(b"")
+    leftover = tmp_path / f".consume-{token}.claimed"
+    leftover.write_text("{}", encoding="utf-8")
+    old = time.time() - policy._CLAIM_STALE_S - 1
+    os.utime(claim, (old, old))
+
+    r = policy.consume_confirmation(req, token)
+
+    assert r == {"ok": False, "reason": "unknown_confirmation"}
+    assert not claim.exists()
+    assert not leftover.exists()
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_crash_after_rename_leaves_no_permanent_artifacts(tmp_path,
+                                                          monkeypatch):
+    """Simulated crash: token already renamed to claimed, stale claim
+    still present. The next consume attempt must fail closed and clean
+    every artifact."""
+    monkeypatch.setattr(policy, "STATE_DIR", tmp_path)
+    req = request("process.cancel", {})
+    token = policy.issue_confirmation(req)["confirmation_id"]
+    token_path = tmp_path / f"{token}.json"
+    claimed = tmp_path / f".consume-{token}.claimed"
+    os.replace(token_path, claimed)
+    claim = tmp_path / f".consume-{token}.claim"
+    claim.write_bytes(b"")
+    old = time.time() - policy._CLAIM_STALE_S - 1
+    os.utime(claim, (old, old))
+
+    r = policy.consume_confirmation(req, token)
+
+    assert r == {"ok": False, "reason": "unknown_confirmation"}
+    assert list(tmp_path.iterdir()) == []

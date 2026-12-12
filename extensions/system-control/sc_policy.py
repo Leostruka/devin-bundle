@@ -135,6 +135,29 @@ def _read_claimed(path, attempts=5):
             time.sleep(0.01)
 
 
+def _unlink_retry(path, attempts=4):
+    """Unlink with bounded backoff for transient Windows locks. Returns
+    True when the path is gone, False after the final failure."""
+    for attempt in range(attempts):
+        try:
+            path.unlink()
+            return True
+        except FileNotFoundError:
+            return True
+        except OSError:
+            if attempt + 1 == attempts:
+                return False
+            time.sleep(0.05 * (2 ** attempt))
+    return False
+
+
+def _claimed_path(token_path):
+    """Deterministic claimed name for a token path. Deterministic naming
+    is safe because only the exclusive claim creator ever renames the
+    token, and it enables crash recovery of orphaned claimed files."""
+    return token_path.with_name(f".consume-{token_path.stem}.claimed")
+
+
 def _valid_time(v) -> bool:
     return (isinstance(v, (int, float)) and not isinstance(v, bool)
             and math.isfinite(v))
@@ -191,6 +214,7 @@ def _clear_dead_claim(claim, token_path) -> None:
         pass
     except OSError:
         return
+    _unlink_retry(_claimed_path(token_path), attempts=1)
     try:
         claim.unlink()
     except OSError:
@@ -223,9 +247,12 @@ def consume_confirmation(request: dict, confirmation_id: str) -> dict:
     if not _create_claim(claim):
         _clear_dead_claim(claim, path)
         return {"ok": False, "reason": "unknown_confirmation"}
-    claimed = (STATE_DIR
-               / f".consume-{confirmation_id}-{secrets.token_hex(8)}")
+    claimed = _claimed_path(path)
     try:
+        # A leftover claimed file can only come from a crashed or failed
+        # consumption of this same single-use token; holding the exclusive
+        # claim makes its removal safe before the rename.
+        _unlink_retry(claimed, attempts=1)
         try:
             os.replace(path, claimed)
         except OSError:
@@ -233,14 +260,9 @@ def consume_confirmation(request: dict, confirmation_id: str) -> dict:
         try:
             raw = _read_claimed(claimed)
         except (OSError, UnicodeError):
-            try:
-                claimed.unlink()
-            except OSError:
-                pass
+            _unlink_retry(claimed)
             return {"ok": False, "reason": "unknown_confirmation"}
-        try:
-            claimed.unlink()
-        except OSError:
+        if not _unlink_retry(claimed):
             return {"ok": False, "reason": "unknown_confirmation"}
         try:
             meta = json.loads(raw)
