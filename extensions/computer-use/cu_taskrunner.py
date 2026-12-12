@@ -73,7 +73,14 @@ def _write_status(trace_id, st):
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump(st, f, indent=1)
-        os.replace(tmp, path)
+        for attempt in range(10):
+            try:
+                os.replace(tmp, path)
+                break
+            except PermissionError:
+                if os.name != "nt" or attempt == 9:
+                    raise
+                time.sleep(0.15)
     except BaseException:
         try:
             os.unlink(tmp)
@@ -159,7 +166,11 @@ def _exec(trace_id, command):
         err.write(f"taskrunner exec failed: {spawn_error}\n")
     else:
         st["pid"], st["state"] = proc.pid, "running"
-        _write_status(trace_id, st)
+        try:
+            _write_status(trace_id, st)
+        except Exception as exc:
+            err.write(f"taskrunner running-state write failed: {exc}\n")
+            err.flush()
         try:
             rc = proc.wait()
         except Exception as exc:
