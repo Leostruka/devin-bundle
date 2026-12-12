@@ -963,8 +963,65 @@ if (Test-Path $extSrc) {
     } elseif ($DryRun) {
       Write-Skip "would run: cargo build --release in $rcDir and stage .pyd/.so artifacts"
     } else {
-      & cargo build --release --quiet --manifest-path (Join-Path $rcDir "Cargo.toml")
-      if ($LASTEXITCODE -eq 0) {
+      # Windows/MSVC hosts: cargo links through link.exe, but on machines with
+      # Git for Windows that name resolves to GNU coreutils link(1), which is
+      # not a linker driver ('link: extra operand', measured 2026-12-12). Probe
+      # the PATH linker banner first; when it is not MSVC, build inside the
+      # vcvars64 environment so the real MSVC toolchain wins; fall back to the
+      # x86_64-pc-windows-gnu toolchain like install.sh; otherwise skip.
+      $msvcInPath = $false
+      try {
+        $linkBanner = & link.exe 2>&1 | Select-Object -First 1
+        if ($linkBanner -match 'Microsoft') { $msvcInPath = $true }
+      } catch { }
+      $built = $false
+      $buildAttempted = $false
+      if ($msvcInPath) {
+        $buildAttempted = $true
+        & cargo build --release --quiet --manifest-path (Join-Path $rcDir "Cargo.toml")
+        $built = ($LASTEXITCODE -eq 0)
+      } else {
+        $vcvars = $null
+        $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+        if (Test-Path $vswhere) {
+          $vcvars = (& $vswhere -latest -products * -find 'VC\Auxiliary\Build\vcvars64.bat' 2>$null | Select-Object -First 1)
+        }
+        if (-not $vcvars -or -not (Test-Path $vcvars)) {
+          $btRoots = @(
+            "${env:ProgramFiles(x86)}\Microsoft Visual Studio\2022\BuildTools",
+            "${env:ProgramFiles(x86)}\Microsoft Visual Studio\2022\Community",
+            "${env:ProgramFiles}\Microsoft Visual Studio\2022\BuildTools",
+            "${env:ProgramFiles}\Microsoft Visual Studio\2022\Community"
+          )
+          foreach ($root in $btRoots) {
+            $candidate = Join-Path $root 'VC\Auxiliary\Build\vcvars64.bat'
+            if (Test-Path $candidate) { $vcvars = $candidate; break }
+          }
+        }
+        if ($vcvars -and (Test-Path $vcvars)) {
+          Write-Skip "MSVC linker not in PATH - building rust-core inside vcvars64 environment"
+          $bat = Join-Path $env:TEMP 'devin-bundle-rustcore-build.bat'
+          $manifest = Join-Path $rcDir "Cargo.toml"
+          $batBody = "@echo off`r`ncall `"$vcvars`" >nul 2>&1`r`ncargo build --release --quiet --manifest-path `"$manifest`"`r`nexit /b %ERRORLEVEL%`r`n"
+          [System.IO.File]::WriteAllText($bat, $batBody)
+          $buildAttempted = $true
+          & cmd.exe /c $bat
+          $built = ($LASTEXITCODE -eq 0)
+          Remove-Item $bat -Force -ErrorAction SilentlyContinue
+        } else {
+          $gnu = (& rustup toolchain list 2>$null | Where-Object { $_ -match 'x86_64-pc-windows-gnu' } | Select-Object -First 1)
+          if ($gnu) {
+            $gnuName = ($gnu -split '\s+')[0]
+            Write-Skip "MSVC linker and vcvars not found - building rust-core with $gnuName"
+            $buildAttempted = $true
+            & rustup run $gnuName cargo build --release --quiet --manifest-path (Join-Path $rcDir "Cargo.toml")
+            $built = ($LASTEXITCODE -eq 0)
+          } else {
+            Write-Warn "MSVC linker not in PATH, no vcvars64.bat and no windows-gnu toolchain - skipping rust-core build"
+          }
+        }
+      }
+      if ($built) {
         $staged = 0
         Get-ChildItem (Join-Path $rcDir "target\release") -Filter "*.dll" -File -ErrorAction SilentlyContinue | ForEach-Object {
           Copy-Item $_.FullName (Join-Path $rcDir ($_.BaseName + ".pyd")) -Force
@@ -972,7 +1029,7 @@ if (Test-Path $extSrc) {
           Write-Ok "rust extension staged: $($_.BaseName).pyd"
         }
         if ($staged -eq 0) { Write-Warn "cargo build ok but no cdylib artifacts found in target\release" }
-      } else {
+      } elseif ($buildAttempted) {
         Write-Warn "rust-core cargo build failed (exit $LASTEXITCODE) — continuing without compiled extensions"
       }
     }
