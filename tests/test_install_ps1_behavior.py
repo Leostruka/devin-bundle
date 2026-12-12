@@ -210,3 +210,46 @@ def test_filtered_backup_preserves_empty_payload_directories(tmp_path):
     backup_exts = [p for p in backup_exts if p.exists()]
     assert backup_exts, 'no filtered extension backup created'
     assert any((p / 'emptydir').is_dir() for p in backup_exts)
+
+
+def vcvars_present():
+    candidates = [
+        os.path.join(os.environ.get('ProgramFiles(x86)', r'C:\Program Files (x86)'),
+                     'Microsoft Visual Studio', '2022', edition, 'VC', 'Auxiliary', 'Build', 'vcvars64.bat')
+        for edition in ('BuildTools', 'Community', 'Professional', 'Enterprise')
+    ]
+    vswhere = os.path.join(os.environ.get('ProgramFiles(x86)', r'C:\Program Files (x86)'),
+                           'Microsoft Visual Studio', 'Installer', 'vswhere.exe')
+    return any(os.path.isfile(c) for c in candidates) or os.path.isfile(vswhere)
+
+
+@requires_powershell
+@pytest.mark.skipif(not vcvars_present(), reason='requires Visual Studio vcvars64.bat')
+def test_rustcore_build_falls_back_to_vcvars_when_path_linker_is_gnu(tmp_path):
+    """With a GNU-style link.exe shadowing PATH, the installer must probe the
+    linker banner, reject it, and build inside the vcvars64 environment rather
+    than failing or trusting GNU link."""
+    bundle = make_bundle(tmp_path)
+    rc = bundle / 'extensions' / 'rust-core'
+    rc.mkdir(parents=True)
+    (rc / 'Cargo.toml').write_text('[package]\nname = "probe"\n', encoding='utf-8')
+    fake_bin = tmp_path / 'fake-bin'
+    fake_bin.mkdir(exist_ok=True)
+    # GNU-style link.exe double: banner is not Microsoft, so the installer
+    # must not trust it as the MSVC linker.
+    (fake_bin / 'link.exe').write_bytes(b'not-a-real-binary')
+    # cargo double: succeeds only when INCLUDE is set (proof vcvars ran),
+    # and drops a fake cdylib into the manifest target dir.
+    cargo_lines = [
+        '@echo off',
+        'if "%INCLUDE%"=="" exit /b 3',
+        'for %%A in (%*) do set "LAST=%%~A"',
+        'mkdir "%LAST%\\..\\target\\release" 2>nul',
+        'echo x>> "%LAST%\\..\\target\\release\\probe.dll"',
+        'exit /b 0',
+    ]
+    (fake_bin / 'cargo.cmd').write_bytes(('\r\n'.join(cargo_lines) + '\r\n').encode('utf-8'))
+    result, target, _ = run_install(bundle, tmp_path, '-Force')
+    assert result.returncode == 0, result.stdout[-800:] + result.stderr[-800:]
+    assert (target / 'extensions' / 'rust-core' / 'probe.pyd').is_file(), result.stdout[-800:]
+    assert 'vcvars64 environment' in result.stdout
