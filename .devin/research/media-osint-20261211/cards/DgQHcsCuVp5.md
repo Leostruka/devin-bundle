@@ -9,7 +9,7 @@ CLAIMS:
 - observed - This input is an exact repeated reel ID in the 2026-12-11 source list.
 - observed - The prior batch already contains a card, visual notes, metadata, transcript, and external repo verification.
 - observed - A credential-free yt-dlp metadata probe on 2026-12-11 succeeded: upload_date 20261127 and title unchanged versus the prior card; engagement delta like_count 896 to 900 (+4), comment_count 722 to 727 (+5) over approximately one day.
-DECISION: PENDING-APPROVAL reuse-plus-delta policy. Autonomous recommendation is to reuse the prior card and record the exclusion rather than spend bandwidth reprocessing identical media. This is not treated as user-approved silently. The delta probe demonstrates the delta half of the policy produces quantitative evidence at zero download cost.
+DECISION: APPROVED 2026-12-11 reuse-plus-delta policy (user decision, approval evidence in commit ae8884f9). This card was written while the policy was still pending and was amended after approval. The prior card is reused and the exclusion from reprocessing is recorded here; the observed delta probe above demonstrates the delta half of the policy produces quantitative evidence at zero download cost.
 PAIN-VOCAB: polished animated websites; image-to-Three.js; skill discovery.
 BUNDLE-RELEVANCE: medium-high through the prior card. The delta mechanism itself is relevant to future repeated-source handling.
 EVIDENCE-QUALITY: observed=3 unverified=0
