@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.26.0] - 2026-12-11
+- feat(media-osint): canonical deterministic extraction CLI replacing dated scratch drivers - prepare, download, inventory, frames, asr, language-audit, reasr and coverage subcommands with envelope v2, atomic artifact writes, explicit evidence states, batch-scoped shared caches and idempotent reuse no-op semantics
+- fix(asr): pass `-l auto` explicitly to whisper-cli so auto language detection really runs - the default invocation silently forced English, causing 19 manual wrong-language transcript corrections across two media batches; verified cross-batch with zero detection misfires on 32 English speech rows and high-confidence Portuguese detection on all 19 corrected rows
+- fix(asr): language-detection regex fallback no longer truncates long tokens such as `auto` into bogus two-letter codes when the probability line is absent
+- fix(media-osint): valid forced transcripts are never invisible to the language audit - a disagreeing forced transcript becomes canonical correction evidence, while a same-language forced transcript no longer masks metadata mismatch
+- fix(media-osint): non-finite metadata duration becomes explicit invalid-media evidence instead of an internal frame-extraction crash
+- refactor(media-osint): drop dead re-exported names from the CLI module surface
+- docs(media-osint): standing reuse-plus-delta policy for repeated media, user-approved with measured delta evidence
+- docs(research): persist the 2026-12-11 media OSINT evidence chain - 26-url batch coverage, source cards, transcripts, external verification and cross-batch ASR detection replication
+- feat(media-osint): captions stage in the canonical sequence writes captions.md and captions-report.json, parsing VTT/SRT/json3 tracks with original-language preference, fully local
+- fix(media-osint): coverage and inventory fail closed on missing or malformed source_map, acquisition, frames, ASR and language-audit reports - coverage gaps can no longer validate green silently; require-cards/require-notes now bind reuse and failure rows too
+- fix(media-osint): contact-sheet fanout bounded by --max-pages (default 40) with capped-page accounting; cross-platform raw-ID collisions and platform mismatches detected explicitly
+- fix(media-osint): auto transcripts without detection provenance are distrusted by the language audit until regenerated with real detected_lang and confidence
+- fix(installer): warm reinstalls are payload-only and fast - marker-current venvs are preserved across installers, copy failures propagate instead of swapping truncated payloads, backup siblings are excluded from dependency loops and PowerShell dry-run writes nothing (#731)
+- perf(audit): runtime caches excluded from audit scans and repeated scans reused
+- fix(system-control): one-shot confirmation consumption arbitrated by atomic O_EXCL claims with deterministic artifact recovery, eliminating the Windows rename race
+
 ## [3.25.0] - 2026-12-10
 - fix(install): run the rust-core Windows fallback through an installed x86_64-pc-windows-gnu toolchain because target-only cross-builds still compile build scripts for the MSVC host (#735)
 - fix(docs): align hook matcher tables with hooks.v1.json and pin matcher drift contracts for write_to_process, mcp_read_resource, and validate-tool-args routing (#735)

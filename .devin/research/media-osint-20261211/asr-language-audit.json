@@ -1,0 +1,445 @@
+{
+  "corrected_count": 10,
+  "count": 24,
+  "invalid_forced_count": 0,
+  "invalid_transcript_count": 0,
+  "low_signal_count": 3,
+  "needs_review_count": 0,
+  "no_transcript_count": 0,
+  "ok": true,
+  "rows": [
+    {
+      "auto_language_trusted": false,
+      "auto_transcript": "transcripts/De11RPAiK4F.json",
+      "canonical_transcript": "transcripts/De11RPAiK4F.pt.json",
+      "description_excerpt": "A China acabou de soltar a IA de código aberto mais rápida do mundo, e você consegue baixar e rodar de graça. Aqui está ",
+      "detected_lang": "en",
+      "expected_lang": "pt",
+      "forced_error": null,
+      "id": "De11RPAiK4F",
+      "language_source": "override",
+      "low_signal": false,
+      "scores": {
+        "accents": 22,
+        "en": 1,
+        "pt": 17
+      },
+      "status": "corrected"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/DeKWvd1BAX-.json",
+      "canonical_transcript": "transcripts/DeKWvd1BAX-.json",
+      "description_excerpt": "Code is hard to read, can a better layout make it faster and easier to understand?\n\nIf we parse code into blocks, and re",
+      "detected_lang": "en",
+      "expected_lang": "en",
+      "forced_error": null,
+      "id": "DeKWvd1BAX-",
+      "language_source": "override",
+      "low_signal": false,
+      "scores": {
+        "accents": 0,
+        "en": 11,
+        "pt": 0
+      },
+      "status": "auto-ok"
+    },
+    {
+      "auto_language_trusted": false,
+      "auto_transcript": "transcripts/DgLWIWFhnN1.json",
+      "canonical_transcript": "transcripts/DgLWIWFhnN1.pt.json",
+      "description_excerpt": "",
+      "detected_lang": "en",
+      "expected_lang": "pt",
+      "forced_error": null,
+      "id": "DgLWIWFhnN1",
+      "language_source": "override",
+      "low_signal": false,
+      "scores": {
+        "accents": 0,
+        "en": 0,
+        "pt": 0
+      },
+      "status": "corrected"
+    },
+    {
+      "auto_language_trusted": false,
+      "auto_transcript": "transcripts/Dgu0L9azd1l.json",
+      "canonical_transcript": "transcripts/Dgu0L9azd1l.json",
+      "description_excerpt": "Every service running on my Homelab 👨🏻‍💻\n\nComment down below 👇 if you know of any useful service which I've missed\n\n#sel",
+      "detected_lang": "en",
+      "expected_lang": "en",
+      "forced_error": null,
+      "id": "Dgu0L9azd1l",
+      "language_source": "override",
+      "low_signal": true,
+      "scores": {
+        "accents": 0,
+        "en": 1,
+        "pt": 0
+      },
+      "status": "low-signal"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/Dgu1JXdqeE4.json",
+      "canonical_transcript": "transcripts/Dgu1JXdqeE4.json",
+      "description_excerpt": "This guy rebuilt his Linux desktop in Google’s Android design.\ngithub: P3DROVFX/ii-p3drovfx\n#linux #hyprland #opensource",
+      "detected_lang": "en",
+      "expected_lang": "en",
+      "forced_error": null,
+      "id": "Dgu1JXdqeE4",
+      "language_source": "override",
+      "low_signal": false,
+      "scores": {
+        "accents": 0,
+        "en": 1,
+        "pt": 0
+      },
+      "status": "auto-ok"
+    },
+    {
+      "auto_language_trusted": false,
+      "auto_transcript": "transcripts/Dgu3dfSBa4t.json",
+      "canonical_transcript": "transcripts/Dgu3dfSBa4t.pt.json",
+      "description_excerpt": "A placa de R$ 150 mil escondida no plano do Gemini\n\nDesde setembro, todo plano pago de IA da Google vem com saldo de Col",
+      "detected_lang": "en",
+      "expected_lang": "pt",
+      "forced_error": null,
+      "id": "Dgu3dfSBa4t",
+      "language_source": "override",
+      "low_signal": false,
+      "scores": {
+        "accents": 2,
+        "en": 0,
+        "pt": 6
+      },
+      "status": "corrected"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/DguGgo6yr4D.json",
+      "canonical_transcript": "transcripts/DguGgo6yr4D.json",
+      "description_excerpt": "SleepyToken Turns Your Unused AI Credits Into Code While You Sleep\n\nSleepyToken reads your notes, TODO comments, and pas",
+      "detected_lang": "en",
+      "expected_lang": "en",
+      "forced_error": null,
+      "id": "DguGgo6yr4D",
+      "language_source": "override",
+      "low_signal": false,
+      "scores": {
+        "accents": 0,
+        "en": 22,
+        "pt": 0
+      },
+      "status": "auto-ok"
+    },
+    {
+      "auto_language_trusted": false,
+      "auto_transcript": "transcripts/DguWi0txfeX.json",
+      "canonical_transcript": "transcripts/DguWi0txfeX.pt.json",
+      "description_excerpt": "Novas dicas pra somar uma  renda passiva  extra #capafy",
+      "detected_lang": "en",
+      "expected_lang": "pt",
+      "forced_error": null,
+      "id": "DguWi0txfeX",
+      "language_source": "override",
+      "low_signal": false,
+      "scores": {
+        "accents": 0,
+        "en": 0,
+        "pt": 1
+      },
+      "status": "corrected"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/Dgv4ylwMFHX.json",
+      "canonical_transcript": "transcripts/Dgv4ylwMFHX.json",
+      "description_excerpt": "Claude Code can build in Blender, then look at the viewport or a render to check what it's made.\n\nRust Blender MCP is a ",
+      "detected_lang": "en",
+      "expected_lang": "en",
+      "forced_error": null,
+      "id": "Dgv4ylwMFHX",
+      "language_source": "override",
+      "low_signal": false,
+      "scores": {
+        "accents": 0,
+        "en": 19,
+        "pt": 0
+      },
+      "status": "auto-ok"
+    },
+    {
+      "auto_language_trusted": false,
+      "auto_transcript": "transcripts/DgvEdOVqLi6.json",
+      "canonical_transcript": "transcripts/DgvEdOVqLi6.pt.json",
+      "description_excerpt": "O GitHub liberou de graça o Spec Kit, um toolkit oficial de código aberto sob licença MIT que já ultrapassa cento e cinq",
+      "detected_lang": "en",
+      "expected_lang": "pt",
+      "forced_error": null,
+      "id": "DgvEdOVqLi6",
+      "language_source": "override",
+      "low_signal": false,
+      "scores": {
+        "accents": 20,
+        "en": 1,
+        "pt": 9
+      },
+      "status": "corrected"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/Dgw5QeGxrec.json",
+      "canonical_transcript": "transcripts/Dgw5QeGxrec.json",
+      "description_excerpt": "Infected Models Are Spreading on Hugging Face #ai #aimodel #huggingface",
+      "detected_lang": "en",
+      "expected_lang": "en",
+      "forced_error": null,
+      "id": "Dgw5QeGxrec",
+      "language_source": "override",
+      "low_signal": false,
+      "scores": {
+        "accents": 0,
+        "en": 2,
+        "pt": 0
+      },
+      "status": "auto-ok"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/DgweM0sib8_.json",
+      "canonical_transcript": "transcripts/DgweM0sib8_.json",
+      "description_excerpt": "",
+      "detected_lang": "en",
+      "expected_lang": "en",
+      "forced_error": null,
+      "id": "DgweM0sib8_",
+      "language_source": "override",
+      "low_signal": false,
+      "scores": {
+        "accents": 0,
+        "en": 0,
+        "pt": 0
+      },
+      "status": "auto-ok"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/DgweZuPOrhR.json",
+      "canonical_transcript": "transcripts/DgweZuPOrhR.json",
+      "description_excerpt": "Alpamys Makajan built Soup, an open-source tool that fine-tunes large language models with as-layer streaming and as lit",
+      "detected_lang": "en",
+      "expected_lang": "en",
+      "forced_error": null,
+      "id": "DgweZuPOrhR",
+      "language_source": "override",
+      "low_signal": false,
+      "scores": {
+        "accents": 0,
+        "en": 4,
+        "pt": 0
+      },
+      "status": "auto-ok"
+    },
+    {
+      "auto_language_trusted": false,
+      "auto_transcript": "transcripts/DgwhmU-IPnt.json",
+      "canonical_transcript": "transcripts/DgwhmU-IPnt.json",
+      "description_excerpt": "10 LLM pipeline patterns, sorted by what they actually cost you 💸\n\nMost AI projects don’t get expensive because of the m",
+      "detected_lang": "en",
+      "expected_lang": "en",
+      "forced_error": null,
+      "id": "DgwhmU-IPnt",
+      "language_source": "override",
+      "low_signal": true,
+      "scores": {
+        "accents": 0,
+        "en": 15,
+        "pt": 0
+      },
+      "status": "low-signal"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/DgwJk9zvRnI.json",
+      "canonical_transcript": "transcripts/DgwJk9zvRnI.json",
+      "description_excerpt": "I tested \"delusional\" prompts on Claude Code\n\nLauren Tan's post says your prompts should feel a little delusional. I gav",
+      "detected_lang": "en",
+      "expected_lang": "en",
+      "forced_error": null,
+      "id": "DgwJk9zvRnI",
+      "language_source": "override",
+      "low_signal": false,
+      "scores": {
+        "accents": 0,
+        "en": 4,
+        "pt": 0
+      },
+      "status": "auto-ok"
+    },
+    {
+      "auto_language_trusted": false,
+      "auto_transcript": "transcripts/Dgx2C2YRMtE.json",
+      "canonical_transcript": "transcripts/Dgx2C2YRMtE.pt.json",
+      "description_excerpt": "como eu estudei pras duas certificações professional do google cloud\n\n#googlecloud #certificacaogoogle #machinelearning ",
+      "detected_lang": "en",
+      "expected_lang": "pt",
+      "forced_error": null,
+      "id": "Dgx2C2YRMtE",
+      "language_source": "override",
+      "low_signal": false,
+      "scores": {
+        "accents": 2,
+        "en": 0,
+        "pt": 1
+      },
+      "status": "corrected"
+    },
+    {
+      "auto_language_trusted": false,
+      "auto_transcript": "transcripts/DgxAE06uRh0.json",
+      "canonical_transcript": "transcripts/DgxAE06uRh0.pt.json",
+      "description_excerpt": "A Baidu liberou em código aberto o Unlimited SVG, um modelo multimodal gratuito sob licença MIT que roda localmente e tr",
+      "detected_lang": "en",
+      "expected_lang": "pt",
+      "forced_error": null,
+      "id": "DgxAE06uRh0",
+      "language_source": "override",
+      "low_signal": false,
+      "scores": {
+        "accents": 19,
+        "en": 0,
+        "pt": 16
+      },
+      "status": "corrected"
+    },
+    {
+      "auto_language_trusted": false,
+      "auto_transcript": "transcripts/DgxEWIhhMPn.json",
+      "canonical_transcript": "transcripts/DgxEWIhhMPn.pt.json",
+      "description_excerpt": "MiniMax soltou de graça um jeito de rodar IA com SSD no lugar da memória da GPU. Chama MFlashKV.",
+      "detected_lang": "en",
+      "expected_lang": "pt",
+      "forced_error": null,
+      "id": "DgxEWIhhMPn",
+      "language_source": "override",
+      "low_signal": false,
+      "scores": {
+        "accents": 2,
+        "en": 0,
+        "pt": 0
+      },
+      "status": "corrected"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/DgxzXlRIRkD.json",
+      "canonical_transcript": "transcripts/DgxzXlRIRkD.json",
+      "description_excerpt": "Deceptacon is a trending repo for AI cyber security team but their results being better than STRYX. There’s some interes",
+      "detected_lang": "en",
+      "expected_lang": "en",
+      "forced_error": null,
+      "id": "DgxzXlRIRkD",
+      "language_source": "override",
+      "low_signal": false,
+      "scores": {
+        "accents": 0,
+        "en": 14,
+        "pt": 0
+      },
+      "status": "auto-ok"
+    },
+    {
+      "auto_language_trusted": false,
+      "auto_transcript": "transcripts/Dgyf0IYNFcH.json",
+      "canonical_transcript": "transcripts/Dgyf0IYNFcH.pt.json",
+      "description_excerpt": "Dezenas de noticias sobre a possível quebra de criptografia, esse vídeo eu te mostro o que um dev precisa fazer.\n\n#cienc",
+      "detected_lang": "en",
+      "expected_lang": "pt",
+      "forced_error": null,
+      "id": "Dgyf0IYNFcH",
+      "language_source": "override",
+      "low_signal": false,
+      "scores": {
+        "accents": 2,
+        "en": 0,
+        "pt": 3
+      },
+      "status": "corrected"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/DgyR8cBTJ60.json",
+      "canonical_transcript": "transcripts/DgyR8cBTJ60.json",
+      "description_excerpt": "Guardrails ask an AI to behave. A harness makes the rules part of the system—so work stops until it follows them. #AIEng",
+      "detected_lang": "en",
+      "expected_lang": "en",
+      "forced_error": null,
+      "id": "DgyR8cBTJ60",
+      "language_source": "override",
+      "low_signal": false,
+      "scores": {
+        "accents": 0,
+        "en": 2,
+        "pt": 0
+      },
+      "status": "auto-ok"
+    },
+    {
+      "auto_language_trusted": false,
+      "auto_transcript": "transcripts/DgyxNT6xSIl.json",
+      "canonical_transcript": "transcripts/DgyxNT6xSIl.json",
+      "description_excerpt": "",
+      "detected_lang": "en",
+      "expected_lang": "en",
+      "forced_error": null,
+      "id": "DgyxNT6xSIl",
+      "language_source": "override",
+      "low_signal": true,
+      "scores": {
+        "accents": 0,
+        "en": 0,
+        "pt": 0
+      },
+      "status": "low-signal"
+    },
+    {
+      "auto_language_trusted": false,
+      "auto_transcript": "transcripts/DgyZJsDNjHS.json",
+      "canonical_transcript": "transcripts/DgyZJsDNjHS.pt.json",
+      "description_excerpt": "O Qwen-SVG une imagem, animação e áudio em um único arquivo de código vetorial interpretável pelo navegador. Uma abordag",
+      "detected_lang": "en",
+      "expected_lang": "pt",
+      "forced_error": null,
+      "id": "DgyZJsDNjHS",
+      "language_source": "override",
+      "low_signal": false,
+      "scores": {
+        "accents": 8,
+        "en": 0,
+        "pt": 5
+      },
+      "status": "corrected"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/DgzDTcTOMpW.json",
+      "canonical_transcript": "transcripts/DgzDTcTOMpW.json",
+      "description_excerpt": "This is only for Americans, but bro this is so ridiculous #greenscreen",
+      "detected_lang": "en",
+      "expected_lang": "en",
+      "forced_error": null,
+      "id": "DgzDTcTOMpW",
+      "language_source": "override",
+      "low_signal": false,
+      "scores": {
+        "accents": 0,
+        "en": 3,
+        "pt": 0
+      },
+      "status": "auto-ok"
+    }
+  ],
+  "untrusted_auto_language_count": 0
+}

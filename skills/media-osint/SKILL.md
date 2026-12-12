@@ -1,6 +1,6 @@
 ---
 name: media-osint
-description: Use when running OSINT or multimodal evidence extraction over media sources - YouTube videos, Instagram/TikTok reels, podcasts, or mixed URL lists - needing a captions digest, ffmpeg contact sheets, local ASR transcripts, per-source evidence cards, and a final verification table; also for deep media research feeding idea refinement, competitor teardown, or devin-bundle analysis.
+description: Use when running OSINT or multimodal evidence extraction over supported public media URLs - YouTube videos, Instagram reels/posts, or mixed URL lists using those sources - needing a captions digest, bounded ffmpeg contact sheets, local ASR transcripts, per-source evidence cards, and a final verification table; also for deep media research feeding idea refinement, competitor teardown, or devin-bundle analysis.
 preflight:
   runtime_deps:
     - yt-dlp
@@ -70,37 +70,129 @@ a verification defect.
 
 ## Pipeline
 
+### 0. Canonical deterministic CLI
+
+Use `extensions/media-tools/media_osint.py` for the mechanical extraction
+stages instead of copying dated scratch drivers. The CLI is stdlib-only,
+emits envelope-v2 JSON, writes UTF-8 artifacts, skips valid existing
+outputs, and exits non-zero on `ok:false`.
+
+```bash
+python extensions/media-tools/media_osint.py prepare --links links.txt --out "$OUT"
+python extensions/media-tools/media_osint.py download --out "$OUT" --media-cache "$CACHE"
+python extensions/media-tools/media_osint.py inventory --out "$OUT" --media-cache "$CACHE"
+python extensions/media-tools/media_osint.py captions --out "$OUT" --media-cache "$CACHE"
+python extensions/media-tools/media_osint.py frames --out "$OUT" --media-cache "$CACHE" --max-pages 40
+python extensions/media-tools/media_osint.py asr --out "$OUT" --media-cache "$CACHE" --model small --workers 3
+python extensions/media-tools/media_osint.py language-audit --out "$OUT" --write-plan
+python extensions/media-tools/media_osint.py reasr --out "$OUT" --media-cache "$CACHE" --model small --workers 3
+python extensions/media-tools/media_osint.py language-audit --out "$OUT"
+python extensions/media-tools/media_osint.py coverage --out "$OUT"
+```
+
+Notes:
+
+- `prepare` accepts HTTPS YouTube/Instagram media URLs only. Plaintext
+  HTTP, lookalike hosts, unrecognized sources, and empty inputs are
+  explicit failures. It refuses a non-empty `--out` unless `--force` is
+  explicit. Later stages are idempotent inside that approved directory.
+- `download` records explicit acquisition failures in
+  `acquisition-report.json` and `dl_errors.log`; a failure is accounted
+  evidence, not a silent skip. When every input is already covered by a
+  non-empty prior card, download, inventory, frames, and ASR are successful
+  explicit no-ops. `inventory` scopes shared media caches to the current
+  batch's selected download IDs, so unrelated cache entries do not contaminate
+  the batch. For media repeated from a prior batch, the approved standing policy (user decision 2026-12-11) is prior-card reuse plus a credential-free delta probe of engagement and metadata, recording both in the new batch evidence rather than full reprocessing.
+- JSON stage artifacts are atomically replaced. Malformed metadata,
+  malformed transcript JSON, negative durations, zero-byte media, and
+  partial ffmpeg output are explicit evidence states, not silent defaults.
+- `captions` is local-only: it reads `meta/*.info.json` plus caption files
+  already acquired by `download`, performs no network access, writes one
+  self-contained `captions.md`, and writes machine-readable
+  `captions-report.json`. Rows with no advertised manual or automatic caption
+  track are exactly `captions: none`; advertised tracks without local
+  VTT/SRT/json3 payload are explicit errors, not silent omissions.
+- `frames` never trusts duration as an unbounded work request. The default
+  bound is 40 contact-sheet pages per source (about 32 minutes at 48
+  seconds/page); `--max-pages <n>` is the explicit operator override. Reports
+  carry `pages_uncapped`, `pages`, `pages_capped`, and `max_pages`. A capped
+  visual pass is partial evidence and cards/notes must say so.
+- `language-audit` compares metadata language evidence with auto-ASR
+  language. Since 2026-12-11 the transcriber passes `-l auto` explicitly
+  to whisper-cli, so auto-detection really runs: new transcripts carry a
+  true `detected_lang` plus `lang_confidence` (pre-fix transcripts echo
+  the whisper-cli default `en` with no confidence and must not be trusted
+  as detection evidence). Existing valid forced transcripts are never invisible: a
+  forced transcript whose language differs from the auto detection is
+  operator correction evidence and becomes the canonical transcript
+  (`corrected`), a same-language forced transcript is `forced-present`,
+  and an invalid forced transcript is an explicit artifact error. A
+  forced transcript in the auto language never masks a metadata
+  mismatch. When metadata is empty but operator review establishes the
+  expected language, write a small JSON map such as `{"<id>":"pt"}` and
+  pass `--lang-map <file>`. The audit never decides semantics alone; it
+  surfaces `needs-review` rows for transcript-description coherence review.
+- `reasr` consumes `asr-language-plan.json` and writes
+  `transcripts/<id>.<lang>.json`. An empty plan is an explicit successful
+  no-op. The canonical sequence then runs `language-audit` a second time
+  before `coverage`, because only the post-reasr audit can select the corrected
+  canonical transcript. Cards must use the canonical transcript selected by
+  `asr-language-audit.json` and must never quote a wrong-language auto pass as
+  verbatim.
+- `coverage` validates exact sheet paths from `frames-report.json`,
+  including IDs ending in underscore. Use `--require-notes` and
+  `--require-cards` only for final research coverage after model-written
+  artifacts exist.
+
 ### 1. Normalize + download (yt-dlp batch)
 
 Parse-don't-validate: extract source IDs with strict patterns (YouTube
-`[?&]v=([A-Za-z0-9_-]{11})`, Instagram `/reel|/p/([A-Za-z0-9_-]+)`,
-git repo `github.com/<owner>/<repo>`), dedupe by ID before any download.
-Malformed entries go to `dl_errors.log` with a reason; the loop continues.
+`[?&]v=([A-Za-z0-9_-]{11})` or `youtu.be/<id>`, Instagram
+`/reel|/p/([A-Za-z0-9_-]+)`), dedupe by `(platform, ID)` before any download.
+TikTok, podcasts, plaintext HTTP, lookalike hosts, git repositories, and other
+sources are unsupported explicit failures in the deterministic CLI. Malformed
+entries go to `dl_errors.log` with a reason; the loop continues.
 
 **Prior-run dedup (before downloading anything):** scan existing
 `.devin/research/*/cards/<id>.md` for each extracted platform ID. An ID
 that already has a card in any earlier run is reported as
 `skip: <id> -> <path-to-prior-card>` in the final report and excluded
 from download, sheets, ASR, and fanout, unless the user asked for a
-refresh. Dedup keys on the platform ID, never content hash: re-uploads
-and edits change bytes, the ID is stable. The scan is fail-open: if it
-errors, warn and continue (dedup is an optimization, not a gate).
+refresh. Dedup keys on `(platform, ID)`, never content hash: re-uploads
+and edits change bytes, the platform-scoped ID is stable. When a legacy card
+contains recognizable platform URL evidence, a different platform must not
+reuse it; cards without platform evidence remain legacy-compatible reuse
+candidates. The scan is fail-open: if it errors, warn and continue (dedup is
+an optimization, not a gate).
 Evidence: the 2026-11-27 run re-downloaded and re-carded 2 videos already
 mined the day before in `media-osint-20261126-yt2`.
 
 ```bash
 yt-dlp -a links.txt \
-  --write-info-json --no-playlist --ignore-errors \
+  --write-info-json --write-subs --write-auto-subs --sub-langs all \
+  --sub-format vtt/srt/best --no-playlist --ignore-errors \
   --socket-timeout 30 --retries 2 \
   -o "media/%(id)s.%(ext)s"
 ```
 
 `--write-info-json` writes `<id>.info.json` next to each download (same
-`-o` template, `.info.json` suffix); move them into `meta/` after the batch.
-Info.json presence in `meta/` is the resume marker.
+`-o` template, `.info.json` suffix); copy them into `meta/` after the batch.
+Caption tracks are fetched only during this network-acquisition stage; the
+later captions digest never fetches them.
 
-- **Idempotent resume:** skip any source whose `meta/<id>.info.json`
-  already exists; never re-download without `--force`.
+- **Idempotent resume:** skip only complete acquisition state: matching-platform
+  `meta/<id>.info.json`, non-empty media in the cache, and the selected caption
+  payload when captions are advertised. Metadata alone is incomplete acquisition
+  evidence, not a resume marker. Caption-only backfill uses `--skip-download`;
+  never re-download media without `--force`.
+- **Raw-ID namespace boundary:** yt-dlp cache and artifact names still use raw
+  platform IDs rather than `<platform>/<id>` namespaces. The CLI rejects a
+  same-batch cross-platform raw-ID collision, refuses to resume over metadata
+  whose extractor/URL evidences another platform, and makes inventory platform
+  mismatches explicit. Remaining gaps: a shared legacy cache containing
+  colliding raw IDs cannot be made correct retroactively (use a fresh cache),
+  and legacy prior cards without platform URL evidence remain ambiguous reuse
+  candidates (use a refresh when strict platform correctness matters).
 - **Timeouts:** `--socket-timeout` per item; a hung item is killed and
   logged to `dl_errors.log` with its URL, not retried forever.
 - `--ignore-errors` is never silent: every failure appends
@@ -108,21 +200,27 @@ Info.json presence in `meta/` is the resume marker.
 
 ### 2. Captions digest
 
-From each `meta/<id>.info.json`, pull `subtitles`/`automatic_captions`
-entries (prefer manual subs, then auto). Write ONE `captions.md` digest,
-per source: id, lang, and timestamped lines, instead of N separate reads.
-Sources with no captions are marked `captions: none` in the digest.
+Run the deterministic `captions` subcommand after `inventory`. It reads each
+`meta/<id>.info.json`, selects from `subtitles`/`automatic_captions`, and reads
+only caption payload files already present in the media cache. It writes ONE
+self-contained `captions.md`, per source: id, selected track/kind, and
+timestamped lines, instead of N separate reads. It also writes
+`captions-report.json`. The stage performs no network access and never emits
+caption URLs into the digest. Sources with no advertised tracks are marked
+exactly `captions: none`; advertised tracks with no local parseable
+VTT/SRT/json3 payload are explicit errors.
 
-**Primary-track detection:** the digest quotes the ORIGINAL language
-track, not a translation. `<id>.<lang>-orig.srt` marks the original;
-for non-EN videos the `-orig` file in the video's own language wins
-(`pt-orig` for PT-BR), and the `en-orig` file is then a translation
-artifact, NOT the original. Evidence: in the 2026-11-27 run the PT-BR
-video `5cQUE-9Gtyw` had both `en-orig` and `pt-orig`; `en-orig` opened
+**Original-track preference:** the digest must quote the ORIGINAL language
+track, not a translation. Selection order is: manual track matching the
+info-json `language`; automatic `-orig` matching that language; any automatic
+`-orig`; first manual track; first automatic track. Rationale: yt-dlp marks
+YouTube original automatic captions with `-orig`; for non-EN videos the
+`-orig` file in the video's own language wins (`pt-orig` for PT-BR), while
+translation variants are reference-only. Evidence: in the 2026-11-27 run the
+PT-BR video `5cQUE-9Gtyw` had both `en-orig` and `pt-orig`; `en-orig` opened
 with the English translation while the original speech was Portuguese.
-Cross-check with the info.json `language` field when present, and record
-the chosen track per source in the digest header. Pain vocab is quoted
-in the original language; translations are reference-only.
+Cross-check with the info.json `language` field when present. Pain vocab is
+quoted in the original language; translations are reference-only.
 
 YouTube rate-limits caption fetches with HTTP 429 after a few downloads
 (observed on both 2026-11-26 runs). The fallback order is: one retry after
@@ -144,9 +242,13 @@ ffmpeg -y -v error -i "media/<id>.<ext>" \
 ```
 
 Repeat with `-ss <offset>` page offsets (or filter `select`/`tile` paging)
-until the sheet count covers duration/3s / 16 frames per sheet. The proven
-run emitted `<id>_NN.jpg` per sheet. A 0-duration/empty video yields 0
-sheets without crashing; record it as `visual: empty`.
+until the sheet count covers duration/3s / 16 frames per sheet, subject to the
+explicit work bound. The deterministic CLI default is `--max-pages 40` (about
+32 minutes/source at 48 seconds/page). Duration is untrusted input: finite but
+huge values must not fan out unbounded ffmpeg processes. Override only with an
+operator-chosen `--max-pages <n>`; the report records both capped and uncapped
+page counts. The proven run emitted `<id>_NN.jpg` per sheet. A 0-duration/empty
+video yields 0 sheets without crashing; record it as `visual: empty`.
 
 **Persist visual observations incrementally.** Write `frames/<id>.notes.md`
 (or the VISUAL card section draft) after each sheet batch is read, not at
@@ -280,14 +382,19 @@ Re-run only the failed cells' stages (idempotent resume makes this cheap).
 
 ## Output contract
 
-Deliverables under `--out`: `links.txt`, `meta/`, `media/` (or the declared
-cache path), `frames/`, `transcripts/`, `captions.md`, `cards/`, `verify.md`,
-`dl_errors.log`.
+Canonical CLI deliverables under `--out`: `links.txt`, `source_map.json`,
+`acquisition-report.json`, `inventory.json`, `captions.md`,
+`captions-report.json`, `frames-report.json`, `asr-batch-report.json`,
+`asr-language-audit.json`, `asr-reasr-report.json` when a correction pass ran,
+`coverage-report.json`, `meta/`, `frames/`, `transcripts/`, `logs/`, and
+`dl_errors.log`. Downloaded media remains in the declared `--media-cache`; it
+is disposable input cache, not evidence under `--out`. Model/research
+deliverables added after the mechanical pass are `cards/`, `verify.md`, and
+`frames/*.notes.md`.
 Final report to the user: counts per stage (downloaded/failed, sheets,
 transcripts ok/empty/failed), card count, verify-table pass rate, the real
-media cache path when it deviates from `media/` inside `--out`, which
-transcript evidence is primary per source (captions vs ASR), and every
-`dl_errors.log` entry summarized by stage.
+media cache path, which transcript evidence is primary per source
+(captions vs ASR), and every `dl_errors.log` entry summarized by stage.
 
 **Retention:** full media files are disposable cache, not evidence. The
 evidence is metadata, captions, transcripts, contact sheets, notes, and

@@ -36,7 +36,7 @@ SEG_RE = re.compile(
 # "whisper_full_with_state: ... lang pt (p = 0.98)" / "detected language: Portuguese"
 _LANG_RE = re.compile(
     r"(?:detected language|lang(?:uage)?)\s*[:=]?\s*"
-    r"(?:([A-Za-z]+)\s*\(p\s*=\s*([\d.]+)\)|([a-z]{2}))",
+    r"(?:([A-Za-z]+)\s*\(p\s*=\s*([\d.]+)\)|([a-z]{2})(?![a-z]))",
     re.IGNORECASE)
 
 from asr_envelope import _stamp, _dumps
@@ -156,9 +156,7 @@ def transcribe(source, model="base", lang="auto", timeout=600):
             wav = fetch_audio(source, td)
         except (RuntimeError, subprocess.CalledProcessError) as e:
             return {"ok": False, "error": f"fetch_failed:{e}"}
-        argv = [binary, "-m", mpath, "-f", str(wav)]
-        if lang != "auto":
-            argv += ["-l", lang]
+        argv = [binary, "-m", mpath, "-f", str(wav), "-l", lang]
         p = subprocess.run(argv, capture_output=True, text=True,
                            encoding="utf-8", errors="replace",
                            timeout=timeout, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))

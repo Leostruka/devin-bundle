@@ -154,6 +154,25 @@ _NOISE_DIRS = ("__pycache__", ".venv", "venv", "target",
                "node_modules", ".git", ".backups")
 
 
+def _prune_noise_dirs(dirnames, top):
+    """Prune non-payload dirs without hiding payload outside extensions.
+
+    install.ps1/install.sh never ship `_cache` trees inside extensions;
+    ASR regenerates its large model/binary cache there at runtime. A
+    `_cache` dir under skills/scripts/agents remains managed source.
+    """
+    dirnames[:] = [d for d in dirnames
+                   if d not in _NOISE_DIRS
+                   and not (top == "extensions" and d == "_cache")]
+
+
+def _is_runtime_cache(rel):
+    """True for files below an installer-excluded extension cache tree."""
+    parts = rel.replace("\\", "/").split("/")
+    return (len(parts) > 3 and parts[0] == "extensions"
+            and "_cache" in parts[1:-1])
+
+
 def _is_artifact(rel):
     """Install-time build artifacts (ADR 003) — never shipped sources."""
     return rel.endswith((".pyc", ".pyd", ".so", ".dll"))
@@ -174,7 +193,7 @@ def _iter_live_files(live):
         if not os.path.isdir(base):
             continue
         for dirpath, dirs, names in os.walk(base):
-            dirs[:] = [d for d in dirs if d not in _NOISE_DIRS]
+            _prune_noise_dirs(dirs, top)
             for n in names:
                 if _is_artifact(n):
                     continue
@@ -190,6 +209,11 @@ def cmd_record_all(_args):
     data = _load_ledger()
     files = data.setdefault("files", {})
     live_set = set(_iter_live_files(live))
+    # Runtime caches are outside the install contract. Drop legacy records
+    # before the degenerate-scan guard so cache cleanup cannot look like a
+    # mass disappearance of managed files.
+    for rel in [r for r in list(files) if _is_runtime_cache(r)]:
+        del files[rel]
     n = 0
     for rel in sorted(live_set):
         _record_file(root, live, rel, files)
@@ -219,6 +243,10 @@ def cmd_record(args):
     if _is_repo_only(rel):
         print(_dumps({"ok": False,
                       "error": "repo-only evaluation evidence is not recordable: " + rel}))
+        return 1
+    if _is_runtime_cache(rel):
+        print(_dumps({"ok": False,
+                      "error": "runtime cache is not recordable: " + rel}))
         return 1
     if not os.path.isfile(os.path.join(live, rel)):
         print(_dumps({"ok": False,
@@ -261,6 +289,8 @@ def reconcile():
     for rel in sorted(set(_iter_live_files(live)) | set(ledger)):
         if _is_artifact(rel):
             continue  # stale records for build artifacts don't drift
+        if _is_runtime_cache(rel):
+            continue  # installer-excluded runtime noise never drifts
         if _is_repo_only(rel):
             continue  # legacy mirror residue is inert, not distribution drift
         dst = os.path.join(live, rel)
@@ -354,7 +384,7 @@ def _write_corpus_index(root):
             files[top] = _sha256(base)
         elif os.path.isdir(base):
             for dirpath, dirs, names in os.walk(base):
-                dirs[:] = [d for d in dirs if d not in _NOISE_DIRS]
+                _prune_noise_dirs(dirs, top)
                 for n in names:
                     if _is_artifact(n) or "__pycache__" in dirpath:
                         continue

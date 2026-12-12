@@ -1,6 +1,6 @@
 # Trust contract: untrusted retrieved content
 
-validated_by: none (prose-only)
+validated_by: tests/test_validate_skill_intake.py (external adoption contract section); none (prose-only trust sections)
 
 ## Model
 
@@ -44,6 +44,34 @@ label travels with it:
 
 An artifact that quotes retrieved content without the label is a defect
 of the same class as an unsanitized secret echo: small, fix-on-sight.
+
+## External adoption intake contract
+
+`python scripts/validate-skill-intake.py <manifest.json> [--json]` is the
+nearest machine-checkable contract for third-party skill or tool adoption
+intake. It validates only an explicitly supplied intake manifest. Research
+notes, benchmark hypotheses, and unevaluated `trust_class: "quarantine"`
+intake records are not blocked by the adoption checklist.
+
+When a manifest advances to `trust_class: "proposal"` or `"trusted"`, the
+validator requires this provenance set:
+
+| requirement | schema field |
+| --- | --- |
+| upstream project URL or exact artifact identifier | `source_url` or `artifact_id` |
+| license name plus license evidence path or URL | `license` plus `license_evidence` |
+| version or commit pin | `version` or `commit` |
+| local evidence artifact path | `local_evidence_path` |
+| reproduction command or explicit blocked reason | exactly one of `reproduction.command` or `reproduction.blocked_reason` |
+| transitive dependency risk note | `transitive_dependency_risk_note` |
+| rollback or non-adoption path | `rollback_or_non_adoption_path` |
+
+Validation is offline. `license_evidence` may be an http(s) URL or a local
+artifact path. Local evidence paths are resolved relative to the manifest
+file and must exist. URL syntax is checked without fetching the URL.
+`rollback_or_non_adoption_path` is the written rollback or non-adoption
+path forward, not a filesystem artifact. A `trusted` manifest still
+requires `review.decision: "approved"`.
 
 ## Residual risks (accepted, documented)
 

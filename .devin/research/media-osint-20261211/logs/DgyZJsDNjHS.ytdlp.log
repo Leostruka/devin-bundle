@@ -1,0 +1,23 @@
+[Instagram] Setting up session
+[Instagram] Extracting URL: https://www.instagram.com/radaropensource/reel/DgyZJsDNjHS/
+[Instagram] DgyZJsDNjHS: Checking post accessibility
+[Instagram] DgyZJsDNjHS: Downloading webpage
+[info] DgyZJsDNjHS: Downloading 1 format(s): 1
+[info] Writing video metadata as JSON to: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\DgyZJsDNjHS.info.json
+[download] Destination: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\DgyZJsDNjHS.mp4
+
+[download]   0.0% of    2.38MiB at  Unknown B/s ETA Unknown
+[download]   0.1% of    2.38MiB at    2.66MiB/s ETA 00:00  
+[download]   0.3% of    2.38MiB at    5.14MiB/s ETA 00:00
+[download]   0.6% of    2.38MiB at    2.23MiB/s ETA 00:01
+[download]   1.3% of    2.38MiB at    3.28MiB/s ETA 00:00
+[download]   2.6% of    2.38MiB at    4.20MiB/s ETA 00:00
+[download]   5.2% of    2.38MiB at    5.89MiB/s ETA 00:00
+[download]  10.5% of    2.38MiB at    8.64MiB/s ETA 00:00
+[download]  21.0% of    2.38MiB at   14.15MiB/s ETA 00:00
+[download]  42.0% of    2.38MiB at   23.35MiB/s ETA 00:00
+[download]  84.1% of    2.38MiB at   38.25MiB/s ETA 00:00
+[download] 100.0% of    2.38MiB at   43.01MiB/s ETA 00:00
+[download] 100% of    2.38MiB in 00:00:00 at 22.40MiB/s  
+
+--- stderr ---

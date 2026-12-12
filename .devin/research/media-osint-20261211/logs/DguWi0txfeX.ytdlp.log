@@ -1,0 +1,24 @@
+[Instagram] Setting up session
+[Instagram] Extracting URL: https://www.instagram.com/curtafilmesai/reel/DguWi0txfeX/
+[Instagram] DguWi0txfeX: Checking post accessibility
+[Instagram] DguWi0txfeX: Downloading webpage
+[info] DguWi0txfeX: Downloading 1 format(s): 1
+[info] Writing video metadata as JSON to: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\DguWi0txfeX.info.json
+[download] Destination: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\DguWi0txfeX.mp4
+
+[download]   0.0% of    5.81MiB at  925.28KiB/s ETA 00:06
+[download]   0.1% of    5.81MiB at    1.97MiB/s ETA 00:02
+[download]   0.1% of    5.81MiB at    3.91MiB/s ETA 00:01
+[download]   0.3% of    5.81MiB at    2.27MiB/s ETA 00:02
+[download]   0.5% of    5.81MiB at    3.34MiB/s ETA 00:01
+[download]   1.1% of    5.81MiB at    4.29MiB/s ETA 00:01
+[download]   2.1% of    5.81MiB at    5.89MiB/s ETA 00:00
+[download]   4.3% of    5.81MiB at    8.95MiB/s ETA 00:00
+[download]   8.6% of    5.81MiB at   14.62MiB/s ETA 00:00
+[download]  17.2% of    5.81MiB at   24.13MiB/s ETA 00:00
+[download]  34.4% of    5.81MiB at   39.06MiB/s ETA 00:00
+[download]  68.8% of    5.81MiB at   57.53MiB/s ETA 00:00
+[download] 100.0% of    5.81MiB at   37.34MiB/s ETA 00:00
+[download] 100% of    5.81MiB in 00:00:00 at 29.98MiB/s  
+
+--- stderr ---

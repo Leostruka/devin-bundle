@@ -1,0 +1,24 @@
+[Instagram] Setting up session
+[Instagram] Extracting URL: https://www.instagram.com/pedrosouzadev/reel/DgxEWIhhMPn/
+[Instagram] DgxEWIhhMPn: Checking post accessibility
+[Instagram] DgxEWIhhMPn: Downloading webpage
+[info] DgxEWIhhMPn: Downloading 1 format(s): 1
+[info] Writing video metadata as JSON to: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\DgxEWIhhMPn.info.json
+[download] Destination: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\DgxEWIhhMPn.mp4
+
+[download]   0.0% of    7.81MiB at  Unknown B/s ETA Unknown
+[download]   0.0% of    7.81MiB at  Unknown B/s ETA Unknown
+[download]   0.1% of    7.81MiB at    5.91MiB/s ETA 00:01  
+[download]   0.2% of    7.81MiB at    2.37MiB/s ETA 00:03
+[download]   0.4% of    7.81MiB at    3.37MiB/s ETA 00:02
+[download]   0.8% of    7.81MiB at    4.34MiB/s ETA 00:01
+[download]   1.6% of    7.81MiB at    6.06MiB/s ETA 00:01
+[download]   3.2% of    7.81MiB at    9.12MiB/s ETA 00:00
+[download]   6.4% of    7.81MiB at   14.64MiB/s ETA 00:00
+[download]  12.8% of    7.81MiB at   24.24MiB/s ETA 00:00
+[download]  25.6% of    7.81MiB at   39.55MiB/s ETA 00:00
+[download]  51.2% of    7.81MiB at   55.83MiB/s ETA 00:00
+[download] 100.0% of    7.81MiB at   74.47MiB/s ETA 00:00
+[download] 100% of    7.81MiB in 00:00:00 at 53.28MiB/s  
+
+--- stderr ---

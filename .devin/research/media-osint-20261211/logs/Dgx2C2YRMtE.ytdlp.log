@@ -1,0 +1,35 @@
+[Instagram] Setting up session
+[Instagram] Extracting URL: https://www.instagram.com/myllapfs/reel/Dgx2C2YRMtE/
+[Instagram] Dgx2C2YRMtE: Checking post accessibility
+[Instagram] Dgx2C2YRMtE: Downloading webpage
+[info] Dgx2C2YRMtE: Downloading 1 format(s): 1
+[info] Writing video metadata as JSON to: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\Dgx2C2YRMtE.info.json
+[download] Destination: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\Dgx2C2YRMtE.mp4
+
+[download]   0.0% of   50.54MiB at  Unknown B/s ETA Unknown
+[download]   0.0% of   50.54MiB at  Unknown B/s ETA Unknown
+[download]   0.0% of   50.54MiB at    6.22MiB/s ETA 00:08  
+[download]   0.0% of   50.54MiB at    2.38MiB/s ETA 00:21
+[download]   0.1% of   50.54MiB at    3.47MiB/s ETA 00:14
+[download]   0.1% of   50.54MiB at    4.02MiB/s ETA 00:12
+[download]   0.2% of   50.54MiB at    5.76MiB/s ETA 00:08
+[download]   0.5% of   50.54MiB at    8.67MiB/s ETA 00:05
+[download]   1.0% of   50.54MiB at   14.01MiB/s ETA 00:03
+[download]   2.0% of   50.54MiB at   23.36MiB/s ETA 00:02
+[download]   4.0% of   50.54MiB at   38.09MiB/s ETA 00:01
+[download]   7.9% of   50.54MiB at   55.76MiB/s ETA 00:00
+[download]  15.8% of   50.54MiB at   72.10MiB/s ETA 00:00
+[download]  23.7% of   50.54MiB at   83.44MiB/s ETA 00:00
+[download]  31.7% of   50.54MiB at   87.33MiB/s ETA 00:00
+[download]  39.6% of   50.54MiB at   92.72MiB/s ETA 00:00
+[download]  47.5% of   50.54MiB at   95.17MiB/s ETA 00:00
+[download]  55.4% of   50.54MiB at   97.32MiB/s ETA 00:00
+[download]  63.3% of   50.54MiB at   99.05MiB/s ETA 00:00
+[download]  71.2% of   50.54MiB at   99.89MiB/s ETA 00:00
+[download]  79.1% of   50.54MiB at  101.13MiB/s ETA 00:00
+[download]  87.1% of   50.54MiB at  101.69MiB/s ETA 00:00
+[download]  95.0% of   50.54MiB at  102.81MiB/s ETA 00:00
+[download] 100.0% of   50.54MiB at  103.00MiB/s ETA 00:00
+[download] 100% of   50.54MiB in 00:00:00 at 94.64MiB/s  
+
+--- stderr ---

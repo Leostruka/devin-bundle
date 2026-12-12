@@ -1,7 +1,7 @@
 import os, re, json, hashlib, sys, py_compile, subprocess, glob
 import ast as _ast
 import ast as _ast37
-from ._ctx import Ctx, text_hash_matches, _scan_py_files
+from ._ctx import Ctx, text_hash_matches, _scan_py_files, _py_source, _py_ast
 
 
 def c37(ctx):
@@ -9,10 +9,9 @@ def c37(ctx):
         import ast as _ast37
         _SUB = ('run', 'call', 'check_output', 'check_call', 'Popen')
         _bad_enc = []
-        for _fp in _scan_py_files():
+        for _fp in _scan_py_files(ctx):
             try:
-                _tree = _ast37.parse(
-                    open(_fp, encoding='utf-8').read())
+                _tree = _py_ast(ctx, _fp)
             except (OSError, UnicodeDecodeError, SyntaxError):
                 continue
             # direct-import resolution: `from subprocess import run` /
@@ -73,10 +72,9 @@ def c37(ctx):
 def c38(ctx):
     try:
         _bad_io = []
-        for _fp in _scan_py_files():
+        for _fp in _scan_py_files(ctx):
             try:
-                _tree = _ast37.parse(
-                    open(_fp, encoding='utf-8').read())
+                _tree = _py_ast(ctx, _fp)
             except (OSError, UnicodeDecodeError, SyntaxError):
                 continue
             for _node in _ast37.walk(_tree):
@@ -138,9 +136,9 @@ def c39(ctx):
             r'json\.loads\s*\(\s*sys\.stdin\.read|'
             r'for\s+\w+\s+in\s+sys\.stdin\s*:')
         _bad_stdio = []
-        for _fp in _scan_py_files():
+        for _fp in _scan_py_files(ctx):
             try:
-                _src39 = open(_fp, encoding='utf-8').read()
+                _src39 = _py_source(ctx, _fp)
             except (OSError, UnicodeDecodeError):
                 continue
             if 'sys.stdin' not in _src39:
@@ -243,9 +241,9 @@ def c42(ctx):
             r'getattr\(sys\.stdout,\s*[\'"]reconfigure|'
             r'for\s+\w+\s+in\s*\(sys\.(?:stdin|stdout)\s*,\s*sys\.(?:stdin|stdout)|'
             r'pin_stdio_utf8')
-        for _fp in _scan_py_files():
+        for _fp in _scan_py_files(ctx):
             try:
-                _src42 = open(_fp, encoding='utf-8').read()
+                _src42 = _py_source(ctx, _fp)
             except (OSError, UnicodeDecodeError):
                 continue
             if _PIN42.search(_src42):
@@ -258,7 +256,7 @@ def c42(ctx):
             _emits = False
             if 'ensure_ascii=False' in _src42:
                 try:
-                    _t42e = _ast.parse(_src42)
+                    _t42e = _py_ast(ctx, _fp)
                 except SyntaxError:
                     _t42e = None
                 if _t42e is not None:
@@ -314,7 +312,7 @@ def c42(ctx):
             # error/write) crash on cp1252 consoles without a pin - found via
             # grainrad --help UnicodeEncodeError on the -> arrow.
             try:
-                _t42 = _ast.parse(_src42)
+                _t42 = _py_ast(ctx, _fp)
             except SyntaxError:
                 continue
             _na = False
@@ -360,10 +358,9 @@ def c43(ctx):
         _bad_name = []
         _STDLIB = ('sys', 'os', 're', 'json', 'subprocess', 'pathlib',
                    'datetime', 'shutil', 'hashlib', 'argparse')
-        for _fp in _scan_py_files():
+        for _fp in _scan_py_files(ctx):
             try:
-                _tree43 = _ast43.parse(
-                    open(_fp, encoding='utf-8').read())
+                _tree43 = _py_ast(ctx, _fp)
             except (OSError, UnicodeDecodeError, SyntaxError):
                 continue
             _imported = set()
@@ -405,15 +402,15 @@ def c44(ctx):
         import ast as _ast44
         _bad44 = []
         _syntax44 = []
-        for _fp in _scan_py_files():
+        for _fp in _scan_py_files(ctx):
             try:
-                _src44 = open(_fp, encoding='utf-8').read()
+                _src44 = _py_source(ctx, _fp)
             except (OSError, UnicodeDecodeError):
                 continue
             try:
                 # feature_version keeps the local gate honest when the audit
                 # host runs a newer interpreter than the supported floor.
-                _t44 = _ast44.parse(_src44, feature_version=(3, 11))
+                _t44 = _py_ast(ctx, _fp, feature_version=(3, 11))
             except SyntaxError as exc:
                 _syntax44.append(_fp + ' (' + exc.msg + ')')
                 continue
@@ -629,12 +626,12 @@ def c45(ctx):
             'extensions/ppisp-prep/ppisp_runner.py',  # --out = dir forwarded to upstream trainer
         }
         _bad45 = []
-        for _fp in _scan_py_files():
+        for _fp in _scan_py_files(ctx):
             _fn = str(_fp).replace('\\', '/')
             if _fn in _SKIP45:
                 continue
             try:
-                _src45 = open(_fp, encoding='utf-8').read()
+                _src45 = _py_source(ctx, _fp)
             except (OSError, UnicodeDecodeError):
                 continue
             # Literal pre-filter (H44): _dests45 only yields output dests
@@ -645,7 +642,7 @@ def c45(ctx):
             if 'add_argument' not in _src45 or not _WRITE45.search(_src45):
                 continue
             try:
-                _t45 = _ast45.parse(_src45)
+                _t45 = _py_ast(ctx, _fp)
             except SyntaxError:
                 continue
             _d45 = _dests45(_t45)

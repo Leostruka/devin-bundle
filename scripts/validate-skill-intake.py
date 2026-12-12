@@ -11,11 +11,13 @@ Manifest schema v1 (JSON object):
 
   schema_version    int, must be 1
   name              non-empty string
-  source_url        http(s) URL string
+  source_url        http(s) URL string; optional when artifact_id is present
+  artifact_id       optional exact artifact identifier string
   author            non-empty string
   license           non-empty string
   trust_class       "quarantine" | "proposal" | "trusted"
   commit            optional hex string (7-64 chars)
+  version           optional version pin string
   hash_sha256       optional 64-char hex string
   permissions       object:
       network_egress    bool
@@ -29,10 +31,28 @@ Manifest schema v1 (JSON object):
       reviewer   optional string
       date       optional ISO date string
 
+Additional fields required when trust_class is "proposal" or "trusted":
+
+  license_evidence                  license evidence path or http(s) URL
+  local_evidence_path               local evaluation evidence artifact path
+  reproduction                     object with exactly one of:
+      command                       offline reproduction command string
+      blocked_reason                explicit reproduction blocker string
+  transitive_dependency_risk_note   non-empty risk note string
+  rollback_or_non_adoption_path     non-empty rollback or non-adoption plan string
+
+A version or commit pin is required for proposal/trusted intake. Local
+evidence paths are resolved relative to the manifest file and must exist.
+License evidence may be a local path or an http(s) URL; URLs are syntax-
+checked only. Validation never uses the network.
+
 Objective invariants:
 - trusted requires review.decision == "approved"
-- source_url must be http/https
+- source_url, when present, must be http/https
+- every intake has source_url or artifact_id
 - enum fields must match exactly
+- quarantine intake can represent an unevaluated hypothesis and is not
+  blocked by the adoption-proposal checklist
 
 Risk warnings (non-fatal, reported):
 - network_egress + secret_access: exfiltration-shaped combination
@@ -52,6 +72,7 @@ from bundle_envelope import bind  # noqa: E402
 _stamp, _dumps = bind("validate-skill-intake")
 
 TRUST_CLASSES = ("quarantine", "proposal", "trusted")
+ADOPTION_TRUST_CLASSES = ("proposal", "trusted")
 WRITE_SCOPES = ("none", "workspace", "repo", "system")
 REVIEW_DECISIONS = ("pending", "approved", "rejected")
 
@@ -60,7 +81,94 @@ def _err(errors, path, msg):
     errors.append(f"{path}: {msg}")
 
 
-def validate(manifest):
+def _non_empty_string(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _is_http_url(value):
+    return isinstance(value, str) and value.startswith(("http://", "https://"))
+
+
+def _local_path_exists(value, base_dir):
+    path = Path(value).expanduser()
+    if not path.is_absolute():
+        if base_dir is None:
+            return None
+        path = base_dir / path
+    return path.exists()
+
+
+def _validate_local_artifact(errors, key, value, base_dir):
+    if not _non_empty_string(value):
+        _err(errors, key, "must be a non-empty string")
+        return
+    exists = _local_path_exists(value, base_dir)
+    if exists is False:
+        _err(errors, key, "local artifact path does not exist")
+
+
+def _validate_license_evidence(errors, value, base_dir):
+    key = "license_evidence"
+    if not _non_empty_string(value):
+        _err(errors, key, "must be a non-empty string")
+        return
+    if _is_http_url(value):
+        return
+    _validate_local_artifact(errors, key, value, base_dir)
+
+
+def _validate_reproduction(errors, value):
+    key = "reproduction"
+    if not isinstance(value, dict):
+        _err(errors, key, "must be an object")
+        return
+    command = value.get("command")
+    blocked = value.get("blocked_reason")
+    for field, item in (("command", command), ("blocked_reason", blocked)):
+        if item is not None and not isinstance(item, str):
+            _err(errors, f"{key}.{field}", "must be a string when present")
+    command_ok = _non_empty_string(command)
+    blocked_ok = _non_empty_string(blocked)
+    if command_ok and blocked_ok:
+        _err(errors, key, "use exactly one of command or blocked_reason")
+    elif not command_ok and not blocked_ok:
+        _err(errors, key, "requires a non-empty command or blocked_reason")
+
+
+def _validate_adoption_provenance(manifest, errors, base_dir):
+    license_evidence = manifest.get("license_evidence")
+    if license_evidence is None:
+        _err(errors, "license_evidence", "missing required field")
+    else:
+        _validate_license_evidence(errors, license_evidence, base_dir)
+
+    version = manifest.get("version")
+    if not _non_empty_string(version) and not _non_empty_string(manifest.get("commit")):
+        _err(errors, "version/commit", "version or commit pin is required")
+
+    local_evidence = manifest.get("local_evidence_path")
+    if local_evidence is None:
+        _err(errors, "local_evidence_path", "missing required field")
+    elif _is_http_url(local_evidence):
+        _err(errors, "local_evidence_path", "must be a local artifact path, not a URL")
+    else:
+        _validate_local_artifact(errors, "local_evidence_path", local_evidence, base_dir)
+
+    reproduction = manifest.get("reproduction")
+    if reproduction is None:
+        _err(errors, "reproduction", "missing required field")
+    else:
+        _validate_reproduction(errors, reproduction)
+
+    for key in ("transitive_dependency_risk_note", "rollback_or_non_adoption_path"):
+        value = manifest.get(key)
+        if value is None:
+            _err(errors, key, "missing required field")
+        elif not _non_empty_string(value):
+            _err(errors, key, "must be a non-empty string")
+
+
+def validate(manifest, base_dir=None):
     """Return (errors, warnings) for an intake manifest dict."""
     errors, warnings = [], []
     if not isinstance(manifest, dict):
@@ -80,10 +188,14 @@ def validate(manifest):
             _err(errors, key, "must be a non-empty string")
 
     url = manifest.get("source_url")
-    if url is None:
-        _err(errors, "source_url", "missing required field")
-    elif not isinstance(url, str) or not url.startswith(("http://", "https://")):
+    artifact_id = manifest.get("artifact_id")
+    if url is None and artifact_id is None:
+        _err(errors, "source_url/artifact_id",
+             "either upstream source_url or exact artifact_id is required")
+    if url is not None and not _is_http_url(url):
         _err(errors, "source_url", "must be an http(s) URL")
+    if artifact_id is not None and not _non_empty_string(artifact_id):
+        _err(errors, "artifact_id", "must be a non-empty string")
 
     tc = manifest.get("trust_class")
     if tc is None:
@@ -92,6 +204,9 @@ def validate(manifest):
         _err(errors, "trust_class",
              f"must be one of {TRUST_CLASSES}, got {tc!r}")
 
+    version = manifest.get("version")
+    if version is not None and not _non_empty_string(version):
+        _err(errors, "version", "must be a non-empty string")
     commit = manifest.get("commit")
     if commit is not None:
         if not isinstance(commit, str) or not (7 <= len(commit) <= 64) \
@@ -143,6 +258,9 @@ def validate(manifest):
             _err(errors, "trust_class/review",
                  "trust_class 'trusted' requires review.decision 'approved'")
 
+    if tc in ADOPTION_TRUST_CLASSES:
+        _validate_adoption_provenance(manifest, errors, base_dir)
+
     if perms.get("network_egress") and perms.get("secret_access"):
         warnings.append(
             "network_egress+secret_access: exfiltration-shaped "
@@ -173,7 +291,7 @@ def main(argv=None):
         print(_dumps({"ok": False, "error": f"invalid manifest JSON: {e}"}))
         return 2
 
-    errors, warnings = validate(manifest)
+    errors, warnings = validate(manifest, base_dir=path.resolve().parent)
     result = {"valid": not errors, "errors": errors, "warnings": warnings,
               "manifest": str(path)}
     if errors:

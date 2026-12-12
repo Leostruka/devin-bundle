@@ -22,6 +22,64 @@ INTENT_PROFILE = "media-intent-v1"
 PRESET_PROFILE = "media-preset-v1"
 PRESET_INTENTS = {"stylize_image", "stylize_video"}
 
+# Consumer-side residual-risk guard for media-intent-v1. The model routes
+# only work requests; observations, complaints, questions and bare aesthetic
+# wishes are outside its decision space. The positive lexicon names concrete
+# media artifacts, media surfaces, styles, or artifact-producing verbs.
+_MEDIA_WORK_SIGNAL = re.compile(r"""
+\b(?:
+    photos?|images?|pictures?|headshots?|shots?|footage|clips?|videos?|
+    films?|cinema|animations?|anime|diagrams?|graphs?|flowcharts?|
+    wireframes?|mockups?|screens?|ui|layouts?|dashboards?|panels?|
+    promos?|trailers?|teasers?|intros?|paintings?|drawings?|sketches?|
+    prints?|posters?|aesthetics?|effects?|terminal\s+look|
+    pixel\s+art|comic\s+books?|data\s+flow|state\s+machines?|
+    navigation\s+bars?|landing\s+pages?|tree\s+diagrams?|
+    restyle|restyled|stylize|stylised|stylized|visualize|visualise|
+    wireframe|prototypes?|mock(?:s|ed)?|sketch(?:es|ed)?
+)\b
+""", re.I | re.X)
+
+_OBSERVATION_OPENING = re.compile(
+    r"^\s*(?:the|this|that|my)\s+"
+    r"(?:video|export|render|footage|clip|image|photo|screen|ui)\s+"
+    r"(?:is|looks?|seems?|feels?)\b", re.I)
+
+_COMPLAINT_MARKER = re.compile(
+    r"\b(?:looks?\s+(?:weird|off|strange|broken|wrong|glitchy)|"
+    r"render(?:ed|ing)?\s+fail(?:ed|s|ure)?|"
+    r"(?:taking|takes)\s+forever|"
+    r"(?:is|seems?|feels?)\s+(?:broken|slow|stuck|wrong|glitchy))\b",
+    re.I)
+
+_WH_QUESTION = re.compile(r"^\s*(?:why|how|what|when|where)\b", re.I)
+
+_VAGUE_STYLE_WISH = re.compile(
+    r"\bmake\s+(?:it|this|that|the\s+\w+)\s+"
+    r"(?:pop|look\s+(?:cooler|better|nicer))\b", re.I)
+
+
+def request_shaped(goal):
+    """True when text is shaped like a concrete media-work request.
+
+    This deterministic pre-filter is intentionally lexical: it does not
+    understand images or choose a workflow. It only keeps observations,
+    complaints, vague questions, and underspecified aesthetic wishes out of
+    the model's decision space while preserving imperative and noun-phrase
+    media requests.
+    """
+    if not isinstance(goal, str):
+        return False
+    text = goal.strip()
+    if not text:
+        return False
+    if _OBSERVATION_OPENING.search(text) \
+            or _COMPLAINT_MARKER.search(text) \
+            or _WH_QUESTION.search(text) \
+            or _VAGUE_STYLE_WISH.search(text):
+        return False
+    return bool(_MEDIA_WORK_SIGNAL.search(text))
+
 
 def resolve_explicit(name, available):
     """Membership check only — no inference. Returns the name when it
@@ -76,6 +134,8 @@ def suggest(client, text, presets, media_kind=None, mode="shadow"):
     i_req = _request(INTENT_PROFILE, text,
                      [{"id": l, "role": "intent", "name": l,
                        "scope": "media"} for l in i_labels], mode)
+    if not request_shaped(text):
+        return _abstain(i_req, "non_request_goal")
     i_reply = client.recommend(i_req)
     if not isinstance(i_reply, dict) \
             or dc.validate_recommendation(i_reply, i_req) \

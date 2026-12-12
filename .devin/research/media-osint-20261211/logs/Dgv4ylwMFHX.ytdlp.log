@@ -1,0 +1,22 @@
+[Instagram] Setting up session
+[Instagram] Extracting URL: https://www.instagram.com/aiwithbibek/reel/Dgv4ylwMFHX/
+[Instagram] Dgv4ylwMFHX: Checking post accessibility
+[Instagram] Dgv4ylwMFHX: Downloading webpage
+[info] Dgv4ylwMFHX: Downloading 1 format(s): 1
+[info] Writing video metadata as JSON to: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\Dgv4ylwMFHX.info.json
+[download] Destination: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\Dgv4ylwMFHX.mp4
+
+[download]   0.1% of    1.77MiB at  857.91KiB/s ETA 00:02
+[download]   0.2% of    1.77MiB at    1.77MiB/s ETA 00:01
+[download]   0.4% of    1.77MiB at    3.41MiB/s ETA 00:00
+[download]   0.8% of    1.77MiB at    4.91MiB/s ETA 00:00
+[download]   1.7% of    1.77MiB at    3.36MiB/s ETA 00:00
+[download]   3.5% of    1.77MiB at    4.29MiB/s ETA 00:00
+[download]   7.0% of    1.77MiB at    6.19MiB/s ETA 00:00
+[download]  14.1% of    1.77MiB at    9.42MiB/s ETA 00:00
+[download]  28.2% of    1.77MiB at   15.01MiB/s ETA 00:00
+[download]  56.5% of    1.77MiB at   24.53MiB/s ETA 00:00
+[download] 100.0% of    1.77MiB at   37.28MiB/s ETA 00:00
+[download] 100% of    1.77MiB in 00:00:00 at 8.11MiB/s   
+
+--- stderr ---

@@ -1,5 +1,5 @@
 import os, re, json, hashlib, sys, py_compile, subprocess, glob
-from ._ctx import Ctx, text_hash_matches, _scan_py_files
+from ._ctx import Ctx, text_hash_matches, _scan_py_files, _py_source, _py_ast
 
 
 def c29(ctx):
@@ -405,10 +405,10 @@ def c36(ctx):
     try:
         import ast as _ast
         _suspects = []
-        for _fp in _scan_py_files():
+        for _fp in _scan_py_files(ctx):
             try:
-                _src = open(_fp, encoding='utf-8').read()
-                _tree = _ast.parse(_src)
+                _src = _py_source(ctx, _fp)
+                _tree = _py_ast(ctx, _fp)
             except (OSError, SyntaxError, UnicodeDecodeError):
                 continue
             if '"ok": False' not in _src and "'ok': False" not in _src:

@@ -1,0 +1,24 @@
+[Instagram] Setting up session
+[Instagram] Extracting URL: https://www.instagram.com/wolvitystudio/reel/DgxAE06uRh0/
+[Instagram] DgxAE06uRh0: Checking post accessibility
+[Instagram] DgxAE06uRh0: Downloading webpage
+[info] DgxAE06uRh0: Downloading 1 format(s): 1
+[info] Writing video metadata as JSON to: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\DgxAE06uRh0.info.json
+[download] Destination: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\DgxAE06uRh0.mp4
+
+[download]   0.0% of    4.31MiB at  972.03KiB/s ETA 00:04
+[download]   0.1% of    4.31MiB at    1.81MiB/s ETA 00:02
+[download]   0.2% of    4.31MiB at    3.56MiB/s ETA 00:01
+[download]   0.3% of    4.31MiB at    2.39MiB/s ETA 00:01
+[download]   0.7% of    4.31MiB at    3.47MiB/s ETA 00:01
+[download]   1.4% of    4.31MiB at    4.15MiB/s ETA 00:01
+[download]   2.9% of    4.31MiB at    5.90MiB/s ETA 00:00
+[download]   5.8% of    4.31MiB at    8.85MiB/s ETA 00:00
+[download]  11.6% of    4.31MiB at   14.20MiB/s ETA 00:00
+[download]  23.2% of    4.31MiB at   23.71MiB/s ETA 00:00
+[download]  46.4% of    4.31MiB at   11.65MiB/s ETA 00:00
+[download]  92.8% of    4.31MiB at   11.27MiB/s ETA 00:00
+[download] 100.0% of    4.31MiB at   12.03MiB/s ETA 00:00
+[download] 100% of    4.31MiB in 00:00:00 at 10.41MiB/s  
+
+--- stderr ---

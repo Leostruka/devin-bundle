@@ -1,0 +1,24 @@
+[Instagram] Setting up session
+[Instagram] Extracting URL: https://www.instagram.com/hassan.builds_/reel/DgwJk9zvRnI/
+[Instagram] DgwJk9zvRnI: Checking post accessibility
+[Instagram] DgwJk9zvRnI: Downloading webpage
+[info] DgwJk9zvRnI: Downloading 1 format(s): 1
+[info] Writing video metadata as JSON to: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\DgwJk9zvRnI.info.json
+[download] Destination: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\DgwJk9zvRnI.mp4
+
+[download]   0.0% of    4.36MiB at  Unknown B/s ETA Unknown
+[download]   0.1% of    4.36MiB at  Unknown B/s ETA Unknown
+[download]   0.2% of    4.36MiB at    5.89MiB/s ETA 00:00  
+[download]   0.3% of    4.36MiB at    2.32MiB/s ETA 00:01
+[download]   0.7% of    4.36MiB at    3.40MiB/s ETA 00:01
+[download]   1.4% of    4.36MiB at    4.11MiB/s ETA 00:01
+[download]   2.8% of    4.36MiB at    5.89MiB/s ETA 00:00
+[download]   5.7% of    4.36MiB at    8.63MiB/s ETA 00:00
+[download]  11.5% of    4.36MiB at   13.98MiB/s ETA 00:00
+[download]  22.9% of    4.36MiB at   22.63MiB/s ETA 00:00
+[download]  45.9% of    4.36MiB at   38.16MiB/s ETA 00:00
+[download]  91.8% of    4.36MiB at   55.76MiB/s ETA 00:00
+[download] 100.0% of    4.36MiB at   58.79MiB/s ETA 00:00
+[download] 100% of    4.36MiB in 00:00:00 at 35.61MiB/s  
+
+--- stderr ---

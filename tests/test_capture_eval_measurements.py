@@ -19,7 +19,7 @@ import capture_eval  # noqa: E402
 def test_memory_sampler_tracks_real_subprocess_peak():
     proc = subprocess.Popen(
         [sys.executable, "-c",
-         "import time; x = bytearray(8 * 1024 * 1024); time.sleep(2)"],
+         "import time; x = bytearray(8 * 1024 * 1024); x[:] = b'\\x01' * len(x); time.sleep(2)"],
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     try:
         sampler = capture_eval.MemorySampler(proc.pid, interval_s=0.05)

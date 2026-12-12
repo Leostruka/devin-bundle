@@ -2,6 +2,21 @@ import os, re, json, hashlib, sys, py_compile, subprocess, glob
 from ._ctx import Ctx, text_hash_matches, _scan_py_files
 
 
+_MANAGED_SKIP_DIRS = ('.venv', '__pycache__', 'node_modules', 'target')
+
+
+def _prune_managed_tree_dirs(repo_dir, dirnames):
+    """Prune non-payload dirs from one managed-tree os.walk iteration.
+
+    Extension `_cache` trees are installer-excluded runtime artifacts
+    (install.ps1/install.sh), not source payload. Keep `_cache` outside
+    extensions visible so payload in skills/scripts/agents is not hidden.
+    """
+    dirnames[:] = [d for d in dirnames
+                   if d not in _MANAGED_SKIP_DIRS
+                   and not (repo_dir == 'extensions' and d == '_cache')]
+
+
 def c10b(ctx):
     mcp_schema_errors = []
     if not isinstance(ctx.mcp.get('mcpServers'), dict):
@@ -246,7 +261,6 @@ def c15(ctx):
     # install.ps1 exports. Direction is repo->live only: live-only extras
     # (state, build artifacts, per-user plans) are never flagged.
     if ctx.live_base:
-        _skip_dirs = ('.venv', '__pycache__', 'node_modules', 'target')
         _maps = (
             ('skills', 'skills'),
             ('agents', 'agents'),
@@ -269,7 +283,7 @@ def c15(ctx):
             if not os.path.isdir(repo_dir):
                 continue
             for _dp, _dns, _fns in os.walk(repo_dir):
-                _dns[:] = [d for d in _dns if d not in _skip_dirs]
+                _prune_managed_tree_dirs(repo_dir, _dns)
                 for _fn in _fns:
                     if _fn.endswith('.pyc'):
                         continue

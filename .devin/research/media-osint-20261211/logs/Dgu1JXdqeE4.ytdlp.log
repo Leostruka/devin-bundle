@@ -1,0 +1,23 @@
+[Instagram] Setting up session
+[Instagram] Extracting URL: https://www.instagram.com/catnologix/reel/Dgu1JXdqeE4/
+[Instagram] Dgu1JXdqeE4: Checking post accessibility
+[Instagram] Dgu1JXdqeE4: Downloading webpage
+[info] Dgu1JXdqeE4: Downloading 1 format(s): 1
+[info] Writing video metadata as JSON to: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\Dgu1JXdqeE4.info.json
+[download] Destination: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\Dgu1JXdqeE4.mp4
+
+[download]   0.0% of    3.86MiB at  Unknown B/s ETA Unknown
+[download]   0.1% of    3.86MiB at    1.99MiB/s ETA 00:01  
+[download]   0.2% of    3.86MiB at    3.85MiB/s ETA 00:01
+[download]   0.4% of    3.86MiB at    2.31MiB/s ETA 00:01
+[download]   0.8% of    3.86MiB at    3.33MiB/s ETA 00:01
+[download]   1.6% of    3.86MiB at    4.26MiB/s ETA 00:00
+[download]   3.2% of    3.86MiB at    5.90MiB/s ETA 00:00
+[download]   6.5% of    3.86MiB at    8.79MiB/s ETA 00:00
+[download]  12.9% of    3.86MiB at   14.15MiB/s ETA 00:00
+[download]  25.9% of    3.86MiB at   23.47MiB/s ETA 00:00
+[download]  51.8% of    3.86MiB at   38.37MiB/s ETA 00:00
+[download] 100.0% of    3.86MiB at   55.38MiB/s ETA 00:00
+[download] 100% of    3.86MiB in 00:00:00 at 35.37MiB/s  
+
+--- stderr ---

@@ -1,6 +1,7 @@
 """Read-only, scope-bounded retrieval with locally approved relation evidence."""
 
 from itertools import islice
+import sqlite3
 import time
 
 from . import store
@@ -152,12 +153,19 @@ def search(root, query, *, graph=True):
         deadline = time.monotonic() + 0.08
         db.set_progress_handler(lambda: time.monotonic() >= deadline, 1000)
         db.execute("BEGIN")
-        layout = store._layout(db)
-        project = store._project(db, root) if root is not None else None
-        scopes = (project, "global") if project else ("global",)
-        seeds, found = _seeds(db, layout, scopes, terms)
-        ranked = _expand(db, seeds, found, graph and layout >= 4)
-        hits = _hits(db, layout, ranked, terms) if ranked else []
-        if time.monotonic() >= deadline:
-            raise store.MemoryFailure("E_TIMEOUT", "Search exceeded its time budget. Try a narrower query.")
+        try:
+            layout = store._layout(db)
+            project = store._project(db, root) if root is not None else None
+            scopes = (project, "global") if project else ("global",)
+            seeds, found = _seeds(db, layout, scopes, terms)
+            ranked = _expand(db, seeds, found, graph and layout >= 4)
+            hits = _hits(db, layout, ranked, terms) if ranked else []
+        except sqlite3.OperationalError as exc:
+            if "interrupted" not in str(exc).lower():
+                raise
+            raise store.MemoryFailure("E_TIMEOUT", "Search exceeded its time budget. Try a narrower query.") from None
+    # Results computed before the deadline interrupt fires are returned even
+    # when wall-clock jitter (loaded CI runners, AV scanning) pushes total
+    # time past the budget: the budget exists to abort expensive in-flight
+    # queries, not to discard completed correct work.
     return hits

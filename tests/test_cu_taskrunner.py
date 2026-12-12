@@ -4,6 +4,7 @@ import json
 import os
 import subprocess
 import sys
+import threading
 import time
 
 import pytest
@@ -54,6 +55,29 @@ def test_start_status_done(store):
 def test_failed_returncode(store):
     tid = store.start([sys.executable, "-c", "import sys; sys.exit(3)"])
     st = _wait_terminal(store, tid)
+    assert st["state"] == "failed", st
+    assert st["returncode"] == 3
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows reader/writer replace lock")
+def test_exec_status_write_survives_reader_lock(store):
+    tid = "0123456789ab"
+    os.makedirs(store._trace_dir(tid), exist_ok=True)
+    store._write_status(tid, {
+        "trace_id": tid, "state": "queued",
+        "command": [sys.executable, "-c", "import sys; sys.exit(3)"],
+        "pid": None, "started": time.time(), "ended": None,
+        "returncode": None})
+    status_path = os.path.join(store._trace_dir(tid), "status.json")
+    with open(status_path, encoding="utf-8"):
+        worker = threading.Thread(
+            target=store._exec,
+            args=(tid, [sys.executable, "-c", "import sys; sys.exit(3)"]))
+        worker.start()
+        time.sleep(0.4)
+    worker.join(timeout=20)
+    assert not worker.is_alive()
+    st = store.status(tid)
     assert st["state"] == "failed", st
     assert st["returncode"] == 3
 

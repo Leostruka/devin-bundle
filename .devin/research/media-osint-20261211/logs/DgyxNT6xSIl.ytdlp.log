@@ -1,0 +1,20 @@
+[Instagram] Setting up session
+[Instagram] Extracting URL: https://www.instagram.com/eurezendegui/reel/DgyxNT6xSIl/
+[Instagram] DgyxNT6xSIl: Checking post accessibility
+[Instagram] DgyxNT6xSIl: Downloading webpage
+[info] DgyxNT6xSIl: Downloading 1 format(s): 1
+[info] Writing video metadata as JSON to: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\DgyxNT6xSIl.info.json
+[download] Destination: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\DgyxNT6xSIl.mp4
+
+[download]   0.2% of  483.39KiB at  Unknown B/s ETA Unknown
+[download]   0.6% of  483.39KiB at  Unknown B/s ETA Unknown
+[download]   1.4% of  483.39KiB at  Unknown B/s ETA Unknown
+[download]   3.1% of  483.39KiB at    8.19MiB/s ETA 00:00  
+[download]   6.4% of  483.39KiB at    3.80MiB/s ETA 00:00
+[download]  13.0% of  483.39KiB at    4.69MiB/s ETA 00:00
+[download]  26.3% of  483.39KiB at    6.30MiB/s ETA 00:00
+[download]  52.8% of  483.39KiB at    9.29MiB/s ETA 00:00
+[download] 100.0% of  483.39KiB at   14.13MiB/s ETA 00:00
+[download] 100% of  483.39KiB in 00:00:00 at 1.60MiB/s   
+
+--- stderr ---

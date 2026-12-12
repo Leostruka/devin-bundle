@@ -65,6 +65,60 @@ def test_explicit_name_in_text_wins_no_model():
     assert out["reason"] == "explicit_name"
 
 
+# --- consumer-side request-shape guard ---------------------------------------------
+
+NON_REQUEST_GOALS = [
+    "the video looks weird",
+    "the export is taking forever",
+    "why did the render fail?",
+    "hmm not sure what to do with this",
+    "can you look at this?",
+    "what do you think?",
+    "can you explain what presets mean?",
+    "make it pop",
+    "make it look cooler",
+]
+
+MEDIA_REQUEST_GOALS = [
+    "turn this photo into a Van Gogh style painting",
+    "restyle it as a ukiyo-e woodblock print",
+    "promo clip for the kickstarter campaign",
+    "dependency graph of the python packages",
+    "mock the settings panel UI",
+    "prototype the mobile navigation bar",
+]
+
+
+@pytest.mark.parametrize("goal", NON_REQUEST_GOALS)
+def test_request_shaped_blocks_non_request_goals(goal):
+    assert intent.request_shaped(goal) is False
+
+
+@pytest.mark.parametrize("goal", MEDIA_REQUEST_GOALS)
+def test_request_shaped_allows_media_work_requests(goal):
+    assert intent.request_shaped(goal) is True
+
+
+@pytest.mark.parametrize("goal", NON_REQUEST_GOALS)
+def test_non_request_goal_abstains_before_model(goal):
+    c = FakeClient()
+    out = intent.suggest(c, goal, PRESETS)
+    assert c.calls == []
+    assert out["outcome"] == "abstain"
+    assert out["candidate_id"] == "__none__"
+    assert out["reason"] == "non_request_goal"
+    assert out["adoptable"] is False
+
+
+def test_noun_phrase_media_request_preserves_model_flow():
+    c = FakeClient(intent="diagram")
+    out = intent.suggest(c, "dependency graph of the python packages",
+                         PRESETS)
+    assert out["outcome"] == "suggestion"
+    assert out["candidate_id"] == "diagram"
+    assert len(c.calls) == 1
+
+
 # --- intent -> preset flow ---------------------------------------------------------
 
 def test_two_stage_suggests_existing_preset():
@@ -92,21 +146,22 @@ def test_result_has_no_execution_fields():
 
 
 def test_preset_outside_catalog_abstains():
-    out = intent.suggest(FakeClient(preset="deepfry"), "x", PRESETS)
+    out = intent.suggest(FakeClient(preset="deepfry"), "gritty photo",
+                         PRESETS)
     assert out["outcome"] == "abstain"
     # candidate not in the request's closed set -> reply invalid
     assert out["reason"] == "invalid_reply"
 
 
 def test_no_presets_abstains():
-    out = intent.suggest(FakeClient(), "x", [])
+    out = intent.suggest(FakeClient(), "gritty photo", [])
     assert out["outcome"] == "abstain"
     assert out["reason"] == "no_presets_available"
 
 
 def test_intent_abstain_short_circuits():
     c = FakeClient(intent="__none__")
-    out = intent.suggest(c, "???", PRESETS)
+    out = intent.suggest(c, "gritty photo", PRESETS)
     assert out["outcome"] == "abstain"
     assert len(c.calls) == 1
 
