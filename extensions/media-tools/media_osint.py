@@ -3,8 +3,9 @@
 
 Canonical replacement for dated scratch drivers. The CLI owns only the
 mechanical stages: input normalization, credential-free download, inventory,
-contact-sheet extraction, local ASR batching, language-mismatch audit, forced
-re-ASR, and artifact coverage. Research judgment, source cards, and external
+captions digest, bounded contact-sheet extraction, local ASR batching,
+language-mismatch audit, forced re-ASR, and artifact coverage. Research
+judgment, source cards, and external
 verification remain agent/model work.
 """
 from __future__ import annotations
@@ -20,7 +21,7 @@ from media_osint_pipeline import (
     cmd_asr, cmd_coverage, cmd_language_audit, cmd_reasr,
 )
 from media_osint_stages import (
-    cmd_download, cmd_frames, cmd_inventory, cmd_prepare,
+    cmd_captions, cmd_download, cmd_frames, cmd_inventory, cmd_prepare,
 )
 
 def build_parser():
@@ -49,10 +50,17 @@ def build_parser():
     p.add_argument("--expect-count", type=int, default=None)
     p.set_defaults(func=cmd_inventory)
 
+    p = sub.add_parser("captions", help="build one local captions digest")
+    p.add_argument("--out", required=True)
+    p.add_argument("--media-cache", required=True)
+    p.set_defaults(func=cmd_captions)
+
     p = sub.add_parser("frames", help="extract ffmpeg contact sheets")
     p.add_argument("--out", required=True)
     p.add_argument("--media-cache", required=True)
     p.add_argument("--timeout", type=int, default=90)
+    p.add_argument("--max-pages", type=int, default=40,
+                   help="maximum contact-sheet pages per source (default: 40)")
     p.set_defaults(func=cmd_frames)
 
     p = sub.add_parser("asr", help="run bounded local auto-language ASR")

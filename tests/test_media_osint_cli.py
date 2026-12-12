@@ -5,7 +5,9 @@ import subprocess
 import types
 from pathlib import Path
 
-from media_osint_helpers import _json, _links, _load, _ns, _prepare_batch, _run
+from media_osint_helpers import (
+    _json, _links, _load, _ns, _prepare_batch, _run, _write_json,
+)
 
 
 def test_prepare_envelope_missing_file():
@@ -188,7 +190,10 @@ def test_download_success_copies_metadata_and_reports(tmp_path, monkeypatch):
         tmp_path, ["https://www.instagram.com/reel/Abc123/"])
     cache = tmp_path / "cache"
 
+    commands = []
+
     def fake_run(cmd, **kw):
+        commands.append(cmd)
         sid = cmd[1].rstrip('/').split('/')[-1]
         (cache / f"{sid}.info.json").write_text(
             json.dumps({"id": sid, "title": "t", "duration": 2}),
@@ -202,6 +207,8 @@ def test_download_success_copies_metadata_and_reports(tmp_path, monkeypatch):
     payload, rc = mod.cmd_download(args)
     assert rc == 0
     assert payload["result"]["downloaded_count"] == 1
+    assert "--write-subs" in commands[0]
+    assert "--write-auto-subs" in commands[0]
     assert (out / "meta" / "Abc123.info.json").exists()
     report = _json(out / "acquisition-report.json")
     assert report["records"][0]["status"] == "downloaded"
@@ -232,6 +239,40 @@ def test_download_metadata_copy_failure_is_explicit_row_failure(tmp_path, monkey
     row = payload["result"]["records"][0]
     assert row["status"] == "failed"
     assert row["metadata_copy_error"] == "copy denied"
+
+
+def test_download_resume_backfills_missing_selected_caption_payload(tmp_path, monkeypatch):
+    mod, _, rc, out = _prepare_batch(
+        tmp_path, ["https://www.instagram.com/reel/Abc123/"])
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    info = {
+        "id": "Abc123", "extractor_key": "Instagram", "language": "pt",
+        "webpage_url": "https://www.instagram.com/reel/Abc123/",
+        "subtitles": {"pt": [{"ext": "vtt", "url": "https://captions.invalid/pt"}]},
+        "automatic_captions": {},
+    }
+    _write_json(out / "meta" / "Abc123.info.json", info)
+    _write_json(cache / "Abc123.info.json", info)
+    (cache / "Abc123.mp4").write_bytes(b"video")
+    calls = []
+
+    def fake_run(cmd, **kw):
+        calls.append(cmd)
+        (cache / "Abc123.pt.vtt").write_text(
+            "WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nolá\n",
+            encoding="utf-8")
+        return types.SimpleNamespace(returncode=0, stdout="ok", stderr="")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    payload, rc = mod.cmd_download(_ns(
+        out=str(out), media_cache=str(cache), timeout=5, socket_timeout=1,
+        format="worst", dry_run=False))
+    assert rc == 0
+    assert len(calls) == 1
+    assert "--skip-download" in calls[0]
+    assert payload["result"]["records"][0]["status"] == "downloaded"
+    assert payload["result"]["records"][0]["caption_backfill"] is True
 
 
 def test_download_failure_is_explicit_and_nonzero(tmp_path, monkeypatch):

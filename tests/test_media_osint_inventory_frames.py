@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from media_osint_helpers import (
-    _inventory_batch, _json, _load, _ns, _write_json,
+    _inventory_batch, _json, _load, _ns, _prepare_batch, _write_json,
 )
 
 
@@ -409,3 +409,157 @@ def test_inventory_empty_source_map_rows_fail_closed(tmp_path):
     assert payload["ok"] is False
     assert "empty" in payload["error"]
     assert not (out / "inventory.json").exists()
+
+
+def test_frames_caps_huge_finite_duration_at_documented_default(tmp_path, monkeypatch):
+    mod = _load()
+    out, cache = _inventory_batch(tmp_path)
+    info = _json(cache / "Abc123.info.json")
+    info["duration"] = 1_000_000
+    _write_json(cache / "Abc123.info.json", info)
+    mod.cmd_inventory(_ns(out=str(out), media_cache=str(cache), expect_count=None))
+    calls = []
+
+    def fake_run(cmd, **kw):
+        calls.append(cmd)
+        Path(cmd[-1]).write_bytes(b"jpg")
+        return types.SimpleNamespace(returncode=0, stdout="", stderr="")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    payload, rc = mod.cmd_frames(_ns(out=str(out), media_cache=str(cache), timeout=5))
+    assert rc == 0
+    assert len(calls) == 40
+    row = payload["result"]["results"][0]
+    assert row["pages"] == 40
+    assert row["pages_uncapped"] > 40
+    assert row["pages_capped"] is True
+    assert row["max_pages"] == 40
+
+
+def test_frames_max_pages_cli_override_controls_fanout(tmp_path, monkeypatch):
+    mod = _load()
+    out, cache = _inventory_batch(tmp_path)
+    info = _json(cache / "Abc123.info.json")
+    info["duration"] = 1_000_000
+    _write_json(cache / "Abc123.info.json", info)
+    mod.cmd_inventory(_ns(out=str(out), media_cache=str(cache), expect_count=None))
+    calls = []
+
+    def fake_run(cmd, **kw):
+        calls.append(cmd)
+        Path(cmd[-1]).write_bytes(b"jpg")
+        return types.SimpleNamespace(returncode=0, stdout="", stderr="")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    payload, rc = mod.cmd_frames(_ns(
+        out=str(out), media_cache=str(cache), timeout=5, max_pages=2))
+    assert rc == 0
+    assert len(calls) == 2
+    assert payload["result"]["results"][0]["max_pages"] == 2
+
+
+def test_frames_rejects_nonpositive_max_pages(tmp_path):
+    mod = _load()
+    out, cache = _inventory_batch(tmp_path)
+    mod.cmd_inventory(_ns(out=str(out), media_cache=str(cache), expect_count=None))
+    payload, rc = mod.cmd_frames(_ns(
+        out=str(out), media_cache=str(cache), timeout=5, max_pages=0))
+    assert rc != 0
+    assert payload["status"] == "rejected"
+    assert "max-pages" in payload["error"]
+
+
+def test_prepare_rejects_cross_platform_raw_id_collision(tmp_path):
+    urls = [
+        "https://youtu.be/abcdefghijk",
+        "https://www.instagram.com/reel/abcdefghijk/",
+    ]
+    _, payload, rc, _ = _prepare_batch(tmp_path, urls)
+    assert rc != 0
+    assert payload["status"] == "rejected"
+    assert any("cross-platform id collision" in row["reason"]
+               for row in payload["result"]["errors"])
+    assert payload["result"]["download_count"] == 0
+
+
+def test_prior_card_reuse_requires_matching_platform_evidence(tmp_path):
+    research = tmp_path / "research"
+    prior = research / "media-osint-old" / "cards"
+    prior.mkdir(parents=True)
+    (prior / "abcdefghijk.md").write_text(
+        "# prior\nURL: https://youtu.be/abcdefghijk\n", encoding="utf-8")
+    mod, payload, rc, out = _prepare_batch(
+        tmp_path, ["https://www.instagram.com/reel/abcdefghijk/"])
+    assert rc == 0
+    row = payload["result"]["rows"][0]
+    assert row["prior_cards"] == []
+    assert row["download"] is True
+
+
+def test_download_refuses_existing_metadata_from_other_platform(tmp_path, monkeypatch):
+    mod, _, rc, out = _prepare_batch(
+        tmp_path, ["https://www.instagram.com/reel/Abc123/"])
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    (out / "meta").mkdir()
+    _write_json(out / "meta" / "Abc123.info.json", {
+        "id": "Abc123", "extractor_key": "Youtube",
+        "webpage_url": "https://youtu.be/Abc123"})
+    (cache / "Abc123.mp4").write_bytes(b"video")
+    called = []
+
+    def forbidden_run(cmd, **kw):
+        called.append(cmd)
+        raise AssertionError("must not download over a cross-platform cache collision")
+
+    monkeypatch.setattr(subprocess, "run", forbidden_run)
+    payload, rc = mod.cmd_download(_ns(
+        out=str(out), media_cache=str(cache), timeout=5, socket_timeout=1,
+        format="worst", dry_run=False))
+    assert rc != 0
+    assert called == []
+    row = payload["result"]["records"][0]
+    assert row["status"] == "failed"
+    assert "platform mismatch" in row["error"]
+
+
+def test_download_refuses_cache_only_other_platform_collision(tmp_path, monkeypatch):
+    mod, _, rc, out = _prepare_batch(
+        tmp_path, ["https://www.instagram.com/reel/Abc123/"])
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    _write_json(cache / "Abc123.info.json", {
+        "id": "Abc123", "extractor_key": "Youtube",
+        "webpage_url": "https://youtu.be/Abc123"})
+    (cache / "Abc123.mp4").write_bytes(b"video")
+    called = []
+
+    def forbidden_run(cmd, **kw):
+        called.append(cmd)
+        raise AssertionError("must not overwrite a cache-only platform collision")
+
+    monkeypatch.setattr(subprocess, "run", forbidden_run)
+    payload, rc = mod.cmd_download(_ns(
+        out=str(out), media_cache=str(cache), timeout=5, socket_timeout=1,
+        format="worst", dry_run=False))
+    assert rc != 0
+    assert called == []
+    assert "platform mismatch" in payload["result"]["records"][0]["error"]
+
+
+def test_inventory_platform_mismatch_is_explicit_failure(tmp_path):
+    mod = _load()
+    out, cache = _inventory_batch(tmp_path)
+    _write_json(out / "source_map.json", {
+        "ok": True,
+        "rows": [{"id": "Abc123", "platform": "instagram", "download": True}],
+        "errors": []})
+    info = _json(cache / "Abc123.info.json")
+    info["extractor_key"] = "Youtube"
+    _write_json(cache / "Abc123.info.json", info)
+    payload, rc = mod.cmd_inventory(_ns(
+        out=str(out), media_cache=str(cache), expect_count=None))
+    assert rc != 0
+    row = payload["result"]["rows"][0]
+    assert row["platform_mismatch"] is True
+    assert payload["result"]["platform_mismatch_count"] == 1
