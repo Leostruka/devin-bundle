@@ -57,7 +57,7 @@ def merged_branch():
 
 
 @pytest.fixture
-def unmerged_branch():
+def unmerged_branch(tmp_path):
     name = "gate7-test-unmerged"
     # A root commit's patch-id is undefined/empty in some git versions
     # (diff-tree without --root), so cherry can mark it '-' on CI while
@@ -69,7 +69,7 @@ def unmerged_branch():
     blob = _git("hash-object", "-w", "--stdin",
                 stdin="gate7 unmerged fixture\n").stdout.strip()
     assert blob
-    idx = os.path.join(REPO, ".git", "gate7-test-index")
+    idx = os.path.join(str(tmp_path), "gate7-test-index")
     idx_env = {"GIT_INDEX_FILE": idx}
     try:
         r = _git("read-tree", "HEAD", extra_env=idx_env)
