@@ -230,10 +230,16 @@ def test_consume_is_atomic_single_use(tmp_path, monkeypatch):
     replace_lock = threading.Lock()
 
     def counting_replace(src, dst):
+        # Count only successful renames of the token file: a consumer that
+        # loses arbitration may still attempt the rename after the winner
+        # cleaned up, but that attempt raises FileNotFoundError and is
+        # harmless. The single-use invariant is that the token file can be
+        # renamed away exactly once.
+        result = real_replace(src, dst)
         if Path(src).name == f"{token}.json":
             with replace_lock:
                 replace_calls.append((src, dst))
-        return real_replace(src, dst)
+        return result
 
     def consume():
         start.wait(timeout=10)
