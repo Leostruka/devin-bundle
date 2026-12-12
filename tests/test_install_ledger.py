@@ -305,3 +305,50 @@ def test_repo_only_eval_record_is_refused(env):
     _write(live / ".devin" / "evals" / "codegraph" / "report.json", "old")
     rc = _cli(["record", ".devin/evals/codegraph/report.json"], env)
     assert rc != 0
+
+
+def test_extension_runtime_cache_is_not_foreign(env):
+    """Regenerated extension caches are runtime noise, not managed drift."""
+    root, live = env
+    _write(live / "extensions" / "asr" / "_cache" / "ggml-base.bin", "cache")
+    rep = mod.reconcile()
+    assert all("ggml-base.bin" not in rows for rows in rep.values())
+
+
+def test_extension_runtime_cache_legacy_record_is_inert(env):
+    root, live = env
+    rel = "extensions/asr/_cache/ggml-base.bin"
+    _write(live / "extensions" / "asr" / "_cache" / "ggml-base.bin", "cache")
+    ledger = {"version": 1, "files": {rel: {
+        "dest": "", "source_hash": None, "rendered_hash": "stale",
+        "installed_at": "t", "corpus_version": "1.0.0"}}}
+    (root / ".devin" / "install-ledger" / "installs.json").write_text(
+        json.dumps(ledger), encoding="utf-8")
+    rep = mod.reconcile()
+    assert all(rel not in rows for rows in rep.values())
+
+
+def test_corpus_index_excludes_extension_cache_but_not_skill_cache(env):
+    """Only extension caches are installer-excluded; skill payload survives."""
+    root, live = env
+    _write(root / "extensions" / "asr" / "_cache" / "ggml-base.bin", "cache")
+    _write(root / "extensions" / "asr" / "transcribe.py", "payload")
+    _write(root / "skills" / "probe" / "_cache" / "reference.py", "payload")
+    _cli(["record-all"], env)
+    idx = json.loads(
+        (root / ".devin" / "install-ledger" / "corpus-index.json")
+        .read_text(encoding="utf-8"))
+    keys = idx["files"]
+    assert "extensions/asr/transcribe.py" in keys
+    assert "extensions/asr/_cache/ggml-base.bin" not in keys
+    assert "skills/probe/_cache/reference.py" in keys
+
+
+def test_record_all_drops_legacy_runtime_cache_records(env):
+    root, live = env
+    rel = "extensions/asr/_cache/ggml-base.bin"
+    files = {rel: {"source_hash": "x", "rendered_hash": "x"}}
+    mod._save_ledger({"version": 1, "files": files})
+    rc = mod.cmd_record_all(None)
+    assert rc == 0
+    assert rel not in mod._load_ledger()["files"]
