@@ -53,6 +53,17 @@ BASH = _find_bash()
 requires_bash = pytest.mark.skipif(BASH is None, reason='no GNU bash')
 
 
+def path_without_devin(path):
+    """Keep installer tests off the real `devin doctor` post-install path."""
+    devin = shutil.which('devin', path=path)
+    if not devin:
+        return path
+    devin_dir = os.path.normcase(os.path.dirname(devin))
+    parts = [p for p in path.split(os.pathsep)
+             if os.path.normcase(p) != devin_dir]
+    return os.pathsep.join(parts)
+
+
 def make_bundle(tmp_path, masked_creds=True, masked_mcp=True):
     """Create a minimal bundle dir with install.sh copied in."""
     bundle = tmp_path / 'bundle'
@@ -79,12 +90,51 @@ def make_bundle(tmp_path, masked_creds=True, masked_mcp=True):
 
 def run_install(bundle, home, *args, env_extra=None):
     env = dict(os.environ, DEVIN_HOME=str(home))
+    env['PATH'] = path_without_devin(env.get('PATH', ''))
     if env_extra:
         env.update(env_extra)
     return subprocess.run(
         [BASH, 'install.sh'] + list(args),
         cwd=str(bundle), env=env,
         capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+
+
+def add_ext_with_requirements(bundle, req_text='demo-dep==1.0\n', wrapper='x = 1\n'):
+    ext = bundle / 'extensions' / 'demoext'
+    ext.mkdir(parents=True, exist_ok=True)
+    (ext / 'requirements.txt').write_bytes(req_text.encode('utf-8'))
+    (ext / 'wrapper.py').write_text(wrapper, encoding='utf-8')
+    return ext
+
+
+def make_fake_python(tmp_path):
+    fake_bin = tmp_path / 'fake-bin'
+    fake_bin.mkdir(exist_ok=True)
+    fake_python = fake_bin / 'python3'
+    fake_python.write_text(
+        '#!/usr/bin/env bash\n'
+        'if [[ "${1:-}" == "-m" && "${2:-}" == "venv" ]]; then\n'
+        '  mkdir -p "$3/bin"\n'
+        '  cat > "$3/bin/python" <<\'EOF\'\n'
+        '#!/usr/bin/env bash\n'
+        'printf \'%s\\n\' "$*" >> "$FAKE_PIP_LOG"\n'
+        'exit 0\n'
+        'EOF\n'
+        '  chmod +x "$3/bin/python"\n'
+        '  exit 0\n'
+        'fi\n'
+        'if [[ "${1:-}" == "-c" ]]; then\n'
+        '  cat\n'
+        '  exit 0\n'
+        'fi\n'
+        'exit 0\n',
+        encoding='utf-8')
+    os.chmod(fake_python, 0o755)
+    pip_log = tmp_path / 'pip.log'
+    return {
+        'PATH': str(fake_bin) + os.pathsep + path_without_devin(os.environ.get('PATH', '')),
+        'FAKE_PIP_LOG': str(pip_log),
+    }, pip_log
 
 
 # --- static assertions (portable, always run) ---
@@ -129,7 +179,8 @@ def test_extension_backup_helper_is_payload_only_and_used():
     c = read_script('install.sh')
     helper = shell_function_block(c, 'backup_payload_dir')
     copy_helper = shell_function_block(c, 'copy_ext_payload')
-    assert 'tar -C' in copy_helper
+    assert 'tar -C' not in copy_helper
+    assert '-print0' in copy_helper
     for needle in ('.venv', 'target', '__pycache__', '*.pyc', '*.pyd', '*.so', '*.dylib'):
         assert needle in copy_helper
     assert 'copy_ext_payload "$file" "$backup"' in helper
@@ -322,11 +373,13 @@ def test_extension_payload_copy_and_backup_exclude_runtime_trees(tmp_path):
     (ext / '.venv' / 'junk.py').write_text('venv = True\n', encoding='utf-8')
     (ext / 'target' / 'build.o').write_bytes(b'obj')
     (ext / '__pycache__' / 'wrapper.cpython-311.pyc').write_bytes(b'pyc')
+    (ext / 'empty-payload-dir').mkdir()
     home = tmp_path / 'home'
     r = run_install(bundle, home)
     assert r.returncode == 0, r.stderr
     installed = home / 'extensions' / 'demoext'
     assert (installed / 'wrapper.py').exists()
+    assert (installed / 'empty-payload-dir').is_dir()
     assert not (installed / '.venv').exists()
     assert not (installed / 'target').exists()
     assert not (installed / '__pycache__').exists()
@@ -353,6 +406,7 @@ def test_extension_payload_copy_and_backup_exclude_runtime_trees(tmp_path):
     backup = backups[0]
     assert (backup / 'wrapper.py').exists()
     assert (backup / 'local.txt').exists()
+    assert (backup / 'empty-payload-dir').is_dir()
     assert not (backup / '.venv').exists()
     assert not (backup / 'target').exists()
     assert not (backup / '__pycache__').exists()
@@ -391,7 +445,7 @@ def test_warm_install_skips_pip_when_deps_marker_matches(tmp_path):
     os.chmod(fake_python, 0o755)
     pip_log = tmp_path / 'pip.log'
     env_extra = {
-        'PATH': str(fake_bin) + os.pathsep + os.environ.get('PATH', ''),
+        'PATH': str(fake_bin) + os.pathsep + path_without_devin(os.environ.get('PATH', '')),
         'FAKE_PIP_LOG': str(pip_log),
     }
     home = tmp_path / 'home'
@@ -408,6 +462,113 @@ def test_warm_install_skips_pip_when_deps_marker_matches(tmp_path):
     assert second.returncode == 0, second.stderr
     assert 'deps unchanged (marker match)' in second.stdout
     assert pip_log.read_text(encoding='utf-8').splitlines() == first_lines
+
+
+@requires_bash
+def test_payload_update_preserves_reusable_venv_when_requirements_match(tmp_path):
+    """Payload replacement must not discard a marker-current reusable venv."""
+    bundle = make_bundle(tmp_path)
+    req_text = 'demo-dep==1.0\n'
+    ext = add_ext_with_requirements(bundle, req_text=req_text)
+    env_extra, pip_log = make_fake_python(tmp_path)
+    home = tmp_path / 'home'
+    first = run_install(bundle, home, env_extra=env_extra)
+    assert first.returncode == 0, first.stderr
+    installed = home / 'extensions' / 'demoext'
+    sentinel = installed / '.venv' / 'sentinel.txt'
+    sentinel.write_text('reuse me\n', encoding='utf-8')
+    first_lines = pip_log.read_text(encoding='utf-8').splitlines()
+    assert len(first_lines) == 1
+
+    ext.joinpath('wrapper.py').write_text('x = 2\n', encoding='utf-8')
+    second = run_install(bundle, home, '--force', env_extra=env_extra)
+    assert second.returncode == 0, second.stderr
+    assert (installed / 'wrapper.py').read_text(encoding='utf-8') == 'x = 2\n'
+    assert sentinel.read_text(encoding='utf-8') == 'reuse me\n'
+    assert pip_log.read_text(encoding='utf-8').splitlines() == first_lines
+
+
+@requires_bash
+def test_payload_update_discards_stale_venv_when_requirements_change(tmp_path):
+    """The reuse distinction is keyed to the incoming requirements hash."""
+    bundle = make_bundle(tmp_path)
+    ext = add_ext_with_requirements(bundle, req_text='demo-dep==1.0\n')
+    env_extra, pip_log = make_fake_python(tmp_path)
+    home = tmp_path / 'home'
+    first = run_install(bundle, home, env_extra=env_extra)
+    assert first.returncode == 0, first.stderr
+    installed = home / 'extensions' / 'demoext'
+    sentinel = installed / '.venv' / 'sentinel.txt'
+    sentinel.write_text('stale\n', encoding='utf-8')
+
+    ext.joinpath('requirements.txt').write_bytes(b'demo-dep==2.0\n')
+    second = run_install(bundle, home, '--force', env_extra=env_extra)
+    assert second.returncode == 0, second.stderr
+    assert not sentinel.exists()
+    marker = installed / '.venv' / '.deps.sha256'
+    want_hash = hashlib.sha256(b'demo-dep==2.0\n').hexdigest()
+    assert marker.read_text(encoding='utf-8') == want_hash
+    assert len(pip_log.read_text(encoding='utf-8').splitlines()) == 2
+
+
+@requires_bash
+def test_warm_install_accepts_uppercase_deps_marker(tmp_path):
+    """Markers written by the PowerShell installer remain reusable in bash."""
+    bundle = make_bundle(tmp_path)
+    req_text = 'demo-dep==1.0\n'
+    add_ext_with_requirements(bundle, req_text=req_text)
+    env_extra, pip_log = make_fake_python(tmp_path)
+    home = tmp_path / 'home'
+    first = run_install(bundle, home, env_extra=env_extra)
+    assert first.returncode == 0, first.stderr
+    marker = home / 'extensions' / 'demoext' / '.venv' / '.deps.sha256'
+    lower = hashlib.sha256(req_text.encode('utf-8')).hexdigest()
+    marker.write_text(lower.upper(), encoding='utf-8')
+    first_lines = pip_log.read_text(encoding='utf-8').splitlines()
+
+    second = run_install(bundle, home, env_extra=env_extra)
+    assert second.returncode == 0, second.stderr
+    assert 'deps unchanged (marker match)' in second.stdout
+    assert pip_log.read_text(encoding='utf-8').splitlines() == first_lines
+
+
+@requires_bash
+def test_sibling_backup_dirs_are_not_dependency_install_targets(tmp_path):
+    """A demoext.backup.* sibling is never venv-mutated on warm installs."""
+    bundle = make_bundle(tmp_path)
+    ext = add_ext_with_requirements(bundle)
+    env_extra, pip_log = make_fake_python(tmp_path)
+    home = tmp_path / 'home'
+    first = run_install(bundle, home, env_extra=env_extra)
+    assert first.returncode == 0, first.stderr
+    first_lines = pip_log.read_text(encoding='utf-8').splitlines()
+    assert len(first_lines) == 1
+
+    ext.joinpath('wrapper.py').write_text('x = 2\n', encoding='utf-8')
+    second = run_install(bundle, home, '--force', '--backup', env_extra=env_extra)
+    assert second.returncode == 0, second.stderr
+    backups = list((home / 'extensions').glob('demoext.backup.*'))
+    assert backups, 'no sibling extension backup created'
+    for backup in backups:
+        assert (backup / 'requirements.txt').exists()
+        assert not (backup / '.venv').exists(), backup
+    assert pip_log.read_text(encoding='utf-8').splitlines() == first_lines
+
+    third = run_install(bundle, home, env_extra=env_extra)
+    assert third.returncode == 0, third.stderr
+    for backup in backups:
+        assert not (backup / '.venv').exists(), backup
+    assert pip_log.read_text(encoding='utf-8').splitlines() == first_lines
+
+
+def test_extension_payload_copy_is_portable_nontar_and_prunes_root_recon():
+    """BSD/GNU tar exclusion differences must not decide payload contents."""
+    c = read_script('install.sh')
+    helper = shell_function_block(c, 'copy_ext_payload')
+    assert 'tar -C' not in helper
+    assert '-print0' in helper
+    assert "-path './recon/*.jsonl'" in helper
+    assert "-path '*/recon/*.jsonl'" in helper
 
 
 @requires_bash
