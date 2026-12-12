@@ -47,4 +47,3 @@ PT: Esse vídeo é uma lista de tudo que um programador deveria fazer, depois da
 AUTO: Video, animation and even audio recorded within an SVG file. The Quen team created a format where artificial intelligence creates complete scenes purely in vector code. The file holds the drawing, the movements, the lege
 
 PT: Vídeo, animação e até áudio gravados dentro de um arquivo SVG. O time do Quen criou um formato onde a inteligência artificial gera cenas completas puramente em código vetorial. O arquivo guarda o desenho, os movimentos,
-
