@@ -99,7 +99,7 @@ def test_trusted_requires_approved_review(tmp_path):
 
 
 def test_trusted_with_approved_review_passes(tmp_path):
-    data = _manifest(trust_class="trusted")
+    data = _adoption_manifest(tmp_path, trust_class="trusted")
     data["review"] = {"decision": "approved", "reviewer": "leo",
                       "date": "2026-12-08"}
     p = _write(tmp_path, data)
@@ -157,3 +157,144 @@ def test_schema_version_must_be_one(tmp_path):
     p = _write(tmp_path, _manifest(schema_version=2))
     proc = _run([str(p), "--json"])
     assert proc.returncode != 0
+
+
+def test_version_must_be_a_non_empty_string_when_present(tmp_path):
+    p = _write(tmp_path, _manifest(version=""))
+    proc = _run([str(p), "--json"])
+    assert proc.returncode != 0
+    payload = json.loads(proc.stdout)
+    assert "version" in json.dumps(payload)
+
+
+def _adoption_manifest(tmp_path, **over):
+    (tmp_path / "LICENSE.upstream").write_text("MIT license text\n", encoding="utf-8")
+    (tmp_path / "evidence.md").write_text("# local evaluation\npass\n", encoding="utf-8")
+    base = _manifest(
+        trust_class="proposal",
+        license_evidence="LICENSE.upstream",
+        version="1.2.3",
+        local_evidence_path="evidence.md",
+        reproduction={"command": "python probe.py --offline"},
+        transitive_dependency_risk_note="No transitive runtime dependencies identified.",
+        rollback_or_non_adoption_path="Do not install; remove the quarantined copy.",
+    )
+    base.update(over)
+    return base
+
+
+def test_complete_adoption_proposal_passes(tmp_path):
+    p = _write(tmp_path, _adoption_manifest(tmp_path))
+    proc = _run([str(p), "--json"])
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    payload = json.loads(proc.stdout)
+    assert payload["ok"] is True
+    assert payload["result"]["valid"] is True
+
+
+def test_adoption_missing_license_evidence_fails(tmp_path):
+    data = _adoption_manifest(tmp_path)
+    data.pop("license_evidence")
+    p = _write(tmp_path, data)
+    proc = _run([str(p), "--json"])
+    assert proc.returncode != 0
+    payload = json.loads(proc.stdout)
+    assert payload["ok"] is False
+    assert "license_evidence" in json.dumps(payload)
+
+
+@pytest.mark.parametrize("missing", [
+    "version", "local_evidence_path", "reproduction",
+    "transitive_dependency_risk_note", "rollback_or_non_adoption_path",
+])
+def test_adoption_missing_required_provenance_field_fails(tmp_path, missing):
+    data = _adoption_manifest(tmp_path)
+    data.pop(missing)
+    p = _write(tmp_path, data)
+    proc = _run([str(p), "--json"])
+    assert proc.returncode != 0
+    payload = json.loads(proc.stdout)
+    assert missing in json.dumps(payload)
+
+
+def test_adoption_accepts_artifact_id_and_commit_pin(tmp_path):
+    data = _adoption_manifest(tmp_path)
+    data.pop("source_url")
+    data.pop("version")
+    data["artifact_id"] = "pypi:example-skill==1.2.3"
+    data["commit"] = "abcdef1234567890"
+    p = _write(tmp_path, data)
+    proc = _run([str(p), "--json"])
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+
+
+def test_adoption_requires_upstream_url_or_artifact_id(tmp_path):
+    data = _adoption_manifest(tmp_path)
+    data.pop("source_url")
+    p = _write(tmp_path, data)
+    proc = _run([str(p), "--json"])
+    assert proc.returncode != 0
+    payload = json.loads(proc.stdout)
+    assert "artifact_id" in json.dumps(payload)
+
+
+def test_adoption_accepts_explicit_blocked_reproduction(tmp_path):
+    data = _adoption_manifest(
+        tmp_path,
+        reproduction={"blocked_reason": "Requires a CUDA GPU unavailable on the validation host."},
+    )
+    p = _write(tmp_path, data)
+    proc = _run([str(p), "--json"])
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+
+
+def test_adoption_accepts_license_evidence_url_without_fetching(tmp_path):
+    data = _adoption_manifest(
+        tmp_path,
+        license_evidence="https://example.test/project/LICENSE",
+    )
+    p = _write(tmp_path, data)
+    proc = _run([str(p), "--json"])
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+
+
+def test_adoption_reproduction_rejects_command_plus_blocked_reason(tmp_path):
+    data = _adoption_manifest(
+        tmp_path,
+        reproduction={
+            "command": "python probe.py --offline",
+            "blocked_reason": "ambiguous",
+        },
+    )
+    p = _write(tmp_path, data)
+    proc = _run([str(p), "--json"])
+    assert proc.returncode != 0
+    payload = json.loads(proc.stdout)
+    assert "reproduction" in json.dumps(payload)
+
+
+def test_adoption_rejects_missing_local_evidence_artifact(tmp_path):
+    data = _adoption_manifest(tmp_path, local_evidence_path="missing-evidence.md")
+    p = _write(tmp_path, data)
+    proc = _run([str(p), "--json"])
+    assert proc.returncode != 0
+    payload = json.loads(proc.stdout)
+    assert "local_evidence_path" in json.dumps(payload)
+
+
+def test_adoption_rejects_missing_local_license_evidence_file(tmp_path):
+    data = _adoption_manifest(tmp_path, license_evidence="missing-LICENSE")
+    p = _write(tmp_path, data)
+    proc = _run([str(p), "--json"])
+    assert proc.returncode != 0
+    payload = json.loads(proc.stdout)
+    assert "license_evidence" in json.dumps(payload)
+
+
+def test_quarantine_hypothesis_is_not_blocked_by_adoption_checklist(tmp_path):
+    data = _manifest(trust_class="quarantine")
+    p = _write(tmp_path, data)
+    proc = _run([str(p), "--json"])
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    payload = json.loads(proc.stdout)
+    assert payload["result"]["valid"] is True

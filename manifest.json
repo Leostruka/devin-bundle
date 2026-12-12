@@ -2344,7 +2344,7 @@
     {
       "name": "validate-skill-intake.py",
       "purpose": "Third-party skill intake contract validator - provenance, trust class, permission surface, review decision (media-driven-improvements issue 04, synthesis R11)",
-      "export_hash": "ba1b2495226d39afff0ca64f80ed223b1d035f213fda13aeab1949a3e0354341"
+      "export_hash": "f851720c651debc4e1fdfc43862b65ee6042b0885878341660a7c0193bd0376d"
     },
     {
       "name": "validate-tool-args.py",
