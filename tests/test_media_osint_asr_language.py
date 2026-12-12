@@ -401,3 +401,74 @@ def test_language_audit_same_lang_forced_does_not_mask_metadata_mismatch(tmp_pat
     assert row["status"] == "needs-review"
     plan = _json(out / "asr-language-plan.json")
     assert plan["rows"][0]["lang"] == "pt"
+
+
+def test_language_audit_echo_labelled_auto_en_without_confidence_is_untrusted(tmp_path):
+    out, _ = _language_batch(
+        tmp_path, desc="English video about the harness", auto_lang="en")
+    transcript = _json(out / "transcripts" / "Pt12345.json")
+    transcript.pop("lang_confidence", None)
+    _write_json(out / "transcripts" / "Pt12345.json", transcript)
+    proc = _run(["language-audit", "--out", str(out), "--write-plan"])
+    assert proc.returncode != 0
+    payload = json.loads(proc.stdout)
+    row = payload["result"]["rows"][0]
+    assert row["status"] == "untrusted-auto-language"
+    assert row["auto_language_trusted"] is False
+    assert payload["result"]["untrusted_auto_language_count"] == 1
+    plan = _json(out / "asr-language-plan.json")
+    assert plan["rows"] == []
+
+
+def test_language_audit_numeric_confidence_is_trusted_detection_evidence(tmp_path):
+    out, _ = _language_batch(
+        tmp_path, desc="English video about the harness", auto_lang="en")
+    proc = _run(["language-audit", "--out", str(out)])
+    assert proc.returncode == 0, proc.stdout
+    row = json.loads(proc.stdout)["result"]["rows"][0]
+    assert row["status"] == "auto-ok"
+    assert row["auto_language_trusted"] is True
+
+
+def test_language_audit_explicit_detection_provenance_is_trusted(tmp_path):
+    out, _ = _language_batch(
+        tmp_path, desc="English video about the harness", auto_lang="en")
+    transcript = _json(out / "transcripts" / "Pt12345.json")
+    transcript.pop("lang_confidence", None)
+    transcript["language_provenance"] = "whisper-auto-detection"
+    _write_json(out / "transcripts" / "Pt12345.json", transcript)
+    proc = _run(["language-audit", "--out", str(out)])
+    assert proc.returncode == 0, proc.stdout
+    row = json.loads(proc.stdout)["result"]["rows"][0]
+    assert row["status"] == "auto-ok"
+    assert row["auto_language_trusted"] is True
+
+
+def test_language_audit_forced_correction_overrides_untrusted_echo_auto(tmp_path):
+    out, _ = _language_batch(tmp_path)
+    transcript = _json(out / "transcripts" / "Pt12345.json")
+    transcript.pop("lang_confidence", None)
+    _write_json(out / "transcripts" / "Pt12345.json", transcript)
+    _write_json(out / "transcripts" / "Pt12345.pt.json", {
+        "ok": True, "text": "Isto é português", "detected_lang": "pt"})
+    proc = _run(["language-audit", "--out", str(out)])
+    assert proc.returncode == 0, proc.stdout
+    row = json.loads(proc.stdout)["result"]["rows"][0]
+    assert row["status"] == "corrected"
+    assert row["canonical_transcript"] == "transcripts/Pt12345.pt.json"
+
+
+def test_language_audit_pt_metadata_does_not_plan_from_untrusted_echo_en(tmp_path):
+    out, _ = _language_batch(tmp_path)
+    transcript = _json(out / "transcripts" / "Pt12345.json")
+    transcript.pop("lang_confidence", None)
+    _write_json(out / "transcripts" / "Pt12345.json", transcript)
+    proc = _run(["language-audit", "--out", str(out), "--write-plan"])
+    assert proc.returncode != 0
+    payload = json.loads(proc.stdout)
+    row = payload["result"]["rows"][0]
+    assert row["expected_lang"] == "pt"
+    assert row["detected_lang"] == "en"
+    assert row["status"] == "untrusted-auto-language"
+    plan = _json(out / "asr-language-plan.json")
+    assert plan["rows"] == []

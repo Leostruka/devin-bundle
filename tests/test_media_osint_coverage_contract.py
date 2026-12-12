@@ -2,7 +2,7 @@
 import json
 
 from media_osint_helpers import (
-    _coverage_batch, _json, _language_batch, _run, _write_json,
+    _coverage_batch, _json, _language_batch, _load, _ns, _run, _write_json,
 )
 
 
@@ -99,6 +99,10 @@ def test_coverage_explicit_asr_failure_is_accounted(tmp_path):
     _write_json(out / "asr-batch-report.json", {
         "ok": False,
         "results": [{"id": "Normal123", "status": "timeout", "rc": 124}],
+    })
+    _write_json(out / "asr-language-audit.json", {
+        "ok": False, "rows": [{
+            "id": "Normal123", "status": "no-transcript"}],
     })
     proc = _run(["coverage", "--out", str(out)])
     assert proc.returncode == 0, proc.stdout
@@ -231,3 +235,198 @@ def test_all_ok_false_payloads_exit_nonzero(tmp_path):
     assert proc.returncode != 0
     payload = json.loads(proc.stdout)
     assert payload["ok"] is False
+
+
+def test_coverage_missing_required_stage_artifact_is_explicit(tmp_path):
+    out, _ = _coverage_batch(tmp_path, sid="Normal123")
+    (out / "inventory.json").unlink()
+    proc = _run(["coverage", "--out", str(out)])
+    assert proc.returncode != 0
+    payload = json.loads(proc.stdout)
+    assert any("inventory.json" in p and "missing file" in p
+               for p in payload["result"]["problems"])
+    assert payload["result"]["artifact_error_count"] >= 1
+
+
+def test_coverage_nonempty_reasr_plan_requires_reasr_report(tmp_path):
+    out, _ = _coverage_batch(tmp_path, sid="Normal123")
+    _write_json(out / "asr-language-plan.json", {
+        "ok": True, "count": 1,
+        "rows": [{"id": "Normal123", "lang": "pt", "reason": "mismatch"}]})
+    proc = _run(["coverage", "--out", str(out)])
+    assert proc.returncode != 0
+    payload = json.loads(proc.stdout)
+    assert any("asr-reasr-report.json" in p and "missing file" in p
+               for p in payload["result"]["problems"])
+
+
+def test_coverage_empty_reasr_plan_makes_report_optional(tmp_path):
+    out, _ = _coverage_batch(tmp_path, sid="Normal123")
+    _write_json(out / "asr-language-plan.json", {"ok": True, "count": 0, "rows": []})
+    proc = _run(["coverage", "--out", str(out)])
+    assert proc.returncode == 0, proc.stdout
+
+
+def test_coverage_require_cards_applies_to_reuse_and_failed_rows(tmp_path):
+    out, _ = _coverage_batch(tmp_path, sid="Good123")
+    card = out / "cards" / "Good123.md"
+    card.parent.mkdir(exist_ok=True)
+    card.write_text("card", encoding="utf-8")
+    data = _json(out / "source_map.json")
+    data["rows"].extend([
+        {"url": "u2", "id": "Prior123", "platform": "instagram",
+         "download": False, "duplicate_input": False,
+         "prior_cards": ["old/cards/Prior123.md"]},
+        {"url": "u3", "id": "Fail123", "platform": "instagram",
+         "download": True, "duplicate_input": False, "prior_cards": []}])
+    data["input_count"] = 3
+    _write_json(out / "source_map.json", data)
+    acq = (_json(out / "acquisition-report.json")
+           if (out / "acquisition-report.json").exists() else {"records": []})
+    acq["records"] = [{"id": "Fail123", "status": "failed"}]
+    _write_json(out / "acquisition-report.json", acq)
+    proc = _run(["coverage", "--out", str(out), "--require-cards"])
+    assert proc.returncode != 0
+    problems = json.loads(proc.stdout)["result"]["problems"]
+    assert any("Prior123: card missing" in p for p in problems)
+    assert any("Fail123: card missing" in p for p in problems)
+
+
+def test_coverage_require_notes_marks_no_media_rows_not_possible(tmp_path):
+    out, _ = _coverage_batch(tmp_path, sid="Good123")
+    note = out / "frames" / "Good123.notes.md"
+    note.write_text("notes", encoding="utf-8")
+    data = _json(out / "source_map.json")
+    data["rows"].append({"url": "u2", "id": "Fail123", "platform": "instagram",
+                         "download": True, "duplicate_input": False, "prior_cards": []})
+    data["input_count"] = 2
+    _write_json(out / "source_map.json", data)
+    acq = (_json(out / "acquisition-report.json")
+           if (out / "acquisition-report.json").exists() else {"records": []})
+    acq["records"] = [{"id": "Fail123", "status": "failed"}]
+    _write_json(out / "acquisition-report.json", acq)
+    proc = _run(["coverage", "--out", str(out), "--require-notes"])
+    assert proc.returncode == 0, proc.stdout
+    row = [r for r in json.loads(proc.stdout)["result"]["rows"]
+           if r["id"] == "Fail123"][0]
+    assert row["notes"] == "not-possible"
+
+
+def test_coverage_malformed_reasr_report_is_explicit(tmp_path):
+    out, _ = _coverage_batch(tmp_path, sid="Normal123")
+    (out / "asr-reasr-report.json").write_text("{bad", encoding="utf-8")
+    proc = _run(["coverage", "--out", str(out)])
+    assert proc.returncode != 0
+    payload = json.loads(proc.stdout)
+    assert any("asr-reasr-report.json" in p and "invalid json" in p
+               for p in payload["result"]["problems"])
+
+
+def test_coverage_nonempty_reasr_plan_accepts_completed_report(tmp_path):
+    out, _ = _coverage_batch(tmp_path, sid="Normal123")
+    _write_json(out / "asr-language-plan.json", {
+        "ok": True, "count": 1,
+        "rows": [{"id": "Normal123", "lang": "pt", "reason": "mismatch"}]})
+    _write_json(out / "asr-reasr-report.json", {
+        "ok": True, "results": [{"id": "Normal123", "lang": "pt", "rc": 0}]})
+    proc = _run(["coverage", "--out", str(out)])
+    assert proc.returncode == 0, proc.stdout
+
+
+def test_coverage_missing_dl_errors_log_is_explicit(tmp_path):
+    out, _ = _coverage_batch(tmp_path, sid="Normal123")
+    (out / "dl_errors.log").unlink()
+    proc = _run(["coverage", "--out", str(out)])
+    assert proc.returncode != 0
+    payload = json.loads(proc.stdout)
+    assert any("dl_errors.log" in p and "missing file" in p
+               for p in payload["result"]["problems"])
+    assert payload["result"]["artifact_error_count"] >= 1
+
+
+def test_coverage_accepts_documented_no_download_noop_artifacts(tmp_path):
+    mod = _load()
+    out = tmp_path / "out"
+    cache = tmp_path / "cache"
+    out.mkdir()
+    _write_json(out / "source_map.json", {
+        "ok": True, "rows": [{
+            "id": "Prior123", "download": False, "duplicate_input": False,
+            "prior_cards": ["old/cards/Prior123.md"]}],
+        "errors": []})
+    (out / "download-links.txt").write_text("", encoding="utf-8")
+    dl_args = _ns(out=str(out), media_cache=str(cache), timeout=5,
+                  socket_timeout=5, format="worst", dry_run=False)
+    payload, rc = mod.cmd_download(dl_args)
+    assert rc == 0
+    inv_args = _ns(out=str(out), media_cache=str(cache), expect_count=None)
+    payload, rc = mod.cmd_inventory(inv_args)
+    assert rc == 0
+    frame_args = _ns(out=str(out), media_cache=str(cache), timeout=5)
+    payload, rc = mod.cmd_frames(frame_args)
+    assert rc == 0
+    asr_args = _ns(out=str(out), media_cache=str(cache), model="small",
+                   workers=1, timeout=5, transcriber=None)
+    payload, rc = mod.cmd_asr(asr_args)
+    assert rc == 0
+    audit_args = _ns(out=str(out), lang_map=None, write_plan=True)
+    payload, rc = mod.cmd_language_audit(audit_args)
+    assert rc == 0
+    proc = _run(["coverage", "--out", str(out)])
+    assert proc.returncode == 0, proc.stdout
+    payload = json.loads(proc.stdout)
+    assert payload["result"]["problem_count"] == 0
+    assert payload["result"]["rows"][0]["acquisition"] == "prior-card-reuse"
+
+
+def test_coverage_valid_transcript_without_language_audit_row_is_not_canonical(tmp_path):
+    out, _ = _coverage_batch(tmp_path, sid="Normal123")
+    _write_json(out / "asr-language-audit.json", {"ok": True, "rows": []})
+    proc = _run(["coverage", "--out", str(out)])
+    assert proc.returncode != 0
+    payload = json.loads(proc.stdout)
+    assert any("language audit row missing" in p
+               for p in payload["result"]["problems"])
+    assert payload["result"]["rows"][0]["transcript"] == "none"
+
+
+def test_coverage_corrected_rows_require_reasr_report_even_when_plan_empty(tmp_path):
+    out, _ = _coverage_batch(tmp_path, sid="Normal123")
+    _write_json(out / "transcripts" / "Normal123.pt.json", {
+        "ok": True, "text": "Isto é português", "detected_lang": "pt"})
+    _write_json(out / "asr-language-audit.json", {
+        "ok": True, "rows": [{
+            "id": "Normal123", "status": "corrected",
+            "canonical_transcript": "transcripts/Normal123.pt.json"}]})
+    _write_json(out / "asr-language-plan.json", {"ok": True, "count": 0, "rows": []})
+    proc = _run(["coverage", "--out", str(out)])
+    assert proc.returncode != 0
+    payload = json.loads(proc.stdout)
+    assert any("asr-reasr-report.json" in p and "missing file" in p
+               for p in payload["result"]["problems"])
+
+
+def test_coverage_corrected_rows_accept_reasr_report(tmp_path):
+    out, _ = _coverage_batch(tmp_path, sid="Normal123")
+    _write_json(out / "transcripts" / "Normal123.pt.json", {
+        "ok": True, "text": "Isto é português", "detected_lang": "pt"})
+    _write_json(out / "asr-language-audit.json", {
+        "ok": True, "rows": [{
+            "id": "Normal123", "status": "corrected",
+            "canonical_transcript": "transcripts/Normal123.pt.json"}]})
+    _write_json(out / "asr-reasr-report.json", {
+        "ok": True, "results": [{
+            "id": "Normal123", "lang": "pt", "status": "ok", "rc": 0}]})
+    proc = _run(["coverage", "--out", str(out)])
+    assert proc.returncode == 0, proc.stdout
+
+
+def test_coverage_stage_artifact_non_object_rows_are_explicit(tmp_path):
+    out, _ = _coverage_batch(tmp_path, sid="Normal123")
+    _write_json(out / "inventory.json", {"ok": True, "rows": ["bad"]})
+    proc = _run(["coverage", "--out", str(out)])
+    assert proc.returncode != 0
+    payload = json.loads(proc.stdout)
+    assert "internal error" not in payload.get("error", "")
+    assert any("inventory.json" in p and "entries must be objects" in p
+               for p in payload["result"]["problems"])

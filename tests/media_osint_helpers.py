@@ -69,6 +69,12 @@ def _inventory_batch(tmp_path, sid="Abc123", desc="English video about the harne
         "id": sid, "title": "t", "description": desc, "duration": 10,
         "webpage_url": "https://example.test"})
     (cache / f"{sid}.mp4").write_bytes(b"video")
+    _write_json(out / "source_map.json", {
+        "ok": True, "input_count": 1, "rows": [{
+            "url": "https://example.test/reel/x/", "id": sid,
+            "platform": "instagram", "download": True,
+            "duplicate_input": False, "prior_cards": []}],
+        "errors": []})
     return out, cache
 
 
@@ -80,7 +86,7 @@ def _language_batch(tmp_path, sid="Pt12345", desc="Como usar uma máquina gráti
             "media_path": str(cache / f"{sid}.mp4"), "duration_seconds": 10}]})
     _write_json(out / "transcripts" / f"{sid}.json", {
         "ok": True, "text": "This is an English-looking translation",
-        "detected_lang": auto_lang})
+        "detected_lang": auto_lang, "lang_confidence": 0.99})
     return out, cache
 
 
@@ -97,4 +103,13 @@ def _coverage_batch(tmp_path, sid="DgweM0sib8_"):
     _write_json(out / "frames-report.json", {
         "ok": True, "results": [{"id": sid, "sheets": [f"frames/{sid}_01.jpg"],
                                   "errors": []}]})
+    _write_json(out / "acquisition-report.json", {
+        "ok": True, "records": [{"id": sid, "status": "downloaded"}]})
+    _write_json(out / "asr-batch-report.json", {
+        "ok": True, "results": [{"id": sid, "status": "ok", "rc": 0}]})
+    _write_json(out / "asr-language-audit.json", {
+        "ok": True, "rows": [{
+            "id": sid, "status": "auto-ok",
+            "canonical_transcript": f"transcripts/{sid}.json"}]})
+    (out / "dl_errors.log").write_text("", encoding="utf-8")
     return out, cache

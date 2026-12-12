@@ -1,6 +1,7 @@
 """ASR, language-audit, and coverage stages for media-OSINT."""
 
 import concurrent.futures
+import math
 import subprocess
 import sys
 import time
@@ -133,6 +134,25 @@ def transcript_excerpt(text, limit=120):
     return (text or "")[:limit]
 
 
+def auto_language_trusted(data):
+    confidence = data.get("lang_confidence")
+    if (isinstance(confidence, (int, float)) and not isinstance(confidence, bool)
+            and math.isfinite(confidence)):
+        return True
+    for key in ("language_provenance", "detection_provenance", "lang_provenance"):
+        if data.get(key):
+            return True
+    detection = data.get("detection")
+    if isinstance(detection, dict):
+        confidence = detection.get("confidence")
+        if (isinstance(confidence, (int, float)) and not isinstance(confidence, bool)
+                and math.isfinite(confidence)):
+            return True
+        if detection.get("provenance"):
+            return True
+    return False
+
+
 def cmd_language_audit(args):
     out = Path(args.out)
     inventory, err = read_json(out / "inventory.json")
@@ -211,6 +231,9 @@ def cmd_language_audit(args):
         elif low_signal:
             status = "low-signal"
             canonical = posix_rel(auto_path, out)
+        elif not auto_language_trusted(auto):
+            status = "untrusted-auto-language"
+            canonical = posix_rel(auto_path, out)
         elif mismatch:
             status = "needs-review"
             canonical = posix_rel(auto_path, out)
@@ -233,6 +256,7 @@ def cmd_language_audit(args):
             "canonical_transcript": canonical,
             "forced_error": forced_error,
             "low_signal": low_signal,
+            "auto_language_trusted": auto_language_trusted(auto),
         })
     needs_review_count = sum(1 for row in rows if row["status"] == "needs-review")
     invalid_transcript_count = sum(
@@ -240,7 +264,10 @@ def cmd_language_audit(args):
     invalid_forced_count = sum(
         1 for row in rows if row["status"] == "invalid-forced-transcript")
     no_transcript_count = sum(1 for row in rows if row["status"] == "no-transcript")
-    error_count = no_transcript_count + invalid_transcript_count + invalid_forced_count
+    untrusted_auto_count = sum(
+        1 for row in rows if row["status"] == "untrusted-auto-language")
+    error_count = (no_transcript_count + invalid_transcript_count
+                   + invalid_forced_count + untrusted_auto_count)
     ok = needs_review_count == 0 and error_count == 0
     payload = {
         "ok": ok,
@@ -251,6 +278,7 @@ def cmd_language_audit(args):
         "invalid_transcript_count": invalid_transcript_count,
         "invalid_forced_count": invalid_forced_count,
         "no_transcript_count": no_transcript_count,
+        "untrusted_auto_language_count": untrusted_auto_count,
         "rows": rows,
     }
     write_json(out / "asr-language-audit.json", payload)
@@ -340,16 +368,28 @@ def cmd_reasr(args):
     return envelope(dict(payload), ok=ok), 0 if ok else 1
 
 
-def load_optional_json(path, default, artifact_errors=None):
+def load_stage_json(path, array_key, artifact_errors, required=True):
+    path = Path(path)
+    default = {array_key: []}
+    if not path.exists() and not required:
+        return default
     data, err = read_json(path)
-    if isinstance(data, dict):
-        return data
-    if artifact_errors is not None:
-        if err and err.startswith("invalid json"):
-            artifact_errors.append(err)
-        elif err is None and data is not None:
-            artifact_errors.append(f"invalid json object in {path}")
-    return default
+    if data is None:
+        artifact_errors.append(err or f"missing file: {path}")
+        return default
+    if not isinstance(data, dict):
+        artifact_errors.append(f"invalid json object in {path}")
+        return default
+    rows = data.get(array_key)
+    if not isinstance(rows, list):
+        artifact_errors.append(
+            f"invalid stage artifact shape in {path}: {array_key} must be an array")
+        return default
+    if any(not isinstance(row, dict) for row in rows):
+        artifact_errors.append(
+            f"invalid stage artifact shape in {path}: {array_key} entries must be objects")
+        return default
+    return data
 
 
 def cmd_coverage(args):
@@ -362,19 +402,45 @@ def cmd_coverage(args):
             "source map must be a JSON object with a rows array",
             status="error")
     artifact_errors = []
-    inventory = load_optional_json(out / "inventory.json", {"rows": []}, artifact_errors)
-    frames_report = load_optional_json(out / "frames-report.json", {"results": []}, artifact_errors)
-    language_audit = load_optional_json(out / "asr-language-audit.json", {"rows": []}, artifact_errors)
-    acquisition = load_optional_json(out / "acquisition-report.json", {"records": []}, artifact_errors)
-    asr_report = load_optional_json(out / "asr-batch-report.json", {"results": []}, artifact_errors)
+    inventory = load_stage_json(out / "inventory.json", "rows", artifact_errors)
+    frames_report = load_stage_json(out / "frames-report.json", "results", artifact_errors)
+    language_audit = load_stage_json(out / "asr-language-audit.json", "rows", artifact_errors)
+    acquisition = load_stage_json(out / "acquisition-report.json", "records", artifact_errors)
+    asr_report = load_stage_json(out / "asr-batch-report.json", "results", artifact_errors)
+    plan_path = out / "asr-language-plan.json"
+    correction_planned = False
+    if plan_path.exists():
+        plan, plan_err = read_json(plan_path)
+        if not isinstance(plan, dict) or not isinstance(plan.get("rows"), list):
+            artifact_errors.append(
+                plan_err or f"invalid stage artifact shape in {plan_path}: rows must be an array")
+        else:
+            correction_planned = bool(plan["rows"])
+    correction_evidence = any(
+        row.get("status") in {
+            "corrected", "forced-present", "invalid-forced-transcript"}
+        for row in language_audit.get("rows", [])
+        if isinstance(row, dict))
+    reasr_path = out / "asr-reasr-report.json"
+    load_stage_json(
+        reasr_path, "results", artifact_errors,
+        required=(correction_planned or correction_evidence
+                  or reasr_path.exists()))
     inv_by_id = {row.get("id"): row for row in inventory.get("rows", [])}
     frame_by_id = {row.get("id"): row for row in frames_report.get("results", [])}
     lang_by_id = {row.get("id"): row for row in language_audit.get("rows", [])}
     acq_by_id = {row.get("id"): row for row in acquisition.get("records", [])}
     asr_by_id = {row.get("id"): row for row in asr_report.get("results", [])}
+    dl_errors_path = out / "dl_errors.log"
     try:
-        dl_errors = (out / "dl_errors.log").read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError):
+        if not dl_errors_path.is_file():
+            raise FileNotFoundError(str(dl_errors_path))
+        dl_errors = dl_errors_path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        artifact_errors.append(f"missing file: {dl_errors_path}")
+        dl_errors = ""
+    except (OSError, UnicodeDecodeError) as exc:
+        artifact_errors.append(f"cannot read {dl_errors_path}: {exc}")
         dl_errors = ""
     dl_error_ids = {
         line.split("|", 1)[0].strip()
@@ -437,11 +503,16 @@ def cmd_coverage(args):
                 else:
                     problems.append(f"{sid}: sheet report missing")
                 lang = lang_by_id.get(sid)
+                asr = asr_by_id.get(sid)
+                explicit_asr_failure = bool(
+                    asr and asr.get("rc") not in (None, 0))
+                bad_audit_statuses = {
+                    "needs-review", "invalid-transcript",
+                    "invalid-forced-transcript", "no-transcript",
+                    "untrusted-auto-language"}
                 if lang and lang.get("canonical_transcript"):
                     audit_status = lang.get("status")
-                    if audit_status in {
-                            "needs-review", "invalid-transcript",
-                            "invalid-forced-transcript", "no-transcript"}:
+                    if audit_status in bad_audit_statuses:
                         problems.append(f"{sid}: language audit status {audit_status}")
                     canonical_value = lang["canonical_transcript"]
                     canonical_rel = Path(canonical_value)
@@ -453,37 +524,34 @@ def cmd_coverage(args):
                         row["transcript"] = canonical_value
                     else:
                         problems.append(f"{sid}: canonical transcript missing or invalid")
+                elif not lang:
+                    problems.append(f"{sid}: language audit row missing")
+                elif explicit_asr_failure and lang.get("status") == "no-transcript":
+                    row["transcript"] = "failed-explicit"
+                elif lang.get("status") in bad_audit_statuses:
+                    problems.append(f"{sid}: language audit status {lang.get('status')}")
                 else:
-                    auto = out / "transcripts" / f"{sid}.json"
-                    forced = sorted((out / "transcripts").glob(f"{sid}.*.json")) if (out / "transcripts").is_dir() else []
-                    valid_forced = [p for p in forced if valid_transcript(p)]
-                    if valid_transcript(auto):
-                        row["transcript"] = posix_rel(auto, out)
-                    elif valid_forced:
-                        row["transcript"] = posix_rel(valid_forced[0], out)
-                    else:
-                        asr = asr_by_id.get(sid)
-                        if asr and asr.get("rc") not in (None, 0):
-                            row["transcript"] = "failed-explicit"
-                        else:
-                            problems.append(f"{sid}: transcript missing or invalid")
-                if args.require_notes:
-                    note = out / "frames" / f"{sid}.notes.md"
-                    if note.is_file() and note.stat().st_size > 0:
-                        row["notes"] = posix_rel(note, out)
-                    else:
-                        problems.append(f"{sid}: visual notes missing")
-                if args.require_cards:
-                    card = out / "cards" / f"{sid}.md"
-                    if card.is_file() and card.stat().st_size > 0:
-                        row["card"] = posix_rel(card, out)
-                    else:
-                        problems.append(f"{sid}: card missing")
+                    problems.append(
+                        f"{sid}: canonical transcript missing from language audit")
             elif acq.get("status") == "failed" or sid in dl_error_ids:
                 row["acquisition"] = "failed-explicit"
             else:
                 row["acquisition"] = "missing-acquisition"
                 problems.append(f"{sid}: download selected but no media or explicit failure")
+        if args.require_notes:
+            note = out / "frames" / f"{sid}.notes.md"
+            if note.is_file() and note.stat().st_size > 0:
+                row["notes"] = posix_rel(note, out)
+            elif row["acquisition"] == "acquired":
+                problems.append(f"{sid}: visual notes missing")
+            else:
+                row["notes"] = "not-possible"
+        if args.require_cards:
+            card = out / "cards" / f"{sid}.md"
+            if card.is_file() and card.stat().st_size > 0:
+                row["card"] = posix_rel(card, out)
+            else:
+                problems.append(f"{sid}: card missing")
         rows.append(row)
 
     acquired = sum(1 for row in rows if row["acquisition"] == "acquired")

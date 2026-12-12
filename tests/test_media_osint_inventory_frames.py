@@ -345,3 +345,67 @@ def test_frames_infinite_duration_is_explicit_invalid_media(tmp_path, monkeypatc
     assert called == []
     row = payload["result"]["results"][0]
     assert row["invalid_duration"] is True
+
+
+def test_inventory_missing_source_map_fails_closed_instead_of_scanning_cache(tmp_path):
+    mod = _load()
+    out, cache = _inventory_batch(tmp_path)
+    (out / "source_map.json").unlink()
+    args = _ns(out=str(out), media_cache=str(cache), expect_count=None)
+    payload, rc = mod.cmd_inventory(args)
+    assert rc != 0
+    assert payload["ok"] is False
+    assert payload["status"] == "missing"
+    assert not (out / "inventory.json").exists()
+
+
+def test_inventory_malformed_source_map_fails_closed_instead_of_scanning_cache(tmp_path):
+    mod = _load()
+    out, cache = _inventory_batch(tmp_path)
+    (out / "source_map.json").write_text("{bad", encoding="utf-8")
+    args = _ns(out=str(out), media_cache=str(cache), expect_count=None)
+    payload, rc = mod.cmd_inventory(args)
+    assert rc != 0
+    assert payload["ok"] is False
+    assert "invalid json" in payload["error"]
+    assert not (out / "inventory.json").exists()
+
+
+def test_inventory_wrong_shape_source_map_fails_closed(tmp_path):
+    mod = _load()
+    out, cache = _inventory_batch(tmp_path)
+    (out / "source_map.json").write_text("[]", encoding="utf-8")
+    args = _ns(out=str(out), media_cache=str(cache), expect_count=None)
+    payload, rc = mod.cmd_inventory(args)
+    assert rc != 0
+    assert payload["ok"] is False
+    assert "rows array" in payload["error"]
+    assert not (out / "inventory.json").exists()
+
+
+def test_inventory_invalid_source_map_row_id_fails_closed(tmp_path):
+    mod = _load()
+    out, cache = _inventory_batch(tmp_path)
+    source_map = _json(out / "source_map.json")
+    source_map["rows"][0]["id"] = "../evil"
+    _write_json(out / "source_map.json", source_map)
+    args = _ns(out=str(out), media_cache=str(cache), expect_count=None)
+    payload, rc = mod.cmd_inventory(args)
+    assert rc != 0
+    assert payload["ok"] is False
+    assert "invalid media id" in payload["error"]
+    assert not (out / "inventory.json").exists()
+
+
+def test_inventory_empty_source_map_rows_fail_closed(tmp_path):
+    mod = _load()
+    out, cache = _inventory_batch(tmp_path)
+    source_map = _json(out / "source_map.json")
+    source_map["rows"] = []
+    _write_json(out / "source_map.json", source_map)
+    args = _ns(out=str(out), media_cache=str(cache), expect_count=None)
+    payload, rc = mod.cmd_inventory(args)
+    assert rc != 0
+    assert payload["ok"] is False
+    assert "empty" in payload["error"]
+    assert not (out / "inventory.json").exists()

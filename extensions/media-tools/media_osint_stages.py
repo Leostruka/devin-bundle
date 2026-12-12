@@ -8,7 +8,7 @@ from pathlib import Path
 
 from media_osint_common import (
     envelope, failure, find_media, read_json, sheet_name, source_id,
-    posix_rel, write_json,
+    posix_rel, valid_media_id, write_json,
 )
 
 def cmd_prepare(args):
@@ -266,25 +266,35 @@ def numeric_duration(value):
 
 
 def source_download_ids(out):
-    source_map, _ = read_json(Path(out) / "source_map.json")
+    source_map, err = read_json(Path(out) / "source_map.json")
+    if source_map is None:
+        return None, err
     if not isinstance(source_map, dict):
-        return None
+        return None, "source map must be a JSON object with a rows array"
     source_rows = source_map.get("rows")
     if not isinstance(source_rows, list):
-        return None
+        return None, "source map must be a JSON object with a rows array"
+    if not source_rows:
+        return None, "source map rows array is empty"
     ids = set()
-    for row in source_rows:
-        if isinstance(row, dict) and row.get("download"):
-            sid = row.get("id")
-            if isinstance(sid, str) and sid:
-                ids.add(sid)
-    return ids
+    for index, row in enumerate(source_rows, 1):
+        if not isinstance(row, dict):
+            return None, f"source map row {index} must be a JSON object"
+        sid = row.get("id")
+        if not isinstance(sid, str) or not valid_media_id(sid):
+            return None, f"source map row {index} has an invalid media id"
+        if row.get("download"):
+            ids.add(sid)
+    return ids, None
 
 
 def cmd_inventory(args):
     out = Path(args.out)
     cache = Path(args.media_cache)
-    scope_ids = source_download_ids(out)
+    scope_ids, source_map_err = source_download_ids(out)
+    if source_map_err:
+        status = "missing" if source_map_err.startswith("missing file") else "error"
+        return failure(source_map_err, status=status)
     no_download_needed = scope_ids == set()
     if not cache.is_dir() and not no_download_needed:
         return failure(f"missing media cache: {cache}", status="missing")
