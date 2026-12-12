@@ -68,18 +68,18 @@ file_hash() {
   $SHA256_CMD "$1" 2>/dev/null | awk '{print $1}'
 }
 
-# dir_hash ignores __pycache__/ and *.pyc: bytecode caches are runtime
-# artifacts, not payload, and are stripped from installed copies anyway.
+# dir_hash ignores generated runtime trees and *.pyc: these are runtime
+# artifacts, not payload.
 dir_hash() {
   # shellcheck disable=SC2086  # SHA256_CMD carries flags (e.g. shasum -a 256); splitting is intentional
-  ( cd "$1" 2>/dev/null && find . -type f -not -path '*/__pycache__/*' -not -name '*.pyc' -print0 | xargs -0 $SHA256_CMD 2>/dev/null | sort | $SHA256_CMD | awk '{print $1}' )
+  ( cd "$1" 2>/dev/null && find . \( -type d \( -name '.venv' -o -name 'target' -o -name '__pycache__' \) -prune \) -o -type f -not -name '*.pyc' -print0 | xargs -0 $SHA256_CMD 2>/dev/null | sort | $SHA256_CMD | awk '{print $1}' )
 }
 
-# Same as dir_hash but skips .venv/ trees, cargo target/ dirs, and staged
+# Same as dir_hash but also skips cargo caches, recon captures, and staged
 # compiled artifacts (extensions derive these at install time).
 dir_hash_ext() {
   # shellcheck disable=SC2086  # SHA256_CMD carries flags (e.g. shasum -a 256); splitting is intentional
-  ( cd "$1" 2>/dev/null && find . -type f -not -path '*/.venv/*' -not -path '*/target/*' -not -path '*/_cache/*' -not -path '*/recon/*.jsonl' -not -name 'phosphor-icons-upstream.json' -not -name '*.pyd' -not -name '*.so' -not -name '*.dylib' -not -path '*/__pycache__/*' -not -name '*.pyc' -print0 | xargs -0 $SHA256_CMD 2>/dev/null | sort | $SHA256_CMD | awk '{print $1}' )
+  ( cd "$1" 2>/dev/null && find . \( -type d \( -name '.venv' -o -name 'target' -o -name '_cache' -o -name '__pycache__' \) -prune \) -o -type f -not -path '*/recon/*.jsonl' -not -name 'phosphor-icons-upstream.json' -not -name '*.pyd' -not -name '*.so' -not -name '*.dylib' -not -name '*.pyc' -print0 | xargs -0 $SHA256_CMD 2>/dev/null | sort | $SHA256_CMD | awk '{print $1}' )
 }
 
 # --- Single python interpreter resolution ---
@@ -125,6 +125,38 @@ backup_file() {
       cp -r "$file" "$backup" || { warn "backup failed - aborting install: $file"; exit 1; }
       ok "backed up $file"
     fi
+  fi
+}
+
+# Copy extension payload only. Runtime trees and compiled artifacts are
+# regenerated in the install target and are never part of the copied payload.
+copy_ext_payload() {
+  local src="$1" dst="$2"
+  mkdir -p "$dst"
+  tar -C "$src" \
+    --exclude='.venv' \
+    --exclude='target' \
+    --exclude='_cache' \
+    --exclude='__pycache__' \
+    --exclude='*/recon/*.jsonl' \
+    --exclude='phosphor-icons-upstream.json' \
+    --exclude='*.pyc' \
+    --exclude='*.pyd' \
+    --exclude='*.so' \
+    --exclude='*.dylib' \
+    -cf - . | tar -C "$dst" -xf -
+}
+
+backup_payload_dir() {
+  local file="$1"
+  local backup
+  backup="${file}.backup.$(date +%Y%m%d_%H%M%S)"
+  [[ -d "$file" ]] || return
+  if [[ $DRY_RUN -eq 1 ]]; then
+    echo "$file (would backup payload dir to $backup)"
+  else
+    copy_ext_payload "$file" "$backup" || { warn "backup failed - aborting install: $file"; exit 1; }
+    ok "backed up $file"
   fi
 }
 
@@ -743,7 +775,7 @@ if [[ -d "$ext_src" ]]; then
   for ext_dir in "$ext_src"/*/; do
     [[ -d "$ext_dir" ]] || continue
     name="$(basename "$ext_dir")"
-    if [[ -z "$(find "$ext_dir" -mindepth 1 -type f -print -quit 2>/dev/null)" ]]; then
+    if [[ -z "$(find "$ext_dir" \( -type d \( -name '.venv' -o -name 'target' -o -name '_cache' -o -name '__pycache__' \) -prune \) -o \( -mindepth 1 -type f -print -quit \) 2>/dev/null)" ]]; then
       skip "extensions/$name is empty"
       continue
     fi
@@ -754,15 +786,15 @@ if [[ -d "$ext_src" ]]; then
       if [[ "$src_h" == "$dst_h" ]]; then
         ok "extensions/$name (unchanged)"
       elif [[ $FORCE -eq 1 ]]; then
-        if [[ $BACKUP -eq 1 ]]; then backup_file "$dst_dir"; fi
+        if [[ $BACKUP -eq 1 ]]; then backup_payload_dir "$dst_dir"; fi
         if [[ $DRY_RUN -eq 1 ]]; then skip "would update extensions/$name"
-        else rm -rf "$dst_dir"; mkdir -p "$dst_dir"; tar -C "$ext_dir" --exclude='./.venv' --exclude='./target' --exclude='./_cache' --exclude='./recon/*.jsonl' --exclude='./data/phosphor-icons-upstream.json' -cf - . | tar -C "$dst_dir" -xf -; ok "extensions/$name updated"; fi
+        else rm -rf "$dst_dir"; copy_ext_payload "$ext_dir" "$dst_dir"; ok "extensions/$name updated"; fi
       else
         warn "extensions/$name exists and differs. Use --force to update."
       fi
     else
       if [[ $DRY_RUN -eq 1 ]]; then skip "would install extensions/$name"
-      else mkdir -p "$dst_dir"; tar -C "$ext_dir" --exclude='./.venv' --exclude='./target' --exclude='./_cache' --exclude='./recon/*.jsonl' --exclude='./data/phosphor-icons-upstream.json' -cf - . | tar -C "$dst_dir" -xf -; ok "extensions/$name installed"; fi
+      else copy_ext_payload "$ext_dir" "$dst_dir"; ok "extensions/$name installed"; fi
     fi
   done
 
@@ -779,15 +811,22 @@ if [[ -d "$ext_src" ]]; then
     else
       venv_py="$ext_dir/.venv/bin/python"
       [[ -x "$venv_py" ]] || venv_py="$ext_dir/.venv/Scripts/python.exe"
-      if [[ ! -x "$venv_py" ]]; then
-        "$PY" -m venv "$ext_dir/.venv"
-        venv_py="$ext_dir/.venv/bin/python"
-        [[ -x "$venv_py" ]] || venv_py="$ext_dir/.venv/Scripts/python.exe"
-      fi
-      if "$venv_py" -m pip install --quiet --disable-pip-version-check -r "$ext_dir/requirements.txt"; then
-        ok "$ext_name deps installed in $ext_dir/.venv"
+      marker="$ext_dir/.venv/.deps.sha256"
+      req_hash="$(file_hash "$ext_dir/requirements.txt")"
+      if [[ -x "$venv_py" && -f "$marker" && "$(tr -d '[:space:]' < "$marker")" == "$req_hash" ]]; then
+        skip "$ext_name deps unchanged (marker match)"
       else
-        warn "$ext_name pip install failed"
+        if [[ ! -x "$venv_py" ]]; then
+          "$PY" -m venv "$ext_dir/.venv"
+          venv_py="$ext_dir/.venv/bin/python"
+          [[ -x "$venv_py" ]] || venv_py="$ext_dir/.venv/Scripts/python.exe"
+        fi
+        if "$venv_py" -m pip install --quiet --disable-pip-version-check -r "$ext_dir/requirements.txt"; then
+          printf '%s' "$req_hash" > "$marker"
+          ok "$ext_name deps installed in $ext_dir/.venv"
+        else
+          warn "$ext_name pip install failed"
+        fi
       fi
     fi
   done

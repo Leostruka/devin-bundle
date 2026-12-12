@@ -110,17 +110,36 @@ function Get-FileHash256($path) {
   } finally { $sha.Dispose() }
 }
 
+function Get-FolderFilesPruned($path, $exclude = $null) {
+  $files = New-Object System.Collections.Generic.List[string]
+  $pending = New-Object System.Collections.Generic.Stack[string]
+  $pending.Push((Resolve-Path $path).Path)
+  while ($pending.Count -gt 0) {
+    $dir = $pending.Pop()
+    foreach ($file in [IO.Directory]::EnumerateFiles($dir)) {
+      if ($exclude -and $file -match $exclude) { continue }
+      $files.Add($file)
+    }
+    foreach ($sub in [IO.Directory]::EnumerateDirectories($dir)) {
+      $dirProbe = $sub
+      if (-not $dirProbe.EndsWith('\')) { $dirProbe += '\' }
+      if ($exclude -and ($sub -match $exclude -or $dirProbe -match $exclude)) { continue }
+      $pending.Push($sub)
+    }
+  }
+  return $files.ToArray()
+}
+
 function Get-FolderHash($path, $exclude = $null) {
   if (-not (Test-Path $path)) { return $null }
   $base = (Resolve-Path $path).Path
-  $files = Get-ChildItem $base -Recurse -File | Sort-Object FullName
-  if ($exclude) { $files = $files | Where-Object { $_.FullName -notmatch $exclude } }
+  $files = @(Get-FolderFilesPruned $base $exclude | Sort-Object)
   if ($files.Count -eq 0) { return "" }
   # hash + relative path per line, mirroring `sha256sum` output in the
   # Bash dir_hash: a pure rename must change the folder hash.
   $hashes = $files | ForEach-Object {
-    $rel = $_.FullName.Substring($base.Length).TrimStart('\','/') -replace '\\','/'
-    (Get-FileHash256 $_.FullName) + "  ./" + $rel
+    $rel = $_.Substring($base.Length).TrimStart('\','/') -replace '\\','/'
+    (Get-FileHash256 $_) + "  ./" + $rel
   }
   return ($hashes -join "`n")
 }
@@ -138,23 +157,25 @@ function Backup-File($path) {
   $script:Backed++
 }
 
-function Backup-Dir($path) {
+function Backup-Dir($path, $exclude = $null) {
   if (-not (Test-Path $path)) { return }
   $rel = $path.Replace($env:USERPROFILE, "").TrimStart('\', '/')
   $bPath = if ($rel) { Join-Path $backupDir $rel } else { $backupDir }
   New-Item -ItemType Directory -Path (Split-Path $bPath -Parent) -Force -ErrorAction Stop | Out-Null
   if ($DryRun) {
     Write-Skip "backup: $path → $bPath"
+  } elseif ($exclude) {
+    Copy-FilteredDir $path $bPath $exclude
   } else {
     Copy-Item $path $bPath -Recurse -Force -ErrorAction Stop
   }
   $script:Backed++
 }
 
-function Backup-Or-Abort($path, $label) {
+function Backup-Or-Abort($path, $label, $exclude = $null) {
   if (-not $Backup) { return }
   try {
-    if ((Test-Path $path -PathType Container)) { Backup-Dir $path } else { Backup-File $path }
+    if ((Test-Path $path -PathType Container)) { Backup-Dir $path $exclude } else { Backup-File $path }
   }
   catch {
     Write-Warn "$label - backup failed; aborting install"
@@ -294,12 +315,13 @@ function Copy-FilteredDir($src, $dst, $exclude = $null) {
     Copy-Item $src $dst -Recurse -Force
     return
   }
+  $srcBase = (Resolve-Path $src).Path
   New-Item -ItemType Directory -Force -Path $dst | Out-Null
-  Get-ChildItem $src -Recurse -File | Where-Object { $_.FullName -notmatch $exclude } | ForEach-Object {
-    $rel = $_.FullName.Substring($src.Length).TrimStart('\', '/')
+  Get-FolderFilesPruned $srcBase $exclude | ForEach-Object {
+    $rel = $_.Substring($srcBase.Length).TrimStart('\', '/')
     $target = Join-Path $dst $rel
     New-Item -ItemType Directory -Force -Path (Split-Path $target -Parent) | Out-Null
-    Copy-Item $_.FullName $target -Force
+    Copy-Item $_ $target -Force
   }
 }
 
@@ -315,7 +337,7 @@ function Install-SkillDir($src, $dst, $name, $exclude = $null) {
       $script:Skipped++
       return "diff"
     }
-    Backup-Or-Abort $dst "skills/$name"
+    Backup-Or-Abort $dst "skills/$name" $exclude
     if ($DryRun) {
       return "would-update"
     }
@@ -762,14 +784,15 @@ if (-not $docsSeen) { Write-Skip ".devin/{docs,plans,templates} not in bundle" }
 # --- 8. extensions/ (local tools, e.g. computer-use) ---
 Write-Step "Install extensions/ (local tools)"
 if (Test-Path $extSrc) {
+  $extExclude = '\.venv\\|\\__pycache__\\|\\target\\|\\_cache\\|\\recon\\[^\\/]+\.jsonl$|\.(pyd|so|dylib|pyc)$|phosphor-icons-upstream\.json$'
   $extDirs = Get-ChildItem $extSrc -Directory
   foreach ($ext in $extDirs) {
     # Empty extension dirs (untracked placeholders) must not report "installed"
-    if (-not (Get-ChildItem $ext.FullName -Recurse -File -ErrorAction SilentlyContinue | Select-Object -First 1)) {
+    if (-not (Get-FolderFilesPruned $ext.FullName $extExclude | Select-Object -First 1)) {
       Write-Skip "extensions/$($ext.Name) is empty"
       continue
     }
-    $result = Install-SkillDir -src $ext.FullName -dst (Join-Path $extDst $ext.Name) -name $ext.Name -exclude '\.venv\\|\\__pycache__\\|\\target\\|\\_cache\\|\\recon\\[^\\/]+\.jsonl$|\.(pyd|so|dylib|pyc)$|phosphor-icons-upstream\.json$'
+    $result = Install-SkillDir -src $ext.FullName -dst (Join-Path $extDst $ext.Name) -name $ext.Name -exclude $extExclude
     switch ($result) {
       "installed"      { Write-Ok "extensions/$($ext.Name) (installed)" }
       "updated"        { Write-Ok "extensions/$($ext.Name) (updated)" }
@@ -796,17 +819,23 @@ if (Test-Path $extSrc) {
       Write-Skip "would create venv at $extDir\.venv and pip install -r requirements.txt"
     } else {
       $venvPy = Join-Path $extDir ".venv\Scripts\python.exe"
-      if (-not (Test-Path $venvPy)) {
-        & $pyCmd -m venv (Join-Path $extDir ".venv")
-      }
-      & $venvPy -m pip install --quiet --disable-pip-version-check -r $extReq
-      if ($LASTEXITCODE -eq 0) {
-        # Marker records which requirements.txt content was installed; the
-        # revalidation step below and future installs detect drift cheaply.
-        Set-Content -Path (Join-Path $extDir ".venv\.deps.sha256") -Value (Get-FileHash256 $extReq) -NoNewline
-        Write-Ok "$extName deps installed in $extDir\.venv"
+      $markerPath = Join-Path $extDir ".venv\.deps.sha256"
+      $reqHash = Get-FileHash256 $extReq
+      if ((Test-Path $venvPy) -and (Test-Path $markerPath) -and ([IO.File]::ReadAllText($markerPath).Trim() -eq $reqHash)) {
+        Write-Skip "$extName deps unchanged (marker match)"
       } else {
-        Write-Warn "$extName pip install failed (exit $LASTEXITCODE)"
+        if (-not (Test-Path $venvPy)) {
+          & $pyCmd -m venv (Join-Path $extDir ".venv")
+        }
+        & $venvPy -m pip install --quiet --disable-pip-version-check -r $extReq
+        if ($LASTEXITCODE -eq 0) {
+          # Marker records which requirements.txt content was installed; the
+          # revalidation step below and future installs detect drift cheaply.
+          [IO.File]::WriteAllText($markerPath, $reqHash, [Text.UTF8Encoding]::new($false))
+          Write-Ok "$extName deps installed in $extDir\.venv"
+        } else {
+          Write-Warn "$extName pip install failed (exit $LASTEXITCODE)"
+        }
       }
     }
   }
@@ -828,7 +857,7 @@ if (Test-Path $extSrc) {
         Write-Warn "extensions/$($_.Name): .venv missing - deps not installed (re-run install to repair)"
       } elseif (-not (Test-Path $marker)) {
         Write-Warn "extensions/$($_.Name): venv has no deps marker - installed state unverified (re-run install to repair)"
-      } elseif ((Get-Content $marker -Raw).Trim() -ne $reqHash) {
+      } elseif ([IO.File]::ReadAllText($marker).Trim() -ne $reqHash) {
         Write-Warn "extensions/$($_.Name): requirements.txt changed since venv build - deps stale (re-run install to repair)"
       } else {
         Write-Skip "extensions/$($_.Name): venv deps verified"

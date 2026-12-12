@@ -71,6 +71,30 @@ def test_empty_extension_dir_parity():
     assert 'is empty' in sh and 'is empty' in ps1
 
 
+def test_dependency_marker_fast_path_parity():
+    """Both installers skip pip when the venv marker matches requirements."""
+    sh = read_script('install.sh')
+    ps1 = read_script('install.ps1')
+    for name, content in (('sh', sh), ('ps1', ps1)):
+        assert '.deps.sha256' in content, name
+        assert 'deps unchanged (marker match)' in content, name
+        pip_idx = content.find('pip install')
+        marker_idx = content.find('.deps.sha256')
+        assert pip_idx != -1 and marker_idx != -1, name
+
+
+def test_payload_pruning_parity():
+    """Both installers prune generated trees before recursive traversal."""
+    sh = read_script('install.sh')
+    ps1 = read_script('install.ps1')
+    assert '-prune' in sh
+    assert 'Get-FolderFilesPruned' in ps1
+    assert 'EnumerateDirectories' in ps1
+    for needle in ('.venv', 'target', '__pycache__'):
+        assert needle in sh
+        assert needle in ps1
+
+
 # --- export.sh vs export.ps1 ---
 
 
