@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Development tooling for the /brag skill."
 requires-python = ">=3.11"
 dependencies = [
-  "librosa>=0.10.2",
+  "librosa>=0.11.0",
   "numpy>=2.4.6",
   "scipy>=1.17.1",
   "soundfile>=0.14.0",

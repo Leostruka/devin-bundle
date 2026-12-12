@@ -234,7 +234,8 @@ def test_install_ps1_skips_empty_extension_dirs():
     """Parity with the install.sh R6 guard."""
     content = read_script('install.ps1')
     assert 'is empty' in content
-    assert '-Recurse -File' in content
+    assert 'Get-FolderFilesPruned' in content
+    assert 'EnumerateFiles' in content
 
 
 def test_audit_prefers_appdata_on_windows():
