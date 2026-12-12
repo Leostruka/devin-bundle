@@ -1,0 +1,25 @@
+[Instagram] Setting up session
+[Instagram] Extracting URL: https://www.instagram.com/pythonandopy/reel/Dgyf0IYNFcH/
+[Instagram] Dgyf0IYNFcH: Checking post accessibility
+[Instagram] Dgyf0IYNFcH: Downloading webpage
+[info] Dgyf0IYNFcH: Downloading 1 format(s): 1
+[info] Writing video metadata as JSON to: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\Dgyf0IYNFcH.info.json
+[download] Destination: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\Dgyf0IYNFcH.mp4
+
+[download]   0.0% of   11.41MiB at  683.11KiB/s ETA 00:17
+[download]   0.0% of   11.41MiB at    1.52MiB/s ETA 00:07
+[download]   0.1% of   11.41MiB at    3.13MiB/s ETA 00:03
+[download]   0.1% of   11.41MiB at    2.06MiB/s ETA 00:05
+[download]   0.3% of   11.41MiB at    3.10MiB/s ETA 00:03
+[download]   0.5% of   11.41MiB at    4.20MiB/s ETA 00:02
+[download]   1.1% of   11.41MiB at    5.97MiB/s ETA 00:01
+[download]   2.2% of   11.41MiB at    9.04MiB/s ETA 00:01
+[download]   4.4% of   11.41MiB at   14.28MiB/s ETA 00:00
+[download]   8.8% of   11.41MiB at   23.72MiB/s ETA 00:00
+[download]  17.5% of   11.41MiB at   30.71MiB/s ETA 00:00
+[download]  35.0% of   11.41MiB at   41.21MiB/s ETA 00:00
+[download]  70.1% of   11.41MiB at   57.66MiB/s ETA 00:00
+[download] 100.0% of   11.41MiB at   64.84MiB/s ETA 00:00
+[download] 100% of   11.41MiB in 00:00:00 at 54.96MiB/s  
+
+--- stderr ---

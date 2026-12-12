@@ -1,0 +1,24 @@
+[Instagram] Setting up session
+[Instagram] Extracting URL: https://www.instagram.com/viktorkav/reel/Dgu3dfSBa4t/
+[Instagram] Dgu3dfSBa4t: Checking post accessibility
+[Instagram] Dgu3dfSBa4t: Downloading webpage
+[info] Dgu3dfSBa4t: Downloading 1 format(s): 1
+[info] Writing video metadata as JSON to: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\Dgu3dfSBa4t.info.json
+[download] Destination: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\Dgu3dfSBa4t.mp4
+
+[download]   0.0% of    6.90MiB at  Unknown B/s ETA Unknown
+[download]   0.0% of    6.90MiB at    2.68MiB/s ETA 00:02  
+[download]   0.1% of    6.90MiB at    5.05MiB/s ETA 00:01
+[download]   0.2% of    6.90MiB at    2.42MiB/s ETA 00:02
+[download]   0.4% of    6.90MiB at    3.43MiB/s ETA 00:02
+[download]   0.9% of    6.90MiB at    4.47MiB/s ETA 00:01
+[download]   1.8% of    6.90MiB at    6.08MiB/s ETA 00:01
+[download]   3.6% of    6.90MiB at    8.93MiB/s ETA 00:00
+[download]   7.2% of    6.90MiB at   14.23MiB/s ETA 00:00
+[download]  14.5% of    6.90MiB at   23.72MiB/s ETA 00:00
+[download]  29.0% of    6.90MiB at   38.74MiB/s ETA 00:00
+[download]  58.0% of    6.90MiB at   56.89MiB/s ETA 00:00
+[download] 100.0% of    6.90MiB at   69.96MiB/s ETA 00:00
+[download] 100% of    6.90MiB in 00:00:00 at 49.69MiB/s  
+
+--- stderr ---

@@ -1,0 +1,23 @@
+[Instagram] Setting up session
+[Instagram] Extracting URL: https://www.instagram.com/fondpeacecrazy/reel/DgweM0sib8_/
+[Instagram] DgweM0sib8_: Checking post accessibility
+[Instagram] DgweM0sib8_: Downloading webpage
+[info] DgweM0sib8_: Downloading 1 format(s): 1
+[info] Writing video metadata as JSON to: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\DgweM0sib8_.info.json
+[download] Destination: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\DgweM0sib8_.mp4
+
+[download]   0.0% of    3.90MiB at  809.09KiB/s ETA 00:04
+[download]   0.1% of    3.90MiB at    1.79MiB/s ETA 00:02
+[download]   0.2% of    3.90MiB at    3.56MiB/s ETA 00:01
+[download]   0.4% of    3.90MiB at    2.25MiB/s ETA 00:01
+[download]   0.8% of    3.90MiB at    3.22MiB/s ETA 00:01
+[download]   1.6% of    3.90MiB at    4.22MiB/s ETA 00:00
+[download]   3.2% of    3.90MiB at    5.90MiB/s ETA 00:00
+[download]   6.4% of    3.90MiB at    8.79MiB/s ETA 00:00
+[download]  12.8% of    3.90MiB at   14.18MiB/s ETA 00:00
+[download]  25.6% of    3.90MiB at   23.42MiB/s ETA 00:00
+[download]  51.2% of    3.90MiB at   39.04MiB/s ETA 00:00
+[download] 100.0% of    3.90MiB at   56.07MiB/s ETA 00:00
+[download] 100% of    3.90MiB in 00:00:00 at 36.04MiB/s  
+
+--- stderr ---

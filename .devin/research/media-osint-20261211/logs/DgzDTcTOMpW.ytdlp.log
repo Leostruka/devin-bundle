@@ -1,0 +1,24 @@
+[Instagram] Setting up session
+[Instagram] Extracting URL: https://www.instagram.com/tism.maxxing/reel/DgzDTcTOMpW/
+[Instagram] DgzDTcTOMpW: Checking post accessibility
+[Instagram] DgzDTcTOMpW: Downloading webpage
+[info] DgzDTcTOMpW: Downloading 1 format(s): 1
+[info] Writing video metadata as JSON to: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\DgzDTcTOMpW.info.json
+[download] Destination: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\DgzDTcTOMpW.mp4
+
+[download]   0.0% of    4.12MiB at  353.03KiB/s ETA 00:11
+[download]   0.1% of    4.12MiB at  927.19KiB/s ETA 00:04
+[download]   0.2% of    4.12MiB at    1.94MiB/s ETA 00:02
+[download]   0.4% of    4.12MiB at    3.21MiB/s ETA 00:01
+[download]   0.7% of    4.12MiB at    2.77MiB/s ETA 00:01
+[download]   1.5% of    4.12MiB at    3.73MiB/s ETA 00:01
+[download]   3.0% of    4.12MiB at    5.32MiB/s ETA 00:00
+[download]   6.0% of    4.12MiB at    8.11MiB/s ETA 00:00
+[download]  12.1% of    4.12MiB at   13.30MiB/s ETA 00:00
+[download]  24.3% of    4.12MiB at   22.05MiB/s ETA 00:00
+[download]  48.5% of    4.12MiB at   13.05MiB/s ETA 00:00
+[download]  97.1% of    4.12MiB at   13.16MiB/s ETA 00:00
+[download] 100.0% of    4.12MiB at   13.50MiB/s ETA 00:00
+[download] 100% of    4.12MiB in 00:00:00 at 8.32MiB/s   
+
+--- stderr ---

@@ -1,0 +1,25 @@
+[Instagram] Setting up session
+[Instagram] Extracting URL: https://www.instagram.com/viktorkav/reel/DgLWIWFhnN1/
+[Instagram] DgLWIWFhnN1: Checking post accessibility
+[Instagram] DgLWIWFhnN1: Downloading webpage
+[info] DgLWIWFhnN1: Downloading 1 format(s): 1
+[info] Writing video metadata as JSON to: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\DgLWIWFhnN1.info.json
+[download] Destination: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\DgLWIWFhnN1.mp4
+
+[download]   0.0% of    9.47MiB at  Unknown B/s ETA Unknown
+[download]   0.0% of    9.47MiB at    2.93MiB/s ETA 00:03  
+[download]   0.1% of    9.47MiB at    5.35MiB/s ETA 00:01
+[download]   0.2% of    9.47MiB at    2.30MiB/s ETA 00:04
+[download]   0.3% of    9.47MiB at    3.37MiB/s ETA 00:02
+[download]   0.6% of    9.47MiB at    4.31MiB/s ETA 00:02
+[download]   1.3% of    9.47MiB at    6.06MiB/s ETA 00:01
+[download]   2.6% of    9.47MiB at    2.03MiB/s ETA 00:04
+[download]   5.3% of    9.47MiB at    3.82MiB/s ETA 00:02
+[download]  10.6% of    9.47MiB at    6.96MiB/s ETA 00:01
+[download]  21.1% of    9.47MiB at   11.62MiB/s ETA 00:00
+[download]  42.2% of    9.47MiB at    5.99MiB/s ETA 00:00
+[download]  84.5% of    9.47MiB at    8.13MiB/s ETA 00:00
+[download] 100.0% of    9.47MiB at    9.42MiB/s ETA 00:00
+[download] 100% of    9.47MiB in 00:00:01 at 9.04MiB/s   
+
+--- stderr ---

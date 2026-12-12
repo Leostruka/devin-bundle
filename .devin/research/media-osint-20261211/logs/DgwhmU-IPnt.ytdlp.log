@@ -1,0 +1,21 @@
+[Instagram] Setting up session
+[Instagram] Extracting URL: https://www.instagram.com/erenhanbk/reel/DgwhmU-IPnt/
+[Instagram] DgwhmU-IPnt: Checking post accessibility
+[Instagram] DgwhmU-IPnt: Downloading webpage
+[info] DgwhmU-IPnt: Downloading 1 format(s): 1
+[info] Writing video metadata as JSON to: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\DgwhmU-IPnt.info.json
+[download] Destination: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\DgwhmU-IPnt.mp4
+
+[download]   0.2% of  523.44KiB at  555.91KiB/s ETA 00:00
+[download]   0.6% of  523.44KiB at    1.13MiB/s ETA 00:00
+[download]   1.3% of  523.44KiB at    2.26MiB/s ETA 00:00
+[download]   2.9% of  523.44KiB at    4.39MiB/s ETA 00:00
+[download]   5.9% of  523.44KiB at    3.12MiB/s ETA 00:00
+[download]  12.0% of  523.44KiB at    4.00MiB/s ETA 00:00
+[download]  24.3% of  523.44KiB at    5.52MiB/s ETA 00:00
+[download]  48.7% of  523.44KiB at    8.44MiB/s ETA 00:00
+[download]  97.6% of  523.44KiB at   13.83MiB/s ETA 00:00
+[download] 100.0% of  523.44KiB at   13.99MiB/s ETA 00:00
+[download] 100% of  523.44KiB in 00:00:00 at 2.43MiB/s   
+
+--- stderr ---

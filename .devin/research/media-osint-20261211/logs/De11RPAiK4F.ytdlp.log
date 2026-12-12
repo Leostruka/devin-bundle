@@ -1,0 +1,27 @@
+[Instagram] Setting up session
+[Instagram] Extracting URL: https://www.instagram.com/billyia_/reel/De11RPAiK4F/
+[Instagram] De11RPAiK4F: Checking post accessibility
+[Instagram] De11RPAiK4F: Downloading webpage
+[info] De11RPAiK4F: Downloading 1 format(s): 1
+[info] Writing video metadata as JSON to: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\De11RPAiK4F.info.json
+[download] Destination: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\De11RPAiK4F.mp4
+
+[download]   0.0% of   15.16MiB at  620.83KiB/s ETA 00:25
+[download]   0.0% of   15.16MiB at    1.30MiB/s ETA 00:11
+[download]   0.0% of   15.16MiB at    2.59MiB/s ETA 00:05
+[download]   0.1% of   15.16MiB at    2.35MiB/s ETA 00:06
+[download]   0.2% of   15.16MiB at    3.41MiB/s ETA 00:04
+[download]   0.4% of   15.16MiB at    4.12MiB/s ETA 00:03
+[download]   0.8% of   15.16MiB at    5.98MiB/s ETA 00:02
+[download]   1.6% of   15.16MiB at    8.92MiB/s ETA 00:01
+[download]   3.3% of   15.16MiB at   14.39MiB/s ETA 00:01
+[download]   6.6% of   15.16MiB at   23.94MiB/s ETA 00:00
+[download]  13.2% of   15.16MiB at   38.90MiB/s ETA 00:00
+[download]  26.4% of   15.16MiB at    2.06MiB/s ETA 00:05
+[download]  33.4% of   15.16MiB at    2.46MiB/s ETA 00:04
+[download]  47.4% of   15.16MiB at    3.25MiB/s ETA 00:02
+[download]  73.7% of   15.16MiB at    4.48MiB/s ETA 00:00
+[download] 100.0% of   15.16MiB at    5.45MiB/s ETA 00:00
+[download] 100% of   15.16MiB in 00:00:02 at 5.38MiB/s   
+
+--- stderr ---

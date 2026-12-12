@@ -1,0 +1,24 @@
+[Instagram] Setting up session
+[Instagram] Extracting URL: https://www.instagram.com/daniel.cross.ai/reel/DgweZuPOrhR/
+[Instagram] DgweZuPOrhR: Checking post accessibility
+[Instagram] DgweZuPOrhR: Downloading webpage
+[info] DgweZuPOrhR: Downloading 1 format(s): 1
+[info] Writing video metadata as JSON to: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\DgweZuPOrhR.info.json
+[download] Destination: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\DgweZuPOrhR.mp4
+
+[download]   0.0% of    4.98MiB at  Unknown B/s ETA Unknown
+[download]   0.1% of    4.98MiB at   22.57KiB/s ETA 03:45  
+[download]   0.1% of    4.98MiB at   52.49KiB/s ETA 01:36
+[download]   0.3% of    4.98MiB at  111.39KiB/s ETA 00:45
+[download]   0.6% of    4.98MiB at  182.49KiB/s ETA 00:27
+[download]   1.2% of    4.98MiB at  233.37KiB/s ETA 00:21
+[download]   2.5% of    4.98MiB at  343.24KiB/s ETA 00:14
+[download]   5.0% of    4.98MiB at  536.58KiB/s ETA 00:09
+[download]  10.0% of    4.98MiB at  876.21KiB/s ETA 00:05
+[download]  20.1% of    4.98MiB at    1.44MiB/s ETA 00:02
+[download]  40.2% of    4.98MiB at    2.48MiB/s ETA 00:01
+[download]  80.4% of    4.98MiB at    4.31MiB/s ETA 00:00
+[download] 100.0% of    4.98MiB at    5.14MiB/s ETA 00:00
+[download] 100% of    4.98MiB in 00:00:01 at 3.65MiB/s   
+
+--- stderr ---

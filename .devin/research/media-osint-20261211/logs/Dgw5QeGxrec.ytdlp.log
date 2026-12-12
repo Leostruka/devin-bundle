@@ -1,0 +1,25 @@
+[Instagram] Setting up session
+[Instagram] Extracting URL: https://www.instagram.com/betterstackhq/reel/Dgw5QeGxrec/
+[Instagram] Dgw5QeGxrec: Checking post accessibility
+[Instagram] Dgw5QeGxrec: Downloading webpage
+[info] Dgw5QeGxrec: Downloading 1 format(s): 1
+[info] Writing video metadata as JSON to: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\Dgw5QeGxrec.info.json
+[download] Destination: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\Dgw5QeGxrec.mp4
+
+[download]   0.0% of   11.61MiB at  337.30KiB/s ETA 00:35
+[download]   0.0% of   11.61MiB at  887.43KiB/s ETA 00:13
+[download]   0.1% of   11.61MiB at    1.85MiB/s ETA 00:06
+[download]   0.1% of   11.61MiB at    3.42MiB/s ETA 00:03
+[download]   0.3% of   11.61MiB at    2.89MiB/s ETA 00:04
+[download]   0.5% of   11.61MiB at    3.77MiB/s ETA 00:03
+[download]   1.1% of   11.61MiB at    5.33MiB/s ETA 00:02
+[download]   2.1% of   11.61MiB at    8.22MiB/s ETA 00:01
+[download]   4.3% of   11.61MiB at   13.63MiB/s ETA 00:00
+[download]   8.6% of   11.61MiB at   19.98MiB/s ETA 00:00
+[download]  17.2% of   11.61MiB at   12.43MiB/s ETA 00:00
+[download]  34.4% of   11.61MiB at   13.23MiB/s ETA 00:00
+[download]  68.9% of   11.61MiB at   13.96MiB/s ETA 00:00
+[download] 100.0% of   11.61MiB at   13.93MiB/s ETA 00:00
+[download] 100% of   11.61MiB in 00:00:01 at 11.48MiB/s  
+
+--- stderr ---

@@ -1,0 +1,23 @@
+[Instagram] Setting up session
+[Instagram] Extracting URL: https://www.instagram.com/kshitiz.kamal/reel/Dgu0L9azd1l/
+[Instagram] Dgu0L9azd1l: Checking post accessibility
+[Instagram] Dgu0L9azd1l: Downloading webpage
+[info] Dgu0L9azd1l: Downloading 1 format(s): 1
+[info] Writing video metadata as JSON to: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\Dgu0L9azd1l.info.json
+[download] Destination: C:\Users\leand\AppData\Local\Temp\media-osint-20261211-cache\Dgu0L9azd1l.mp4
+
+[download]   0.0% of    2.56MiB at  750.86KiB/s ETA 00:03
+[download]   0.1% of    2.56MiB at    1.66MiB/s ETA 00:01
+[download]   0.3% of    2.56MiB at    3.39MiB/s ETA 00:00
+[download]   0.6% of    2.56MiB at    2.38MiB/s ETA 00:01
+[download]   1.2% of    2.56MiB at    3.15MiB/s ETA 00:00
+[download]   2.4% of    2.56MiB at    4.17MiB/s ETA 00:00
+[download]   4.8% of    2.56MiB at    5.77MiB/s ETA 00:00
+[download]   9.7% of    2.56MiB at    8.53MiB/s ETA 00:00
+[download]  19.5% of    2.56MiB at   13.96MiB/s ETA 00:00
+[download]  39.1% of    2.56MiB at   23.14MiB/s ETA 00:00
+[download]  78.2% of    2.56MiB at   38.09MiB/s ETA 00:00
+[download] 100.0% of    2.56MiB at   44.37MiB/s ETA 00:00
+[download] 100% of    2.56MiB in 00:00:00 at 26.00MiB/s  
+
+--- stderr ---
