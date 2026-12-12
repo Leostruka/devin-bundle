@@ -220,6 +220,8 @@ def _stub_transcribe_deps(monkeypatch):
     monkeypatch.setattr(transcribe, "_find_binary", lambda: "whisper-cli.exe")
     monkeypatch.setattr(transcribe, "_model_path", lambda model: "model.bin")
     monkeypatch.setattr(transcribe, "fetch_audio", lambda src, workdir: "a.wav")
+    monkeypatch.setattr(transcribe.shutil, "which",
+                        lambda name: "yt-dlp" if name == "yt-dlp" else None)
     return transcribe
 
 

@@ -11,8 +11,7 @@ PT_MARKERS = {
     "que", "para", "você", "uma", "não", "mais", "isso", "esse",
     "essa", "como", "seu", "sua", "está", "são", "das", "dos",
     "nas", "nos", "pelo", "pela", "então", "aqui", "agora", "depois",
-    "porque", "quando", "muito", "ainda", "código", "grátis", "máquina",
-    "vídeo", "certificação", "memória",
+    "porque", "quando", "muito", "ainda", "código", "vídeo",
 }
 EN_MARKERS = {
     "the", "and", "you", "your", "with", "this", "that", "for", "are",
