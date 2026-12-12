@@ -9,9 +9,9 @@
   "rows": [
     {
       "acquisition": "prior-card-reuse",
-      "card": "not-required",
+      "card": "cards/DgQHcsCuVp5.md",
       "id": "DgQHcsCuVp5",
-      "notes": "not-required",
+      "notes": "not-possible",
       "sheets": [],
       "transcript": "none"
     },
@@ -37,9 +37,9 @@
     },
     {
       "acquisition": "failed-explicit",
-      "card": "not-required",
+      "card": "cards/DgvxDpPte3q.md",
       "id": "DgvxDpPte3q",
-      "notes": "not-required",
+      "notes": "not-possible",
       "sheets": [],
       "transcript": "none"
     },

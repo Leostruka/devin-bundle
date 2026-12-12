@@ -1,0 +1,241 @@
+{
+  "count": 25,
+  "downloaded_count": 0,
+  "dry_run": false,
+  "failure_count": 1,
+  "noop_reason": null,
+  "ok": false,
+  "records": [
+    {
+      "id": "DgwhmU-IPnt",
+      "index": 1,
+      "media_path": "C:\\Users\\leand\\AppData\\Local\\Temp\\media-osint-20261211-cache\\DgwhmU-IPnt.mp4",
+      "meta_path": ".devin\\research\\media-osint-20261211\\meta\\DgwhmU-IPnt.info.json",
+      "returncode": 0,
+      "status": "skipped-existing",
+      "url": "https://www.instagram.com/erenhanbk/reel/DgwhmU-IPnt/"
+    },
+    {
+      "id": "DgweM0sib8_",
+      "index": 2,
+      "media_path": "C:\\Users\\leand\\AppData\\Local\\Temp\\media-osint-20261211-cache\\DgweM0sib8_.mp4",
+      "meta_path": ".devin\\research\\media-osint-20261211\\meta\\DgweM0sib8_.info.json",
+      "returncode": 0,
+      "status": "skipped-existing",
+      "url": "https://www.instagram.com/fondpeacecrazy/reel/DgweM0sib8_/"
+    },
+    {
+      "caption_backfill": false,
+      "id": "DgvxDpPte3q",
+      "index": 3,
+      "log_path": "logs/DgvxDpPte3q.ytdlp.log",
+      "media_path": null,
+      "meta_path": null,
+      "metadata_copy_error": null,
+      "returncode": 1,
+      "seconds": 3.032,
+      "status": "failed",
+      "url": "https://www.instagram.com/nightllkira/reel/DgvxDpPte3q/"
+    },
+    {
+      "id": "Dgu3dfSBa4t",
+      "index": 4,
+      "media_path": "C:\\Users\\leand\\AppData\\Local\\Temp\\media-osint-20261211-cache\\Dgu3dfSBa4t.mp4",
+      "meta_path": ".devin\\research\\media-osint-20261211\\meta\\Dgu3dfSBa4t.info.json",
+      "returncode": 0,
+      "status": "skipped-existing",
+      "url": "https://www.instagram.com/viktorkav/reel/Dgu3dfSBa4t/"
+    },
+    {
+      "id": "DgvEdOVqLi6",
+      "index": 5,
+      "media_path": "C:\\Users\\leand\\AppData\\Local\\Temp\\media-osint-20261211-cache\\DgvEdOVqLi6.mp4",
+      "meta_path": ".devin\\research\\media-osint-20261211\\meta\\DgvEdOVqLi6.info.json",
+      "returncode": 0,
+      "status": "skipped-existing",
+      "url": "https://www.instagram.com/wolvitystudio/reel/DgvEdOVqLi6/"
+    },
+    {
+      "id": "Dgu0L9azd1l",
+      "index": 6,
+      "media_path": "C:\\Users\\leand\\AppData\\Local\\Temp\\media-osint-20261211-cache\\Dgu0L9azd1l.mp4",
+      "meta_path": ".devin\\research\\media-osint-20261211\\meta\\Dgu0L9azd1l.info.json",
+      "returncode": 0,
+      "status": "skipped-existing",
+      "url": "https://www.instagram.com/kshitiz.kamal/reel/Dgu0L9azd1l/"
+    },
+    {
+      "id": "DguGgo6yr4D",
+      "index": 7,
+      "media_path": "C:\\Users\\leand\\AppData\\Local\\Temp\\media-osint-20261211-cache\\DguGgo6yr4D.mp4",
+      "meta_path": ".devin\\research\\media-osint-20261211\\meta\\DguGgo6yr4D.info.json",
+      "returncode": 0,
+      "status": "skipped-existing",
+      "url": "https://www.instagram.com/githubsignals/reel/DguGgo6yr4D/"
+    },
+    {
+      "id": "DgLWIWFhnN1",
+      "index": 8,
+      "media_path": "C:\\Users\\leand\\AppData\\Local\\Temp\\media-osint-20261211-cache\\DgLWIWFhnN1.mp4",
+      "meta_path": ".devin\\research\\media-osint-20261211\\meta\\DgLWIWFhnN1.info.json",
+      "returncode": 0,
+      "status": "skipped-existing",
+      "url": "https://www.instagram.com/viktorkav/reel/DgLWIWFhnN1/"
+    },
+    {
+      "id": "Dgu1JXdqeE4",
+      "index": 9,
+      "media_path": "C:\\Users\\leand\\AppData\\Local\\Temp\\media-osint-20261211-cache\\Dgu1JXdqeE4.mp4",
+      "meta_path": ".devin\\research\\media-osint-20261211\\meta\\Dgu1JXdqeE4.info.json",
+      "returncode": 0,
+      "status": "skipped-existing",
+      "url": "https://www.instagram.com/catnologix/reel/Dgu1JXdqeE4/"
+    },
+    {
+      "id": "DguWi0txfeX",
+      "index": 10,
+      "media_path": "C:\\Users\\leand\\AppData\\Local\\Temp\\media-osint-20261211-cache\\DguWi0txfeX.mp4",
+      "meta_path": ".devin\\research\\media-osint-20261211\\meta\\DguWi0txfeX.info.json",
+      "returncode": 0,
+      "status": "skipped-existing",
+      "url": "https://www.instagram.com/curtafilmesai/reel/DguWi0txfeX/"
+    },
+    {
+      "id": "Dgv4ylwMFHX",
+      "index": 11,
+      "media_path": "C:\\Users\\leand\\AppData\\Local\\Temp\\media-osint-20261211-cache\\Dgv4ylwMFHX.mp4",
+      "meta_path": ".devin\\research\\media-osint-20261211\\meta\\Dgv4ylwMFHX.info.json",
+      "returncode": 0,
+      "status": "skipped-existing",
+      "url": "https://www.instagram.com/aiwithbibek/reel/Dgv4ylwMFHX/"
+    },
+    {
+      "id": "DgxAE06uRh0",
+      "index": 12,
+      "media_path": "C:\\Users\\leand\\AppData\\Local\\Temp\\media-osint-20261211-cache\\DgxAE06uRh0.mp4",
+      "meta_path": ".devin\\research\\media-osint-20261211\\meta\\DgxAE06uRh0.info.json",
+      "returncode": 0,
+      "status": "skipped-existing",
+      "url": "https://www.instagram.com/wolvitystudio/reel/DgxAE06uRh0/"
+    },
+    {
+      "id": "DgyR8cBTJ60",
+      "index": 13,
+      "media_path": "C:\\Users\\leand\\AppData\\Local\\Temp\\media-osint-20261211-cache\\DgyR8cBTJ60.mp4",
+      "meta_path": ".devin\\research\\media-osint-20261211\\meta\\DgyR8cBTJ60.info.json",
+      "returncode": 0,
+      "status": "skipped-existing",
+      "url": "https://www.instagram.com/chiefgyk3d/reel/DgyR8cBTJ60/"
+    },
+    {
+      "id": "DgwJk9zvRnI",
+      "index": 14,
+      "media_path": "C:\\Users\\leand\\AppData\\Local\\Temp\\media-osint-20261211-cache\\DgwJk9zvRnI.mp4",
+      "meta_path": ".devin\\research\\media-osint-20261211\\meta\\DgwJk9zvRnI.info.json",
+      "returncode": 0,
+      "status": "skipped-existing",
+      "url": "https://www.instagram.com/hassan.builds_/reel/DgwJk9zvRnI/"
+    },
+    {
+      "id": "DeKWvd1BAX-",
+      "index": 15,
+      "media_path": "C:\\Users\\leand\\AppData\\Local\\Temp\\media-osint-20261211-cache\\DeKWvd1BAX-.mp4",
+      "meta_path": ".devin\\research\\media-osint-20261211\\meta\\DeKWvd1BAX-.info.json",
+      "returncode": 0,
+      "status": "skipped-existing",
+      "url": "https://www.instagram.com/graphicule.dev/reel/DeKWvd1BAX-/"
+    },
+    {
+      "id": "DgweZuPOrhR",
+      "index": 16,
+      "media_path": "C:\\Users\\leand\\AppData\\Local\\Temp\\media-osint-20261211-cache\\DgweZuPOrhR.mp4",
+      "meta_path": ".devin\\research\\media-osint-20261211\\meta\\DgweZuPOrhR.info.json",
+      "returncode": 0,
+      "status": "skipped-existing",
+      "url": "https://www.instagram.com/daniel.cross.ai/reel/DgweZuPOrhR/"
+    },
+    {
+      "id": "Dgx2C2YRMtE",
+      "index": 17,
+      "media_path": "C:\\Users\\leand\\AppData\\Local\\Temp\\media-osint-20261211-cache\\Dgx2C2YRMtE.mp4",
+      "meta_path": ".devin\\research\\media-osint-20261211\\meta\\Dgx2C2YRMtE.info.json",
+      "returncode": 0,
+      "status": "skipped-existing",
+      "url": "https://www.instagram.com/myllapfs/reel/Dgx2C2YRMtE/"
+    },
+    {
+      "id": "DgxEWIhhMPn",
+      "index": 18,
+      "media_path": "C:\\Users\\leand\\AppData\\Local\\Temp\\media-osint-20261211-cache\\DgxEWIhhMPn.mp4",
+      "meta_path": ".devin\\research\\media-osint-20261211\\meta\\DgxEWIhhMPn.info.json",
+      "returncode": 0,
+      "status": "skipped-existing",
+      "url": "https://www.instagram.com/pedrosouzadev/reel/DgxEWIhhMPn/"
+    },
+    {
+      "id": "De11RPAiK4F",
+      "index": 19,
+      "media_path": "C:\\Users\\leand\\AppData\\Local\\Temp\\media-osint-20261211-cache\\De11RPAiK4F.mp4",
+      "meta_path": ".devin\\research\\media-osint-20261211\\meta\\De11RPAiK4F.info.json",
+      "returncode": 0,
+      "status": "skipped-existing",
+      "url": "https://www.instagram.com/billyia_/reel/De11RPAiK4F/"
+    },
+    {
+      "id": "DgyZJsDNjHS",
+      "index": 20,
+      "media_path": "C:\\Users\\leand\\AppData\\Local\\Temp\\media-osint-20261211-cache\\DgyZJsDNjHS.mp4",
+      "meta_path": ".devin\\research\\media-osint-20261211\\meta\\DgyZJsDNjHS.info.json",
+      "returncode": 0,
+      "status": "skipped-existing",
+      "url": "https://www.instagram.com/radaropensource/reel/DgyZJsDNjHS/"
+    },
+    {
+      "id": "DgxzXlRIRkD",
+      "index": 21,
+      "media_path": "C:\\Users\\leand\\AppData\\Local\\Temp\\media-osint-20261211-cache\\DgxzXlRIRkD.mp4",
+      "meta_path": ".devin\\research\\media-osint-20261211\\meta\\DgxzXlRIRkD.info.json",
+      "returncode": 0,
+      "status": "skipped-existing",
+      "url": "https://www.instagram.com/justinmendez.ai/reel/DgxzXlRIRkD/"
+    },
+    {
+      "id": "Dgw5QeGxrec",
+      "index": 22,
+      "media_path": "C:\\Users\\leand\\AppData\\Local\\Temp\\media-osint-20261211-cache\\Dgw5QeGxrec.mp4",
+      "meta_path": ".devin\\research\\media-osint-20261211\\meta\\Dgw5QeGxrec.info.json",
+      "returncode": 0,
+      "status": "skipped-existing",
+      "url": "https://www.instagram.com/betterstackhq/reel/Dgw5QeGxrec/"
+    },
+    {
+      "id": "Dgyf0IYNFcH",
+      "index": 23,
+      "media_path": "C:\\Users\\leand\\AppData\\Local\\Temp\\media-osint-20261211-cache\\Dgyf0IYNFcH.mp4",
+      "meta_path": ".devin\\research\\media-osint-20261211\\meta\\Dgyf0IYNFcH.info.json",
+      "returncode": 0,
+      "status": "skipped-existing",
+      "url": "https://www.instagram.com/pythonandopy/reel/Dgyf0IYNFcH/"
+    },
+    {
+      "id": "DgzDTcTOMpW",
+      "index": 24,
+      "media_path": "C:\\Users\\leand\\AppData\\Local\\Temp\\media-osint-20261211-cache\\DgzDTcTOMpW.mp4",
+      "meta_path": ".devin\\research\\media-osint-20261211\\meta\\DgzDTcTOMpW.info.json",
+      "returncode": 0,
+      "status": "skipped-existing",
+      "url": "https://www.instagram.com/tism.maxxing/reel/DgzDTcTOMpW/"
+    },
+    {
+      "id": "DgyxNT6xSIl",
+      "index": 25,
+      "media_path": "C:\\Users\\leand\\AppData\\Local\\Temp\\media-osint-20261211-cache\\DgyxNT6xSIl.mp4",
+      "meta_path": ".devin\\research\\media-osint-20261211\\meta\\DgyxNT6xSIl.info.json",
+      "returncode": 0,
+      "status": "skipped-existing",
+      "url": "https://www.instagram.com/eurezendegui/reel/DgyxNT6xSIl/"
+    }
+  ],
+  "skipped_count": 24,
+  "total": 25
+}

@@ -5,8 +5,10 @@
   "input_count": 26,
   "ok": true,
   "prior_card_count": 1,
+  "prior_scan_warning": null,
   "rows": [
     {
+      "cross_platform_collision": false,
       "download": false,
       "duplicate_input": false,
       "id": "DgQHcsCuVp5",
@@ -18,6 +20,7 @@
       "url": "https://www.instagram.com/sujeitoprogramador/reel/DgQHcsCuVp5/"
     },
     {
+      "cross_platform_collision": false,
       "download": true,
       "duplicate_input": false,
       "id": "DgwhmU-IPnt",
@@ -27,6 +30,7 @@
       "url": "https://www.instagram.com/erenhanbk/reel/DgwhmU-IPnt/"
     },
     {
+      "cross_platform_collision": false,
       "download": true,
       "duplicate_input": false,
       "id": "DgweM0sib8_",
@@ -36,6 +40,7 @@
       "url": "https://www.instagram.com/fondpeacecrazy/reel/DgweM0sib8_/"
     },
     {
+      "cross_platform_collision": false,
       "download": true,
       "duplicate_input": false,
       "id": "DgvxDpPte3q",
@@ -45,6 +50,7 @@
       "url": "https://www.instagram.com/nightllkira/reel/DgvxDpPte3q/"
     },
     {
+      "cross_platform_collision": false,
       "download": true,
       "duplicate_input": false,
       "id": "Dgu3dfSBa4t",
@@ -54,6 +60,7 @@
       "url": "https://www.instagram.com/viktorkav/reel/Dgu3dfSBa4t/"
     },
     {
+      "cross_platform_collision": false,
       "download": true,
       "duplicate_input": false,
       "id": "DgvEdOVqLi6",
@@ -63,6 +70,7 @@
       "url": "https://www.instagram.com/wolvitystudio/reel/DgvEdOVqLi6/"
     },
     {
+      "cross_platform_collision": false,
       "download": true,
       "duplicate_input": false,
       "id": "Dgu0L9azd1l",
@@ -72,6 +80,7 @@
       "url": "https://www.instagram.com/kshitiz.kamal/reel/Dgu0L9azd1l/"
     },
     {
+      "cross_platform_collision": false,
       "download": true,
       "duplicate_input": false,
       "id": "DguGgo6yr4D",
@@ -81,6 +90,7 @@
       "url": "https://www.instagram.com/githubsignals/reel/DguGgo6yr4D/"
     },
     {
+      "cross_platform_collision": false,
       "download": true,
       "duplicate_input": false,
       "id": "DgLWIWFhnN1",
@@ -90,6 +100,7 @@
       "url": "https://www.instagram.com/viktorkav/reel/DgLWIWFhnN1/"
     },
     {
+      "cross_platform_collision": false,
       "download": true,
       "duplicate_input": false,
       "id": "Dgu1JXdqeE4",
@@ -99,6 +110,7 @@
       "url": "https://www.instagram.com/catnologix/reel/Dgu1JXdqeE4/"
     },
     {
+      "cross_platform_collision": false,
       "download": true,
       "duplicate_input": false,
       "id": "DguWi0txfeX",
@@ -108,6 +120,7 @@
       "url": "https://www.instagram.com/curtafilmesai/reel/DguWi0txfeX/"
     },
     {
+      "cross_platform_collision": false,
       "download": true,
       "duplicate_input": false,
       "id": "Dgv4ylwMFHX",
@@ -117,6 +130,7 @@
       "url": "https://www.instagram.com/aiwithbibek/reel/Dgv4ylwMFHX/"
     },
     {
+      "cross_platform_collision": false,
       "download": true,
       "duplicate_input": false,
       "id": "DgxAE06uRh0",
@@ -126,6 +140,7 @@
       "url": "https://www.instagram.com/wolvitystudio/reel/DgxAE06uRh0/"
     },
     {
+      "cross_platform_collision": false,
       "download": true,
       "duplicate_input": false,
       "id": "DgyR8cBTJ60",
@@ -135,6 +150,7 @@
       "url": "https://www.instagram.com/chiefgyk3d/reel/DgyR8cBTJ60/"
     },
     {
+      "cross_platform_collision": false,
       "download": true,
       "duplicate_input": false,
       "id": "DgwJk9zvRnI",
@@ -144,6 +160,7 @@
       "url": "https://www.instagram.com/hassan.builds_/reel/DgwJk9zvRnI/"
     },
     {
+      "cross_platform_collision": false,
       "download": true,
       "duplicate_input": false,
       "id": "DeKWvd1BAX-",
@@ -153,6 +170,7 @@
       "url": "https://www.instagram.com/graphicule.dev/reel/DeKWvd1BAX-/"
     },
     {
+      "cross_platform_collision": false,
       "download": true,
       "duplicate_input": false,
       "id": "DgweZuPOrhR",
@@ -162,6 +180,7 @@
       "url": "https://www.instagram.com/daniel.cross.ai/reel/DgweZuPOrhR/"
     },
     {
+      "cross_platform_collision": false,
       "download": true,
       "duplicate_input": false,
       "id": "Dgx2C2YRMtE",
@@ -171,6 +190,7 @@
       "url": "https://www.instagram.com/myllapfs/reel/Dgx2C2YRMtE/"
     },
     {
+      "cross_platform_collision": false,
       "download": true,
       "duplicate_input": false,
       "id": "DgxEWIhhMPn",
@@ -180,6 +200,7 @@
       "url": "https://www.instagram.com/pedrosouzadev/reel/DgxEWIhhMPn/"
     },
     {
+      "cross_platform_collision": false,
       "download": true,
       "duplicate_input": false,
       "id": "De11RPAiK4F",
@@ -189,6 +210,7 @@
       "url": "https://www.instagram.com/billyia_/reel/De11RPAiK4F/"
     },
     {
+      "cross_platform_collision": false,
       "download": true,
       "duplicate_input": false,
       "id": "DgyZJsDNjHS",
@@ -198,6 +220,7 @@
       "url": "https://www.instagram.com/radaropensource/reel/DgyZJsDNjHS/"
     },
     {
+      "cross_platform_collision": false,
       "download": true,
       "duplicate_input": false,
       "id": "DgxzXlRIRkD",
@@ -207,6 +230,7 @@
       "url": "https://www.instagram.com/justinmendez.ai/reel/DgxzXlRIRkD/"
     },
     {
+      "cross_platform_collision": false,
       "download": true,
       "duplicate_input": false,
       "id": "Dgw5QeGxrec",
@@ -216,6 +240,7 @@
       "url": "https://www.instagram.com/betterstackhq/reel/Dgw5QeGxrec/"
     },
     {
+      "cross_platform_collision": false,
       "download": true,
       "duplicate_input": false,
       "id": "Dgyf0IYNFcH",
@@ -225,6 +250,7 @@
       "url": "https://www.instagram.com/pythonandopy/reel/Dgyf0IYNFcH/"
     },
     {
+      "cross_platform_collision": false,
       "download": true,
       "duplicate_input": false,
       "id": "DgzDTcTOMpW",
@@ -234,6 +260,7 @@
       "url": "https://www.instagram.com/tism.maxxing/reel/DgzDTcTOMpW/"
     },
     {
+      "cross_platform_collision": false,
       "download": true,
       "duplicate_input": false,
       "id": "DgyxNT6xSIl",
