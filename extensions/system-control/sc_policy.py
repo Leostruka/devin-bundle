@@ -2,8 +2,9 @@
 
 Tokens are random 256-bit values stored as <token>.json containing only
 {digest, created_at, expires_at} — never the raw request or its args.
-Consumption deletes the token file before validation returns, including
-mismatch and expiry. Deny always wins; unknown capabilities deny.
+Consumption is arbitrated by a canonical per-token claim file created with
+O_CREAT|O_EXCL, then deletes the token file before validation returns,
+including mismatch and expiry. Deny always wins; unknown capabilities deny.
 """
 
 import hashlib
@@ -39,6 +40,7 @@ ALLOW = {
 }
 
 TTL_MAX_S = 120
+_CLAIM_STALE_S = TTL_MAX_S + 5.0
 _TOKEN_RE = re.compile(r"[0-9a-f]{64}")
 
 
@@ -138,47 +140,123 @@ def _valid_time(v) -> bool:
             and math.isfinite(v))
 
 
+def _metadata_shape_valid(meta) -> bool:
+    if (not isinstance(meta, dict)
+            or set(meta) != {"digest", "created_at", "expires_at"}):
+        return False
+    created = meta["created_at"]
+    expires = meta["expires_at"]
+    return (isinstance(meta["digest"], str) and _valid_time(created)
+            and _valid_time(expires) and expires >= created
+            and 0 < expires - created <= TTL_MAX_S)
+
+
+def _token_may_authorize(path) -> bool:
+    """Conservative check used only before breaking an abandoned claim."""
+    try:
+        raw = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return False
+    except (OSError, UnicodeError):
+        return True  # unreadable is not proof that the token is dead
+    try:
+        meta = json.loads(raw)
+    except (ValueError, RecursionError):
+        return False
+    return _metadata_shape_valid(meta) and time.time() < meta["expires_at"]
+
+
+def _clear_dead_claim(claim, token_path) -> None:
+    """Remove a claim only when it cannot cover a successful validation.
+
+    A young claim is left untouched without reading the token: even a
+    transient read can block Windows rename semantics. A claim older than
+    the maximum token lifetime plus timestamp slack may be stale. Even then,
+    a live unexpired token file means the original claimant may not have
+    consumed it yet, so the claim is left alone. Once the token is missing,
+    malformed, or expired, consume any remaining token file before breaking
+    the claim; then even a delayed original claimant cannot authorize it.
+    """
+    try:
+        age = time.time() - claim.stat().st_mtime
+    except OSError:
+        return
+    if age < _CLAIM_STALE_S:
+        return
+    if _token_may_authorize(token_path):
+        return
+    try:
+        token_path.unlink()
+    except FileNotFoundError:
+        pass
+    except OSError:
+        return
+    try:
+        claim.unlink()
+    except OSError:
+        pass
+
+
+def _create_claim(path) -> bool:
+    """Atomically create the canonical claim; existence means arbitration lost."""
+    try:
+        fd = os.open(str(path),
+                     os.O_CREAT | os.O_EXCL | os.O_WRONLY,
+                     0o600)
+    except OSError:
+        return False
+    try:
+        os.close(fd)
+    except OSError:
+        pass
+    return True
+
+
 def consume_confirmation(request: dict, confirmation_id: str) -> dict:
-    """Consume a token: atomic rename claim, delete, then validate."""
+    """Consume a token: exclusive claim, rename, delete, then validate."""
     digest = request_digest(request)
     if (not isinstance(confirmation_id, str)
             or not _TOKEN_RE.fullmatch(confirmation_id)):
         return {"ok": False, "reason": "unknown_confirmation"}
     path = STATE_DIR / f"{confirmation_id}.json"
+    claim = STATE_DIR / f".consume-{confirmation_id}.claim"
+    if not _create_claim(claim):
+        _clear_dead_claim(claim, path)
+        return {"ok": False, "reason": "unknown_confirmation"}
     claimed = (STATE_DIR
                / f".consume-{confirmation_id}-{secrets.token_hex(8)}")
     try:
-        os.replace(path, claimed)
-    except OSError:
-        return {"ok": False, "reason": "unknown_confirmation"}
-    try:
-        raw = _read_claimed(claimed)
-    except (OSError, UnicodeError):
+        try:
+            os.replace(path, claimed)
+        except OSError:
+            return {"ok": False, "reason": "unknown_confirmation"}
+        try:
+            raw = _read_claimed(claimed)
+        except (OSError, UnicodeError):
+            try:
+                claimed.unlink()
+            except OSError:
+                pass
+            return {"ok": False, "reason": "unknown_confirmation"}
         try:
             claimed.unlink()
         except OSError:
+            return {"ok": False, "reason": "unknown_confirmation"}
+        try:
+            meta = json.loads(raw)
+        except (ValueError, RecursionError):
+            return {"ok": False, "reason": "unknown_confirmation"}
+        if not _metadata_shape_valid(meta):
+            return {"ok": False, "reason": "unknown_confirmation"}
+        stored = meta["digest"]
+        expires = meta["expires_at"]
+        if time.time() >= expires:
+            return {"ok": False, "reason": "expired"}
+        if not hmac.compare_digest(stored, digest):
+            return {"ok": False, "reason": "request_mismatch"}
+        return {"ok": True, "reason": "confirmed"}
+    finally:
+        try:
+            claim.unlink()
+        except OSError:
             pass
-        return {"ok": False, "reason": "unknown_confirmation"}
-    try:
-        claimed.unlink()
-    except OSError:
-        return {"ok": False, "reason": "unknown_confirmation"}
-    try:
-        meta = json.loads(raw)
-    except (ValueError, RecursionError):
-        return {"ok": False, "reason": "unknown_confirmation"}
-    if (not isinstance(meta, dict)
-            or set(meta) != {"digest", "created_at", "expires_at"}):
-        return {"ok": False, "reason": "unknown_confirmation"}
-    stored = meta["digest"]
-    created = meta["created_at"]
-    expires = meta["expires_at"]
-    if (not isinstance(stored, str) or not _valid_time(created)
-            or not _valid_time(expires) or expires < created
-            or not 0 < expires - created <= TTL_MAX_S):
-        return {"ok": False, "reason": "unknown_confirmation"}
-    if time.time() >= expires:
-        return {"ok": False, "reason": "expired"}
-    if not hmac.compare_digest(stored, digest):
-        return {"ok": False, "reason": "request_mismatch"}
-    return {"ok": True, "reason": "confirmed"}
