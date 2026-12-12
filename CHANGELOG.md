@@ -16,6 +16,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - refactor(media-osint): drop dead re-exported names from the CLI module surface
 - docs(media-osint): standing reuse-plus-delta policy for repeated media, user-approved with measured delta evidence
 - docs(research): persist the 2026-12-11 media OSINT evidence chain - 26-url batch coverage, source cards, transcripts, external verification and cross-batch ASR detection replication
+- feat(media-osint): captions stage in the canonical sequence writes captions.md and captions-report.json, parsing VTT/SRT/json3 tracks with original-language preference, fully local
+- fix(media-osint): coverage and inventory fail closed on missing or malformed source_map, acquisition, frames, ASR and language-audit reports - coverage gaps can no longer validate green silently; require-cards/require-notes now bind reuse and failure rows too
+- fix(media-osint): contact-sheet fanout bounded by --max-pages (default 40) with capped-page accounting; cross-platform raw-ID collisions and platform mismatches detected explicitly
+- fix(media-osint): auto transcripts without detection provenance are distrusted by the language audit until regenerated with real detected_lang and confidence
+- fix(installer): warm reinstalls are payload-only and fast - marker-current venvs are preserved across installers, copy failures propagate instead of swapping truncated payloads, backup siblings are excluded from dependency loops and PowerShell dry-run writes nothing (#731)
+- perf(audit): runtime caches excluded from audit scans and repeated scans reused
+- fix(system-control): one-shot confirmation consumption arbitrated by atomic O_EXCL claims with deterministic artifact recovery, eliminating the Windows rename race
 
 ## [3.25.0] - 2026-12-10
 - fix(install): run the rust-core Windows fallback through an installed x86_64-pc-windows-gnu toolchain because target-only cross-builds still compile build scripts for the MSVC host (#735)
