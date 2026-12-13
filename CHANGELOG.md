@@ -6,6 +6,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- fix(installer): build rust-core through vcvars64 when PATH link.exe is GNU (#743)
+- prune(devin): untrack local research and scratch artifacts (#745, refs #744)
 
 ## [3.26.0] - 2026-12-11
 - feat(media-osint): canonical deterministic extraction CLI replacing dated scratch drivers - prepare, download, inventory, frames, asr, language-audit, reasr and coverage subcommands with envelope v2, atomic artifact writes, explicit evidence states, batch-scoped shared caches and idempotent reuse no-op semantics
