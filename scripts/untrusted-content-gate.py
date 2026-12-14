@@ -88,6 +88,32 @@ def _build_exec_patterns():
             r"Invoke-RestMethod"), "Invoke-RestMethod"),
         ("exec-iwr", _exec_regex(r"iwr"), "iwr"),
         ("exec-irm", _exec_regex(r"irm"), "irm"),
+        # Provenance gaps measured 2026-12-14 (issue #747): these channels
+        # retrieve instruction-shaped remote content - repository files,
+        # package install/postinstall code, release artifacts, image
+        # layers - with zero trust advisory. Retrieval stays allowed; the
+        # label is what keeps the bytes from upgrading to instructions.
+        ("exec-git-clone", _exec_regex(
+            _PATH_PREFIX + r"git(?:\.exe)?\s+clone"), "git clone"),
+        ("exec-pip-install", _exec_regex(
+            _PATH_PREFIX + r"pip3?(?:\.exe)?\s+install"), "pip install"),
+        ("exec-npm-install", _exec_regex(
+            _PATH_PREFIX + r"npm(?:\.exe)?\s+(?:install|add|i)"), "npm install"),
+        ("exec-yarn-add", _exec_regex(
+            _PATH_PREFIX + r"yarn(?:\.exe)?\s+add"), "yarn add"),
+        ("exec-pnpm-add", _exec_regex(
+            _PATH_PREFIX + r"pnpm(?:\.exe)?\s+(?:add|install)"), "pnpm add"),
+        ("exec-gh-release-download", _exec_regex(
+            _PATH_PREFIX + r"gh(?:\.exe)?\s+release\s+download"),
+         "gh release download"),
+        ("exec-docker-pull", _exec_regex(
+            _PATH_PREFIX + r"docker(?:\.exe)?\s+pull"), "docker pull"),
+        ("exec-python-m-pip", _exec_regex(
+            _PATH_PREFIX + r"python[\d.]*(?:\.exe)?\s+-m\s+pip\d*\s+install"),
+         "python -m pip install"),
+        ("exec-gh-release-view", _exec_regex(
+            _PATH_PREFIX + r"gh(?:\.exe)?\s+release\s+view"),
+         "gh release view"),
     )
 
 
@@ -123,7 +149,8 @@ def _hostish_re():
 # Substring pre-filter hints: a retrieval regex can only match when its
 # literal lowercase hint is present in the lowercased command. Loose hints
 # ('gh') cost only the regex pass already paid today; absence proves no-match.
-_EXEC_HINTS = ("gh", "curl", "wget", "iwr", "irm", "invoke")
+_EXEC_HINTS = ("gh", "curl", "wget", "iwr", "irm", "invoke",
+                "git", "pip", "npm", "yarn", "pnpm", "docker")
 CONTROL_TOKENS = {"|", "||", "&&", ";", "&", "(", ")"}
 VALUE_OPTIONS = {
     "-o", "--output", "--output-document", "--out-file", "-outfile",

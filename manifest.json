@@ -1945,6 +1945,11 @@
       "exported_at": "2026-11-17"
     },
     {
+      "name": "delegation_contract.py",
+      "purpose": "Typed delegation contract validator - ownership, budget, artifact schema, stop conditions, closure evidence; cost unknown never fabricates numbers; traversal rejected",
+      "export_hash": "20bfa797c2d3673139cb1c13a1e094c212572c5e8af74144207ecab09608d4a8"
+    },
+    {
       "name": "dep-audit-gate.py",
       "source": "devin-bundle",
       "purpose": "PostToolUse(exec) gate - install-command pre-filter + scanner-presence check, [DEP-AUDIT] additionalContext on findings, fail-open (R5-01)",
@@ -2290,7 +2295,7 @@
     {
       "name": "subagent-trace.py",
       "purpose": "per-dispatch trace records (.devin/subagent-trace.jsonl) + abort flag channel for orchestrated subagents",
-      "export_hash": "50642a502a42270a8319c38e582200207d7b94d2c7c1bd93c2611f91280711c4",
+      "export_hash": "4480b31ef9a08b963e983519126a31f67aaefcd89bd78bc14b315dfb798af808",
       "exported_at": "2026-11-17"
     },
     {
@@ -2384,7 +2389,7 @@
       "export_hash": "aa1426c384e27f24850c4444e4e2443419bf78e28ff7dae0654f28ce024361d4"
     }
   ],
-  "script_count": 90,
+  "script_count": 91,
   "mcp_count": 1,
   "agent_count": 22,
   "tool_count": 28,

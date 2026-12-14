@@ -77,13 +77,17 @@ Deduplicated after independent review - one fix site per dir instead
 of ~70 identical copies. Dirs with only 1-2 emitters keep a local
 copy (ppisp-prep, harness-tree, mesh-utils,
 laya-compactor, diagram-tools, code-graph, blender-operator,
-api-bridge).
+api-bridge, workflow-packs).
 
 ## Covered entry points
 
 Dedicated wrappers: agent-reach, voicebox, hyperframes, gcal,
 offsec-tools, rea-ops, rz-ops, stock-footage, blender-operator,
 comfyui-operator, laya-tools.
+
+output-evidence (#749): `store.py` stamps all five
+subcommands (put/query/recall/stats/gc); errors always emit
+`{"ok": false}` envelopes and exit non-zero.
 
 Utility CLIs (wave 5, #604): `scrape-tools/{scrape,parse,dom_elements}.py`
 (shared stamp via `st_common.emit`) and `asr/{bootstrap,transcribe}.py`
