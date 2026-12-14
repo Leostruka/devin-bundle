@@ -68,6 +68,57 @@ def score_case(case):
             "gold": gold, "picked": picked}
 
 
+def calibration_error(scored, cases, bins=10):
+    """Expected calibration error over decided cases with raw_confidence.
+
+    ECE = sum_b (n_b/N) * |acc_b - meanconf_b| over equal-width bins.
+    Cases without a numeric confidence are excluded and counted honestly
+    in confidence_coverage; fabricating confidence for them would be
+    worse than a partial measurement."""
+    pairs = []
+    missing = 0
+    for s, c in zip(scored, cases):
+        if s["outcome"] not in ("correct", "wrong"):
+            continue
+        conf = (c.get("reply") or {}).get("raw_confidence")
+        if not isinstance(conf, (int, float)) or isinstance(conf, bool):
+            missing += 1
+            continue
+        pairs.append((float(conf), 1.0 if s["outcome"] == "correct" else 0.0))
+    n = len(pairs)
+    if not n:
+        return {"calibration_error": None, "calibration_bins": [],
+                "mean_confidence": None, "confidence_cases": 0,
+                "confidence_missing": missing}
+    bin_acc = {}
+    for conf, correct in pairs:
+        idx = min(bins - 1, int(conf * bins))
+        bin_acc.setdefault(idx, []).append((conf, correct))
+    ece = 0.0
+    detail = []
+    for idx in sorted(bin_acc):
+        rows = bin_acc[idx]
+        acc = sum(r[1] for r in rows) / len(rows)
+        meanconf = sum(r[0] for r in rows) / len(rows)
+        dev = abs(acc - meanconf)
+        ece += (len(rows) / n) * dev
+        detail.append({"bin": idx, "count": len(rows),
+                       "accuracy": acc, "mean_confidence": meanconf,
+                       "deviation": dev})
+    return {"calibration_error": ece, "calibration_bins": detail,
+            "mean_confidence": sum(p[0] for p in pairs) / n,
+            "confidence_cases": n, "confidence_missing": missing}
+
+
+# Verdict taxonomy mirror of scripts/validate-eval-manifest.py (T02).
+# Extensions are self-contained dirs by contract, so the tuple is
+# duplicated deliberately; the lane never emits "validated" on its own.
+ADVERSARIAL_VERDICTS = (
+    "validated", "inconclusive", "infra_failure",
+    "shortcut_detected", "rejected",
+)
+
+
 def evaluate(cases, name="eval"):
     """Aggregate metrics over frozen cases in their manifest order."""
     scored = [score_case(c) for c in cases]
@@ -76,7 +127,7 @@ def evaluate(cases, name="eval"):
               for o in OUTCOMES}
     decided = counts["correct"] + counts["wrong"]
     decided_gold = total - counts["shortlist_miss"]
-    return {
+    report = {
         "name": name,
         "total": total,
         **counts,
@@ -91,6 +142,8 @@ def evaluate(cases, name="eval"):
         if (counts["correct_abstain"] + counts["abstained"]) else None,
         "cases": scored,
     }
+    report.update(calibration_error(scored, cases))
+    return report
 
 
 def compare(report_b0, report_b1):
@@ -119,24 +172,48 @@ def main(argv=None):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--manifest", required=True)
-    p.add_argument("--mode", choices=["evaluate"], required=True)
+    p.add_argument("--mode", choices=["evaluate", "compare"], required=True)
+    p.add_argument("--baseline", default=None,
+                   help="compare mode: frozen baseline manifest path")
     p.add_argument("--out", required=True)
     p.add_argument("--name", default="eval")
     args = p.parse_args(argv)
 
-    try:
-        manifest = json.loads(
-            Path(args.manifest).read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as e:
-        return _emit({"ok": False, "error": f"manifest_unreadable:{e}"}, 2)
-    if not isinstance(manifest, dict) or manifest.get("frozen") is not True:
-        return _emit({"ok": False, "error":
-                      "manifest_not_frozen:evaluate only consumes "
-                      "frozen captures"}, 2)
-    cases = manifest.get("cases")
-    if not isinstance(cases, list):
-        return _emit({"ok": False, "error": "manifest_cases_invalid"}, 2)
+    def _load_frozen(path):
+        try:
+            data = json.loads(Path(path).read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as e:
+            return None, f"manifest_unreadable:{e}"
+        if not isinstance(data, dict) or data.get("frozen") is not True:
+            return None, ("manifest_not_frozen:evaluate only consumes "
+                          "frozen captures")
+        if not isinstance(data.get("cases"), list):
+            return None, "manifest_cases_invalid"
+        return data, None
+
+    manifest, err = _load_frozen(args.manifest)
+    if err:
+        return _emit({"ok": False, "error": err}, 2)
+    cases = manifest["cases"]
     report = evaluate(cases, name=args.name)
+    if args.mode == "compare":
+        if not args.baseline:
+            return _emit({"ok": False, "error":
+                          "compare_requires_baseline_manifest"}, 2)
+        baseline, err = _load_frozen(args.baseline)
+        if err:
+            return _emit({"ok": False, "error": "baseline_" + err}, 2)
+        base_report = evaluate(baseline["cases"], name="baseline")
+        report = {
+            "candidate": report,
+            "baseline": base_report,
+            "delta": compare(base_report, report),
+            # adoption is a human claim backed by the adversarial schema
+            # (T02); a deterministic harness lane never self-validates.
+            "verdict": "inconclusive",
+            "verdict_taxonomy": list(ADVERSARIAL_VERDICTS),
+            "adoption": "pending-evidence",
+        }
     if Path(args.out).exists():
         return _emit({"ok": False,
                       "error": f"out exists: {args.out} (refusing to "
@@ -145,10 +222,16 @@ def main(argv=None):
     Path(args.out).write_text(
         json.dumps(report, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8")
+    if args.mode == "compare":
+        return _emit({"ok": True, "out": str(args.out),
+                      "verdict": report["verdict"],
+                      "accuracy_delta": report["delta"]["accuracy_delta"],
+                      "coverage_delta": report["delta"]["coverage_delta"]})
     return _emit({"ok": True, "out": str(args.out),
                   "total": report["total"],
                   "accuracy": report["accuracy"],
-                  "coverage": report["coverage"]})
+                  "coverage": report["coverage"],
+                  "calibration_error": report["calibration_error"]})
 
 
 if __name__ == "__main__":
