@@ -81,7 +81,11 @@ def calibration_error(scored, cases, bins=10):
         if s["outcome"] not in ("correct", "wrong"):
             continue
         conf = (c.get("reply") or {}).get("raw_confidence")
-        if not isinstance(conf, (int, float)) or isinstance(conf, bool):
+        if (not isinstance(conf, (int, float)) or isinstance(conf, bool)
+                or not 0.0 <= conf <= 1.0):
+            # Out-of-range confidence is malformed model output. Silent
+            # binning corrupts ECE (negative/overflowing bin keys) with
+            # no signal; honest exclusion matches the missing contract.
             missing += 1
             continue
         pairs.append((float(conf), 1.0 if s["outcome"] == "correct" else 0.0))

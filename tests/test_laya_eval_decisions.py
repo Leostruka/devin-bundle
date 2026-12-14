@@ -153,6 +153,26 @@ def test_envelope_v2_stamped(tmp_path):
     assert "answered_by" in env["meta"]
 
 
+def test_out_of_range_confidence_excluded_not_misbinned(tmp_path):
+    """raw_confidence outside [0, 1] is malformed model output. Silent
+    binning would corrupt ECE (negative or overflowing bin keys) with no
+    signal; honest exclusion matches the missing-confidence contract."""
+    fixture = json.loads(REF.read_text(encoding="utf-8"))
+    cases = fixture["cases"]
+    cases[0]["reply"]["raw_confidence"] = 1.7
+    cases[1]["reply"]["raw_confidence"] = -0.3
+    broken = tmp_path / "broken.json"
+    broken.write_text(json.dumps(fixture), encoding="utf-8")
+    out = tmp_path / "r3.json"
+    run_cli(["--manifest", str(broken), "--mode", "evaluate",
+             "--out", str(out)], expect_rc=0)
+    report = json.loads(out.read_text(encoding="utf-8"))
+    assert report["confidence_cases"] == 6
+    assert report["confidence_missing"] == 2
+    for b in report["calibration_bins"]:
+        assert 0 <= b["bin"] <= 9
+
+
 def test_evaluate_missing_confidence_counted_honestly(tmp_path):
     """A case without raw_confidence must not fabricate calibration data."""
     fixture = json.loads(REF.read_text(encoding="utf-8"))
