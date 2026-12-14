@@ -694,3 +694,49 @@ def test_sessions_end_to_end_http_with_acp_fake():
         assert st != 200 or resp.get("error"), resp
     finally:
         httpd.shutdown()
+
+def test_stateless_triggered_respawn_clears_keyed_mappings():
+    """Leakage window pinned: if a STATELESS request triggers the
+    process respawn, keyed mappings must still be dropped. Otherwise
+    key alpha's stale sid collides with whatever the new process
+    mints first - literal cross-session continuity. Regression test
+    for the conditional-clear defect found in adversarial review."""
+    import tempfile
+    state = {"dead": False}
+
+    class Proc:
+        def __init__(self, wire):
+            self.stdin = wire
+        def poll(self):
+            return 0 if state["dead"] else None
+
+    b = mod.AcpBackend("devin", tempfile.gettempdir(), 10)
+    wires = []
+
+    def install():
+        wire = _FakeAcpWire()
+        wires.append(wire)
+        state["dead"] = False
+        b._proc = Proc(wire)
+        b._q, b._seq = wire.lines, 0
+
+    install()
+    b._spawn = install  # respawn installs a fresh wire/process pair
+
+    # alpha keyed session established on wire[0]
+    _t, _u, e1 = b.prompt("hi", session_key="alpha")
+    assert e1 is None
+    assert _prompt_sids(wires[0]) == ["s1"]
+
+    # process dies; a STATELESS request triggers the respawn
+    state["dead"] = True
+    _t, _u, e2 = b.prompt("stateless nudge")
+    assert e2 is None
+    assert len(wires) == 2  # respawned exactly once
+    assert _prompt_sids(wires[1]) == ["s1"]  # stateless owns new s1
+
+    # alpha returns: must NOT reuse its stale s1 mapping - that id now
+    # belongs to the stateless session. A fresh mint (s2) is required.
+    _t, _u, e3 = b.prompt("alpha again", session_key="alpha")
+    assert e3 is None
+    assert _prompt_sids(wires[1])[-1] == "s2",         "stale mapping survived a stateless-triggered respawn"

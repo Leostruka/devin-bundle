@@ -297,10 +297,11 @@ class AcpBackend:
             try:
                 if self._proc is None or self._proc.poll() is not None:
                     self._spawn()
-                    if session_key is not None:
-                        # process restarted: every keyed session died
-                        # with it, stale mappings would cross continuity
-                        self._sessions.clear()
+                    # process restarted: every keyed session died with
+                    # it. Clear unconditionally - a stateless-triggered
+                    # respawn must drop mappings too, or a stale sid
+                    # collides with whatever the new process mints.
+                    self._sessions.clear()
             except OSError as e:
                 return "", None, ("upstream", f"acp spawn failed: {e}")
             try:
