@@ -221,3 +221,27 @@ Start: 2026-12-14 12:24 -03:00. Hard stop verification: 17:30. Deadline: 18:00.
   incluindo todos os hardening commits posteriores.
 - verificacao focada final rodando para o commit de teardown.
 - evidence branch docs/self-improvement-ledger-20261214 preparada para PR.
+
+## ADVERSARIAL REVIEW PASS 4 (16:45-16:55) - T01 trust gate
+
+- alvo: scripts/permission-gate.py + untrusted-content-gate.py (surface mais
+  sensivel do programa, nunca revisada post-hoc).
+- vetores testados mentalmente e verificados no codigo:
+  * normalizacao posixpath cobre //, /./, /../ - correto
+  * SAFE_BINARIES so tem leitores posicionais puros (ls/cat/head/tail/wc/
+    file/which/whereis/uname/whoami/echo) - nenhum aceita key=value, logo
+    o anchor ^ do regex nao e bypassavel por prefixo tipo dd if=
+  * redirects/pipes/xargs caem em UNSAFE_CHARS - prompt humano, correto
+  * cat -- path, tail -n +1 path: scan cobre todos parts[1:], correto
+- residuos inherentes aceitos (documentados aqui): symlink laundering,
+  variaveis posix cross-comando, /proc inexistente no Windows - classe
+  de limite de qualquer gate estatico, nao defeito do spike.
+- veredito: T01 APROVADO sem achados novos. 4 passes adversariais no
+  programa: 5 fixes em 3 slices (T05/T06/T07+T08 memory) + T01/T02/T04 limpos.
+
+## FECHO DE VERIFICACAO (17:00)
+
+- integracao final: 5534 full + 1113 held-out + audit 0 + focused 311
+  contra head final f9af9cd5 - tudo rc=0.
+- sweep CI commit-a-commit 16:43: 9/9 PRs SUCCESS nos HEADs exatos.
+- evidence PR: #759.
