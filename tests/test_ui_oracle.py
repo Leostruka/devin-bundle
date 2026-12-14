@@ -161,9 +161,12 @@ def browser_endpoint(tmp_path_factory):
     if not chrome:
         pytest.skip("no chromium-family browser found")
     try:
-        import websocket  # noqa: F401
+        import websocket
+        if not hasattr(websocket, "create_connection"):
+            raise ImportError("module present but lacks create_connection"
+                              " (namespace shadow or wrong package)")
     except ImportError:
-        pytest.skip("websocket-client not installed "
+        pytest.skip("websocket-client not installed or shadowed "
                     "(extensions/ui-oracle/requirements.txt)")
     port = 9333
     with socket.socket() as s:

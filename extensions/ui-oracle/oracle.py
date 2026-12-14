@@ -150,7 +150,8 @@ def connect(endpoint, timeout=5.0):
     try:
         return CDPClient(page["webSocketDebuggerUrl"]), None
     except Exception as exc:
-        return None, _err("ws_connect_failed", str(exc))
+        return None, _err("ws_connect_failed",
+                          "%s (python: %s)" % (exc, sys.executable))
 
 
 # ---- minimal PNG decode (stdlib) ----
