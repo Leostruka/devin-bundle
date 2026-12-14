@@ -395,16 +395,26 @@ def _state_path(args, name):
     return Path(".devin/workflow-packs") / ("%s.json" % name)
 
 
+STATE_SHAPE_ERROR = (
+    "state file exists but is not valid pack state - refusing to "
+    "clobber; remove it explicitly if a fresh start is intended")
+
+
 def _load_state(path, data):
+    """Returns (state, error). A missing file means fresh initial
+    state. An existing file that does not parse as our shape is NEVER
+    silently overwritten: silent fallback would clobber foreign files
+    and erase the trust record progressive trust exists to keep."""
     if path.is_file():
         try:
             st = json.loads(path.read_text(encoding="utf-8"))
-            if isinstance(st, dict) and st.get("level"):
-                return st
         except (OSError, ValueError):
-            pass
+            return None, STATE_SHAPE_ERROR
+        if not isinstance(st, dict) or not st.get("level")                 or "history" not in st:
+            return None, STATE_SHAPE_ERROR
+        return st, None
     return {"level": data["progressive_trust"]["initial"],
-            "history": []}
+            "history": []}, None
 
 
 def _save_state(path, st):
@@ -420,7 +430,10 @@ def cmd_status(args):
         _emit(err)
         return 2
     path = _state_path(args, data.get("name", "pack"))
-    st = _load_state(path, data)
+    st, serr = _load_state(path, data)
+    if serr:
+        _emit(_err("state_invalid", serr))
+        return 2
     _emit({"ok": True, "pack": data.get("name"), "level": st["level"],
            "levels": data["progressive_trust"]["levels"],
            "history_depth": len(st["history"]),
@@ -444,7 +457,10 @@ def cmd_promote(args):
                        cases=results))
         return 1
     path = _state_path(args, data["name"])
-    st = _load_state(path, data)
+    st, serr = _load_state(path, data)
+    if serr:
+        _emit(_err("state_invalid", serr))
+        return 2
     levels = data["progressive_trust"]["levels"]
     idx = levels.index(st["level"]) if st["level"] in levels else 0
     if idx + 1 >= len(levels):
@@ -467,7 +483,10 @@ def cmd_rollback(args):
         _emit(err)
         return 2
     path = _state_path(args, data.get("name", "pack"))
-    st = _load_state(path, data)
+    st, serr = _load_state(path, data)
+    if serr:
+        _emit(_err("state_invalid", serr))
+        return 2
     if not st["history"]:
         _emit(_verdict("inconclusive", action="rollback",
                        detail="no history to restore",

@@ -264,3 +264,43 @@ def test_promote_at_max_inconclusive(tmp_path):
     assert rc == 1
     assert out["verdict"] == "inconclusive"
     assert out["level"] == "auto"
+
+def test_state_file_refuses_to_clobber_foreign_file(tmp_path):
+    """Adversarial hardening: --state-file pointing at an existing file
+    that does not parse as our state shape must NOT be overwritten.
+    Silent fallback-to-initial + promote would clobber user data."""
+    pack = copy_pack(tmp_path)
+    foreign = tmp_path / "important.json"
+    foreign.write_text(json.dumps({"user": "data", "irreplaceable": True}),
+                       encoding="utf-8")
+    rc, out = run("promote", pack, "--state-file", foreign)
+    assert rc != 0
+    assert json.loads(foreign.read_text(encoding="utf-8"))["user"] == "data"
+
+
+def test_state_file_valid_but_shapeless_also_protected(tmp_path):
+    """Valid JSON, wrong shape: same protection."""
+    pack = copy_pack(tmp_path)
+    foreign = tmp_path / "other.json"
+    foreign.write_text(json.dumps({"level": "definitely-not-mine"}),
+                       encoding="utf-8")
+    # hmm - shapeless-with-level is indistinguishable from a foreign
+    # level value; corruption of OUR file should fail closed, so both
+    # cases share the refusal path
+    rc, out = run("promote", pack, "--state-file", foreign)
+    assert rc != 0
+
+
+def test_corrupt_own_state_file_fails_closed_not_silent(tmp_path):
+    """A corrupted state file must surface loudly, never silently
+    downgrade trust to initial - silent downgrade erases the trust
+    record that progressive trust exists to keep."""
+    pack = copy_pack(tmp_path)
+    sf = tmp_path / "state.json"
+    rc, out = run("promote", pack, "--state-file", sf)
+    assert rc == 0
+    sf.write_text("{corrupted", encoding="utf-8")
+    rc, out = run("promote", pack, "--state-file", sf)
+    assert rc != 0
+    assert out["ok"] is False
+
