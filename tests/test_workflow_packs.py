@@ -303,4 +303,3 @@ def test_corrupt_own_state_file_fails_closed_not_silent(tmp_path):
     rc, out = run("promote", pack, "--state-file", sf)
     assert rc != 0
     assert out["ok"] is False
-
