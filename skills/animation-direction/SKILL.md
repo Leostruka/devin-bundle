@@ -27,7 +27,12 @@ anti-pattern is not ready.
    whisper.cpp, offline) -> `{text, segments[{start,end,text}]}`;
    bootstrap via `extensions/asr/bootstrap.py` (explicit fetch only).
 2. **Analyze** — keyframes (ffmpeg scene-select) + semantic beats: what
-   concept each segment explains.
+   concept each segment explains. Optional when the source carries
+   music: `extensions/media-tools/beat_analyze.py input --license X
+   --origin Y` (ticket 08) extracts onset times and tempo grid
+   candidates; align `sync_range` boundaries to `onset_times` for
+   exact event sync (bpm grid is +-1.5 bpm at the analysis hop rate).
+   Licensing provenance args are mandatory and ride into the output.
 3. **Plan** — scene-plan v2 per beat:
    `{id, sync_range:[s,e], visual:{type,props},
      motion_spec:{easing,enter,exit,enter_s,exit_s}, overlay?}`.
