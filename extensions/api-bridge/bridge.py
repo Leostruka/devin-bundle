@@ -158,11 +158,14 @@ class AcpBackend:
     pooling) stays deferred.
     """
 
-    def __init__(self, devin, workdir, timeout, model=None):
+    def __init__(self, devin, workdir, timeout, model=None,
+                 session_ttl=1800):
         self.devin, self.workdir = devin, workdir
         self.timeout, self.model = timeout, model
         self._lock = threading.Lock()
         self._proc = self._q = self._seq = None
+        self._sessions = {}
+        self._session_ttl = session_ttl
 
     def _spawn(self):
         import queue
@@ -231,23 +234,80 @@ class AcpBackend:
                 {"jsonrpc": "2.0", "id": rid, "result": res}) + "\n")
             self._proc.stdin.flush()
 
-    def prompt(self, text, on_delta=None):
+    # -- keyed sessions (ticket 05, F4) -----------------------------------
+    # Opt-in continuity for BYOA clients that send only the current
+    # message: an explicit key pins the prompt to a persistent ACP
+    # session with TTL. Stateless per-request sessions stay the default;
+    # a stateless prompt never touches a keyed session, and keyed
+    # sessions never share a sessionId - the mapping is the leakage
+    # boundary. Keys are validated identifiers, never echoed into logs
+    # or metrics verbatim.
+
+    _KEY_RE = re.compile(r"^[A-Za-z0-9._-]{1,128}$")
+    _SESSIONS_CAP = 256
+
+    def _new_session_locked(self):
+        """Mint a fresh ACP session. Caller must hold the lock."""
+        sid_r = self._rpc("session/new", {
+            "cwd": self.workdir, "mcpServers": []})
+        for m in self._read(30):
+            if m.get("id") == sid_r:
+                return ((m.get("result") or {}).get("sessionId"))
+        return None
+
+    def _keyed_sid_locked(self, key):
+        """Reuse or mint the session for a validated key. Lock held."""
+        now = time.time()
+        ent = self._sessions.get(key)
+        if ent and now - ent["last"] < self._session_ttl:
+            ent["last"] = now
+            return ent["sid"], False
+        sid = self._new_session_locked()
+        if sid:
+            if len(self._sessions) >= self._SESSIONS_CAP:
+                oldest = min(self._sessions,
+                             key=lambda k: self._sessions[k]["last"])
+                del self._sessions[oldest]
+            self._sessions[key] = {"sid": sid, "last": now}
+        return sid, True
+
+    def drop_session(self, key):
+        """Forget a keyed session; next prompt mints fresh. Locking."""
+        with self._lock:
+            return self._sessions.pop(key, None) is not None
+
+    def session_stats(self):
+        """Count/TTL/ages without ever exposing raw keys."""
+        with self._lock:
+            now = time.time()
+            return {
+                "sessions": len(self._sessions),
+                "ttl_seconds": self._session_ttl,
+                "cap": self._SESSIONS_CAP,
+                "ages_seconds": [round(now - e["last"], 1)
+                                 for e in self._sessions.values()],
+            }
+
+    def prompt(self, text, on_delta=None, session_key=None):
         """Returns (full_text, usage, err). on_delta(str) streams live."""
+        if session_key is not None and not self._KEY_RE.match(session_key):
+            return "", None, ("validation",
+                              "session_key must match [A-Za-z0-9._-]{1,128}")
         with self._lock:
             try:
                 if self._proc is None or self._proc.poll() is not None:
                     self._spawn()
+                    if session_key is not None:
+                        # process restarted: every keyed session died
+                        # with it, stale mappings would cross continuity
+                        self._sessions.clear()
             except OSError as e:
                 return "", None, ("upstream", f"acp spawn failed: {e}")
             try:
-                sid_r = self._rpc("session/new", {
-                    "cwd": self.workdir, "mcpServers": []})
-                sid = None
-                for m in self._read(30):
-                    if m.get("id") == sid_r:
-                        sid = ((m.get("result") or {})
-                               .get("sessionId"))
-                        break
+                if session_key is not None:
+                    sid, _minted = self._keyed_sid_locked(session_key)
+                else:
+                    sid = self._new_session_locked()
                 if not sid:
                     return "", None, ("timeout", "acp session/new timeout")
                 rid = self._rpc("session/prompt", {
@@ -288,6 +348,11 @@ class AcpBackend:
                 self._proc.kill()
         except OSError:
             pass
+
+
+def mod_key_ok(key):
+    return isinstance(key, str) and bool(
+        re.match(r"^[A-Za-z0-9._-]{1,128}$", key))
 
 
 # ---- internal backend (undocumented Connect+proto endpoint) ----
@@ -713,7 +778,12 @@ class Handler(BaseHTTPRequestHandler):
                 "endpoints": {"GET /health": "liveness",
                               "GET /v1/models": "model inventory",
                               "POST /v1/chat/completions":
-                                  "OpenAI-compatible chat (stream via SSE)"},
+                                  "OpenAI-compatible chat (stream via SSE)",
+                              "GET /v1/sessions": "keyed session stats",
+                              "POST /v1/sessions/<key>/reset":
+                                  "forget a keyed session",
+                              "DELETE /v1/sessions/<key>":
+                                  "delete a keyed session"},
                 "models": len(sv.models),
                 "concurrency": sv.concurrency,
                 "unsupported-params": list(_UNSUPPORTED)})
@@ -734,12 +804,55 @@ class Handler(BaseHTTPRequestHandler):
                 "data": [{"id": i, "object": "model",
                           "created": 0, "owned_by": "devin"}
                          for i in ids]})
+        if self.path == "/v1/sessions":
+            acp = getattr(self.server, "acp", None)
+            if acp is None:
+                return self._json(409, {"error": {
+                    "message": "keyed sessions require the acp backend",
+                    "type": "invalid_request_error"}})
+            return self._json(200, dict(acp.session_stats(), object="list"))
         self._json(404, {"error": {"message": "not found",
+                                   "type": "invalid_request_error"}})
+
+    def do_DELETE(self):
+        if not self._auth_ok():
+            return self._unauth()
+        if self.path.startswith("/v1/sessions/"):
+            key = urllib.parse.unquote(
+                self.path[len("/v1/sessions/"):]).strip("/")
+            acp = getattr(self.server, "acp", None)
+            if acp is None:
+                return self._json(409, {"error": {
+                    "message": "keyed sessions require the acp backend",
+                    "type": "invalid_request_error"}})
+            if not mod_key_ok(key):
+                return self._json(400, {"error": {
+                    "message": "invalid session key",
+                    "type": "invalid_request_error"}})
+            dropped = acp.drop_session(key)
+            status = 200 if dropped else 404
+            return self._json(status, {"ok": dropped, "action": "delete"})
+        return self._json(404, {"error": {"message": "not found",
                                    "type": "invalid_request_error"}})
 
     def do_POST(self):
         if not self._auth_ok():
             return self._unauth()
+        if self.path.startswith("/v1/sessions/")                 and self.path.endswith("/reset"):
+            key = self.path[len("/v1/sessions/"):-len("/reset")]
+            key = urllib.parse.unquote(key).strip("/")
+            acp = getattr(self.server, "acp", None)
+            if acp is None:
+                return self._json(409, {"error": {
+                    "message": "keyed sessions require the acp backend",
+                    "type": "invalid_request_error"}})
+            if not mod_key_ok(key):
+                return self._json(400, {"error": {
+                    "message": "invalid session key",
+                    "type": "invalid_request_error"}})
+            dropped = acp.drop_session(key)
+            return self._json(200, {"ok": True, "key_existed": dropped,
+                                    "action": "reset"})
         if self.path != "/v1/chat/completions":
             return self._json(404, {"error": {"message": "not found",
                                        "type": "invalid_request_error"}})
@@ -777,8 +890,10 @@ class Handler(BaseHTTPRequestHandler):
                 want_usage = bool((req.get("stream_options") or {})
                                   .get("include_usage"))
                 return self._sse_acp(sv, prompt, model, cid, want_usage)
+            session_key = self.headers.get("X-Session-Key") or None
             with sv.sem:
-                text, usage, err = sv.acp.prompt(prompt)
+                text, usage, err = sv.acp.prompt(
+                    prompt, session_key=session_key)
         else:
             usage = None
             # concurrent harness fire would spawn N devin processes —
@@ -788,7 +903,8 @@ class Handler(BaseHTTPRequestHandler):
                                        sv.workdir, sv.timeout)
         if err:
             kind, msg = err
-            code = 504 if kind == "timeout" else 502
+            code = (504 if kind == "timeout"
+                    else 400 if kind == "validation" else 502)
             return self._json(code, {"error": {"message": msg,
                                                "type": kind + "_error"}})
         if req.get("stream"):
@@ -1026,7 +1142,8 @@ def serve(args):
     httpd.sem = threading.BoundedSemaphore(httpd.concurrency)
     # acp = warm process, real streaming + real usage; one process means
     # effective concurrency 1 regardless of --concurrency
-    httpd.acp = (AcpBackend(devin, workdir, args.timeout)
+    httpd.acp = (AcpBackend(devin, workdir, args.timeout,
+                            session_ttl=args.session_ttl)
                  if args.backend == "acp" else None)
     httpd.internal = None
     if args.backend == "internal":
@@ -1060,6 +1177,9 @@ def main():
     sv.add_argument("--devin")
     sv.add_argument("--workdir")
     sv.add_argument("--timeout", type=int, default=300)
+    sv.add_argument("--session-ttl", dest="session_ttl", type=int,
+                    default=1800,
+                    help="keyed session idle TTL seconds (acp backend)")
     sv.add_argument("--concurrency", type=int, default=2,
                     help="max simultaneous devin backend calls "
                          "(extras queue)")

@@ -27,6 +27,19 @@ real token usage (verified live: chunks arrive as the agent generates).
 One process = serialized prompts; a fresh `session/new` per request
 keeps the OpenAI contract stateless.
 
+Keyed sessions (opt-in, ticket 05): clients that send only the current
+message can pin continuity explicitly with the `X-Session-Key` header
+(`[A-Za-z0-9._-]{1,128}`). A keyed prompt reuses its ACP session until
+the idle TTL (`--session-ttl`, default 1800s) expires; stateless
+requests (no header) never touch keyed sessions, and keyed sessions
+never share a `sessionId` - the mapping is the leakage boundary.
+`GET /v1/sessions` reports count/TTL/ages without exposing keys,
+`POST /v1/sessions/<key>/reset` forgets a session (next prompt mints
+fresh), `DELETE /v1/sessions/<key>` removes it (404 when absent).
+Invalid keys are a 400, never a 502. Registry is capped at 256 keys
+with oldest-idle eviction; a backend process restart drops every
+mapping rather than crossing continuity.
+
 `--backend internal` talks directly to the CLI's inference endpoint
 (Connect+proto, `exa.api_server_pb.ApiServerService/GetChatMessage`) —
 the same call `devin` itself makes. Unlike `-p`/`acp` it returns the
@@ -80,4 +93,5 @@ transcript prompt. `cli` mode is honest about flushing once;
 `--backend internal` additionally delivers real `tool_calls`
 round-trip (verified live: call proposed -> harness executes ->
 sealed result turn -> final answer) at the cost of protocol
-fragility. Conversation-keyed session reuse remains deferred (#478).
+fragility. Conversation-keyed session reuse is implemented opt-in
+via `X-Session-Key` on the acp backend (ticket 05).
