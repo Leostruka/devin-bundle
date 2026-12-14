@@ -194,7 +194,29 @@ def browser_endpoint(tmp_path_factory):
         proc.kill()
         pytest.skip("browser endpoint did not come up")
     yield endpoint
-    proc.kill()
+    # process-tree kill: chrome detaches children, and a leaked
+    # listener on the fixed port silently degrades later runs to
+    # port-busy skips - a false-negative factory. taskkill /T takes
+    # the whole tree on Windows; posix kill is process-group enough
+    # for the spike.
+    if sys.platform == "win32":
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)],
+                       capture_output=True)
+        # chrome re-parents its real browser process OUT of the
+        # launcher tree, so tree-killing the launcher misses it.
+        # whoever owns the debug port afterwards IS the browser.
+        import re as _re
+        out = subprocess.run(["netstat", "-ano"], capture_output=True,
+                             text=True).stdout
+        for line in out.splitlines():
+            if "LISTENING" in line and _re.search(
+                    r":%d\s" % port, line):
+                owner = line.split()[-1]
+                subprocess.run(["taskkill", "/F", "/T", "/PID", owner],
+                               capture_output=True)
+                break
+    else:
+        proc.kill()
     try:
         proc.wait(timeout=5)
     except Exception:
