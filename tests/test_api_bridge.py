@@ -694,4 +694,3 @@ def test_sessions_end_to_end_http_with_acp_fake():
         assert st != 200 or resp.get("error"), resp
     finally:
         httpd.shutdown()
-
