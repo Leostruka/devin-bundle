@@ -85,6 +85,10 @@ Dedicated wrappers: agent-reach, voicebox, hyperframes, gcal,
 offsec-tools, rea-ops, rz-ops, stock-footage, blender-operator,
 comfyui-operator, laya-tools.
 
+output-evidence (#749): `store.py` stamps all five
+subcommands (put/query/recall/stats/gc); errors always emit
+`{"ok": false}` envelopes and exit non-zero.
+
 Utility CLIs (wave 5, #604): `scrape-tools/{scrape,parse,dom_elements}.py`
 (shared stamp via `st_common.emit`) and `asr/{bootstrap,transcribe}.py`
 (shared `asr_envelope._emit`).
