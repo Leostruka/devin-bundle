@@ -12,6 +12,28 @@ URL/hash, estimated memory.
 Schema version 1. Exit 0 when valid, 2 when invalid or unreadable.
 Envelope v2 with --json; errors/warnings listed in result.
 Stdlib only, offline, read-only.
+
+Optional adversarial section (issue #748, T02 - validated when present,
+absent is valid legacy):
+
+  adversarial.baseline_ref          non-empty string, path/ref to baseline evidence
+  adversarial.split_strategy        family_grouped | random | temporal | unknown
+                                    (random warns: leakage risk across families)
+  adversarial.controls              list of non-empty strings (e.g. base-effort
+                                    controls the adapter is compared against)
+  adversarial.repetitions           integer >= 1
+  adversarial.infra_classification  clean | harness_artifact | mixed | unknown
+  adversarial.verdict               validated | inconclusive | infra_failure |
+                                    shortcut_detected | rejected
+
+Invariants enforced:
+  1. infra_classification harness_artifact admits only infra_failure or
+     inconclusive verdicts - harness artifacts (compaction loops, token
+     caps, verifier timeouts) are never behavioral evidence, neither for
+     validation nor for rejection.
+  2. verdict validated requires repetitions >= 2, non-empty controls and
+     a baseline_ref - a single uncontrolled run cannot exclude shortcut
+     variance (Sophontic replication, HF harness-adapter postmortems).
 """
 import argparse
 import json
@@ -65,6 +87,24 @@ REQUIRED_ALWAYS = [r for r in REQUIRED if r not in GENERATIVE_ONLY]
 
 VALID_EVAL_TYPES = ("generative", "discriminative")
 
+# Adversarial claim protocol (issue #748, T02). Sophontic replication showed
+# reproducible benchmarks can still be gamed by shortcuts; HF harness-adapter
+# postmortems showed harness artifacts (compaction loops, token caps,
+# verifier timeouts) masquerading as model behavior. Every improvement claim
+# must carry baseline, family-grouped split, controls, repetitions, infra
+# classification and a typed verdict. The section is optional for backward
+# compatibility with schema v1 manifests, strictly validated when present.
+ADVERSARIAL_VERDICTS = (
+    "validated", "inconclusive", "infra_failure",
+    "shortcut_detected", "rejected",
+)
+ADVERSARIAL_INFRA = ("clean", "harness_artifact", "mixed", "unknown")
+ADVERSARIAL_SPLITS = ("family_grouped", "random", "temporal", "unknown")
+# infra_failure never counts as behavioral evidence: when the harness is
+# implicated, neither validation nor rejection says anything about model
+# behavior - the only honest verdicts are infra_failure and inconclusive.
+INFRA_COMPATIBLE_VERDICTS = ("infra_failure", "inconclusive")
+
 TOP_SECTIONS = sorted({s for s, _, _ in REQUIRED})
 
 
@@ -83,6 +123,60 @@ def _type_ok(value, kind):
     if kind == "sha256":
         return isinstance(value, str) and bool(SHA256_RE.match(value))
     return False
+
+
+def validate_adversarial(adv):
+    """Return (errors, warnings) for the optional adversarial section."""
+    errors = []
+    warnings = []
+    if not isinstance(adv, dict):
+        return ["adversarial must be a JSON object"], warnings
+    verdict = adv.get("verdict")
+    if verdict not in ADVERSARIAL_VERDICTS:
+        errors.append("adversarial.verdict missing or invalid (expected one of %s)"
+                      % "/".join(ADVERSARIAL_VERDICTS))
+    infra = adv.get("infra_classification")
+    if infra not in ADVERSARIAL_INFRA:
+        errors.append("adversarial.infra_classification missing or invalid "
+                      "(expected one of %s)" % "/".join(ADVERSARIAL_INFRA))
+    split = adv.get("split_strategy")
+    if split not in ADVERSARIAL_SPLITS:
+        errors.append("adversarial.split_strategy missing or invalid "
+                      "(expected one of %s)" % "/".join(ADVERSARIAL_SPLITS))
+    elif split == "random":
+        warnings.append(
+            "adversarial.split_strategy is random - family-grouped splits "
+            "are required to exclude leakage across task families")
+    reps = adv.get("repetitions")
+    if not (isinstance(reps, int) and not isinstance(reps, bool) and reps >= 1):
+        errors.append("adversarial.repetitions must be an integer >= 1")
+    controls = adv.get("controls")
+    if not (isinstance(controls, list)
+            and all(isinstance(c, str) and c for c in controls)):
+        errors.append("adversarial.controls must be a list of non-empty strings")
+    baseline = adv.get("baseline_ref")
+    if not (isinstance(baseline, str) and baseline):
+        errors.append("adversarial.baseline_ref must be a non-empty string")
+    # invariant 1: harness artifacts are never behavioral evidence
+    if infra == "harness_artifact" and verdict in ADVERSARIAL_VERDICTS         and verdict not in INFRA_COMPATIBLE_VERDICTS:
+        errors.append(
+            "adversarial.verdict %r incompatible with infra_classification "
+            "harness_artifact - harness artifacts are never behavioral "
+            "evidence (expected infra_failure or inconclusive)" % verdict)
+    # invariant 2: a validated claim must be earned
+    if verdict == "validated":
+        if isinstance(reps, int) and not isinstance(reps, bool) and reps < 2:
+            errors.append(
+                "adversarial.verdict validated requires repetitions >= 2 - "
+                "a single run cannot exclude shortcut variance")
+        if isinstance(controls, list) and not controls:
+            errors.append(
+                "adversarial.verdict validated requires non-empty controls - "
+                "compare against baseline-effort controls before claiming")
+        if isinstance(baseline, str) and not baseline:
+            errors.append(
+                "adversarial.verdict validated requires baseline_ref")
+    return errors, warnings
 
 
 def validate(data):
@@ -138,6 +232,10 @@ def validate(data):
             warnings.append(
                 "model.license unclear (%r) - record provenance before reuse"
                 % lic)
+    if "adversarial" in data:
+        a_errors, a_warnings = validate_adversarial(data["adversarial"])
+        errors.extend(a_errors)
+        warnings.extend(a_warnings)
     return errors, warnings
 
 

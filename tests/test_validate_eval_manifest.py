@@ -275,3 +275,138 @@ def test_null_wall_time_still_invalid(tmp_path):
     p.write_text(json.dumps(m), encoding="utf-8")
     proc = _run([str(p), "--json"])
     assert proc.returncode != 0
+
+# -- adversarial claim schema (issue #748, T02) ------------------------------
+# Sophontic replication and HF harness-adapter postmortems: reproducible
+# benchmarks can still be gamed by shortcuts, and harness artifacts
+# (compaction loops, token caps, verifier timeouts) masquerade as model
+# behavior. The adversarial section makes every claim carry baseline,
+# split, controls, repetitions, infra classification and a typed verdict.
+# Key invariant: infra_failure never counts as behavioral evidence -
+# neither for validation nor for rejection.
+
+
+def _adversarial(**overrides):
+    adv = {
+        "baseline_ref": ".devin/evals/baseline-20261214.json",
+        "split_strategy": "family_grouped",
+        "controls": ["base-effort-high", "base-effort-low"],
+        "repetitions": 3,
+        "infra_classification": "clean",
+        "verdict": "validated",
+    }
+    adv.update(overrides)
+    return adv
+
+
+def _manifest_with_adv(tmp_path, adv):
+    data = _valid_manifest()
+    if adv is not None:
+        data["adversarial"] = adv
+    p = tmp_path / "manifest.json"
+    p.write_text(json.dumps(data), encoding="utf-8")
+    return str(p)
+
+
+def test_legacy_manifest_without_adversarial_passes(valid_file):
+    """Backward compatibility: schema v1 manifests predate the protocol."""
+    proc = _run([valid_file, "--json"])
+    assert proc.returncode == 0
+    payload = json.loads(proc.stdout)
+    assert payload["ok"] is True
+
+
+def test_valid_adversarial_validated_passes(tmp_path):
+    proc = _run([_manifest_with_adv(tmp_path, _adversarial()), "--json"])
+    assert proc.returncode == 0, proc.stdout
+    assert json.loads(proc.stdout)["ok"] is True
+
+
+def test_infra_artifact_with_validated_verdict_fails(tmp_path):
+    """Core invariant: harness artifact must not masquerade as validated."""
+    adv = _adversarial(infra_classification="harness_artifact",
+                       verdict="validated")
+    proc = _run([_manifest_with_adv(tmp_path, adv), "--json"])
+    assert proc.returncode != 0
+    payload = json.loads(proc.stdout)
+    assert payload["ok"] is False
+    assert any("infra" in e for e in payload["result"]["errors"])
+
+
+def test_infra_artifact_with_rejected_verdict_fails(tmp_path):
+    """Symmetric: harness artifact must not masquerade as behavioral
+    rejection either - the outcome says nothing about behavior."""
+    adv = _adversarial(infra_classification="harness_artifact",
+                       verdict="rejected")
+    proc = _run([_manifest_with_adv(tmp_path, adv), "--json"])
+    assert proc.returncode != 0
+
+
+def test_infra_artifact_with_infra_failure_verdict_passes(tmp_path):
+    adv = _adversarial(infra_classification="harness_artifact",
+                       verdict="infra_failure")
+    proc = _run([_manifest_with_adv(tmp_path, adv), "--json"])
+    assert proc.returncode == 0, proc.stdout
+
+
+def test_infra_artifact_with_shortcut_verdict_fails(tmp_path):
+    adv = _adversarial(infra_classification="harness_artifact",
+                       verdict="shortcut_detected")
+    proc = _run([_manifest_with_adv(tmp_path, adv), "--json"])
+    assert proc.returncode != 0
+
+
+def test_validated_requires_repetitions_ge2(tmp_path):
+    adv = _adversarial(repetitions=1)
+    proc = _run([_manifest_with_adv(tmp_path, adv), "--json"])
+    assert proc.returncode != 0
+    payload = json.loads(proc.stdout)
+    assert any("repetitions" in e for e in payload["result"]["errors"])
+
+
+def test_validated_requires_nonempty_controls(tmp_path):
+    adv = _adversarial(controls=[])
+    proc = _run([_manifest_with_adv(tmp_path, adv), "--json"])
+    assert proc.returncode != 0
+
+
+def test_validated_requires_baseline_ref(tmp_path):
+    adv = _adversarial(baseline_ref="")
+    proc = _run([_manifest_with_adv(tmp_path, adv), "--json"])
+    assert proc.returncode != 0
+
+
+def test_invalid_verdict_rejected(tmp_path):
+    adv = _adversarial(verdict="probably-fine")
+    proc = _run([_manifest_with_adv(tmp_path, adv), "--json"])
+    assert proc.returncode != 0
+    payload = json.loads(proc.stdout)
+    assert any("verdict" in e for e in payload["result"]["errors"])
+
+
+def test_random_split_warns_not_errors(tmp_path):
+    adv = _adversarial(split_strategy="random")
+    proc = _run([_manifest_with_adv(tmp_path, adv), "--json"])
+    payload = json.loads(proc.stdout)
+    assert proc.returncode == 0
+    assert any("family" in w or "split" in w
+               for w in payload["result"]["warnings"])
+
+
+def test_shortcut_detected_verdict_passes(tmp_path):
+    """Honest shortcut discovery is a valid outcome, not a failure."""
+    adv = _adversarial(verdict="shortcut_detected")
+    proc = _run([_manifest_with_adv(tmp_path, adv), "--json"])
+    assert proc.returncode == 0, proc.stdout
+
+
+def test_adversarial_non_object_fails(tmp_path):
+    proc = _run([_manifest_with_adv(tmp_path, "yes"), "--json"])
+    assert proc.returncode != 0
+
+
+def test_inconclusive_verdict_passes(tmp_path):
+    adv = _adversarial(verdict="inconclusive")
+    proc = _run([_manifest_with_adv(tmp_path, adv), "--json"])
+    assert proc.returncode == 0, proc.stdout
+
