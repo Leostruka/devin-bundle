@@ -93,8 +93,8 @@ Start: 2026-12-14 12:24 -03:00. Hard stop verification: 17:30. Deadline: 18:00.
 - 13:02 design declarado: CAS blobs sha256 fanout + SQLite FTS5 + redacao pre-persistencia + envelope v2. Clean-room, stdlib-only.
 - 13:15 implementacao store.py (426 linhas): put/query/recall/stats/gc, overwrite refusal O_EXCL, gc dry-run default, binary base64, snippets FTS5.
 - 13:18 primeiro bug real encontrado pela suite: _emit quebrava em console cp1252 (charmap codec) - UTF-8 pinning no byte layer (stdout.buffer). Exatamente a regra do projeto; o teste unicode pegou.
-- 13:20 segundo bug real: Windows CRT abre fds em modo texto por default - 
- virava 
+- 13:20 segundo bug real: Windows CRT abre fds em modo texto por default -
+ virava
 
  nos blobs (corrompe binario E texto). Probe isolou: stdin pipe limpo, corrupcao no os.open sem O_BINARY. Fix: _O_BIN flag nos dois caminhos de escrita. Licao: em Windows, os.open sem O_BINARY e sempre suspeito para bytes.
 - ambos os bugs eram falhas de contrato reais pegas por testes antes de qualquer commit, nunca chegaram a main.
