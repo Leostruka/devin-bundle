@@ -1,6 +1,6 @@
 ---
 name: git-github-adaptive-engineering
-description: Use when any task touches git history, GitHub issues/PRs/releases/CI, repo governance, or branch and merge decisions. Runs the Fase Zero situational-awareness battery, picks one of five delivery flows via the adaptive decision engine, and enforces commit/PR information-density standards. Orchestrates the gh, git-workflows, github-actions, pr, and debug/finish skills.
+description: Use when any task touches git history, GitHub issues/PRs/releases/CI, repo governance, or branch and merge decisions. Runs the Fase Zero situational-awareness battery, picks one of six delivery flows via the adaptive decision engine, and enforces commit/PR information-density standards. Orchestrates the gh, git-workflows, github-actions, pr, and debug/finish skills.
 triggers: [user, model]
 ---
 
@@ -11,7 +11,7 @@ Orchestrating skill for all git + GitHub work. Pipeline:
 **Fase Zero** (situational awareness) -> **decision engine** (pick the
 flow) -> **arsenal** (gh/git commands) -> **density** (commit/PR bodies).
 
-Depth lives in `reference/`: `decision-flows.md` (5 flow patterns),
+Depth lives in `reference/`: `decision-flows.md` (6 flow patterns),
 `gh-arsenal.md` (command/API matrix), `density-templates.md` (copyable
 bodies with `Refs:`/`Closes #` wiring and Mermaid).
 
@@ -56,6 +56,7 @@ Pick exactly one flow from `reference/decision-flows.md`:
 | Cross-module design, new subsystem, breaking API | 3. Architectural change (RFC + ADR) |
 | Repo setup, templates, labels, rulesets, CI baseline | 4. Repo governance/bootstrap |
 | Red CI, flaky pipeline, workflow misconfiguration | 5. CI self-healing |
+| Multi-PR program needing merge-order/integration evidence | 6. Multi-branch program integration |
 
 Ambiguous signal -> ask one question, then proceed. Never skip Fase
 Zero: most git/GitHub failures are wrong state assumptions, not wrong
