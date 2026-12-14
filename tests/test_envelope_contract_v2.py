@@ -54,6 +54,9 @@ PROBES = [
     ("scripts/untrusted-content-gate.py",
      ["--probe", "webfetch", "--json"],
      "untrusted-content-gate"),
+    ("scripts/delegation_contract.py",
+     ["validate", "nonexistent-probe.json", "--json"],
+     "delegation-contract"),
     # missing summary file is the offline deterministic stamped error path
     ("scripts/fleet-monitor.py",
      ["--no-devin-ls", "--summary-file", "nonexistent-probe.json",
@@ -74,6 +77,8 @@ PROBES = [
     ("extensions/gcal/wrapper.py", [], "gcal"),
     ("extensions/offsec-tools/wrapper.py", ["capabilities"], "offsec-tools"),
     ("extensions/rea-ops/wrapper.py", ["capabilities"], "rea-ops"),
+    ("extensions/workflow-packs/packs.py",
+     ["lint", "nonexistent-pack-dir"], "workflow-packs"),
     ("extensions/rz-ops/wrapper.py", ["capabilities"], "rz-ops"),
     ("extensions/stock-footage/fetch.py",
      ["search", "--query", "contract-probe"], "stock-footage"),
@@ -81,6 +86,9 @@ PROBES = [
      "blender-operator"),
     ("extensions/comfyui-operator/wrapper.py", ["status"],
      "comfyui-operator"),
+    ("extensions/output-evidence/store.py",
+     ["--root", "nonexistent-probe-root", "stats"],
+     "output-evidence-store"),
     ("extensions/laya-tools/laya_cli.py", ["--self-test"], "laya-tools"),
     # wave-5 utility CLIs (#604): SSRF-denied URL, missing-dep, missing
     # file, and binary-missing paths all emit JSON offline.

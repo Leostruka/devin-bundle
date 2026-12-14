@@ -11,6 +11,7 @@ is a bug in the gate, not a reason to hide a decision from the user.
 """
 import json
 import os
+import posixpath
 import re
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -42,6 +43,32 @@ SECRET_PATH = re.compile(
     r"\.config[\\/]gcloud(?:[\\/]|$))",
     re.IGNORECASE,
 )
+
+# Whole-environment reads through the proc filesystem are the same leak the
+# printenv/env exclusion documents: every env var (API keys, tokens) reaches
+# the transcript with no human check. `/proc/<pid>/environ`,
+# `/proc/self/environ` and `/proc/thread-self/environ` were measured
+# auto-approved on 2026-12-14 (issue #747). The regex is applied to the
+# posixpath-normalized token, so `//`, `/./` and `<x>/../` noise cannot
+# launder the same target. Anchored at token start after normalization:
+# a path like `tests/proc/self/environ` is not procfs and is not matched.
+PROC_ENVIRON = re.compile(
+    r"^/?proc/(?:\d+|self|thread-self)(?:/task/\d+)?/environ$"
+)
+
+
+def _norm_posix(arg):
+    """Collapse POSIX path noise (`//`, `/./`, `<x>/../`) for matching only.
+
+    posixpath.normpath mirrors kernel resolution order, so the normalized
+    form is the path the read would actually hit. Windows drive paths and
+    relative non-proc paths pass through unchanged in practice; the check
+    only consumes the result for secret-shape matching, never for exec.
+    """
+    if "/" not in arg:
+        return arg
+    return posixpath.normpath(arg)
+
 
 # git verbs that cannot mutate (given the arg rules below). Positionals are
 # allowed unless flagged as creating refs.
@@ -179,6 +206,7 @@ def _exec_verdict(command):
         # Credential-shaped paths and env-var expansion still need the
         # human prompt (secret -> transcript leak).
         if any(SECRET_PATH.search(a) or re.search(r"%\w+%", a)
+               or PROC_ENVIRON.match(_norm_posix(a))
                for a in parts[1:]):
             return False
         return True

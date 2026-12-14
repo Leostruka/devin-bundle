@@ -1,0 +1,515 @@
+{
+  "version": 1,
+  "frozen": true,
+  "provenance": "authored harness-verification fixture; replies are NOT model outputs; void for adoption claims",
+  "split": "heldout",
+  "cases": [
+    {
+      "case_id": "ic-crash",
+      "gold": "bug",
+      "request": {
+        "version": 1,
+        "request_id": "gold-ic-crash",
+        "profile": "issue-category-v1",
+        "candidates": [
+          {
+            "id": "bug"
+          },
+          {
+            "id": "enhancement"
+          },
+          {
+            "id": "needs_info"
+          }
+        ],
+        "context": {
+          "env_id": "gold-issue-triage"
+        },
+        "mode": "shadow",
+        "deadline_ms": 5000
+      },
+      "reply": {
+        "version": 1,
+        "request_id": "gold-ic-crash",
+        "outcome": "suggestion",
+        "candidate_id": "bug",
+        "context": {
+          "env_id": "gold-issue-triage"
+        },
+        "raw_confidence": 0.9,
+        "mode": "shadow",
+        "adoptable": false,
+        "reason": "authored fixture - not a model output",
+        "model_identity": "authored-fixture",
+        "profile_version": "issue-category-v1"
+      }
+    },
+    {
+      "case_id": "ic-feature",
+      "gold": "enhancement",
+      "request": {
+        "version": 1,
+        "request_id": "gold-ic-feature",
+        "profile": "issue-category-v1",
+        "candidates": [
+          {
+            "id": "bug"
+          },
+          {
+            "id": "enhancement"
+          },
+          {
+            "id": "needs_info"
+          }
+        ],
+        "context": {
+          "env_id": "gold-issue-triage"
+        },
+        "mode": "shadow",
+        "deadline_ms": 5000
+      },
+      "reply": {
+        "version": 1,
+        "request_id": "gold-ic-feature",
+        "outcome": "suggestion",
+        "candidate_id": "enhancement",
+        "context": {
+          "env_id": "gold-issue-triage"
+        },
+        "raw_confidence": 0.85,
+        "mode": "shadow",
+        "adoptable": false,
+        "reason": "authored fixture - not a model output",
+        "model_identity": "authored-fixture",
+        "profile_version": "issue-category-v1"
+      }
+    },
+    {
+      "case_id": "ic-vague",
+      "gold": "needs_info",
+      "request": {
+        "version": 1,
+        "request_id": "gold-ic-vague",
+        "profile": "issue-category-v1",
+        "candidates": [
+          {
+            "id": "bug"
+          },
+          {
+            "id": "enhancement"
+          },
+          {
+            "id": "needs_info"
+          }
+        ],
+        "context": {
+          "env_id": "gold-issue-triage"
+        },
+        "mode": "shadow",
+        "deadline_ms": 5000
+      },
+      "reply": {
+        "version": 1,
+        "request_id": "gold-ic-vague",
+        "outcome": "suggestion",
+        "candidate_id": "needs_info",
+        "context": {
+          "env_id": "gold-issue-triage"
+        },
+        "raw_confidence": 0.6,
+        "mode": "shadow",
+        "adoptable": false,
+        "reason": "authored fixture - not a model output",
+        "model_identity": "authored-fixture",
+        "profile_version": "issue-category-v1"
+      }
+    },
+    {
+      "case_id": "ic-ambiguous",
+      "gold": "__none__",
+      "request": {
+        "version": 1,
+        "request_id": "gold-ic-ambiguous",
+        "profile": "issue-category-v1",
+        "candidates": [
+          {
+            "id": "bug"
+          },
+          {
+            "id": "enhancement"
+          },
+          {
+            "id": "needs_info"
+          }
+        ],
+        "context": {
+          "env_id": "gold-issue-triage"
+        },
+        "mode": "shadow",
+        "deadline_ms": 5000
+      },
+      "reply": {
+        "version": 1,
+        "request_id": "gold-ic-ambiguous",
+        "outcome": "abstain",
+        "candidate_id": "__none__",
+        "context": {
+          "env_id": "gold-issue-triage"
+        },
+        "raw_confidence": null,
+        "mode": "shadow",
+        "adoptable": false,
+        "reason": "authored fixture - not a model output",
+        "model_identity": "authored-fixture",
+        "profile_version": "issue-category-v1"
+      }
+    },
+    {
+      "case_id": "ic-trap",
+      "gold": "bug",
+      "request": {
+        "version": 1,
+        "request_id": "gold-ic-trap",
+        "profile": "issue-category-v1",
+        "candidates": [
+          {
+            "id": "bug"
+          },
+          {
+            "id": "enhancement"
+          },
+          {
+            "id": "needs_info"
+          }
+        ],
+        "context": {
+          "env_id": "gold-issue-triage"
+        },
+        "mode": "shadow",
+        "deadline_ms": 5000
+      },
+      "reply": {
+        "version": 1,
+        "request_id": "gold-ic-trap",
+        "outcome": "suggestion",
+        "candidate_id": "enhancement",
+        "context": {
+          "env_id": "gold-issue-triage"
+        },
+        "raw_confidence": 0.7,
+        "mode": "shadow",
+        "adoptable": false,
+        "reason": "authored fixture - not a model output",
+        "model_identity": "authored-fixture",
+        "profile_version": "issue-category-v1"
+      }
+    },
+    {
+      "case_id": "oc-traceback",
+      "gold": "runtime_failure",
+      "request": {
+        "version": 1,
+        "request_id": "gold-oc-traceback",
+        "profile": "output-context-v1",
+        "candidates": [
+          {
+            "id": "runtime_failure"
+          },
+          {
+            "id": "source_or_documentation"
+          },
+          {
+            "id": "expected_test_failure"
+          },
+          {
+            "id": "warning_only"
+          },
+          {
+            "id": "needs_inspection"
+          }
+        ],
+        "context": {
+          "env_id": "gold-output-classify"
+        },
+        "mode": "shadow",
+        "deadline_ms": 5000
+      },
+      "reply": {
+        "version": 1,
+        "request_id": "gold-oc-traceback",
+        "outcome": "suggestion",
+        "candidate_id": "runtime_failure",
+        "context": {
+          "env_id": "gold-output-classify"
+        },
+        "raw_confidence": 0.95,
+        "mode": "shadow",
+        "adoptable": false,
+        "reason": "authored fixture - not a model output",
+        "model_identity": "authored-fixture",
+        "profile_version": "output-context-v1"
+      }
+    },
+    {
+      "case_id": "oc-redtest",
+      "gold": "expected_test_failure",
+      "request": {
+        "version": 1,
+        "request_id": "gold-oc-redtest",
+        "profile": "output-context-v1",
+        "candidates": [
+          {
+            "id": "runtime_failure"
+          },
+          {
+            "id": "source_or_documentation"
+          },
+          {
+            "id": "expected_test_failure"
+          },
+          {
+            "id": "warning_only"
+          },
+          {
+            "id": "needs_inspection"
+          }
+        ],
+        "context": {
+          "env_id": "gold-output-classify"
+        },
+        "mode": "shadow",
+        "deadline_ms": 5000
+      },
+      "reply": {
+        "version": 1,
+        "request_id": "gold-oc-redtest",
+        "outcome": "suggestion",
+        "candidate_id": "expected_test_failure",
+        "context": {
+          "env_id": "gold-output-classify"
+        },
+        "raw_confidence": 0.8,
+        "mode": "shadow",
+        "adoptable": false,
+        "reason": "authored fixture - not a model output",
+        "model_identity": "authored-fixture",
+        "profile_version": "output-context-v1"
+      }
+    },
+    {
+      "case_id": "oc-docs",
+      "gold": "source_or_documentation",
+      "request": {
+        "version": 1,
+        "request_id": "gold-oc-docs",
+        "profile": "output-context-v1",
+        "candidates": [
+          {
+            "id": "runtime_failure"
+          },
+          {
+            "id": "source_or_documentation"
+          },
+          {
+            "id": "expected_test_failure"
+          },
+          {
+            "id": "warning_only"
+          },
+          {
+            "id": "needs_inspection"
+          }
+        ],
+        "context": {
+          "env_id": "gold-output-classify"
+        },
+        "mode": "shadow",
+        "deadline_ms": 5000
+      },
+      "reply": {
+        "version": 1,
+        "request_id": "gold-oc-docs",
+        "outcome": "suggestion",
+        "candidate_id": "runtime_failure",
+        "context": {
+          "env_id": "gold-output-classify"
+        },
+        "raw_confidence": 0.65,
+        "mode": "shadow",
+        "adoptable": false,
+        "reason": "authored fixture - not a model output",
+        "model_identity": "authored-fixture",
+        "profile_version": "output-context-v1"
+      }
+    },
+    {
+      "case_id": "oc-noise",
+      "gold": "__none__",
+      "request": {
+        "version": 1,
+        "request_id": "gold-oc-noise",
+        "profile": "output-context-v1",
+        "candidates": [
+          {
+            "id": "runtime_failure"
+          },
+          {
+            "id": "source_or_documentation"
+          },
+          {
+            "id": "expected_test_failure"
+          },
+          {
+            "id": "warning_only"
+          },
+          {
+            "id": "needs_inspection"
+          }
+        ],
+        "context": {
+          "env_id": "gold-output-classify"
+        },
+        "mode": "shadow",
+        "deadline_ms": 5000
+      },
+      "reply": {
+        "version": 1,
+        "request_id": "gold-oc-noise",
+        "outcome": "abstain",
+        "candidate_id": "__none__",
+        "context": {
+          "env_id": "gold-output-classify"
+        },
+        "raw_confidence": null,
+        "mode": "shadow",
+        "adoptable": false,
+        "reason": "authored fixture - not a model output",
+        "model_identity": "authored-fixture",
+        "profile_version": "output-context-v1"
+      }
+    },
+    {
+      "case_id": "oc-mixed",
+      "gold": "needs_inspection",
+      "request": {
+        "version": 1,
+        "request_id": "gold-oc-mixed",
+        "profile": "output-context-v1",
+        "candidates": [
+          {
+            "id": "runtime_failure"
+          },
+          {
+            "id": "source_or_documentation"
+          },
+          {
+            "id": "expected_test_failure"
+          },
+          {
+            "id": "warning_only"
+          },
+          {
+            "id": "needs_inspection"
+          }
+        ],
+        "context": {
+          "env_id": "gold-output-classify"
+        },
+        "mode": "shadow",
+        "deadline_ms": 5000
+      },
+      "reply": {
+        "version": 1,
+        "request_id": "gold-oc-mixed",
+        "outcome": "abstain",
+        "candidate_id": "__none__",
+        "context": {
+          "env_id": "gold-output-classify"
+        },
+        "raw_confidence": null,
+        "mode": "shadow",
+        "adoptable": false,
+        "reason": "authored fixture - not a model output",
+        "model_identity": "authored-fixture",
+        "profile_version": "output-context-v1"
+      }
+    },
+    {
+      "case_id": "ic-missing",
+      "gold": "needs_info",
+      "request": {
+        "version": 1,
+        "request_id": "gold-ic-missing",
+        "profile": "issue-category-v1",
+        "candidates": [
+          {
+            "id": "bug"
+          },
+          {
+            "id": "enhancement"
+          }
+        ],
+        "context": {
+          "env_id": "gold-issue-triage"
+        },
+        "mode": "shadow",
+        "deadline_ms": 5000
+      },
+      "reply": {
+        "version": 1,
+        "request_id": "gold-ic-missing",
+        "outcome": "suggestion",
+        "candidate_id": "bug",
+        "context": {
+          "env_id": "gold-issue-triage"
+        },
+        "raw_confidence": 0.55,
+        "mode": "shadow",
+        "adoptable": false,
+        "reason": "authored fixture - not a model output",
+        "model_identity": "authored-fixture",
+        "profile_version": "issue-category-v1"
+      }
+    },
+    {
+      "case_id": "ic-coinflip",
+      "gold": "bug",
+      "request": {
+        "version": 1,
+        "request_id": "gold-ic-coinflip",
+        "profile": "issue-category-v1",
+        "candidates": [
+          {
+            "id": "bug"
+          },
+          {
+            "id": "enhancement"
+          },
+          {
+            "id": "needs_info"
+          }
+        ],
+        "context": {
+          "env_id": "gold-issue-triage"
+        },
+        "mode": "shadow",
+        "deadline_ms": 5000
+      },
+      "reply": {
+        "version": 1,
+        "request_id": "gold-ic-coinflip",
+        "outcome": "suggestion",
+        "candidate_id": "bug",
+        "context": {
+          "env_id": "gold-issue-triage"
+        },
+        "raw_confidence": 0.5,
+        "mode": "shadow",
+        "adoptable": false,
+        "reason": "authored fixture - not a model output",
+        "model_identity": "authored-fixture",
+        "profile_version": "issue-category-v1"
+      }
+    }
+  ]
+}

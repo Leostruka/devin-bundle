@@ -322,7 +322,8 @@
       "purpose": "Explicit local memory curation, provenance, transfer, and recall.",
       "status": "provisional",
       "extensions": [
-        "devin-memory"
+        "devin-memory",
+        "output-evidence"
       ],
       "verdict": "unreviewed"
     },
@@ -537,7 +538,9 @@
     "misc-pending": {
       "purpose": "Explicit temporary bucket for extensions not yet assigned to a precise category.",
       "status": "provisional",
-      "extensions": [],
+      "extensions": [
+        "workflow-packs"
+      ],
       "verdict": "unreviewed"
     },
     "vision-perception": {
