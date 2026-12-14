@@ -409,4 +409,3 @@ def test_inconclusive_verdict_passes(tmp_path):
     adv = _adversarial(verdict="inconclusive")
     proc = _run([_manifest_with_adv(tmp_path, adv), "--json"])
     assert proc.returncode == 0, proc.stdout
-
