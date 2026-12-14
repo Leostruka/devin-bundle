@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "name": "trivial-pack",
+  "version": "0.1.0",
+  "description": "Minimal example pack: intake -> processing -> done with one gold gate.",
+  "system_of_record": {"path": "fixtures/record.json", "format": "json"},
+  "states": ["intake", "processing", "done"],
+  "initial_state": "intake",
+  "transitions": [
+    {"from": "intake", "to": "processing", "gate": "auto"},
+    {"from": "processing", "to": "done", "gate": "gold"}
+  ],
+  "gold_cases": [
+    {"id": "g1", "fixture": "fixtures/g1.json",
+     "expect": {"state": "done", "fields": {"status": "complete"}}},
+    {"id": "g2", "fixture": "fixtures/g2.json",
+     "expect": {"state": "done", "fields": {"status": "complete", "items": 3}}}
+  ],
+  "progressive_trust": {"levels": ["shadow", "assist", "auto"], "initial": "shadow"}
+}

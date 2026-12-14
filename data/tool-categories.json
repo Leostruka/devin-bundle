@@ -203,7 +203,8 @@
       "purpose": "Local desktop observation and control with safety boundaries.",
       "status": "provisional",
       "extensions": [
-        "computer-use"
+        "computer-use",
+        "ui-oracle"
       ],
       "verdict": "unreviewed"
     },
@@ -538,7 +539,9 @@
     "misc-pending": {
       "purpose": "Explicit temporary bucket for extensions not yet assigned to a precise category.",
       "status": "provisional",
-      "extensions": [],
+      "extensions": [
+        "workflow-packs"
+      ],
       "verdict": "unreviewed"
     },
     "vision-perception": {
