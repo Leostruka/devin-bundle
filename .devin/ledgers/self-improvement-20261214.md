@@ -201,3 +201,23 @@ Start: 2026-12-14 12:24 -03:00. Hard stop verification: 17:30. Deadline: 18:00.
 - misterio residual honesto: import no processo de teste sucedeu (tests rodaram) mas subprocess reportou modulo ausente - implica divergencia de sys.path/ambiente nao reproduzivel localmente. Nao resolvido por deducao; tratado defensivamente.
 - fix aplicado: guard por CAPABILITY (create_connection) em vez de presenca de modulo + sys.executable no erro ws_connect_failed para evidencia direta de recorrencia. Engenharia sobre teorizacao quando a causa nao e observavel no ambiente local.
 - licao: guards de ambiente devem testar a capability exigida, nunca a mera importabilidade - namespace packages e shadows tornam import-succeeds inconclusivo.
+
+## FIXTURE HARDENING LOG (16:35-16:50) - chrome leak no teardown
+
+- causa raiz verificada com ferramentas: chrome re-parenta o browser real
+  fora da arvore do launcher (tasklist/CIM confirmou pid orfao), logo
+  taskkill /T do proc.pid nao alcanca o browser - listener vazado na porta
+  9333 degradava runs locais seguintes para port-busy skip silencioso.
+- fix: teardown mata a arvore do launcher E quem quer que detenha a porta
+  de debug (netstat owner lookup). Verificado empiricamente: pre-fix pid
+  vivo apos run verde; post-fix porta livre.
+- classificacao do modo de falha: conservador (skip sem evidencia, nao
+  evidencia errada) - prioridade media, corrigido por higiene de loop.
+
+## ESTADO FINAL PRE-FECHO (16:50)
+
+- 9/9 PRs verdes no HEAD exato, verificado commit-a-commit via gh api.
+- integracao simulada: 5534 passed rc=0 (full) + 1113 held-out + audit 0,
+  incluindo todos os hardening commits posteriores.
+- verificacao focada final rodando para o commit de teardown.
+- evidence branch docs/self-improvement-ledger-20261214 preparada para PR.
