@@ -23,6 +23,19 @@ Commands:
 
 Exit codes: 0 ok, 2 usage/validation/storage error. Errors always emit
 an {"ok": false} envelope. No hook integration in this spike.
+
+Honest boundaries (found in adversarial review, documented not hidden):
+- BINARY blobs skip redaction entirely. Mitigating factors: binaries
+  are never FTS-indexed nor snippeted, so recall-by-exact-hash is the
+  only retrieval path. A secret embedded in a binary artifact still
+  persists in cleartext inside the blob; treat the store root as
+  sensitive at rest, or redact upstream for binary captures.
+- the generic-secret assignment shape covers value chars
+  [A-Za-z0-9/+_=-]; values containing dots or other punctuation can
+  truncate below the 16-char floor and escape redaction. Specific
+  shapes (aws, github, openai, slack, jwt, private-key) remain exact.
+  Over-redaction bias applies to shapes we know, not to charsets we
+  cannot see.
 """
 
 import argparse
