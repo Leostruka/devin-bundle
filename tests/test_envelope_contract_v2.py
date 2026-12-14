@@ -73,6 +73,8 @@ PROBES = [
     ("extensions/media-tools/beat_analyze.py",
      ["nonexistent-input.wav", "--license", "X", "--origin", "Y"],
      "media-tools"),
+    ("extensions/ui-oracle/oracle.py",
+     ["capture", "--endpoint", "127.0.0.1:9"], "ui-oracle"),
     ("extensions/hyperframes/wrapper.py", [], "hyperframes"),
     ("extensions/gcal/wrapper.py", [], "gcal"),
     ("extensions/offsec-tools/wrapper.py", ["capabilities"], "offsec-tools"),

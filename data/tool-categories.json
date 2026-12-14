@@ -203,7 +203,8 @@
       "purpose": "Local desktop observation and control with safety boundaries.",
       "status": "provisional",
       "extensions": [
-        "computer-use"
+        "computer-use",
+        "ui-oracle"
       ],
       "verdict": "unreviewed"
     },
