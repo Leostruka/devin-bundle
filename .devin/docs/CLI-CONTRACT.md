@@ -77,7 +77,7 @@ Deduplicated after independent review - one fix site per dir instead
 of ~70 identical copies. Dirs with only 1-2 emitters keep a local
 copy (ppisp-prep, harness-tree, mesh-utils,
 laya-compactor, diagram-tools, code-graph, blender-operator,
-api-bridge).
+api-bridge, workflow-packs).
 
 ## Covered entry points
 
