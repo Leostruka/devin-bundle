@@ -54,6 +54,9 @@ PROBES = [
     ("scripts/untrusted-content-gate.py",
      ["--probe", "webfetch", "--json"],
      "untrusted-content-gate"),
+    ("scripts/delegation_contract.py",
+     ["validate", "nonexistent-probe.json", "--json"],
+     "delegation-contract"),
     # missing summary file is the offline deterministic stamped error path
     ("scripts/fleet-monitor.py",
      ["--no-devin-ls", "--summary-file", "nonexistent-probe.json",
