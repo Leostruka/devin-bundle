@@ -245,3 +245,23 @@ Start: 2026-12-14 12:24 -03:00. Hard stop verification: 17:30. Deadline: 18:00.
   contra head final f9af9cd5 - tudo rc=0.
 - sweep CI commit-a-commit 16:43: 9/9 PRs SUCCESS nos HEADs exatos.
 - evidence PR: #759.
+
+## EXTENSAO DE MARGEM (16:50-17:15) - destilacao + adversarial pass 5
+
+- destilacao Rule 3: licoes de workflow viraram Flow 6 no
+  git-github-adaptive-engineering (integration worktree imutavel,
+  union-from-main, data-file hygiene, fix-forward na origem, evidencia
+  na tracking issue). PR #760. Achado de processo: sync-manifest.py
+  cobre so hashes; purpose do manifest e sync manual - documentado.
+- correcao de contaminacao: residue __pycache__ de output-evidence/
+  ui-oracle no tree principal causava falso erro tool-categories no
+  audit - limpeza de bytecode regeneravel restaurou a medicao real.
+- adversarial pass 5 (T09 laya eval): 1 catch real - raw_confidence
+  fora de [0,1] era binado silenciosamente corrompendo ECE (1.7 e -0.3
+  contados como validos). Ferramenta de medicao nao pode mis-medir a
+  propria entrada. Fix: exclusao honesta como missing; NaN/inf caem
+  na mesma guarda. Pin test c/ contagens exatas. 12/12 + 414 subset.
+- programa total agora: 5 passes adversariais, 6 fixes reais em
+  T05/T06/T07/T08/T09, T01/T02/T04 limpos.
+- PRs extras da sessao alem dos 9 tickets: #759 (ledger evidencia),
+  #760 (skill flow 6). CI de ambos em curso no fecho.
