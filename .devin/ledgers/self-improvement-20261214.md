@@ -265,3 +265,27 @@ Start: 2026-12-14 12:24 -03:00. Hard stop verification: 17:30. Deadline: 18:00.
   T05/T06/T07/T08/T09, T01/T02/T04 limpos.
 - PRs extras da sessao alem dos 9 tickets: #759 (ledger evidencia),
   #760 (skill flow 6). CI de ambos em curso no fecho.
+
+## VALIDACAO DE REPRODUTIBILIDADE (17:10-17:20) - merge recipe
+
+- motivo: evidencia so vale se reproduzivel; o recipe postado na #746 foi
+  executado do zero a partir de origin/main nos heads atuais.
+- correcao material encontrada: com os heads pos-formatacao, merges
+  sequenciais produzem apenas UM conflito textual (envelope probes no
+  merge final do ui-oracle). tool-categories.json mergeia limpo porque a
+  restauracao indent=2 tornou as branches disjuntas linha-a-linha.
+- uniao semantica verificada na arvore reproduzida: memory/computer-use/
+  misc-pending com todas as extensoes corretas; probes 298 passed;
+  laya-eval 12 + ui-oracle 13 verdes.
+- licao destilada: merge textual limpo nao e evidencia de uniao semantica -
+  o contrato verificavel sao os valores das categorias. Postado na #746.
+- refutacao fechada: hipotese de leak de fake websocket module REFUTADA -
+  test_cu_browser_events.py usa monkeypatch.setitem, que o pytest desfaz
+  no teardown. Misterio CI py3.11 permanece nao-reproduzivel localmente,
+  mitigado por capability guard (CI verde desde entao, 3 ciclos).
+
+## VERIFICACAO FINAL EXATA (17:16) - heads finais
+
+- integracao: full 5539 passed rc=0; held-out 1113 passed; audit 0 erros.
+- heads: #754 c3da9c0e inclui fix confidence; demais inalterados desde
+  o sweep verde commit-a-commit.
