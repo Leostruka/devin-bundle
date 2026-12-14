@@ -135,6 +135,15 @@ Red pipeline, flaky test, or workflow misconfiguration.
 4. **Verify green twice.** Re-run the failed job
    (`gh run rerun <id> --failed`) and confirm a subsequent push or
    rerun stays green; flakes that recur get a tracking issue.
+
+   **Payload-frozen reruns.** `gh run rerun` re-executes with the ORIGINAL
+   webhook payload: gates reading `github.event.pull_request.body` (issue
+   references, title rules, body sections) re-evaluate the pre-edit body no
+   matter what the PR says now. Measured 2026-12-14: a rerun re-polluted a
+   green rollup with a stale failure. For payload-dependent gates, trigger
+   a FRESH event instead - re-edit the body, or push a synchronize commit -
+   never rerun. Rerun is only for payload-independent failures (test
+   flakes, runner errors).
 5. **Prevent recurrence.** Timeout, `concurrency:`, cache keys,
    pinned actions - apply the `github-actions` checklist so the same
    failure class cannot return silently.
