@@ -733,9 +733,9 @@
     {
       "name": "git-github-adaptive-engineering",
       "source": "devin-bundle",
-      "purpose": "Use when any task touches git history, GitHub issues/PRs/releases/CI, repo governance, or branch and merge decisions. Runs the Fase Zero situational-awareness battery, picks one of five delivery flows via the adaptive decision engine, and enforces commit/PR information-density standards. Orchestrates the gh, git-workflows, github-actions, pr, and debug/finish skills.",
+      "purpose": "Use when any task touches git history, GitHub issues/PRs/releases/CI, repo governance, or branch and merge decisions. Runs the Fase Zero situational-awareness battery, picks one of six delivery flows via the adaptive decision engine, and enforces commit/PR information-density standards. Orchestrates the gh, git-workflows, github-actions, pr, and debug/finish skills.",
       "original_path": "%APPDATA%\\devin\\skills\\git-github-adaptive-engineering",
-      "export_hash": "71c379b5ffc9067cd2df5a81fbcb8f100d792a0006a5bce6cc9e2fdb85991ad0",
+      "export_hash": "7d7c1be321fe6d55cfba37ed62ac8b1f0a5ae7adf233416c14ec3e7936721e42",
       "exported_at": "2026-11-13T22:53:30.000000",
       "maturity": "standard"
     },

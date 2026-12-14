@@ -1,4 +1,4 @@
-# Decision flows: the five delivery patterns
+# Decision flows: the six delivery patterns
 
 The adaptive decision engine routes every git/GitHub task to exactly one
 of these flows. Each flow assumes Fase Zero already ran (see
@@ -138,6 +138,39 @@ Red pipeline, flaky test, or workflow misconfiguration.
 5. **Prevent recurrence.** Timeout, `concurrency:`, cache keys,
    pinned actions - apply the `github-actions` checklist so the same
    failure class cannot return silently.
+
+## Flow 6: multi-branch program integration evidence
+
+A program delivered as N parallel PRs needs merge-order evidence the
+individual green CIs cannot provide. Measured 2026-12-14 (9-branch
+program): the simulation is cheap; measuring it wrong is expensive.
+
+1. **Immutable integration worktree.** `git worktree add` a throwaway
+   integration branch off main and NEVER touch it while measuring. A
+   regression suite run in the main tree while branches are switched
+   underneath it is invalid evidence - the measured tree is not the
+   tree any CI saw. Re-measurement inside the worktree is the only
+   valid number.
+2. **Merge sequentially in PR order.** Predict the conflict set BEFORE
+   merging: shared anchors (JSON category files, test probe tables)
+   are mechanical unions. Resolve unions from main's formatting, not
+   from either branch - a branch that reformats a shared data file
+   (indent, encoding) carries diff noise that seeds structural
+   conflicts in every sibling.
+3. **Data-file hygiene preempts conflicts.** When a branch must edit a
+   shared JSON/data file, match main's exact indent and encoding (no
+   reformatting, no ASCII escaping of UTF-8). The net diff should be
+   only the semantic addition.
+4. **Evidence gate on the integrated tree.** Full validation + held-out
+   + audit all green on the integration branch, then post the numbers
+   and the exact merge recipe (order, conflict resolutions) to the
+   program tracking issue. Reviewers reproduce the merge instead of
+   trusting the claim.
+5. **Fix forward at the origin branch.** Any failure found in the
+   integrated tree is fixed on the owning feature branch, pushed, and
+   re-merged into the integration worktree - never patched directly
+   in the integration branch, or the evidence diverges from what will
+   actually merge.
 
 ## Cross-flow rules
 
