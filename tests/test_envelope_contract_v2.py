@@ -78,6 +78,9 @@ PROBES = [
      "blender-operator"),
     ("extensions/comfyui-operator/wrapper.py", ["status"],
      "comfyui-operator"),
+    ("extensions/output-evidence/store.py",
+     ["--root", "nonexistent-probe-root", "stats"],
+     "output-evidence-store"),
     ("extensions/laya-tools/laya_cli.py", ["--self-test"], "laya-tools"),
     # wave-5 utility CLIs (#604): SSRF-denied URL, missing-dep, missing
     # file, and binary-missing paths all emit JSON offline.

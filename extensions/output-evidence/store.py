@@ -1,0 +1,438 @@
+#!/usr/bin/env python3
+"""output-evidence store - per-project raw tool output evidence store (issue #749).
+
+Context-pressure lesson from the context-mode teardown: raw tool output
+should stay out of the context window while remaining precisely
+retrievable. This spike proves the viability slice with a clean-room,
+stdlib-only implementation (no code or text copied from context-mode,
+whose Elastic License 2.0 forbids copying):
+
+- content-addressed blobs on disk (sha256 fanout), immutable and deduped
+- per-project SQLite FTS5 metadata index for ranked retrieval
+- canary-secret redaction BEFORE persistence: blobs, FTS content,
+  snippets and recall output never carry cleartext secrets
+- envelope v2 JSON, deterministic exit codes, overwrite refusal on
+  user-named outputs, explicit sqlite timeouts, UTF-8 pinned
+
+Commands:
+  put     read content from stdin or --file, redact, store, return hash
+  query   FTS5 ranked search with redacted snippets
+  recall  fetch a blob by hash inline (default) or to --out file
+  stats   store size/entry/redaction counters
+  gc      orphan and max-age cleanup, dry-run unless --yes
+
+Exit codes: 0 ok, 2 usage/validation/storage error. Errors always emit
+an {"ok": false} envelope. No hook integration in this spike.
+"""
+
+import argparse
+import base64
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import sqlite3
+import sys
+import time
+
+_BUNDLE_VERSION = None
+WRAPPER = "output-evidence-store"
+SQLITE_TIMEOUT_S = 10.0
+BINARY_SNIFF_BYTES = 8192
+SNIPPET_TOKENS = 32
+
+
+def _bundle_version():
+    global _BUNDLE_VERSION
+    if _BUNDLE_VERSION is None:
+        _BUNDLE_VERSION = ""
+        for parent in Path(__file__).absolute().parents:
+            manifest = parent / "manifest.json"
+            if not manifest.is_file():
+                continue
+            try:
+                data = json.loads(manifest.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                break
+            if isinstance(data, dict) and data.get("name"):
+                _BUNDLE_VERSION = str(data.get("version") or "")
+            break
+    return _BUNDLE_VERSION
+
+
+def _stamp(payload):
+    out = dict(payload)
+    out["api_version"] = 2
+    meta = dict(out.get("meta")) if isinstance(out.get("meta"), dict) else {}
+    meta.setdefault(
+        "answered_by", {"bundle": _bundle_version(), "wrapper": WRAPPER})
+    out["meta"] = meta
+    return out
+
+
+def _dumps(payload):
+    return json.dumps(_stamp(payload), ensure_ascii=False)
+
+
+def _emit(payload):
+    # UTF-8 pinned at the byte layer: cp1252 consoles (Windows default)
+    # would corrupt or crash on non-ASCII content otherwise.
+    data = (_dumps(payload) + "\n").encode("utf-8")
+    sys.stdout.buffer.write(data)
+    sys.stdout.buffer.flush()
+
+
+def _fail(message, rc=2, **extra):
+    result = {"error": message}
+    result.update(extra)
+    _emit({"ok": False, "status": "error", "result": result})
+    return rc
+
+
+# -- redaction ---------------------------------------------------------------
+# Canary-secret shapes redacted before anything touches disk or index.
+# Over-redaction is the safe direction for an evidence store: a redacted
+# secret-shaped string costs readability, a persisted cleartext secret is
+# an incident. Shapes are specific first, generic assignment last with a
+# 16-char high-entropy floor to limit false positives.
+
+_SECRET_SHAPES = [
+    ("private-key", re.compile(
+        r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----"
+        r".*?"
+        r"-----END [A-Z0-9 ]*PRIVATE KEY-----",
+        re.DOTALL)),
+    ("aws-access-key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
+    ("github-token", re.compile(
+        r"\b(?:ghp|gho|ghs|ghr|ghu)_[A-Za-z0-9]{16,}\b")),
+    ("github-pat", re.compile(r"\bgithub_pat_[A-Za-z0-9_]{22,}\b")),
+    ("openai-key", re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b")),
+    ("slack-token", re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b")),
+    ("jwt", re.compile(
+        r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{5,}\b")),
+    ("generic-secret", re.compile(
+        r"(?i)\b(?:api[_-]?key|secret|token|password|passwd)"
+        r"\s*[:=]\s*[\"']?([A-Za-z0-9/+_=-]{16,})[\"']?")),
+]
+
+
+def redact(text):
+    """Return (redacted_text, redaction_count). Pure function."""
+    count = 0
+
+    for kind, pattern in _SECRET_SHAPES:
+        def _sub(match, kind=kind):
+            nonlocal count
+            count += 1
+            if kind == "generic-secret":
+                # preserve the assignment prefix, redact only the value
+                prefix = match.group(0)[:-len(match.group(1))]
+                return prefix + "[REDACTED:generic-secret]"
+            return "[REDACTED:%s]" % kind
+        text = pattern.sub(_sub, text)
+    return text, count
+
+
+# -- storage layout ----------------------------------------------------------
+
+def _connect(root):
+    db_path = root / "index.sqlite3"
+    conn = sqlite3.connect(str(db_path), timeout=SQLITE_TIMEOUT_S)
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS entries ("
+        " sha256 TEXT PRIMARY KEY, ts REAL, tool TEXT, session TEXT,"
+        " bytes INTEGER, redactions INTEGER, encoding TEXT, preview TEXT)")
+    conn.execute(
+        "CREATE VIRTUAL TABLE IF NOT EXISTS entries_fts"
+        " USING fts5(sha256 UNINDEXED, content)")
+    return conn
+
+
+def _blob_path(root, digest):
+    return root / "blobs" / digest[:2] / digest
+
+
+# Windows CRT opens fds in text mode by default, silently expanding \n
+# to \r\n on write and corrupting both binary blobs and utf-8 text.
+_O_BIN = getattr(os, "O_BINARY", 0)
+
+
+def _is_binary(raw):
+    if b"\x00" in raw[:BINARY_SNIFF_BYTES]:
+        return True
+    try:
+        raw[:BINARY_SNIFF_BYTES].decode("utf-8")
+    except UnicodeDecodeError:
+        return True
+    return False
+
+
+def cmd_put(args):
+    root = args.root
+    if args.file:
+        try:
+            raw = Path(args.file).read_bytes()
+        except OSError as exc:
+            return _fail("cannot read input file: %s" % exc)
+    else:
+        raw = sys.stdin.buffer.read()
+    if not raw:
+        return _fail("empty input - nothing to store")
+
+    binary = _is_binary(raw)
+    if binary:
+        text, redactions = "", 0
+    else:
+        decoded = raw.decode("utf-8", errors="replace")
+        text, redactions = redact(decoded)
+        raw = text.encode("utf-8")
+
+    digest = hashlib.sha256(raw).hexdigest()
+    blob = _blob_path(root, digest)
+    deduped = blob.is_file()
+    if not deduped:
+        blob.parent.mkdir(parents=True, exist_ok=True)
+        tmp = blob.with_name(blob.name + ".tmp-%d" % os.getpid())
+        try:
+            # O_EXCL: concurrent writers never clobber a half-written tmp
+            fd = os.open(str(tmp),
+                         os.O_WRONLY | os.O_CREAT | os.O_EXCL | _O_BIN,
+                         0o444)
+            try:
+                os.write(fd, raw)
+            finally:
+                os.close(fd)
+            os.replace(str(tmp), str(blob))
+        except OSError as exc:
+            try:
+                os.unlink(str(tmp))
+            except OSError:
+                pass
+            return _fail("cannot write blob: %s" % exc)
+
+    root.mkdir(parents=True, exist_ok=True)
+    conn = _connect(root)
+    try:
+        existing = conn.execute(
+            "SELECT 1 FROM entries WHERE sha256 = ?", (digest,)).fetchone()
+        if not existing:
+            preview = text[:240] if text else ""
+            conn.execute(
+                "INSERT INTO entries VALUES (?,?,?,?,?,?,?,?)",
+                (digest, time.time(), args.tool or "", args.session or "",
+                 len(raw), redactions,
+                 "binary" if binary else "utf-8", preview))
+            if text:
+                conn.execute(
+                    "INSERT INTO entries_fts (sha256, content) VALUES (?,?)",
+                    (digest, text))
+            conn.commit()
+    except sqlite3.Error as exc:
+        return _fail("sqlite error: %s" % exc)
+    finally:
+        conn.close()
+
+    _emit({"ok": True, "status": "ok", "result": {
+        "sha256": digest, "bytes": len(raw), "redactions": redactions,
+        "encoding": "binary" if binary else "utf-8", "deduped": deduped,
+        "blob": str(blob)}})
+    return 0
+
+
+def cmd_query(args):
+    root = args.root
+    if not (root / "index.sqlite3").is_file():
+        return _fail("store not initialized - no index at %s" % root)
+    conn = _connect(root)
+    try:
+        rows = conn.execute(
+            "SELECT f.sha256, e.ts, e.tool, e.bytes,"
+            " snippet(entries_fts, 1, '[', ']', '...', ?) AS snip,"
+            " bm25(entries_fts) AS rank"
+            " FROM entries_fts f JOIN entries e ON e.sha256 = f.sha256"
+            " WHERE entries_fts MATCH ?"
+            " ORDER BY rank LIMIT ?",
+            (SNIPPET_TOKENS, args.query, args.limit)).fetchall()
+    except sqlite3.Error as exc:
+        return _fail("query error: %s" % exc)
+    finally:
+        conn.close()
+    _emit({"ok": True, "status": "ok", "result": {
+        "query": args.query,
+        "hits": [{"sha256": r[0], "ts": r[1], "tool": r[2], "bytes": r[3],
+                  "snippet": r[4], "rank": r[5]} for r in rows],
+        "count": len(rows)}})
+    return 0
+
+
+def cmd_recall(args):
+    root = args.root
+    digest = args.sha256.lower()
+    if not re.fullmatch(r"[0-9a-f]{64}", digest):
+        return _fail("sha256 must be 64 lowercase hex chars")
+    blob = _blob_path(root, digest)
+    if not blob.is_file():
+        return _fail("blob not found: %s" % digest)
+    try:
+        raw = blob.read_bytes()
+    except OSError as exc:
+        return _fail("cannot read blob: %s" % exc)
+    if args.out:
+        out_path = Path(args.out)
+        if out_path.exists():
+            return _fail("output path exists - refusing to overwrite: %s"
+                         % args.out)
+        try:
+            fd = os.open(str(out_path),
+                         os.O_WRONLY | os.O_CREAT | os.O_EXCL | _O_BIN,
+                         0o644)
+            try:
+                os.write(fd, raw)
+            finally:
+                os.close(fd)
+        except OSError as exc:
+            return _fail("cannot write output: %s" % exc)
+        _emit({"ok": True, "status": "ok", "result": {
+            "sha256": digest, "bytes": len(raw), "out": str(out_path)}})
+        return 0
+    encoding = "binary" if _is_binary(raw) else "utf-8"
+    if encoding == "binary":
+        content = base64.b64encode(raw).decode("ascii")
+    else:
+        content = raw.decode("utf-8", errors="replace")
+    _emit({"ok": True, "status": "ok", "result": {
+        "sha256": digest, "bytes": len(raw), "encoding": encoding,
+        "content": content}})
+    return 0
+
+
+def cmd_stats(args):
+    root = args.root
+    if not (root / "index.sqlite3").is_file():
+        return _fail("store not initialized - no index at %s" % root)
+    conn = _connect(root)
+    try:
+        row = conn.execute(
+            "SELECT COUNT(*), COALESCE(SUM(bytes),0),"
+            " COALESCE(SUM(redactions),0) FROM entries").fetchone()
+    except sqlite3.Error as exc:
+        return _fail("sqlite error: %s" % exc)
+    finally:
+        conn.close()
+    blob_count = 0
+    blob_bytes = 0
+    blobs_dir = root / "blobs"
+    if blobs_dir.is_dir():
+        for fanout in blobs_dir.iterdir():
+            if fanout.is_dir():
+                for b in fanout.iterdir():
+                    if b.is_file() and ".tmp-" not in b.name:
+                        blob_count += 1
+                        blob_bytes += b.stat().st_size
+    db_bytes = (root / "index.sqlite3").stat().st_size
+    _emit({"ok": True, "status": "ok", "result": {
+        "entries": row[0], "content_bytes": row[1],
+        "redactions_total": row[2], "blobs": blob_count,
+        "blob_bytes": blob_bytes, "index_bytes": db_bytes,
+        "root": str(root)}})
+    return 0
+
+
+def cmd_gc(args):
+    root = args.root
+    if not (root / "index.sqlite3").is_file():
+        return _fail("store not initialized - no index at %s" % root)
+    conn = _connect(root)
+    removed_rows = 0
+    removed_blobs = []
+    try:
+        referenced = {r[0] for r in conn.execute("SELECT sha256 FROM entries")}
+        if args.max_age_days is not None:
+            cutoff = time.time() - args.max_age_days * 86400
+            stale = [r[0] for r in conn.execute(
+                "SELECT sha256 FROM entries WHERE ts < ?", (cutoff,))]
+            if args.yes and stale:
+                conn.executemany(
+                    "DELETE FROM entries WHERE sha256 = ?",
+                    [(h,) for h in stale])
+                conn.executemany(
+                    "DELETE FROM entries_fts WHERE sha256 = ?",
+                    [(h,) for h in stale])
+                conn.commit()
+                referenced -= set(stale)
+            removed_rows = len(stale)
+        orphans = []
+        blobs_dir = root / "blobs"
+        if blobs_dir.is_dir():
+            for fanout in blobs_dir.iterdir():
+                if not fanout.is_dir():
+                    continue
+                for b in fanout.iterdir():
+                    if (b.is_file() and ".tmp-" not in b.name
+                            and b.name not in referenced):
+                        orphans.append(b)
+        if args.yes:
+            for b in orphans:
+                try:
+                    b.unlink()
+                    removed_blobs.append(b.name)
+                except OSError:
+                    pass
+        else:
+            removed_blobs = [b.name for b in orphans]
+    except sqlite3.Error as exc:
+        return _fail("sqlite error: %s" % exc)
+    finally:
+        conn.close()
+    _emit({"ok": True, "status": "ok", "result": {
+        "dry_run": not args.yes,
+        "stale_rows": removed_rows, "orphan_blobs": len(removed_blobs),
+        "note": "pass --yes to apply" if not args.yes else "applied"}})
+    return 0
+
+
+def _default_root():
+    return Path(os.environ.get(
+        "OUTPUT_EVIDENCE_ROOT",
+        str(Path.cwd() / ".devin" / "output-evidence")))
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description="per-project raw tool output evidence store")
+    parser.add_argument("--root", type=Path, default=_default_root(),
+                        help="store root (default .devin/output-evidence)")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_put = sub.add_parser("put")
+    p_put.add_argument("--tool", default="")
+    p_put.add_argument("--session", default="")
+    p_put.add_argument("--file", default="")
+    p_put.set_defaults(func=cmd_put)
+
+    p_query = sub.add_parser("query")
+    p_query.add_argument("query")
+    p_query.add_argument("--limit", type=int, default=10)
+    p_query.set_defaults(func=cmd_query)
+
+    p_recall = sub.add_parser("recall")
+    p_recall.add_argument("sha256")
+    p_recall.add_argument("--out", default="")
+    p_recall.set_defaults(func=cmd_recall)
+
+    p_stats = sub.add_parser("stats")
+    p_stats.set_defaults(func=cmd_stats)
+
+    p_gc = sub.add_parser("gc")
+    p_gc.add_argument("--max-age-days", type=float, default=None)
+    p_gc.add_argument("--yes", action="store_true")
+    p_gc.set_defaults(func=cmd_gc)
+
+    args = parser.parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
