@@ -47,6 +47,7 @@ _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 from bundle_envelope import bind
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _hookrun
+import delegation_contract as _dc
 
 
 _stamp, _dumps = bind("subagent-trace")
@@ -659,7 +660,8 @@ def _record(args, piped=None):
     except (ValueError, OSError):
         payload = {}
     rec = dict(payload) if isinstance(payload, dict) else {}
-    for k in ("id", "agent", "title", "profile", "status", "notes"):
+    for k in ("id", "agent", "title", "profile", "status", "notes",
+              "closure_evidence"):
         v = getattr(args, k, None)
         if v is not None:
             rec[k] = v
@@ -670,9 +672,39 @@ def _record(args, piped=None):
         print(_dumps({"ok": False,
                           "error": f"status must be one of {STATUSES}"}))
         return 2
+    # typed delegation contract (ticket 04): --contract validates the
+    # document BEFORE anything is written; invalid contracts fail closed.
+    contract_path = getattr(args, "contract", None) or rec.get("contract")
+    if contract_path:
+        try:
+            with open(contract_path, encoding="utf-8") as fh:
+                contract_data = json.load(fh)
+            contract_errors = _dc.validate_contract(contract_data)
+        except (OSError, ValueError) as exc:
+            contract_errors = ["cannot read contract: %s" % exc]
+        if contract_errors:
+            print(_dumps({"ok": False,
+                          "error": "contract invalid - refusing to record",
+                          "contract_errors": contract_errors}))
+            return 2
+        rec["contract_hash"] = _dc.contract_hash(contract_data)
+        rec["contract_path"] = contract_path
+
     path = _trace_path()
     recs = _load(path)
     now = int(time.time())
+    # closure enforcement: a contract-bound dispatch closing as done must
+    # carry closure evidence - the artifact the contract promised. A bare
+    # status flip without evidence stays open.
+    existing = next((r for r in recs if r.get("id") == rec["id"]), None)
+    bound_hash = rec.get("contract_hash") or         (existing or {}).get("contract_hash")
+    if bound_hash and rec.get("status") == "done":
+        evidence = rec.get("closure_evidence") or             (existing or {}).get("closure_evidence")
+        if not (isinstance(evidence, str) and evidence.strip()):
+            print(_dumps({"ok": False,
+                          "error": "contract-bound dispatch closing as done "
+                                   "requires --closure-evidence"}))
+            return 2
     for r in recs:
         if r.get("id") == rec["id"]:
             rec.setdefault("ts", r.get("ts", now))
@@ -699,6 +731,10 @@ def main(argv=None):
     p.add_argument("--profile", default=None)
     p.add_argument("--status", default=None)
     p.add_argument("--notes", default=None)
+    p.add_argument("--contract", default=None,
+                   help="path to typed delegation contract JSON")
+    p.add_argument("--closure-evidence", dest="closure_evidence",
+                   default=None)
     p.add_argument("--list", action="store_true")
     p.add_argument("--pending", action="store_true")
     p.add_argument("--summary", action="store_true",

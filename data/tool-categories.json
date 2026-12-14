@@ -323,7 +323,8 @@
       "purpose": "Explicit local memory curation, provenance, transfer, and recall.",
       "status": "provisional",
       "extensions": [
-        "devin-memory"
+        "devin-memory",
+        "output-evidence"
       ],
       "verdict": "unreviewed"
     },
