@@ -160,6 +160,11 @@ def browser_endpoint(tmp_path_factory):
     chrome = find_chrome()
     if not chrome:
         pytest.skip("no chromium-family browser found")
+    try:
+        import websocket  # noqa: F401
+    except ImportError:
+        pytest.skip("websocket-client not installed "
+                    "(extensions/ui-oracle/requirements.txt)")
     port = 9333
     with socket.socket() as s:
         if s.connect_ex(("127.0.0.1", port)) == 0:
