@@ -283,4 +283,3 @@ def test_retrieval_channel_labeled_untrusted(cmd):
 ])
 def test_non_retrieval_stays_silent(cmd):
     assert not untrusted(cmd), f"benign command mislabeled: {cmd}"
-
