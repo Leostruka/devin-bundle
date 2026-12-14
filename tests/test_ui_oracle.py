@@ -341,3 +341,14 @@ def test_unreachable_endpoint_typed_error():
     assert rc == 1
     assert out["error"]["code"] == "endpoint_unreachable"
     assert out["api_version"] == 2
+
+def test_out_of_bounds_region_is_not_a_silent_zero():
+    """Oracle integrity: a region outside the image (or degenerate)
+    must never evaluate as luminance 0.0 - that false-passes dark
+    assertions on typos. Adversarial review catch."""
+    white = [[(255, 255, 255)] * 4 for _ in range(4)]
+    rows = oracle.decode_png(oracle_encode := encode_png_rgb(4, 4, white))[3]
+    # fully outside the 4x4 image
+    lum = oracle.region_luminance(rows, 3, 100, 100, 10, 10)
+    assert lum != 0.0 or lum is None,         "out-of-bounds region must not produce a confident zero"
+

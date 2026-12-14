@@ -229,7 +229,9 @@ def region_luminance(rows, channels, x, y, w, h):
             else:
                 total += row[base]
             count += 1
-    return total / count if count else 0.0
+    # None, not 0.0: an empty/degenerate region carries no evidence,
+    # and a confident zero would false-pass dark assertions on typos
+    return total / count if count else None
 
 
 # ---- tree channel ----
@@ -405,6 +407,14 @@ def run_assertions(client, expectations):
             _k, x, y, w, h, lo, hi = spec
             width, height, channels, rows = decoded
             lum = region_luminance(rows, channels, x, y, w, h)
+            if lum is None:
+                results.append({
+                    "channel": "pixels", "kind": kind,
+                    "region": [x, y, w, h], "luminance": None,
+                    "expect": [lo, hi], "pass": False,
+                    "inconclusive": True,
+                    "detail": "region outside image or degenerate"})
+                continue
             ok = lo <= lum <= hi
             results.append({
                 "channel": "pixels", "kind": kind,
@@ -432,7 +442,13 @@ def verdict_from(results):
         return "inconclusive"
     if all(r["pass"] for r in results):
         return "pass"
-    return "fail"
+    # a hard channel failure dominates; inconclusive channels without
+    # any hard failure make the verdict itself inconclusive, never a
+    # confident pass and never a mislabeled fail
+    if any(r["pass"] is False and not r.get("inconclusive")
+           for r in results):
+        return "fail"
+    return "inconclusive"
 
 
 def parse_expectations(args):
