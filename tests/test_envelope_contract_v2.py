@@ -74,6 +74,8 @@ PROBES = [
     ("extensions/gcal/wrapper.py", [], "gcal"),
     ("extensions/offsec-tools/wrapper.py", ["capabilities"], "offsec-tools"),
     ("extensions/rea-ops/wrapper.py", ["capabilities"], "rea-ops"),
+    ("extensions/workflow-packs/packs.py",
+     ["lint", "nonexistent-pack-dir"], "workflow-packs"),
     ("extensions/rz-ops/wrapper.py", ["capabilities"], "rz-ops"),
     ("extensions/stock-footage/fetch.py",
      ["search", "--query", "contract-probe"], "stock-footage"),
