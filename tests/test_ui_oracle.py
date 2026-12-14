@@ -351,4 +351,3 @@ def test_out_of_bounds_region_is_not_a_silent_zero():
     # fully outside the 4x4 image
     lum = oracle.region_luminance(rows, 3, 100, 100, 10, 10)
     assert lum != 0.0 or lum is None,         "out-of-bounds region must not produce a confident zero"
-
