@@ -289,3 +289,30 @@ Start: 2026-12-14 12:24 -03:00. Hard stop verification: 17:30. Deadline: 18:00.
 - integracao: full 5539 passed rc=0; held-out 1113 passed; audit 0 erros.
 - heads: #754 c3da9c0e inclui fix confidence; demais inalterados desde
   o sweep verde commit-a-commit.
+
+## ADVERSARIAL PASS 5 COMPLEMENTO + CI DEBUGGING 2 (17:20-17:40)
+
+- T03 deep security review: queries parametrizadas, digest hex validado
+  antes de path construction, O_EXCL atomico no --out, FTS MATCH failure
+  cai em sqlite error fail-closed. VEREDITO: limpo, sem achados. Cobertura
+  adversarial do programa agora e 9/9 tickets, 6 fixes reais total.
+- CI debugging 2 (#759): whitespace trailing em 2 linhas antigas do ledger
+  + PR-checks gate exige Refs no body. Corrigidos. Licao maior: gh run
+  rerun reusar o payload congelado do webhook - gates dependentes de
+  payload (body/title) reavaliam conteudo pre-edit. Evidencia: rerun das
+  20:27 falhou com body ja corrigido desde 20:21; run do evento edited
+  (20:22) passou. Re-edit emitiu evento fresco, gate verde 20:30.
+  Destilado no Flow 5 (PR #760).
+- licao complementar: verificar mergeStateStatus antes de reagir a rollup
+  noise - #759 estava MERGEABLE/CLEAN o tempo todo; required check e so ci.
+
+## ESTADO FINAL DA SESSAO (17:40)
+
+- 9/9 ticket PRs verdes nos HEADs exatos finais (ultimo: #754 c3da9c0e).
+- #759 ledger: gate verde no evento correto, MERGEABLE/CLEAN.
+- #760 skill distillation: flow 6 + flow 5 payload warning, CI em curso.
+- integracao: 5539 full + 1113 held-out + audit 0 nos heads finais.
+- merge recipe reproduzido do zero com correcao documentada na #746.
+- cobertura adversarial 9/9: 6 fixes (T05 leak, T06 dataloss, T07 oracle
+  OOB, T07 teardown leak, T08 memoria, T09 confidence) + T01/T02/T03/T04
+  limpos.
