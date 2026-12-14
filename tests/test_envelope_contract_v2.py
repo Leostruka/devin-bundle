@@ -67,6 +67,8 @@ PROBES = [
      ["sessions", "--db", "nonexistent-probe.db"], "devin-memory-distill"),
     ("extensions/agent-reach/wrapper.py", [], "agent-reach"),
     ("extensions/voicebox/wrapper.py", [], "voicebox"),
+    ("extensions/ui-oracle/oracle.py",
+     ["capture", "--endpoint", "127.0.0.1:9"], "ui-oracle"),
     ("extensions/hyperframes/wrapper.py", [], "hyperframes"),
     ("extensions/gcal/wrapper.py", [], "gcal"),
     ("extensions/offsec-tools/wrapper.py", ["capabilities"], "offsec-tools"),
