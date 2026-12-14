@@ -27,10 +27,10 @@ clipping); exit 1 on infra failure; exit 2 on usage/validation errors.
 """
 
 import argparse
+import array
 import json
 import math
 import shutil
-import struct
 import subprocess
 import sys
 import wave
@@ -90,8 +90,9 @@ def decode_audio(path, timeout=FFMPEG_TIMEOUT, max_seconds=MAX_SECONDS):
                 "decode_failed", "ffmpeg: %s" % detail)
         raw = proc.stdout
         count = len(raw) // 2
-        samples = struct.unpack("<%dh" % count, raw[:count * 2])
-        return [s / 32768.0 for s in samples], RATE, None
+        samples = array.array("h")
+        samples.frombytes(raw[:count * 2])
+        return samples, RATE, None
     if path.suffix.lower() == ".wav":
         try:
             with wave.open(str(path), "rb") as wf:
@@ -107,8 +108,9 @@ def decode_audio(path, timeout=FFMPEG_TIMEOUT, max_seconds=MAX_SECONDS):
                 "decode_failed",
                 "stdlib fallback supports 16-bit PCM wav only")
         count = len(frames) // 2
-        samples = struct.unpack("<%dh" % count, frames[:count * 2])
-        return [s / 32768.0 for s in samples], rate, None
+        samples = array.array("h")
+        samples.frombytes(frames[:count * 2])
+        return samples, rate, None
     return None, RATE, _err(
         "decode_unavailable",
         "ffmpeg not found and input is not a .wav file")
@@ -117,9 +119,14 @@ def decode_audio(path, timeout=FFMPEG_TIMEOUT, max_seconds=MAX_SECONDS):
 def frame_energies(samples, frame=FRAME, hop=HOP):
     energies = []
     pos = 0
+    scale = 32768.0
     while pos + frame <= len(samples):
         seg = samples[pos:pos + frame]
-        energies.append(math.sqrt(sum(s * s for s in seg) / frame))
+        acc = 0.0
+        for s in seg:
+            v = s / scale
+            acc += v * v
+        energies.append(math.sqrt(acc / frame))
         pos += hop
     return energies
 
@@ -195,10 +202,13 @@ def analyze(samples, rate):
     if not samples:
         return {"verdict": "infra_failure",
                 "detail": "empty sample stream"}
-    peak = max(abs(s) for s in samples)
+    # int16 array in, normalized lazily: materializing python floats
+    # for a 600s cap costs ~420MB where the array costs 28MB
+    peak = max(abs(s) for s in samples) / 32768.0
     if peak < SILENCE_PEAK:
         return {"verdict": "silence", "peak_amplitude": round(peak, 6)}
-    clipped = sum(1 for s in samples if abs(s) >= CLIP_LEVEL) \
+    clip_int = CLIP_LEVEL * 32768.0
+    clipped = sum(1 for s in samples if abs(s) >= clip_int) \
         / len(samples)
     if clipped >= CLIP_FRACTION:
         return {"verdict": "clipping",
