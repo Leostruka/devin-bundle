@@ -18,6 +18,7 @@ CHILDREN = [
     'gh-pr-assignee.py',
     'stuck-detect.py',
     'git-diff-stat.py',
+    'output-evidence-hook.py',
 ]
 
 

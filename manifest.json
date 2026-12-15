@@ -2116,6 +2116,12 @@
       "exported_at": "2026-11-17"
     },
     {
+      "name": "output-evidence-hook.py",
+      "purpose": "PostToolUse hook - archives CLI overflow output into the redacting output-evidence store, quick-exit when no overflow",
+      "export_hash": "86e4b0232c3c9a7acbea487a075b70b6f495a7d872e566d99612047c93842685",
+      "exported_at": "2026-12-15"
+    },
+    {
       "name": "permission-gate.py",
       "original_path": "%APPDATA%\\devin\\scripts\\permission-gate.py",
       "purpose": "PermissionRequest hook: auto-approves provably read-only exec commands, silent otherwise.",
@@ -2137,7 +2143,7 @@
     {
       "name": "post-exec.py",
       "purpose": "PostToolUse exec consolidated checks (silent-error+context-pressure+memory-post-exec+gh-pr-assignee)",
-      "export_hash": "DD006C93B9B9B7D23215B165342CADE1ABD8B7035B43D52EEDEB1B9060540F9F",
+      "export_hash": "58b0ff9756c5827227801c368653cb5cbbeb3295111790b2d6aaef203fb6550f",
       "exported_at": "2026-11-17"
     },
     {
@@ -2389,7 +2395,7 @@
       "export_hash": "aa1426c384e27f24850c4444e4e2443419bf78e28ff7dae0654f28ce024361d4"
     }
   ],
-  "script_count": 91,
+  "script_count": 92,
   "mcp_count": 1,
   "agent_count": 22,
   "tool_count": 28,

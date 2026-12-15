@@ -192,6 +192,55 @@ metric: errors=0; warnings=5, including expected repo-live drift for edited file
 verdict: committable locally, warnings tracked in C5
 artifact: `.devin/scratch/audit-battery1.txt`
 
+cycle: 09
+change: wrote output-evidence overflow-hook regressions before implementation
+test: `.devin/scratch/battery2-red.txt`
+metric: 5 failed in 0.37s because hook and chain integration did not exist
+verdict: red baseline established
+artifact: tests/test_output_evidence_hook.py
+
+cycle: 10
+change: refactored store persistence into importable `put_bytes` and added conditional overflow archiving hook
+test: `.devin/scratch/battery2-hook.txt`
+metric: 5 passed in 0.77s; redaction persisted `[REDACTED:openai-key]`, not the canary
+verdict: accepted
+artifact: scripts/output-evidence-hook.py; extensions/output-evidence/store.py
+
+cycle: 11
+change: wired the hook into consolidated `post-exec.py` and added a real-runner merge regression
+test: `.devin/scratch/battery2-integration.txt`
+metric: 6 passed in 0.56s
+verdict: chain integration green
+artifact: scripts/post-exec.py
+
+cycle: 12
+change: ran the existing output-evidence store regression suite after the refactor
+test: `.devin/scratch/battery2-green1.txt`
+metric: all 21 store tests passed inside the 26-test run; the one failure was the newly written chain assertion using the wrong quote shape, corrected before cycle 11
+verdict: no store behavior regression
+artifact: tests/test_output_evidence_store.py
+
+cycle: 13
+change: measured hook cost on no-overflow and small-overflow paths
+test: `.devin/scratch/output-evidence-bench.txt`
+metric: no-overflow p50 0.53ms p95 0.94ms; deduped small-overflow p50 4.18ms p95 5.55ms
+verdict: cost acceptable inside already-heavier post-exec chain
+artifact: `.devin/scratch/output-evidence-bench.txt`
+
+cycle: 14
+change: registered the new script in manifest counts and ran the canonical managed reconcile cascade
+test: `.devin/scratch/reconcile-battery2.txt` and `.devin/scratch/reconcile-battery2-final.txt`
+metric: reconcile rc=0, residual_drift empty, audit errors=0; script count 91 to 92
+verdict: distribution metadata and live install synchronized
+artifact: manifest.json; README.md; `.devin/docs/TOOLS-MAP.md`
+
+cycle: 15
+change: restored the accidentally dropped O_EXCL explanatory comment and re-synced that one-file drift
+test: `.devin/scratch/reconcile-battery2-final.txt`
+metric: selected only `extensions/output-evidence/store.py`, verify clean, audit errors=0
+verdict: hardening review closed
+artifact: extensions/output-evidence/store.py
+
 ## Stage 5 close
 
 pending

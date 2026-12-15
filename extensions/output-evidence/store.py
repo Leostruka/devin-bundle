@@ -182,17 +182,10 @@ def _is_binary(raw):
     return False
 
 
-def cmd_put(args):
-    root = args.root
-    if args.file:
-        try:
-            raw = Path(args.file).read_bytes()
-        except OSError as exc:
-            return _fail("cannot read input file: %s" % exc)
-    else:
-        raw = sys.stdin.buffer.read()
+def put_bytes(raw, root, tool="", session=""):
+    """Store bytes after redaction and return (result, error)."""
     if not raw:
-        return _fail("empty input - nothing to store")
+        return None, "empty input - nothing to store"
 
     binary = _is_binary(raw)
     if binary:
@@ -223,7 +216,7 @@ def cmd_put(args):
                 os.unlink(str(tmp))
             except OSError:
                 pass
-            return _fail("cannot write blob: %s" % exc)
+            return None, "cannot write blob: %s" % exc
 
     root.mkdir(parents=True, exist_ok=True)
     conn = _connect(root)
@@ -234,7 +227,7 @@ def cmd_put(args):
             preview = text[:240] if text else ""
             conn.execute(
                 "INSERT INTO entries VALUES (?,?,?,?,?,?,?,?)",
-                (digest, time.time(), args.tool or "", args.session or "",
+                (digest, time.time(), tool or "", session or "",
                  len(raw), redactions,
                  "binary" if binary else "utf-8", preview))
             if text:
@@ -243,14 +236,30 @@ def cmd_put(args):
                     (digest, text))
             conn.commit()
     except sqlite3.Error as exc:
-        return _fail("sqlite error: %s" % exc)
+        return None, "sqlite error: %s" % exc
     finally:
         conn.close()
 
-    _emit({"ok": True, "status": "ok", "result": {
+    return {
         "sha256": digest, "bytes": len(raw), "redactions": redactions,
         "encoding": "binary" if binary else "utf-8", "deduped": deduped,
-        "blob": str(blob)}})
+        "blob": str(blob)}, None
+
+
+def cmd_put(args):
+    root = args.root
+    if args.file:
+        try:
+            raw = Path(args.file).read_bytes()
+        except OSError as exc:
+            return _fail("cannot read input file: %s" % exc)
+    else:
+        raw = sys.stdin.buffer.read()
+    result, error = put_bytes(
+        raw, root, tool=args.tool or "", session=args.session or "")
+    if error:
+        return _fail(error)
+    _emit({"ok": True, "status": "ok", "result": result})
     return 0
 
 
