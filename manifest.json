@@ -109,7 +109,7 @@
       "name": "animation-direction",
       "source": "devin-bundle",
       "purpose": "Use when turning narrated video/audio into synced code-rendered motion graphics — narration -> timestamped transcript -> scene plan -> approval gate -> Remotion render -> ffmpeg composite. Covers the motion vocabulary, beat-to-visual mapping, scene-plan v2 schema, and the mandatory plan gate via extensions/asr + extensions/remotion-render.",
-      "export_hash": "297df2e86d5168bb2ee818919e55cc9f43588443b30b8f8c89c23a8a36f7e777",
+      "export_hash": "c3ccd050e58bb8ac3ac91c183ba1e13c7f2d6aa6ecaeee5b4bd9d33ab378fd50",
       "maturity": "standard",
       "trigger_phrases": [
         "intentional motion",
@@ -2076,7 +2076,7 @@
     {
       "name": "managed-reconcile.py",
       "purpose": "deterministic one-command reconcile cascade - sync-live drift selection (audit-16b trees + ledger Outdated/Removed) -> sync-manifest repair -> anchored count rewrites -> settle fixed point -> verify -> audit; envelope v2",
-      "export_hash": "820e7aebbf90db254421047c648625a249f21cc889031d784e87a4eced5ed2ad",
+      "export_hash": "d97d4dfd3c72107a0bd29979d69e6f2930045a2370a207974fc1caac7a1fcbd0",
       "exported_at": "2026-12-03"
     },
     {
@@ -2119,7 +2119,7 @@
       "name": "permission-gate.py",
       "original_path": "%APPDATA%\\devin\\scripts\\permission-gate.py",
       "purpose": "PermissionRequest hook: auto-approves provably read-only exec commands, silent otherwise.",
-      "export_hash": "8420014E534AAF83BC381F61301CB9EB349F516BC19FAE0C0C26CFD653FBBEAB",
+      "export_hash": "e01143b8366a7e1559f815f685d09383d5a223bcc28be04ade4e4aa6cc041a53",
       "exported_at": "2026-11-17"
     },
     {
@@ -2319,7 +2319,7 @@
     {
       "name": "untrusted-content-gate.py",
       "purpose": "deterministic advisory PostToolUse gate - labels web/PR/retrieved content trust=untrusted, cooldown-limited, never blocks",
-      "export_hash": "35feb3cc764de4f5a2d64034879519b6a4621b0695a7a2d94f9198a69a1d2848",
+      "export_hash": "5804d4bd940b2df4290c28a6362a13ea5034c425817305c10b666d3fbec53a0a",
       "exported_at": "2026-12-02"
     },
     {
@@ -2371,7 +2371,7 @@
     {
       "name": "validate-eval-manifest.py",
       "purpose": "Model-eval reproducibility manifest validator - hashes, seeds, backend, context, decoding, hardware, license provenance (media-driven-improvements issue 02, synthesis R2+R7)",
-      "export_hash": "26a1decd61adc975757d9682f5a6d8598f5185d217b4d4eee5e1ab37fbf00d27"
+      "export_hash": "ac2c71d25bee2b767220e32859586c83b5e96f4bb541abfe9fa520d61170133c"
     },
     {
       "name": "build-capability-index.py",

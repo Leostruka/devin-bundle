@@ -748,7 +748,9 @@ def frame_one(row, out, cache, timeout, max_pages=DEFAULT_MAX_PAGES):
     elif visual_empty:
         pages_uncapped = 0
     else:
-        pages_uncapped = max(1, math.ceil(duration / 48.0))
+        full_pages = int(duration // 48.0)
+        remainder = duration - full_pages * 48.0
+        pages_uncapped = max(1, full_pages + (1 if remainder >= 3.0 else 0))
     pages = min(pages_uncapped, max_pages)
     result["duration_seconds"] = duration
     result["duration_unknown"] = duration_unknown

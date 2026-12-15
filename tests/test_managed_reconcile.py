@@ -248,6 +248,21 @@ def test_audit_managed_tree_map_covers_top_level_scripts():
     assert "('scripts', 'scripts')" in source
 
 
+def test_extension_runtime_cache_is_not_selected_or_synced(tmp_path):
+    repo = _make_repo(tmp_path)
+    live = _make_live(tmp_path)
+    cache_file = (repo / "extensions" / "asr" / "_cache" /
+                  "ggml-small.bin")
+    cache_file.parent.mkdir(parents=True)
+    cache_file.write_bytes(b"runtime-cache")
+    proc = _run(["--repo", str(repo), "--live", str(live), "--no-audit"])
+    assert proc.returncode == 0, proc.stderr + proc.stdout
+    payload = json.loads(proc.stdout)
+    stage = payload["result"]["stages"][0]
+    assert "extensions/asr/_cache/ggml-small.bin" not in stage["selected"]
+    assert not (live / "extensions" / "asr" / "_cache" /
+                "ggml-small.bin").exists()
+
 
 def test_ledger_modified_script_is_not_auto_overwritten(tmp_path):
     # ledger-Modified means local live drift; tree-drift repair must report it

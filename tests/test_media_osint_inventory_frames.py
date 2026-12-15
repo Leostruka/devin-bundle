@@ -458,6 +458,29 @@ def test_frames_max_pages_cli_override_controls_fanout(tmp_path, monkeypatch):
     assert payload["result"]["results"][0]["max_pages"] == 2
 
 
+def test_frames_fractional_terminal_page_does_not_probe_past_last_full_sheet(tmp_path, monkeypatch):
+    mod = _load()
+    out, cache = _inventory_batch(tmp_path)
+    info = _json(cache / "Abc123.info.json")
+    info["duration"] = 480.862
+    _write_json(cache / "Abc123.info.json", info)
+    mod.cmd_inventory(_ns(out=str(out), media_cache=str(cache), expect_count=None))
+    offsets = []
+
+    def fake_run(cmd, **kw):
+        offsets.append(float(cmd[cmd.index("-ss") + 1]))
+        Path(cmd[-1]).write_bytes(b"jpg")
+        return types.SimpleNamespace(returncode=0, stdout="", stderr="")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    payload, rc = mod.cmd_frames(_ns(out=str(out), media_cache=str(cache), timeout=5))
+    assert rc == 0
+    row = payload["result"]["results"][0]
+    assert row["pages"] == 10
+    assert row["pages_uncapped"] == 10
+    assert max(offsets) == 432.0
+
+
 def test_frames_rejects_nonpositive_max_pages(tmp_path):
     mod = _load()
     out, cache = _inventory_batch(tmp_path)

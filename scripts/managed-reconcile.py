@@ -112,7 +112,9 @@ def discover_tree_drift(repo, live):
         if not root.is_dir():
             continue
         for dirpath, dirnames, filenames in os.walk(root):
-            dirnames[:] = [d for d in dirnames if d not in _SKIP_DIRS]
+            dirnames[:] = [d for d in dirnames
+                           if d not in _SKIP_DIRS
+                           and not (repo_dir == "extensions" and d == "_cache")]
             for fn in filenames:
                 if fn.endswith(".pyc"):
                     continue

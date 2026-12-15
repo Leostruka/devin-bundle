@@ -1,14 +1,14 @@
 # Devin CLI compatibility
 
-validated_by: tests/validation/test_cli_3000_17_16_compatibility.py, tests/validation/test_cli_3000_16_16_compatibility.py, tests/validation/test_cli_3000_16_11_compatibility.py, tests/validation/test_cli_contract_doc.py
+validated_by: tests/validation/test_cli_3000_17_20_compatibility.py, tests/validation/test_cli_3000_17_16_compatibility.py, tests/validation/test_cli_3000_16_16_compatibility.py, tests/validation/test_cli_3000_16_11_compatibility.py, tests/validation/test_cli_contract_doc.py
 
-## Validated release (verified 2026-12-10, CLI 3000.17.16)
+## Validated release (verified 2026-12-15, CLI 3000.17.20)
 
-The bundle is validated against Devin CLI `3000.17.16` (see `data/bundle-identity.json`).
+The bundle is validated against Devin CLI `3000.17.20` (see `data/bundle-identity.json`).
 
 `data/bundle-identity.json` carries only the validated version; release notes for that version and intermediate CLI versions come from the Devin CLI changelog, with binary probes used when the packaged changelog lags.
 
-## Verification cadence (verified 2026-12-10, CLI 3000.17.16)
+## Verification cadence (verified 2026-12-15, CLI 3000.17.20)
 
 This doc tracks `validated_cli_version` in `data/bundle-identity.json`.
 Every section header is stamped with the CLI version it was checked
@@ -35,6 +35,35 @@ Capabilities added since 3000.6.x that interact with bundle surfaces, with the b
 | `agent.codex_tools` | not adopted | GPT-specific tool set; irrelevant under the SWE-2 model policy. |
 | `shell.exec_shell` (beta) | not adopted | Bundle hook scripts are `python` invocations, shell-agnostic. |
 | `DEVIN_REFUSAL_FALLBACK` env var | not adopted | Env var, not a `config.json` key; cannot be shipped via the config template. |
+
+## 3000.17.20 capabilities (verified 2026-12-15, CLI 3000.17.20)
+
+Capabilities and runtime contracts verified in `3000.17.20` (`5f23852263c1`) since `3000.17.16`. The GitHub release was published on 2026-12-14 and its body links to a `3000.17.20` changelog anchor, but the live stable changelog fetched on 2026-12-15 still started at `3000.17.16`. The packaged changelog inside the `3000.17.20` distribution adds the `3000.17.16` notes and also has no `3000.17.20` section. The feature table below therefore separates documented evidence from binary and local-probe evidence instead of treating the missing changelog as proof of an empty release.
+
+The public GitHub tags `3000.17.16` and `3000.17.20` both resolved to commit `eb11ea01cfa276b37cf1ffb00cca7dd097fdb5f9` when queried on 2026-12-15, while the installed binaries differed. SHA256 was `8aeda4c383558128cfbe2b903ffecae715a182bf7e5cc2d62a8350b7ea6d6e72` for the `3000.17.16` Windows binary and `5172006297ef08b1a0417ff9b53b79db19f511b81b398e2fd0408d94be82a35c` for the `3000.17.20` Windows binary. This means the public repository tag comparison is not sufficient evidence about the shipped binary.
+
+| Capability | Decision | Rationale |
+|---|---|---|
+| Enterprise `system.json` proxy precedence | adopted (passive) | Packaged docs changed the failure mode: the enterprise proxy takes precedence and a user-level `proxy` block is ignored, rather than making startup fail when both exist. The bundle ships no proxy block, so there is no migration. No machine-wide policy probe was run because `C:\ProgramData\Devin\system.json` is an administrator-owned host surface. |
+| Packaged documentation catch-up for `3000.17.16` features | documented | The `3000.17.20` packaged docs now include `SessionTitle`, `PreCompact`, handoff before PR creation, credential-file omission, MCP registry fetch detail, plugin `#subdir` install, `devin ls` side-effect avoidance, OSC 7577, first-turn export/debug completeness, and mouse click cursor positioning. These were already covered by the live `3000.17.16` changelog and require no new bundle action. |
+| CLI command surface | adopted (passive) | `devin doctor`, `devin models list`, `devin ls --format json`, `devin rules list`, `devin mcp list --json`, `devin completion --help`, and `devin --help` outputs were byte-identical between the installed `3000.17.16` and `3000.17.20` binaries on the same host/account, except the expected version strings and the embedded `devin-cli` skill path in `skills list`. |
+| Free-primary model policy | adopted (passive) | `devin models list` was byte-identical across the two installed binaries on the same account and still marked the SWE-2.1, SWE-2, and SWE-2 Flash non-lightning entries used by the bundle as `Free`. Model inventory is server-dynamic, so this is compatibility evidence, not a `3000.17.20` feature claim. |
+| Hook event and payload contract | adopted (passive) | Smart-mode and normal-mode print probes captured unchanged field sets for `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PermissionRequest`, `PostToolUse`, `Stop`, `SessionEnd`, and `SessionTitle`. `tool_use_id` remains present in tool-related payloads; `tool_response` remains `success`, `output`, `error`; `SessionTitle` carries `title`, `prompt`, `session_id`, and `prompt_id`. |
+| `devin -p` piped stdin | adopted (passive) | `printf 'Reply exactly: OK' | devin -p --respect-workspace-trust false --model swe-2-1-low` exited 0 and printed `OK`. Smart mode auto-approved a bounded `printf` probe; normal mode emitted `PermissionRequest` before the expected non-interactive rejection. |
+| Sandbox and autonomous mode guard | adopted (passive) | `devin --permission-mode autonomous -p ...` without `--sandbox` exits 1 before session start with `Error: --permission-mode autonomous requires --sandbox`, unchanged from `3000.17.16`. `devin sandbox setup` exits 0 while printing the native-Windows WSL 2 prerequisite. |
+| Official lifecycle event count | documented | The `3000.17.20` hooks overview names ten documented lifecycle events in its table. The bundle's "eleven supported events" wording counts the additional `PostCompact` compatibility hook documented in the changelog alongside canonical `PostCompaction`. Claude-format `Notification` and `SubagentStop` declarations are tolerated compatibility behavior, not extra rows in the official native-event table. |
+
+Empirical compatibility evidence 2026-12-15 on the installed `3000.17.20` binary:
+
+- Probe artifact root: `.devin/scratch/cli-3000.17.20-probe/`. The surface summary is `surface-probe-summary.json`; per-command stdout/stderr files use `<version>-<probe>.<stream>.txt`.
+- Packaged docs diff: `packaged-share-diff.txt` shows 10 differing files under `share/`: `changelog/stable.mdx`, `enterprise/system-config.mdx`, hook lifecycle/overview docs, MCP configuration, plugin overview, handoff, command reference, config-file reference, and `man/man1/devin.1`. `packaged-docs-diff-detail.txt` records the content diff. Hook, sandbox, subagent, permissions, plugin, MCP, and command contract docs not listed there were byte-identical.
+- Binary string triage: `strings-added-3000.17.20.txt` and `strings-removed-3000.17.20.txt` preserve the raw added/removed string sets. Direct term counts showed no meaningful contract delta for `sidekick`, `Local Fusion`, `/fusion`, `/billing`, `SubagentStop`, `Notification`, `updatedInput`, `SessionTitle`, `context_usage_percent`, workspace/session storage terms, or browser-preview terms. These are binary evidence only, not release-feature claims.
+- CLI surface probes: `devin doctor` passed 3/3 with 27 custom subagent profiles on both versions; `devin ls --format json` preserved the object shape; `devin mcp list --json` returned `[]` with exit 0; `devin completion --help` still documents bash, zsh, fish, and PowerShell; `devin sandbox setup` produced the same native-Windows WSL 2 prerequisite text on both versions.
+- Hook stdin probe: the capture hook registered for `SessionStart`, `UserPromptSubmit`, `PermissionRequest`, `PreToolUse`, `PostToolUse`, `Stop`, `SessionEnd`, `SessionTitle`, `PreCompact`, and `PostCompaction` wrote `project/.devin/captures.jsonl` plus the per-run copies `smart-tool-captures.jsonl` and `normal-tool-captures.jsonl`. `PreCompact did not fire` because the short probe did not compact; `PostCompaction` did not fire for the same reason. No field regression was observed in the events that did fire.
+- Print probes: `print-3000.17.20.stdout.txt` contains exactly `OK`; `smart-tool-3000.17.20.stdout.txt` contains `OK`; `normal-tool-3000.17.20.stderr.txt` records the expected non-interactive permission rejection. `3000.17.20-autonomous-print.stderr.txt` records the sandbox requirement.
+- Validation during this alignment is recorded in `.devin/ledgers/devin-cli-newversion-media-osint.md` under G7/G8. The pin was advanced only after the documentation and regression-test evidence existed.
+
+Prior adoption decisions were re-reviewed against the byte-identical CLI surface outputs, hook probes, packaged docs diff, and permission/sandbox probes above. No carried decision required reversal in this alignment.
 
 ## 3000.17.16 capabilities (verified 2026-12-10, CLI 3000.17.16)
 
