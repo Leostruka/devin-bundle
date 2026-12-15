@@ -88,6 +88,48 @@ def test_asr_zero_rc_with_invalid_json_is_failed_output(tmp_path, monkeypatch):
     assert row["rc"] == 1
 
 
+def test_asr_timeout_removes_partial_transcript_but_keeps_stderr(tmp_path, monkeypatch):
+    mod = _load()
+    out, cache = _inventory_batch(tmp_path)
+    invargs = _ns(out=str(out), media_cache=str(cache), expect_count=None)
+    mod.cmd_inventory(invargs)
+
+    def fake_run(cmd, **kw):
+        kw["stdout"].write("{partial")
+        kw["stderr"].write("timeout diagnostic")
+        raise subprocess.TimeoutExpired(cmd, kw.get("timeout", 5))
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    args = _ns(out=str(out), media_cache=str(cache), model="small",
+               workers=1, timeout=5, transcriber=None)
+    payload, rc = mod.cmd_asr(args)
+    assert rc != 0
+    row = payload["result"]["results"][0]
+    assert row["status"] == "timeout"
+    assert not (out / "transcripts" / "Abc123.json").exists()
+    assert "timeout diagnostic" in (out / "transcripts" / "Abc123.stderr").read_text(
+        encoding="utf-8")
+
+
+def test_asr_nonzero_removes_partial_transcript(tmp_path, monkeypatch):
+    mod = _load()
+    out, cache = _inventory_batch(tmp_path)
+    invargs = _ns(out=str(out), media_cache=str(cache), expect_count=None)
+    mod.cmd_inventory(invargs)
+
+    def fake_run(cmd, **kw):
+        kw["stdout"].write("{partial")
+        return types.SimpleNamespace(returncode=2)
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    args = _ns(out=str(out), media_cache=str(cache), model="small",
+               workers=1, timeout=5, transcriber=None)
+    payload, rc = mod.cmd_asr(args)
+    assert rc != 0
+    assert payload["result"]["results"][0]["status"] == "error"
+    assert not (out / "transcripts" / "Abc123.json").exists()
+
+
 def test_asr_missing_media_after_inventory_is_explicit_row_failure(tmp_path, monkeypatch):
     mod = _load()
     out, cache = _inventory_batch(tmp_path)

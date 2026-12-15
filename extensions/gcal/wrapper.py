@@ -28,6 +28,7 @@ Defaults: --from today 08:00 local-naive-UTC, --to same day 20:00.
 import json
 import os
 import sys
+import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -82,6 +83,46 @@ def _stamp(payload):
     return payload
 
 
+
+
+def _error_detail(exc):
+    """Compact, sanitized exception detail for user-facing CLI errors.
+
+    urllib's default HTTPError string drops the response body, which hides
+    the decisive OAuth error (`invalid_grant`). Parse only whitelisted error
+    fields instead of echoing the raw body; response payloads are untrusted
+    and can carry request echoes or secrets. OAuth invalid_grant gets the
+    actionable credential hint because that is the token-exchange failure
+    users can actually fix.
+    """
+    if isinstance(exc, urllib.error.HTTPError):
+        detail = "HTTP %s" % exc.code
+        error_name = ""
+        description = ""
+        try:
+            body = exc.read().decode("utf-8", "replace")
+            data = json.loads(body)
+        except Exception:
+            data = None
+        if isinstance(data, dict):
+            err = data.get("error")
+            if isinstance(err, str):
+                error_name = err
+            elif isinstance(err, dict) and isinstance(err.get("message"), str):
+                description = err["message"]
+            raw_desc = data.get("error_description")
+            if isinstance(raw_desc, str):
+                description = raw_desc or description
+        if error_name:
+            detail += " error=" + error_name[:80]
+        if description:
+            safe = " ".join(description.split())[:180]
+            detail += " description=" + safe
+        if error_name == "invalid_grant":
+            detail += ("; stored Google refresh token is invalid or expired - "
+                       "re-run Google OAuth credential setup and retry")
+        return detail
+    return str(exc)
 
 
 def emit(payload, code=0):
@@ -232,7 +273,7 @@ def _busy_from_source(argv):
                     "caldav", None, None)
         except Exception as e:
             emit({"status": "error",
-                  "stderr": f"caldav free-busy failed: {e}"}, 1)
+                  "stderr": f"caldav free-busy failed: {_error_detail(e)}"}, 1)
     creds = gcal.load_credentials()
     if not creds:
         emit({"status": "missing",
@@ -248,7 +289,7 @@ def _busy_from_source(argv):
         extras = {"truncated": True} if res.get("truncated") else None
         return res["busy"], "api", res["all_day"], extras
     except Exception as e:  # network/HTTP/JSON failures -> error env
-        emit({"status": "error", "stderr": f"free-busy failed: {e}"}, 1)
+        emit({"status": "error", "stderr": f"free-busy failed: {_error_detail(e)}"}, 1)
 
 
 def cmd_free_busy(argv):

@@ -207,6 +207,7 @@ def test_download_success_copies_metadata_and_reports(tmp_path, monkeypatch):
     payload, rc = mod.cmd_download(args)
     assert rc == 0
     assert payload["result"]["downloaded_count"] == 1
+    assert "--ignore-config" in commands[0]
     assert "--write-subs" in commands[0]
     assert "--write-auto-subs" in commands[0]
     assert (out / "meta" / "Abc123.info.json").exists()

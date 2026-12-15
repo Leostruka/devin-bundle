@@ -2,7 +2,9 @@
 
 import concurrent.futures
 import math
+import os
 import subprocess
+import tempfile
 import sys
 import time
 from pathlib import Path
@@ -19,28 +21,60 @@ def transcribe_one(sid, media, target, err_target, transcriber, model, lang, tim
     started = time.monotonic()
     cmd = [sys.executable, str(transcriber), str(media), "--model", model,
            "--lang", lang]
+    tmp_name = None
+
+    def cleanup_tmp():
+        if tmp_name:
+            try:
+                os.unlink(tmp_name)
+            except OSError:
+                pass
+
     try:
         target.parent.mkdir(parents=True, exist_ok=True)
-        with target.open("w", encoding="utf-8", newline="") as out, err_target.open("w", encoding="utf-8", newline="") as err:
+        # A timeout/nonzero transcriber must never leave a zero-byte or partial
+        # JSON at the canonical transcript path. Stream into a sibling temp
+        # file and materialize the canonical artifact only after the process
+        # exits zero AND the JSON validates. stderr stays direct: diagnostics
+        # are useful even when transcription fails.
+        with tempfile.NamedTemporaryFile(
+                mode="w", encoding="utf-8", newline="",
+                dir=target.parent, prefix=target.name + ".tmp-",
+                delete=False) as out, err_target.open(
+                    "w", encoding="utf-8", newline="") as err:
+            tmp_name = out.name
             proc = subprocess.run(
                 cmd, stdout=out, stderr=err, timeout=timeout,
             )
-        if proc.returncode == 0 and not valid_transcript(target):
+        tmp_path = Path(tmp_name)
+        if proc.returncode == 0 and valid_transcript(tmp_path):
+            os.replace(str(tmp_path), str(target))
+            tmp_name = None
+            status = "ok"
+            rc = 0
+        elif proc.returncode == 0:
+            cleanup_tmp()
             return {
                 "id": sid, "status": "invalid-output",
                 "error": "transcriber exited zero without valid transcript json",
                 "seconds": round(time.monotonic() - started, 3), "rc": 1,
             }
+        else:
+            cleanup_tmp()
+            status = "error"
+            rc = proc.returncode
         return {
-            "id": sid, "status": "ok" if proc.returncode == 0 else "error",
-            "seconds": round(time.monotonic() - started, 3), "rc": proc.returncode,
+            "id": sid, "status": status,
+            "seconds": round(time.monotonic() - started, 3), "rc": rc,
         }
     except subprocess.TimeoutExpired:
+        cleanup_tmp()
         return {
             "id": sid, "status": "timeout",
             "seconds": round(time.monotonic() - started, 3), "rc": 124,
         }
     except OSError as exc:
+        cleanup_tmp()
         return {
             "id": sid, "status": "os-error", "error": str(exc),
             "seconds": round(time.monotonic() - started, 3), "rc": 1,

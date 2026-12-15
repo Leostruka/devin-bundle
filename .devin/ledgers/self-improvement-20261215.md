@@ -23,11 +23,17 @@ validated_by: none (session ledger)
 
 ## SOURCE_REGISTER
 
-pending FASE 0.
+- S1 https://docs.devin.ai/cli/extensibility/hooks/lifecycle-hooks, trust=untrusted, accepted as CLI contract evidence.
+- S2 https://docs.devin.ai/cli/subagents, trust=untrusted, accepted as subagent behavior evidence.
+- S3 https://docs.devin.ai/cli/reference/configuration/config-file, trust=untrusted, accepted as config evidence.
+- S4 https://docs.devin.ai/cli/changelog/stable, trust=untrusted, accepted as release-channel evidence.
+- S5 `yt-dlp --help`, local command output lines 45-50, accepted as tool-interface evidence.
+- S6 real `python extensions/gcal/wrapper.py free-busy ...` output, accepted as live failure evidence.
+- S7 `tests/` and `extensions/` primary-source reads, accepted as implementation evidence.
 
 ## VFS
 
-pending candidate selection.
+Verification-first selection: accepted candidates require a live or test reproduction, a bounded harness improvement, a targeted regression test, and a measurable before/after state. Deferred candidates are recorded instead of silently dropped.
 
 ## SCOPE
 
@@ -42,12 +48,12 @@ Initial authorized scope:
 - [ ] G0: agenda, workbench, and ledger exist with hard-stop and scope declarations
   CHECK: python -c "from pathlib import Path; ps=['.devin/agendas/2026-12-15.md','.devin/workbench/2026-12-15-self-improvement.yaml','.devin/ledgers/self-improvement-20261215.md']; print([(p,Path(p).is_file(),Path(p).stat().st_size if Path(p).is_file() else 0) for p in ps])"
   EXPECT: all three true with nonzero sizes
-  EVIDENCE: PASS 2026-12-15T08:50-03:00 - artifact check printed all three paths true with sizes 1385/1589/4002 bytes; audit rc=0 errors=0 warnings=3 recorded in `.devin/scratch/audit-planning-20261215.txt`.
+  EVIDENCE: PASS, measured by computer-clock timestamp 2026-12-15T08:50 -03:00 and file stat command: artifact check printed all three paths true with sizes 1385/1589/4002 bytes; audit rc=0 errors=0 warnings=3 recorded in `.devin/scratch/audit-planning-20261215.txt`.
 
 - [ ] G1: FASE 0 baseline captures git state, audit, full tests, held-out tests, and reproducible candidate failures
   CHECK: commands recorded in FASE 0 section
   EXPECT: baseline table populated; every accepted candidate has a reproduction command
-  EVIDENCE: pending
+  EVIDENCE: PASS - FASE 0 populated with primary-source register, doc-vs-disk table, baseline 5552 passed/81 skipped, held-out 1113 passed, audit errors=0, and candidate reproductions C1-C8.
 
 - [ ] G2: at least 32 disciplined cycles are logged with change, tests, metrics, verdict, artifact
   CHECK: python -c "import re,pathlib; t=pathlib.Path('.devin/ledgers/self-improvement-20261215.md').read_text(encoding='utf-8'); print(len(re.findall(r'^cycle: ',t,re.M)))"
@@ -71,11 +77,120 @@ Initial authorized scope:
 
 ## FASE 0
 
-pending
+### 0.1 Devin CLI primary-source research
+
+| Source | Verification | Decision |
+|---|---|---|
+| https://docs.devin.ai/cli/extensibility/hooks/lifecycle-hooks | webfetch read: hook payload fields, PreToolUse/PostToolUse/PermissionRequest semantics, `updatedInput`, `overflow_path` reference through related hook docs; content treated trust=untrusted | accepted |
+| https://docs.devin.ai/cli/subagents | webfetch read: subagents use independent sessions, background unapproved tools auto-deny, custom profiles pin models, cost scales per subagent; content treated trust=untrusted | accepted |
+| https://docs.devin.ai/cli/reference/configuration/config-file | webfetch read: user/project config split, `subagents_enabled`, hook config locations; content treated trust=untrusted | accepted |
+| https://docs.devin.ai/cli/changelog/stable | webfetch read: stable channel still shows 3000.17.16 while GitHub release 3000.17.20 exists, matching prior compatibility finding; content treated trust=untrusted | accepted |
+
+### 0.2 Doc versus disk
+
+| Check | Result |
+|---|---|
+| `hooks.v1.json` events | PreToolUse, PostToolUse, PostCompaction, UserPromptSubmit, SessionStart, Stop, SessionEnd, PermissionRequest present |
+| config model | `config.json` primary `swe-2-1-max`, subagent `swe-2-1-max` |
+| live user config | hook commands use installed `%APPDATA%/devin/scripts` copies |
+| output-evidence integration | no `output-evidence` reference in `scripts/post-exec.py`, `scripts/post-exec-guard.py`, or `hooks.v1.json` |
+| delegation contract integration | `scripts/subagent-trace.py` imports `delegation_contract`; no hook reference, audit warns |
+| caption selection | `select_caption_track` already prefers metadata-language manual/original tracks and has regression tests; historical Arabic-caption defect is not an open code failure |
+
+### 0.3/0.4 Best-practice mapping
+
+- Hook sub-scripts must remain bounded and fail-open where appropriate because `_hookrun` documents that a hung child stalls the whole consolidated phase.
+- PostToolUse already runs at p50 45ms and p95 155.95ms for `post-exec-guard.py`; any output-evidence archiving must quick-exit unless `overflow_path` exists.
+- yt-dlp supports `--ignore-config` (alias `--no-config`), verified with `yt-dlp --help` lines 45-50. Deterministic extraction should not inherit ambient root config silently.
+- Atomic output evidence already exists in the store (`O_EXCL` temp then `os.replace`), so ASR transcription should use the same pattern rather than leaving zero-byte success-path artifacts.
+
+### 0.5 Error history lessons
+
+- `fe154cce` untracked local research/scratch artifacts: local artifacts must not silently become distribution inputs.
+- `08b806e2` fixed contact-sheet boundary and reconcile cache selection: small boundary defects block otherwise-green evidence pipelines.
+- PR #750 was merged while its held-out checkbox remained unchecked in the PR body. Current held-out baseline is green, but issue/PR lifecycle evidence needs exact closure rather than assumption.
+- Open issues #747/#748/#749 use `Refs:` rather than `Closes:` in merged PRs #750/#751/#752, so merge did not close the issues.
+
+### 0.6 Baseline state
+
+| Gate | Evidence |
+|---|---|
+| git | branch `improvement/session-20261215`; before branching main was ahead 1; untracked `yt-dlp.conf` present |
+| audit | rc=0, errors=0, warnings=3: delegation hook reference, changelog refs #750-#761, 3 narrative time claims; `.devin/scratch/audit-planning-20261215.txt` |
+| full tests | `python -m pytest tests -q -n auto --dist loadfile`: 5552 passed, 81 skipped in 358.56s; `.devin/scratch/pytest-baseline-20261215.txt` |
+| held-out | `python -m pytest tests/held-out -q -n auto --dist loadfile`: 1113 passed in 138.35s; `.devin/scratch/heldout-baseline-20261215.txt` |
+| hook cost | `python scripts/hook-cost-report.py`: post-exec-guard p50=45ms p95=155.95ms, already over warning budget; output-evidence integration must be conditional |
+
+### 0.7 Candidate synthesis
+
+| ID | Verdict | Reproduction/evidence | Planned change |
+|---|---|---|---|
+| C1 gcal opaque auth failure | accepted | real command exits error `free-busy failed: HTTP Error 400: Bad Request`; direct probe body is `invalid_grant` | surface sanitized OAuth error detail and actionable re-auth hint |
+| C2 ASR zero-byte timeout artifact | accepted | `transcribe_one(...timeout=0.2)` returns timeout and leaves `X123.json` existing at size 0 | write temp output and materialize transcript only on valid success; keep stderr diagnostics |
+| C3 yt-dlp ambient config isolation | accepted | root `yt-dlp.conf` contains `--js-runtimes node` and `--remote-components ejs:github`; pipeline command lacks `--ignore-config` | add explicit `--ignore-config` to canonical yt-dlp invocation and regression-test argv |
+| C4 output-evidence overflow archiving | accepted as verified leverage, not a defect | store docstring says no hook integration; hook cost requires conditional path only | archive truncated overflow output when `overflow_path` exists, capped and fail-open |
+| C5 audit/versioning hygiene | accepted | audit warning names delegation_contract + changelog refs #750-#761; open #747/#748/#749 despite merged PRs | classify manual validator, update changelog refs, verify/close issues if evidence is complete |
+| C6 per-profile subagent attribution | deferred | real hook payload fields lack `agent_id`; validator intentionally fails open. Binary strings are not behavioral evidence | no enforcement change; document as blocked by missing empirical hook field |
+| C7 caption original-language selection | rejected as open failure | current implementation/tests already prefer original/manual language tracks | no change |
+| C8 root `yt-dlp.conf` deletion | deferred | file is untracked and pre-existing in this session; deletion is outside non-destructive scope | leave in place, neutralized for pipeline by C3, report at close |
 
 ## 32-cycle matrix
 
-pending
+cycle: 01
+change: wrote four failing regression tests for C1/C2/C3 before implementation
+test: `.devin/scratch/battery1-red.txt`
+metric: 4 failed in 0.72s, exactly matching reproduced defects
+verdict: red baseline established
+artifact: tests/test_gcal.py; tests/test_media_osint_asr_language.py; tests/test_media_osint_cli.py
+
+cycle: 02
+change: added explicit `--ignore-config` to canonical yt-dlp invocation so root `yt-dlp.conf` cannot silently alter extraction
+test: targeted success regression
+metric: before argv lacked flag, after argv contains flag
+verdict: accepted
+artifact: extensions/media-tools/media_osint_stages.py
+
+cycle: 03
+change: switched ASR transcript output to sibling temp file plus validate-then-`os.replace`
+test: timeout and nonzero regression tests
+metric: before target existed size 0 on timeout, after canonical target absent and stderr retained
+verdict: accepted
+artifact: extensions/media-tools/media_osint_pipeline.py
+
+cycle: 04
+change: parsed whitelisted HTTP error fields and added invalid_grant re-authentication hint in gcal wrapper
+test: unit regression with synthetic HTTPError body containing decoy secret
+metric: detail includes HTTP 400/invalid_grant/refresh-token hint and excludes decoy secret
+verdict: accepted
+artifact: extensions/gcal/wrapper.py
+
+cycle: 05
+change: validated failure atomicity boundary after implementation
+test: `.devin/scratch/battery1-green1.txt`
+metric: 4 passed in 5.67s
+verdict: green
+artifact: `.devin/scratch/battery1-green1.txt`
+
+cycle: 06
+change: reran real gcal free-busy command after fix
+test: `.devin/scratch/gcal-after-fix.txt`
+metric: error now states `HTTP 400 error=invalid_grant` plus exact credential repair hint; still exits 1 as required
+verdict: actionable failure confirmed, no behavior masking
+artifact: `.devin/scratch/gcal-after-fix.txt`
+
+cycle: 07
+change: ran all directly affected media/gcal test files together
+test: `.devin/scratch/battery1-targeted-suite.txt`
+metric: 122 passed in 9.60s
+verdict: green
+artifact: `.devin/scratch/battery1-targeted-suite.txt`
+
+cycle: 08
+change: ran audit before first versioning step
+test: `.devin/scratch/audit-battery1.txt`
+metric: errors=0; warnings=5, including expected repo-live drift for edited files and pre-existing changelog/delegation warnings
+verdict: committable locally, warnings tracked in C5
+artifact: `.devin/scratch/audit-battery1.txt`
 
 ## Stage 5 close
 

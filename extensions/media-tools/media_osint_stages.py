@@ -256,7 +256,7 @@ def download_record(url, index, out, cache, args):
     (Path(out) / "logs").mkdir(parents=True, exist_ok=True)
     ytdlp = shutil.which("yt-dlp") or "yt-dlp"
     cmd = [
-        ytdlp, url, "--write-info-json", "--no-playlist",
+        ytdlp, url, "--ignore-config", "--write-info-json", "--no-playlist",
         "--write-subs", "--write-auto-subs", "--sub-langs", "all",
         "--sub-format", "vtt/srt/best",
         "--socket-timeout", str(args.socket_timeout),

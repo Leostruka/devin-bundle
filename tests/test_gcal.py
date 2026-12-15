@@ -220,6 +220,26 @@ def test_pack_empty_slots():
     assert r["unscheduled"] == ["x"]
 
 
+
+def test_http_error_detail_surfaces_invalid_grant_hint_without_raw_body():
+    import importlib.util
+    import io
+    import urllib.error
+
+    spec = importlib.util.spec_from_file_location("gcal_wrapper", WRAPPER)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    body = b'{"error":"invalid_grant","error_description":"Bad Request","secret":"abc"}'
+    exc = urllib.error.HTTPError(
+        "https://oauth2.googleapis.com/token", 400, "Bad Request", None,
+        io.BytesIO(body))
+    detail = mod._error_detail(exc)
+    assert "HTTP 400" in detail
+    assert "invalid_grant" in detail
+    assert "refresh token" in detail
+    assert "abc" not in detail
+    assert "secret" not in detail
+
 def test_wrapper_ics_free_busy(tmp_path):
     ics = tmp_path / "cal.ics"
     ics.write_text(ICS, encoding="utf-8")
