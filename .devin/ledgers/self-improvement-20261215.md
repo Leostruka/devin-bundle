@@ -353,6 +353,27 @@ metric: 30 passed, then 17 passed; valid row provenance remains record_index=1 a
 verdict: accepted
 artifact: scripts/subagent-trace.py; skills/dispatching-parallel-agents/SKILL.md
 
+cycle: 32
+change: versioned fleet-summary context hardening and state-pollution fixes as an atomic signed local commit
+test: `.devin/scratch/commit-battery4.out` plus `git log --show-signature -1`
+metric: commit `3fb52b81`; ED25519 signature present locally, no push performed
+verdict: committed; 32-cycle minimum reached, loop continues until the 18:00 local deadline
+artifact: commit `3fb52b81`
+
+cycle: 33
+change: reproduced output-evidence short-write corruption with monkeypatched partial `os.write`
+test: `.devin/scratch/battery5-red.txt`
+metric: 2 failed, 21 passed; put persisted only 7 bytes and recall --out only 5 bytes before the fix
+verdict: red baseline established
+artifact: tests/test_output_evidence_store.py
+
+cycle: 34
+change: added write-all loops for immutable blobs and recall output files
+test: `.devin/scratch/battery5-green-fast.txt` and `.devin/scratch/battery5-green-full.txt`
+metric: focused 2 passed; full output-evidence suites 29 passed in 154.76s
+verdict: accepted
+artifact: extensions/output-evidence/store.py
+
 ## Stage 5 close
 
 pending

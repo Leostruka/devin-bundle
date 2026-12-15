@@ -364,3 +364,38 @@ def test_recall_precision_at_5(store):
     mean_precision = sum(precisions) / len(precisions)
     print("\nRECALL precision@5=%.2f" % mean_precision)
     assert mean_precision >= 0.8, "precision@5 %.2f below 0.8" % mean_precision
+
+def test_put_writes_complete_blob_when_os_write_is_short(store, monkeypatch):
+    sys.path.insert(0, str(CLI.parent))
+    import store as store_mod
+    payload = ("short-write regression payload " * 20).encode("utf-8")
+    real_write = os.write
+
+    def short_write(fd, data):
+        return real_write(fd, data[:7])
+
+    monkeypatch.setattr(os, "write", short_write)
+    result, error = store_mod.put_bytes(payload, store)
+    assert error is None
+    blob = _blob_bytes(store, result["sha256"])
+    assert blob == payload
+
+
+def test_recall_out_writes_complete_file_when_os_write_is_short(store, monkeypatch):
+    res = put_text(store, "recall short-write regression " * 20)
+    expected = ("recall short-write regression " * 20).encode("utf-8")
+    sys.path.insert(0, str(CLI.parent))
+    import store as store_mod
+    import types
+    real_write = os.write
+
+    def short_write(fd, data):
+        return real_write(fd, data[:5])
+
+    monkeypatch.setattr(os, "write", short_write)
+    out = store / "recalled.bin"
+    args = types.SimpleNamespace(root=store, sha256=res["sha256"], out=str(out))
+    rc = store_mod.cmd_recall(args)
+    assert rc == 0
+    assert out.read_bytes() == expected
+

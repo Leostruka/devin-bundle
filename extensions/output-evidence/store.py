@@ -172,6 +172,17 @@ def _blob_path(root, digest):
 _O_BIN = getattr(os, "O_BINARY", 0)
 
 
+def _write_all(fd, data):
+    """Write every byte despite os.write short-write semantics."""
+    view = memoryview(data)
+    written = 0
+    while written < len(view):
+        count = os.write(fd, view[written:])
+        if count <= 0:
+            raise OSError("short write made no progress")
+        written += count
+
+
 def _is_binary(raw):
     if b"\x00" in raw[:BINARY_SNIFF_BYTES]:
         return True
@@ -207,7 +218,7 @@ def put_bytes(raw, root, tool="", session=""):
                          os.O_WRONLY | os.O_CREAT | os.O_EXCL | _O_BIN,
                          0o444)
             try:
-                os.write(fd, raw)
+                _write_all(fd, raw)
             finally:
                 os.close(fd)
             os.replace(str(tmp), str(blob))
@@ -311,7 +322,7 @@ def cmd_recall(args):
                          os.O_WRONLY | os.O_CREAT | os.O_EXCL | _O_BIN,
                          0o644)
             try:
-                os.write(fd, raw)
+                _write_all(fd, raw)
             finally:
                 os.close(fd)
         except OSError as exc:
