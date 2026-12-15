@@ -241,6 +241,62 @@ metric: selected only `extensions/output-evidence/store.py`, verify clean, audit
 verdict: hardening review closed
 artifact: extensions/output-evidence/store.py
 
+cycle: 16
+change: versioned output-evidence overflow archiving as an atomic signed local commit
+test: `.devin/scratch/commit-battery2.out` plus `git log --show-signature -1`
+metric: commit `521826e3`; ED25519 signature present locally, no push performed
+verdict: committed
+artifact: commit `521826e3`
+
+cycle: 17
+change: reproduced remaining versioning-hygiene warnings after battery 2
+test: `.devin/scratch/audit-battery3-red.txt` and `.devin/scratch/changelog-refs-dry.txt`
+metric: audit errors=0 warnings=3; changelog-refs dry-run missing=12 (#750-#761)
+verdict: red baseline established
+artifact: `.devin/scratch/audit-battery3-red.txt`
+
+cycle: 18
+change: classified `delegation_contract.py` as a manual validator/library instead of a missing hook
+test: `.devin/scratch/audit-battery3-green.txt`
+metric: delegation warning removed
+verdict: accepted
+artifact: audit_checks/m_manifest.py
+
+cycle: 19
+change: used the canonical `changelog-refs.py --write` fixer for merged-PR references
+test: `.devin/scratch/changelog-refs-write.txt` and `.devin/scratch/changelog-refs-after.txt`
+metric: appended=12, follow-up missing=0
+verdict: accepted
+artifact: CHANGELOG.md
+
+cycle: 20
+change: reran audit after both hygiene fixes
+test: `.devin/scratch/audit-battery3-green.txt`
+metric: errors=0, warnings reduced 3 to 1; only pre-existing historical narrative-time warnings remain
+verdict: green for current scope
+artifact: `.devin/scratch/audit-battery3-green.txt`
+
+cycle: 21
+change: reran exact issue gates before touching GitHub issue state
+test: `.devin/scratch/gate-t01-20261215.txt` and `.devin/scratch/gate-t02-20261215.txt`
+metric: T01 67 passed in 5.19s; T02 40 passed in 5.52s; T03 store suite evidence remained 21/21 from battery 2
+verdict: closure evidence complete for #747/#748/#749
+artifact: `.devin/scratch/gate-t01-20261215.txt`; `.devin/scratch/gate-t02-20261215.txt`
+
+cycle: 22
+change: closed child issues #747/#748/#749 with evidence comments after first correcting the unsupported gh flag usage
+test: `gh issue view ... --json state`
+metric: all three states verified CLOSED
+verdict: issue lifecycle aligned with merged evidence
+artifact: `.devin/scratch/issue-close-747.txt`; `.devin/scratch/issue-close-748.txt`; `.devin/scratch/issue-close-749.txt`
+
+cycle: 23
+change: closed parent tracking issue #746 with the full PR/evidence map
+test: `gh issue view 746 --json state`
+metric: state verified CLOSED
+verdict: program tracker aligned; watchlist remains non-committed by design
+artifact: `.devin/scratch/issue-close-746.txt`
+
 ## Stage 5 close
 
 pending

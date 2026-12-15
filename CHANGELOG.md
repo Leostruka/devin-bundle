@@ -6,6 +6,18 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- docs(research): watchlist spike verdicts 2026-12-14 (#761)
+- docs(git-github-adaptive-engineering): flow 6 multi-branch program integration evidence (#760)
+- docs(ledgers): self-improvement session evidence 2026-12-14 (#759)
+- feat(ui-oracle): dual-channel UI oracle, browser adapter, no eval ever (#758)
+- feat(media-tools): beat/onset/tempo extraction with mandatory provenance (#757)
+- feat(workflow-packs): declarative pack manifest, gold validation, progressive trust (#756)
+- feat(api-bridge): opt-in keyed sessions with TTL, isolation, reset/delete (#755)
+- feat(laya-tools): decision-eval lane with calibration error + baseline compare (#754)
+- feat(delegation): typed delegation contract + subagent-trace integration (#753)
+- feat(output-evidence): content-addressed raw output evidence store spike (#752)
+- feat(validate-eval-manifest): adversarial claim schema with typed verdict taxonomy (#751)
+- feat(gates): close /proc environ leak, label retrieval channels, add canary suite (#750)
 - fix(installer): build rust-core through vcvars64 when PATH link.exe is GNU (#743)
 - prune(devin): untrack local research and scratch artifacts (#745, refs #744)
 
