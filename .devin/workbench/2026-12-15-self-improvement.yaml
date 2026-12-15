@@ -1,0 +1,21 @@
+workbench:
+  janela_horario: "2026-12-15 08:50-18:00 America/Sao_Paulo"
+  perfil_ativo: "foco-interno + foco-novidades"
+  objetivo_primario: "Reduzir falhas reais e reproduzíveis do harness/bundle com evidência held-out, sem trapacear métricas."
+  objetivos_secundarios:
+    - "Diagnosticar e corrigir falhas observadas na sessão media-osint/CLI, cada uma servindo o objetivo primário."
+    - "Corrigir higiene operacional de versionamento e handoff, servindo rastreabilidade do objetivo primário."
+    - "Preservar pendências media-osint como backlog explícito, sem deslocar o objetivo primário."
+  ferramentas_na_bancada:
+    - "python audit.py: saúde estrutural do bundle"
+    - "pytest tests, tests/held-out: validação completa e held-out"
+    - "extensions/media-tools: reprodução de caption/ASR/frame failures"
+    - "extensions/gcal: reprodução de erro operacional free-busy"
+    - "scripts/validate-tool-args.py + scripts/delegation_contract.py: enforcement de subagentes"
+    - "git + gh: versionamento local e evidência de lifecycle; sem push"
+  regras_e_decisoes:
+    - "Nenhuma melhoria conta sem comando reproduzível e validação fresca."
+    - "Não editar tests/held-out."
+    - "Não usar subagentes para implementação salvo necessidade explícita; rate-limit observado torna dependência frágil."
+    - "Commits locais atômicos são permitidos pela instrução explícita de versionamento do usuário; push permanece proibido."
+    - "Falhas não reproduzidas são registradas como rejected/inconclusive, nunca convertidas em guardrails fantasmas."
