@@ -416,6 +416,27 @@ metric: hook-cost/event tests 22 passed; broader hook contracts 84 passed in 5.6
 verdict: accepted
 artifact: scripts/_hookrun.py
 
+cycle: 41
+change: versioned hook-runner payload serialization as an atomic signed local commit
+test: `.devin/scratch/commit-battery7.out` plus `git log --show-signature -1`
+metric: commit `b7cb1dea`; ED25519 signature present locally, no push performed
+verdict: committed
+artifact: commit `b7cb1dea`
+
+cycle: 42
+change: reproduced sessionless context-pressure mutations and resets against the shared session marker
+test: `.devin/scratch/battery8-red.txt` and `.devin/scratch/battery8-red2.txt`
+metric: sessionless PostToolUse incremented calls/tokens; sessionless PostCompaction deleted the marker
+verdict: red baseline established
+artifact: tests/validation/test_context_pressure.py
+
+cycle: 43
+change: gated all context-pressure marker mutation behind validated session identity while preserving valid PostToolUse and PostCompaction behavior
+test: `.devin/scratch/battery8-green-fast.txt`
+metric: focused context-pressure and adjacent validation suites 30 passed in 2.62s
+verdict: accepted
+artifact: scripts/context-pressure.py
+
 ## Stage 5 close
 
 pending

@@ -18,7 +18,7 @@ Thresholds and model windows are read from data/bundle-models.json and
 data/context-budget.json.
 
 Stdin (hook mode):
-  {"hook_event_name": "PostToolUse", "tool_name": "exec", "tool_input": {...}, "tool_output": "..."}
+  {"hook_event_name": "PostToolUse", "tool_name": "exec", "session_id": "...", "tool_input": {...}, "tool_output": "..."}
 
 Manual:
   python3 context-pressure.py --reset              # clear session marker
@@ -317,6 +317,14 @@ def process_hook(payload_str):
     if not isinstance(payload, dict):
         payload = {}
 
+    sid = payload.get("session_id") or ""
+    if not sid:
+        # The marker is session-scoped. Validated CLI hook payloads always
+        # carry session_id; malformed or synthetic probes do not, and letting
+        # them mutate or reset the marker silently attributes test traffic to
+        # the user's live session.
+        return 0
+
     if payload.get("hook_event_name") == "PostCompaction":
         # The compactor just rewrote the live context; cumulative output
         # totals describe pre-compaction history, not live pressure. Without
@@ -341,7 +349,6 @@ def process_hook(payload_str):
     output_tokens = estimate_tokens(tool_output)
 
     marker = load_marker()
-    sid = payload.get("session_id") or ""
     import datetime
     stale = False
     if marker.get("session_start"):

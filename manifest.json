@@ -1935,7 +1935,7 @@
     {
       "name": "context-pressure.py",
       "purpose": "PostToolUse hook — estimates cumulative context-window pressure and warns at thresholds",
-      "export_hash": "c7169ff56dbd269753dd22778bd7251a713fc152181901bfaa7db540862aca25",
+      "export_hash": "b922f9e940e2e91cb380a7bec411c064d7560414d9359619a7fb0def9a75111c",
       "exported_at": "2026-11-25"
     },
     {
