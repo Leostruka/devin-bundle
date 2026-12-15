@@ -502,14 +502,16 @@ def _new_script_stat(ms, code, out, err):
     }
 
 
-def _run_one(script_name, payload):
+def _run_one(script_name, payload, payload_text=None):
     """Run scripts/<script_name> main() in-process. Returns (exit_code, stdout, stderr)."""
     path = os.path.join(SCRIPTS_DIR, script_name)
     if SCRIPTS_DIR not in sys.path:
         sys.path.append(SCRIPTS_DIR)
     spec = importlib.util.spec_from_file_location('hookmod_' + script_name.replace('-', '_'), path)
     mod = importlib.util.module_from_spec(spec)
-    stdin_buf = io.StringIO(json.dumps(payload))
+    if payload_text is None:
+        payload_text = json.dumps(payload)
+    stdin_buf = io.StringIO(payload_text)
     stdout_buf = io.StringIO()
     stderr_buf = io.StringIO()
     saved = (sys.stdin, sys.stdout, sys.stderr, sys.argv)
@@ -551,9 +553,13 @@ def run(script_names, payload, event=None, payload_state=None):
     if payload_state is None:
         payload_state = "empty_or_invalid" if not payload else "ok"
     payload_meta = _payload_cost_meta(payload, payload_state)
+    # Every child still executes as a fresh module with its own stdin stream,
+    # but the immutable payload only needs one serialization per batch. Large
+    # PostToolUse outputs previously paid this cost once per child.
+    payload_text = json.dumps(payload)
     for name in script_names:
         ts = time.time()
-        code, out, err = _run_one(name, payload)
+        code, out, err = _run_one(name, payload, payload_text)
         ms = int((time.time() - ts) * 1000)
         timings[name] = ms
         stat = _new_script_stat(ms, code, out, err)

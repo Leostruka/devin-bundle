@@ -31,7 +31,7 @@ def test_hookrun_metric_records_context_and_quick_exit(monkeypatch, capsys):
         "quiet.py": (0, "", ""),
     }
     monkeypatch.setattr(
-        _hookrun, "_run_one", lambda name, payload: outputs[name])
+        _hookrun, "_run_one", lambda name, payload, payload_text=None: outputs[name])
     monkeypatch.setattr(
         _hookrun, "emit_metric",
         lambda *args, **kwargs: captured.append(kwargs))
@@ -78,7 +78,7 @@ def test_hookrun_metric_records_context_and_quick_exit(monkeypatch, capsys):
 def test_exit2_counts_as_blocked_even_without_json(monkeypatch, capsys):
     captured = []
     monkeypatch.setattr(
-        _hookrun, "_run_one", lambda name, payload: (2, "", ""))
+        _hookrun, "_run_one", lambda name, payload, payload_text=None: (2, "", ""))
     monkeypatch.setattr(
         _hookrun, "emit_metric",
         lambda *args, **kwargs: captured.append(kwargs))
@@ -173,6 +173,34 @@ def test_synthetic_fast_paths_stay_cheap(
     assert sorted(samples)[len(samples) // 2] < 50, (case, samples)
     if case == "malformed-payload":
         assert rec["payload_meta"]["state"] == "invalid_json"
+
+
+def test_hookrun_serializes_payload_once_per_batch(
+        tmp_path, monkeypatch, capsys):
+    _install_fast_probe(tmp_path, monkeypatch)
+    monkeypatch.setattr(
+        _hookrun, "emit_metric", lambda *args, **kwargs: None)
+    monkeypatch.setattr(sys, "argv", ["post-exec.py"])
+    real_dumps = json.dumps
+    calls = []
+
+    def counting_dumps(*args, **kwargs):
+        calls.append(1)
+        return real_dumps(*args, **kwargs)
+
+    monkeypatch.setattr(json, "dumps", counting_dumps)
+    payload = {
+        "hook_event_name": "PreToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "echo hook batch"},
+        "large_output": "x" * 10000,
+    }
+    rc = _hookrun.run(
+        ["fast-probe.py", "fast-probe.py", "fast-probe.py"],
+        payload, event="PreToolUse")
+    assert rc == 0
+    assert len(calls) == 1
+    capsys.readouterr()
 
 
 def test_hookrun_main_malformed_json_marks_payload_state(

@@ -20,7 +20,7 @@ HSO_ONLY = '{"hookSpecificOutput": {"additionalContext": "ctx"}}'
 def _run_with_stub(monkeypatch, capsys, payload, event):
     monkeypatch.setattr(
         _hookrun, "_run_one",
-        lambda name, p: (0, HSO_ONLY, ""))
+        lambda name, p, payload_text=None: (0, HSO_ONLY, ""))
     monkeypatch.setattr(_hookrun, "emit_metric", lambda *a, **k: None)
     rc = _hookrun.run(["stub.py"], payload, event=event)
     return rc, capsys.readouterr().out

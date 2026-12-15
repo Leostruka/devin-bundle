@@ -395,6 +395,27 @@ metric: focused 5 passed; full output-evidence suites 33 passed in 155.05s
 verdict: accepted
 artifact: extensions/output-evidence/store.py
 
+cycle: 38
+change: versioned output-evidence redaction completeness as an atomic signed local commit
+test: `.devin/scratch/commit-battery6.out` plus `git log --show-signature -1`
+metric: commit `1646f079`; ED25519 signature present locally, no push performed
+verdict: committed
+artifact: commit `1646f079`
+
+cycle: 39
+change: reproduced repeated payload serialization in the consolidated hook runner
+test: `.devin/scratch/battery7-red.txt`
+metric: three child invocations serialized the same payload three times; regression expected one
+verdict: red baseline established
+artifact: tests/test_hook_cost_budget.py
+
+cycle: 40
+change: serialized each immutable hook payload once per batch while preserving fresh-module child execution
+test: `.devin/scratch/battery7-green-fast.txt` and `.devin/scratch/battery7-targeted.txt`
+metric: hook-cost/event tests 22 passed; broader hook contracts 84 passed in 5.64s
+verdict: accepted
+artifact: scripts/_hookrun.py
+
 ## Stage 5 close
 
 pending
