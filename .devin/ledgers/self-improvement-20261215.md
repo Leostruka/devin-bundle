@@ -374,6 +374,27 @@ metric: focused 2 passed; full output-evidence suites 29 passed in 154.76s
 verdict: accepted
 artifact: extensions/output-evidence/store.py
 
+cycle: 35
+change: versioned output-evidence short-write completeness as an atomic signed local commit
+test: `.devin/scratch/commit-battery5.out` plus `git log --show-signature -1`
+metric: commit `0993accb`; ED25519 signature present locally, no push performed
+verdict: committed
+artifact: commit `0993accb`
+
+cycle: 36
+change: reproduced generic-secret redaction gaps for dotted, quoted, JSON-shaped, and whitespace-containing values
+test: `.devin/scratch/battery6-red.txt` and `.devin/scratch/battery6-red2.txt`
+metric: 2 failed/1 passed, then 1 failed; short non-secret control already passed
+verdict: red baseline established
+artifact: tests/test_output_evidence_store.py
+
+cycle: 37
+change: broadened generic assignment redaction while preserving quote syntax and avoiding short-value over-redaction
+test: `.devin/scratch/battery6-green-fast.txt` and `.devin/scratch/battery6-green-full.txt`
+metric: focused 5 passed; full output-evidence suites 33 passed in 155.05s
+verdict: accepted
+artifact: extensions/output-evidence/store.py
+
 ## Stage 5 close
 
 pending

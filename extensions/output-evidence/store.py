@@ -30,12 +30,12 @@ Honest boundaries (found in adversarial review, documented not hidden):
   only retrieval path. A secret embedded in a binary artifact still
   persists in cleartext inside the blob; treat the store root as
   sensitive at rest, or redact upstream for binary captures.
-- the generic-secret assignment shape covers value chars
-  [A-Za-z0-9/+_=-]; values containing dots or other punctuation can
-  truncate below the 16-char floor and escape redaction. Specific
-  shapes (aws, github, openai, slack, jwt, private-key) remain exact.
-  Over-redaction bias applies to shapes we know, not to charsets we
-  cannot see.
+- the generic-secret assignment shape covers 16+ char values after
+  key/token/password/secret assignments, including quoted values with
+  spaces and JSON/YAML forms. Unquoted values stop at whitespace; the
+  broad charset intentionally over-redacts punctuation-bearing strings
+  in secret assignment positions. Specific shapes (aws, github,
+  openai, slack, jwt, private-key) remain exact.
 """
 
 import argparse
@@ -125,8 +125,8 @@ _SECRET_SHAPES = [
     ("jwt", re.compile(
         r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{5,}\b")),
     ("generic-secret", re.compile(
-        r"(?i)\b(?:api[_-]?key|secret|token|password|passwd)"
-        r"\s*[:=]\s*[\"']?([A-Za-z0-9/+_=-]{16,})[\"']?")),
+        r"(?i)(\b(?:api[_-]?key|secret|token|password|passwd)[\"']?"
+        r"\s*[:=]\s*)(?:\"([^\"]{16,})\"|'([^']{16,})'|([^\s\"']{16,}))")),
 ]
 
 
@@ -139,9 +139,15 @@ def redact(text):
             nonlocal count
             count += 1
             if kind == "generic-secret":
-                # preserve the assignment prefix, redact only the value
-                prefix = match.group(0)[:-len(match.group(1))]
-                return prefix + "[REDACTED:generic-secret]"
+                # preserve assignment syntax and quote style, redact only
+                # the value. Groups 2/3/4 are double-quoted, single-quoted,
+                # and unquoted secret-shaped values.
+                redacted = "[REDACTED:generic-secret]"
+                if match.group(2) is not None:
+                    return match.group(1) + '"' + redacted + '"'
+                if match.group(3) is not None:
+                    return match.group(1) + "'" + redacted + "'"
+                return match.group(1) + redacted
             return "[REDACTED:%s]" % kind
         text = pattern.sub(_sub, text)
     return text, count

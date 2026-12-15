@@ -175,6 +175,47 @@ def test_generic_assignment_secret_redacted(store):
     assert "api_key=" in content  # prefix preserved for readability
 
 
+
+def test_generic_assignment_secret_redacts_punctuation_and_json_shape(store):
+    cases = [
+        ("api_key=abc.def.1234567890", "abc.def.1234567890"),
+        ('password="p@ss.word-with-punctuation"',
+         "p@ss.word-with-punctuation"),
+        ('{"token":"abcdef1234567890abcdef"}', "abcdef1234567890abcdef"),
+    ]
+    for text, secret in cases:
+        res = put_text(store, text)
+        assert res["redactions"] >= 1, text
+        proc = run_cli(store, ["recall", res["sha256"]], expect_rc=0)
+        content = parse_envelope(proc)["result"]["content"]
+        assert secret not in content
+        assert "[REDACTED:generic-secret]" in content
+        blob = _blob_bytes(store, res["sha256"]).decode("utf-8")
+        assert secret not in blob
+
+
+def test_generic_assignment_redaction_preserves_surrounding_quotes(store):
+    res = put_text(store, '{"token":"abcdef1234567890abcdef"}')
+    proc = run_cli(store, ["recall", res["sha256"]], expect_rc=0)
+    content = parse_envelope(proc)["result"]["content"]
+    assert '"token":"[REDACTED:generic-secret]"' in content
+
+
+def test_quoted_generic_assignment_secret_may_contain_spaces(store):
+    secret = "correct horse battery staple 12345"
+    res = put_text(store, 'password="%s"' % secret)
+    assert res["redactions"] == 1
+    proc = run_cli(store, ["recall", res["sha256"]], expect_rc=0)
+    content = parse_envelope(proc)["result"]["content"]
+    assert secret not in content
+    assert 'password="[REDACTED:generic-secret]"' in content
+
+
+def test_short_generic_assignment_is_not_over_redacted(store):
+    res = put_text(store, "token=short")
+    assert res["redactions"] == 0
+
+
 # -- contract: exit codes, overwrite refusal, validation ---------------------
 
 def test_recall_invalid_hash_format(store):
