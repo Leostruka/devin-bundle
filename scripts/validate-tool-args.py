@@ -107,6 +107,11 @@ def _profile_state_path(session_id, ext=".jsonl"):
 
 
 def _record_profile(session_id, profile):
+    # Profile state is session-scoped. Without a session id there is no safe
+    # attribution key; writing "unknown" shares security state across unrelated
+    # malformed probes. Fail open rather than poison the real state store.
+    if not session_id:
+        return
     # Skip the implicit default: subagent_general carries no deny rules, so
     # recording it only poisons the uniform-deny set (an unprofiled dispatch
     # would unlock a denied sibling - C82 completeness).
@@ -196,6 +201,11 @@ def _ledger_records(session_id):
 
 
 def _record_dispatch(session_id, tool_input):
+    # Budget and fleet ledgers are session-scoped evidence. A hook payload
+    # without session_id cannot be attributed; recording it under an empty
+    # key only creates unattributable noise (malformed hook probes do this).
+    if not session_id:
+        return
     try:
         os.makedirs(os.path.dirname(LEDGER), exist_ok=True)
         with open(LEDGER, "a", encoding="utf-8") as f:

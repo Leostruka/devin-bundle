@@ -286,7 +286,9 @@ a human can kill a runaway subagent. The helper is
   `echo '{"agent":"implementer","title":"...","profile":"swe-2-1-medium"}' | python scripts/subagent-trace.py record`
   It appends a line to `.devin/subagent-trace.jsonl`
   (`{id, ts, agent, title, profile, status, notes}`, status starts
-  `running`). Reuse the dispatch's real ID via `--id` when you have one.
+  `running`). New records must carry at least one lane identity field
+  (`agent`, `title`, or `profile`); hook-event payloads are rejected as
+  input-shape errors. Reuse the dispatch's real ID via `--id` when you have one.
 - **On return:** update the same record in place —
   `... record --id <id> --status done --notes "summary"` (also `killed` /
   `timeout`). Records update, never duplicate.

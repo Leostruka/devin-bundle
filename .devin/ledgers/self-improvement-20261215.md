@@ -297,6 +297,62 @@ metric: state verified CLOSED
 verdict: program tracker aligned; watchlist remains non-committed by design
 artifact: `.devin/scratch/issue-close-746.txt`
 
+cycle: 24
+change: versioned audit/changelog/issue lifecycle hygiene as an atomic signed local commit
+test: `.devin/scratch/commit-battery3.out` plus `git log --show-signature -1`
+metric: commit `b52da7d8`; ED25519 signature present locally, no push performed
+verdict: committed
+artifact: commit `b52da7d8`
+
+cycle: 25
+change: reproduced the fleet-summary context bomb and wrote failing attention-boundary regressions
+test: `.devin/scratch/subagent-trace-summary-repro.txt` and `.devin/scratch/battery4-red.txt`
+metric: 374274 lines / 11373187 bytes / 9107 records; 6 failed, 9 passed initially
+verdict: red baseline established
+artifact: `.devin/scratch/subagent-trace-summary-repro.txt`
+
+cycle: 26
+change: added inactive lifecycle decay, default inactive omission, and explicit record caps
+test: `.devin/scratch/battery4-green1.txt` and `.devin/scratch/subagent-trace-summary-after.txt`
+metric: fleet-status 15 passed; live summary fell to 246333 bytes with records capped at 200
+verdict: accepted as partial fix
+artifact: scripts/subagent-trace.py
+
+cycle: 27
+change: hardened record input shape, schema-filtered identityless manual noise, and lowered the default cap to 20
+test: `.devin/scratch/battery4-red2.txt`, `.devin/scratch/battery4-green2.txt`, `.devin/scratch/subagent-trace-summary-after2.txt`
+metric: initial schema red 5 failed; then 30 passed; live summary fell to 26216 bytes and invalid manual rows became transparent (4972)
+verdict: accepted
+artifact: scripts/subagent-trace.py; tests/test_subagent_trace.py; tests/test_fleet_status.py
+
+cycle: 28
+change: stopped unattributed sessionless probes from writing dispatch-budget and profile-security state
+test: `.devin/scratch/battery4-red3.txt`, `.devin/scratch/battery4-green3.txt`, `.devin/scratch/battery4-red4.txt`, `.devin/scratch/battery4-green4.txt`
+metric: both missing-session regressions red before fix and 10/10 budget tests green after
+verdict: accepted
+artifact: scripts/validate-tool-args.py; tests/test_subagent_budget.py
+
+cycle: 29
+change: isolated held-out validator probes and verified downstream consumers/contracts
+test: `.devin/scratch/battery4-targeted.txt`, `.devin/scratch/battery4-heldout-target.txt`, `.devin/scratch/battery4-contracts.txt`
+metric: 61 targeted passed; 25 held-out validator passed; 333 passed / 73 skipped across envelope, delegation, and CLI compatibility contracts
+verdict: accepted
+artifact: tests/held-out/mutation/test_validate_tool_args_new.py
+
+cycle: 30
+change: measured real output and latency after the fix
+test: `.devin/scratch/subagent-trace-summary-final.txt`, `.devin/scratch/fleet-monitor-after-summary-fix.json`, and the timing probe in session output
+metric: summary 11373187 to 26198 bytes (434x smaller), 20/4135 rows returned, p50 215.58ms; fleet-monitor dry-run output 21819 bytes
+verdict: accepted
+artifact: `.devin/scratch/subagent-trace-summary-final.txt`
+
+cycle: 31
+change: preserved source provenance indices through schema filtering, simplified record-window metadata, and documented the lane-identity contract
+test: `.devin/scratch/battery4-green5.txt` and `.devin/scratch/battery4-green6.txt`
+metric: 30 passed, then 17 passed; valid row provenance remains record_index=1 after invalid row filtering
+verdict: accepted
+artifact: scripts/subagent-trace.py; skills/dispatching-parallel-agents/SKILL.md
+
 ## Stage 5 close
 
 pending

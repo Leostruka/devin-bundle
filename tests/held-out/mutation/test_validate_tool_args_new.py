@@ -12,6 +12,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 
 import pytest
 
@@ -27,10 +28,16 @@ def run_validate(tool_name: str, tool_input: dict) -> tuple[int, str]:
         "tool_input": tool_input,
         "session_id": "test",
     })
-    result = subprocess.run(
-        [sys.executable, VALIDATE_SCRIPT],
-        input=payload, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30,
-    )
+    # Shape-validation probes must not write budget/profile state into the
+    # developer's real devin state directory. These calls do not depend on
+    # state persistence; lifecycle tests use _run_session with tmp_path.
+    with tempfile.TemporaryDirectory() as state_dir:
+        env = dict(os.environ, DEVIN_STATE_DIR=state_dir)
+        result = subprocess.run(
+            [sys.executable, VALIDATE_SCRIPT],
+            input=payload, capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=30, env=env,
+        )
     return result.returncode, result.stdout.strip()
 
 

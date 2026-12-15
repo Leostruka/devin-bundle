@@ -129,6 +129,8 @@ def test_dispatch_only_fresh_is_unknown_and_old_is_stale_running(tmp_path):
 
 
 def test_running_row_without_lane_identity_has_low_confidence(tmp_path):
+    # Schema hardening made identityless rows invalid evidence rather than a
+    # low-confidence lane; preserve the regression as an exclusion assertion.
     proj = tmp_path / "proj"
     state = tmp_path / "state"
     now = int(time.time())
@@ -138,10 +140,9 @@ def test_running_row_without_lane_identity_has_low_confidence(tmp_path):
 
     r = run_summary(proj, state)
     out = json.loads(r.stdout)
-    row = out["records"][0]
-    assert row["state"] == "running"
-    assert row["confidence"] == "low"
-    assert any("provenance" in reason for reason in row["reasons"])
+    assert out["records"] == []
+    assert out["sources"]["manual_trace"]["invalid_records"] == 1
+    assert out["records_total"] == 0
 
 
 def test_abort_and_terminal_failure_get_attention_before_running(tmp_path):
@@ -265,7 +266,7 @@ def test_empty_ledgers_are_empty_not_success_or_failure(tmp_path):
     assert out["records"] == []
     assert set(out["counts"]) == {
         "needs-human", "blocked", "stale-running", "needs-review",
-        "running", "done", "unknown"}
+        "running", "done", "unknown", "inactive"}
     assert all(count == 0 for count in out["counts"].values())
 
 
@@ -274,3 +275,129 @@ def test_invalid_stale_threshold_is_nonzero_error(tmp_path):
                     extra=["--stale-minutes", "0"])
     out = json.loads(r.stdout)
     assert r.returncode == 2 and out["ok"] is False
+
+def test_aged_weak_running_evidence_becomes_inactive_and_is_omitted(tmp_path):
+    proj = tmp_path / "proj"
+    state = tmp_path / "state"
+    now = int(time.time())
+    write_jsonl(trace_path(proj), [
+        {"id": "ancient", "agent": "implementer", "title": "ancient lane",
+         "status": "running", "ts": now - 3 * 86400},
+        {"id": "recent", "agent": "implementer", "title": "recent stale lane",
+         "status": "running", "ts": now - 2 * 3600},
+    ])
+
+    r = run_summary(proj, state)
+    out = json.loads(r.stdout)
+    rows = by_title(out)
+    assert "ancient lane" not in rows
+    assert rows["recent stale lane"]["state"] == "stale-running"
+    assert out["counts"]["inactive"] == 1
+    assert out["counts"]["stale-running"] == 1
+    assert out["attention_required"] == 1
+    assert out["records_total"] == 2
+    assert out["records_returned"] == 1
+    assert out["omitted_records"] == 1
+    assert out["omitted_by_state"]["inactive"] == 1
+
+
+def test_include_inactive_opt_in_returns_aged_row_with_honest_reason(tmp_path):
+    proj = tmp_path / "proj"
+    state = tmp_path / "state"
+    now = int(time.time())
+    write_jsonl(dispatch_path(state), [
+        {"ts": now - 3 * 86400, "session_id": "sess",
+         "profile": "implementer", "title": "ancient dispatch"},
+    ])
+
+    r = run_summary(proj, state, extra=["--include-inactive"])
+    out = json.loads(r.stdout)
+    row = out["records"][0]
+    assert row["state"] == "inactive"
+    assert row["confidence"] == "low"
+    assert row["needs_attention"] is False
+    assert any("attention horizon" in reason for reason in row["reasons"])
+    assert any("neither proof" in reason for reason in row["reasons"])
+    assert out["records_returned"] == 1
+
+
+def test_explicit_blocked_state_does_not_age_into_inactive(tmp_path):
+    proj = tmp_path / "proj"
+    state = tmp_path / "state"
+    now = int(time.time())
+    write_jsonl(trace_path(proj), [
+        {"id": "blocked", "title": "old blocked lane", "status": "running",
+         "blocked": True, "ts": now - 3 * 86400},
+    ])
+
+    r = run_summary(proj, state)
+    out = json.loads(r.stdout)
+    assert out["records"][0]["state"] == "blocked"
+    assert out["counts"]["inactive"] == 0
+
+
+def test_summary_records_cap_is_explicit_and_counted(tmp_path):
+    proj = tmp_path / "proj"
+    state = tmp_path / "state"
+    now = int(time.time())
+    write_jsonl(trace_path(proj), [
+        {"id": "b1", "title": "blocked 1", "status": "running",
+         "blocked": True, "ts": now - 10},
+        {"id": "b2", "title": "blocked 2", "status": "running",
+         "blocked": True, "ts": now - 20},
+        {"id": "b3", "title": "blocked 3", "status": "running",
+         "blocked": True, "ts": now - 30},
+    ])
+
+    r = run_summary(proj, state, extra=["--max-records", "2"])
+    out = json.loads(r.stdout)
+    assert len(out["records"]) == 2
+    assert out["counts"]["blocked"] == 3
+    assert out["records_total"] == 3
+    assert out["records_returned"] == 2
+    assert out["omitted_records"] == 1
+    assert out["omitted_by_state"]["blocked"] == 1
+
+
+def test_invalid_attention_horizon_is_nonzero_error(tmp_path):
+    r = run_summary(tmp_path / "proj", tmp_path / "state",
+                    extra=["--attention-hours", "0"])
+    out = json.loads(r.stdout)
+    assert r.returncode == 2 and out["ok"] is False
+
+def test_summary_ignores_schema_invalid_manual_rows_but_reports_them(tmp_path):
+    proj = tmp_path / "proj"
+    state = tmp_path / "state"
+    now = int(time.time())
+    write_jsonl(trace_path(proj), [
+        {"id": "noise", "status": "running", "ts": now - 10},
+        {"id": "valid", "agent": "implementer", "title": "valid lane",
+         "status": "running", "ts": now - 10},
+    ])
+
+    r = run_summary(proj, state)
+    out = json.loads(r.stdout)
+    assert [row["title"] for row in out["records"]] == ["valid lane"]
+    assert out["records_total"] == 1
+    assert out["sources"]["manual_trace"]["invalid_records"] == 1
+    assert out["records"][0]["provenance"][0]["record_index"] == 1
+
+
+def test_default_summary_cap_is_context_safe(tmp_path):
+    proj = tmp_path / "proj"
+    state = tmp_path / "state"
+    now = int(time.time())
+    write_jsonl(trace_path(proj), [
+        {"id": "b{}".format(i), "agent": "implementer",
+         "title": "blocked {}".format(i), "status": "running",
+         "blocked": True, "ts": now - i}
+        for i in range(25)
+    ])
+
+    r = run_summary(proj, state)
+    out = json.loads(r.stdout)
+    assert len(out["records"]) == 20
+    assert out["counts"]["blocked"] == 25
+    assert out["records_returned"] == 20
+    assert out["omitted_records"] == 5
+

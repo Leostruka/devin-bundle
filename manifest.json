@@ -545,7 +545,7 @@
       "source": "devin-bundle",
       "purpose": "Use when facing two or more independent tasks with no shared state or ordering, OR when executing a multi-task plan by dispatching a fresh subagent per task.",
       "original_path": "%APPDATA%\\devin\\skills\\dispatching-parallel-agents",
-      "export_hash": "e5fd009233ba557a831ae3b27af78c3936ad9e6a49b612560f140c59bf87a0e4",
+      "export_hash": "95be6d4d14f867cbb4ca324191bede04fe18968d20741942b35379dcc3906f83",
       "exported_at": "2026-09-08T21:39:22.437929",
       "maturity": "core"
     },
@@ -2301,7 +2301,7 @@
     {
       "name": "subagent-trace.py",
       "purpose": "per-dispatch trace records (.devin/subagent-trace.jsonl) + abort flag channel for orchestrated subagents",
-      "export_hash": "4480b31ef9a08b963e983519126a31f67aaefcd89bd78bc14b315dfb798af808",
+      "export_hash": "dfeda1947edc401d45dea4fc48351146985e9943d1ab415097f64188550c4fac",
       "exported_at": "2026-11-17"
     },
     {
@@ -2360,7 +2360,7 @@
     {
       "name": "validate-tool-args.py",
       "purpose": "Validator — checks tool argument schemas",
-      "export_hash": "1aac82e893a54aa2e97f2d8d5d2c2a014352e5ea0a682e2b99210507f46fc816",
+      "export_hash": "e406f09143e5698fcf5441e6ad84cc707d00d0bfd5fc84933eeb2e73f563e97b",
       "exported_at": "2026-11-17"
     },
     {

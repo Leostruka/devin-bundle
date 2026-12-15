@@ -12,7 +12,8 @@ State:
 
 CLI modes:
   record                       read record JSON from stdin, or build it from
-                               --id/--agent/--title/--profile/--status/--notes
+                               --id/--agent/--title/--profile/--status/--notes;
+                               new records require agent, title, or profile
   --list                       print all records (JSON array)
   --pending                    print records with status "running"
   --summary [--json]           attention-first fleet summary across the manual
@@ -22,7 +23,7 @@ CLI modes:
   check-abort ID               exit 0 if abort flag set, 1 otherwise
 
 Summary classification is attention-first: needs-human, blocked,
-stale-running, needs-review, unknown, running, done. The automatic dispatch
+stale-running, needs-review, unknown, running, done, inactive. The automatic dispatch
 ledger proves only hook-observed dispatch admission; the manual trace is an
 agent-written self-report. They are correlated heuristically but never merged
 into one trust identity. Dispatch-only silence is unknown when fresh and
@@ -30,7 +31,12 @@ low-confidence stale-running after --stale-minutes (default 30), never proof
 of completion or failure. Structured manual-record fields blocked=true and
 needs_human=true drive blocked/needs-human; free-text notes are not parsed for
 those states. A self-reported done remains needs-review until the record
-carries explicit closure evidence such as review_status=approved.
+carries explicit closure evidence such as review_status=approved. Weak running
+evidence older than --attention-hours becomes inactive: neither proof of
+completion nor proof of running, and not an attention item without fresh
+verification. Inactive rows are counted but omitted from records unless
+--include-inactive is passed; --max-records bounds the returned rows (0 means
+no cap).
 
 JSON envelopes; exit non-zero on {"ok": false}. Fail-open on I/O errors.
 """
@@ -66,8 +72,11 @@ ATTENTION_ORDER = {
     "unknown": 4,
     "running": 5,
     "done": 6,
+    "inactive": 7,
 }
 AUTO_MATCH_WINDOW_SECONDS = 600
+DEFAULT_ATTENTION_HOURS = 24.0
+DEFAULT_MAX_RECORDS = 20
 TERMINAL_STATUSES = frozenset(("done", "killed", "timeout"))
 BLOCKED_STATUSES = frozenset(("blocked", "killed", "timeout"))
 REVIEW_PASS_VALUES = frozenset(("approved", "pass", "passed", "clean"))
@@ -341,7 +350,7 @@ def _manual_provenance(rec, path, index):
     return {
         "source": "manual_trace",
         "path": path,
-        "record_index": index,
+        "record_index": rec.get("_source_record_index", index),
         "id": rec.get("id", ""),
         "status": rec.get("status", ""),
         "ts": rec.get("ts"),
@@ -362,8 +371,24 @@ def _dispatch_provenance(rec, path, index):
     }
 
 
+def _has_lane_identity(record):
+    if not isinstance(record, dict):
+        return False
+    return any(
+        isinstance(record.get(key), str) and record.get(key).strip()
+        for key in ("agent", "title", "profile"))
+
+
+def _valid_manual_record(record):
+    return (
+        isinstance(record, dict)
+        and isinstance(record.get("id"), str) and record.get("id").strip()
+        and record.get("status") in STATUSES
+        and _has_lane_identity(record))
+
+
 def _classify_entry(manual, dispatch, correlation, age_seconds,
-                    stale_after_seconds):
+                    stale_after_seconds, attention_after_seconds):
     """Return (state, confidence, reasons) for one fleet entry."""
     reasons = []
     status = ""
@@ -419,6 +444,11 @@ def _classify_entry(manual, dispatch, correlation, age_seconds,
             reasons.append(
                 "manual row has no title or agent; lane provenance is sparse")
         if age_seconds is not None and age_seconds >= stale_after_seconds:
+            if age_seconds >= attention_after_seconds:
+                return "inactive", "low", reasons + [
+                    "running evidence is older than the attention horizon",
+                    "inactive evidence is neither proof of completion nor proof of running",
+                    "fresh verification is required before this lane becomes actionable"]
             return "stale-running", "low", reasons + [
                 "running evidence is older than the staleness threshold",
                 "stale self-report is not proof the process is still running"]
@@ -441,6 +471,11 @@ def _classify_entry(manual, dispatch, correlation, age_seconds,
         if age_seconds >= stale_after_seconds:
             reasons.append(
                 "absence of a completion record is not proof the process is still running")
+            if age_seconds >= attention_after_seconds:
+                return "inactive", "low", reasons + [
+                    "dispatch-only evidence is older than the attention horizon",
+                    "inactive evidence is neither proof of completion nor proof of running",
+                    "fresh verification is required before this lane becomes actionable"]
             return "stale-running", "low", reasons
         reasons.append(
             "fresh dispatch silence is unknown, not evidence of running or completion")
@@ -464,13 +499,14 @@ def _entry_last_ts(manual, dispatch):
 
 def _make_entry(manual, manual_index, dispatch, dispatch_index,
                 correlation, trace_path, dispatch_path, now,
-                stale_after_seconds):
+                stale_after_seconds, attention_after_seconds):
     last_ts = _entry_last_ts(manual, dispatch)
     age_seconds = None
     if last_ts is not None:
         age_seconds = max(0, int(now - last_ts))
     state, confidence, reasons = _classify_entry(
-        manual, dispatch, correlation, age_seconds, stale_after_seconds)
+        manual, dispatch, correlation, age_seconds, stale_after_seconds,
+        attention_after_seconds)
 
     provenance = []
     if manual:
@@ -498,7 +534,7 @@ def _make_entry(manual, manual_index, dispatch, dispatch_index,
         "session_id": (dispatch or {}).get("session_id", ""),
         "state": state,
         "confidence": confidence,
-        "needs_attention": state not in ("running", "done"),
+        "needs_attention": state not in ("running", "done", "inactive"),
         "attention_rank": ATTENTION_ORDER[state],
         "age_seconds": age_seconds,
         "last_evidence_ts": int(last_ts) if last_ts is not None else None,
@@ -513,7 +549,7 @@ def _make_entry(manual, manual_index, dispatch, dispatch_index,
 
 
 def _fleet_entries(manual_recs, dispatch_recs, trace_path, dispatch_path,
-                   now, stale_after_seconds):
+                   now, stale_after_seconds, attention_after_seconds):
     matches, ambiguous_manual, ambiguous_dispatch = _correlate(
         manual_recs, dispatch_recs)
     entries = []
@@ -544,7 +580,8 @@ def _fleet_entries(manual_recs, dispatch_recs, trace_path, dispatch_path,
         }
         entries.append(_make_entry(
             manual, mi, dispatch, dispatch_index, correlation,
-            trace_path, dispatch_path, now, stale_after_seconds))
+            trace_path, dispatch_path, now, stale_after_seconds,
+            attention_after_seconds))
 
     for di, dispatch in enumerate(dispatch_recs):
         if di in used_dispatch:
@@ -558,7 +595,8 @@ def _fleet_entries(manual_recs, dispatch_recs, trace_path, dispatch_path,
         }
         entries.append(_make_entry(
             None, -1, dispatch, di, correlation,
-            trace_path, dispatch_path, now, stale_after_seconds))
+            trace_path, dispatch_path, now, stale_after_seconds,
+            attention_after_seconds))
     return entries
 
 
@@ -574,10 +612,23 @@ def _source_info(path, loaded):
 
 
 def build_fleet_summary(trace_loaded, dispatch_loaded, trace_path,
-                        dispatch_path, now, stale_after_seconds):
+                        dispatch_path, now, stale_after_seconds,
+                        attention_after_seconds=DEFAULT_ATTENTION_HOURS * 3600.0,
+                        include_inactive=False,
+                        max_records=DEFAULT_MAX_RECORDS):
+    manual_records = []
+    invalid_manual_records = 0
+    for index, row in enumerate(trace_loaded["records"]):
+        if _valid_manual_record(row):
+            row = dict(row)
+            row["_source_record_index"] = index
+            manual_records.append(row)
+        else:
+            invalid_manual_records += 1
     entries = _fleet_entries(
-        trace_loaded["records"], dispatch_loaded["records"],
-        trace_path, dispatch_path, now, stale_after_seconds)
+        manual_records, dispatch_loaded["records"],
+        trace_path, dispatch_path, now, stale_after_seconds,
+        attention_after_seconds)
     entries.sort(key=lambda row: (
         row["attention_rank"],
         -(row["age_seconds"] if row["age_seconds"] is not None else -1),
@@ -587,9 +638,21 @@ def build_fleet_summary(trace_loaded, dispatch_loaded, trace_path,
     counts = {state: 0 for state in ATTENTION_ORDER}
     for row in entries:
         counts[row["state"]] += 1
+    visible = entries if include_inactive else [
+        row for row in entries if row["state"] != "inactive"]
+    if max_records > 0:
+        visible = visible[:max_records]
+    visible_ids = {id(row) for row in visible}
+    omitted = [row for row in entries if id(row) not in visible_ids]
+    omitted_by_state = {state: 0 for state in ATTENTION_ORDER}
+    for row in omitted:
+        omitted_by_state[row["state"]] += 1
     degraded = (
         trace_loaded["unreadable"] or dispatch_loaded["unreadable"]
-        or trace_loaded["malformed_lines"] or dispatch_loaded["malformed_lines"])
+        or trace_loaded["malformed_lines"] or dispatch_loaded["malformed_lines"]
+        or invalid_manual_records)
+    manual_source = _source_info(trace_path, trace_loaded)
+    manual_source["invalid_records"] = invalid_manual_records
     return {
         "ok": True,
         "status": "degraded" if degraded else "ok",
@@ -622,13 +685,25 @@ def build_fleet_summary(trace_loaded, dispatch_loaded, trace_path,
             "reviewed or review_passed true, merged or pr_merged true, "
             "pr_status=merged, or resolution approved/closed/complete/completed/merged"),
         "sources": {
-            "manual_trace": _source_info(trace_path, trace_loaded),
+            "manual_trace": manual_source,
             "dispatch_ledger": _source_info(dispatch_path, dispatch_loaded),
         },
         "counts": counts,
         "attention_required": sum(
-            counts[state] for state in counts if state not in ("running", "done")),
-        "records": entries,
+            counts[state] for state in counts
+            if state not in ("running", "done", "inactive")),
+        "records": visible,
+        "records_total": len(entries),
+        "records_returned": len(visible),
+        "omitted_records": len(omitted),
+        "omitted_by_state": {
+            state: count for state, count in omitted_by_state.items() if count},
+        "record_window": {
+            "attention_after_seconds": attention_after_seconds,
+            "include_inactive": bool(include_inactive),
+            "max_records": int(max_records),
+            "uncapped": max_records == 0,
+        },
     }
 
 
@@ -637,29 +712,50 @@ def _summary(args):
         print(_dumps({"ok": False,
                       "error": "--stale-minutes must be greater than zero"}))
         return 2
+    if not math.isfinite(args.attention_hours) or args.attention_hours <= 0:
+        print(_dumps({"ok": False,
+                      "error": "--attention-hours must be greater than zero"}))
+        return 2
+    if args.max_records < 0:
+        print(_dumps({"ok": False,
+                      "error": "--max-records must be zero or greater"}))
+        return 2
     trace_path = _trace_path()
     dispatch_path = _dispatch_ledger_path()
     trace_loaded = _load_jsonl(trace_path)
     dispatch_loaded = _load_jsonl(dispatch_path)
     report = build_fleet_summary(
         trace_loaded, dispatch_loaded, trace_path, dispatch_path,
-        time.time(), args.stale_minutes * 60.0)
+        time.time(), args.stale_minutes * 60.0,
+        attention_after_seconds=args.attention_hours * 3600.0,
+        include_inactive=args.include_inactive,
+        max_records=args.max_records)
     print(_dumps(report, indent=1, ensure_ascii=False))
     return 0
 
 
 def _record(args, piped=None):
+    payload_error = ""
     try:
         _hookrun.pin_stdio_utf8(sys.stdin)
         if piped is not None:
             payload = json.loads(piped)
         elif not sys.stdin.isatty():
-            payload = json.load(sys.stdin)
+            data = sys.stdin.read()
+            payload = json.loads(data) if data.strip() else {}
         else:
             payload = {}
     except (ValueError, OSError):
         payload = {}
-    rec = dict(payload) if isinstance(payload, dict) else {}
+        payload_error = "record payload must be valid JSON"
+    if not payload_error and not isinstance(payload, dict):
+        payload_error = "record payload must be a JSON object"
+    if not payload_error and isinstance(payload, dict) and payload.get("hook_event_name"):
+        payload_error = "hook event payloads are not dispatch records"
+    if payload_error:
+        print(_dumps({"ok": False, "error": payload_error}))
+        return 2
+    rec = dict(payload)
     for k in ("id", "agent", "title", "profile", "status", "notes",
               "closure_evidence"):
         v = getattr(args, k, None)
@@ -671,6 +767,15 @@ def _record(args, piped=None):
     if rec["status"] not in STATUSES:
         print(_dumps({"ok": False,
                           "error": f"status must be one of {STATUSES}"}))
+        return 2
+    path = _trace_path()
+    recs = _load(path)
+    now = int(time.time())
+    existing = next((r for r in recs if r.get("id") == rec["id"]), None)
+    if existing is None and not _has_lane_identity(rec):
+        print(_dumps({"ok": False,
+                      "error": "new dispatch records require lane identity: "
+                               "agent, title, or profile"}))
         return 2
     # typed delegation contract (ticket 04): --contract validates the
     # document BEFORE anything is written; invalid contracts fail closed.
@@ -690,13 +795,9 @@ def _record(args, piped=None):
         rec["contract_hash"] = _dc.contract_hash(contract_data)
         rec["contract_path"] = contract_path
 
-    path = _trace_path()
-    recs = _load(path)
-    now = int(time.time())
     # closure enforcement: a contract-bound dispatch closing as done must
     # carry closure evidence - the artifact the contract promised. A bare
     # status flip without evidence stays open.
-    existing = next((r for r in recs if r.get("id") == rec["id"]), None)
     bound_hash = rec.get("contract_hash") or         (existing or {}).get("contract_hash")
     if bound_hash and rec.get("status") == "done":
         evidence = rec.get("closure_evidence") or             (existing or {}).get("closure_evidence")
@@ -743,6 +844,13 @@ def main(argv=None):
                    help="emit JSON (the script's output is already JSON)")
     p.add_argument("--stale-minutes", type=float, default=30.0,
                    help="age threshold for stale-running classification")
+    p.add_argument("--attention-hours", type=float,
+                   default=DEFAULT_ATTENTION_HOURS,
+                   help="age horizon after which weak running evidence becomes inactive")
+    p.add_argument("--include-inactive", action="store_true",
+                   help="include inactive rows in records (they are always counted)")
+    p.add_argument("--max-records", type=int, default=DEFAULT_MAX_RECORDS,
+                   help="cap returned record rows; 0 means uncapped")
     p.add_argument("--abort", default=None)
     p.add_argument("--clear-abort", dest="clear_abort", default=None)
     args = p.parse_args(argv[1:])

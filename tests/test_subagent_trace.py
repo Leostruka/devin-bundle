@@ -60,8 +60,8 @@ def test_record_args_and_bad_status(tmp_path):
 
 
 def test_pending_lists_running_only(tmp_path):
-    run(["record"], {"id": "a", "status": "running"}, proj=tmp_path)
-    run(["record"], {"id": "b", "status": "done"}, proj=tmp_path)
+    run(["record"], {"id": "a", "agent": "implementer", "status": "running"}, proj=tmp_path)
+    run(["record"], {"id": "b", "agent": "implementer", "status": "done"}, proj=tmp_path)
     r = run(["--pending"], proj=tmp_path)
     out = json.loads(r.stdout)
     assert out["pending"] == 1 and out["records"][0]["id"] == "a"
@@ -70,7 +70,7 @@ def test_pending_lists_running_only(tmp_path):
 
 
 def test_abort_flag_roundtrip(tmp_path):
-    run(["record"], {"id": "s1", "status": "running"}, proj=tmp_path)
+    run(["record"], {"id": "s1", "agent": "implementer", "status": "running"}, proj=tmp_path)
     r = run(["check-abort", "s1"], proj=tmp_path)
     assert r.returncode == 1 and json.loads(r.stdout)["abort"] is False
     r = run(["--abort", "s1"], proj=tmp_path)
@@ -114,7 +114,7 @@ def test_concurrent_record_keeps_trace_intact(tmp_path):
     # atomic _save: trace file must remain valid JSONL after writes
     import concurrent.futures
     def rec(i):
-        return run(["record"], {"id": f"t{i}", "status": "running"},
+        return run(["record"], {"id": f"t{i}", "agent": "implementer", "status": "running"},
                    proj=tmp_path)
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
         list(ex.map(rec, range(8)))
@@ -140,3 +140,40 @@ def test_abort_id_traversal_rejected(tmp_path):
     # legit id still works
     r = run(["--abort", "ok-id_1.2"], proj=tmp_path)
     assert json.loads(r.stdout)["ok"] is True
+
+def test_non_dict_piped_payload_is_rejected_without_writing(tmp_path):
+    r = run([], payload=[1, 2], proj=tmp_path)
+    out = json.loads(r.stdout)
+    assert r.returncode == 2 and out["ok"] is False
+    assert not trace_file(tmp_path).exists()
+
+
+def test_hook_event_payload_is_not_a_dispatch_record(tmp_path):
+    payload = {"hook_event_name": "PreToolUse", "tool_name": "exec",
+               "tool_input": {"command": 123}}
+    r = run([], payload=payload, proj=tmp_path)
+    out = json.loads(r.stdout)
+    assert r.returncode == 2 and out["ok"] is False
+    assert "hook event" in out["error"]
+    assert not trace_file(tmp_path).exists()
+
+
+def test_new_record_requires_lane_identity(tmp_path):
+    r = run(["record"], {"status": "running"}, proj=tmp_path)
+    out = json.loads(r.stdout)
+    assert r.returncode == 2 and out["ok"] is False
+    assert "lane identity" in out["error"]
+    assert not trace_file(tmp_path).exists()
+
+
+def test_existing_valid_record_can_be_updated_without_repeating_identity(tmp_path):
+    first = run(["record"], {"id": "s1", "agent": "implementer",
+                             "title": "lane"}, proj=tmp_path)
+    assert first.returncode == 0
+    r = run(["record"], {"id": "s1", "status": "done"}, proj=tmp_path)
+    out = json.loads(r.stdout)
+    assert r.returncode == 0 and out["ok"] is True
+    rec = json.loads(trace_file(tmp_path).read_text(
+        encoding="utf-8").strip())
+    assert rec["agent"] == "implementer" and rec["status"] == "done"
+

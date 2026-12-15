@@ -112,3 +112,40 @@ def test_invalid_policy_fail_open(tmp_path):
         f.write("{not json")
     code, _ = run_validate(str(tmp_path))
     assert code == 0
+
+def test_missing_session_id_does_not_write_unattributed_ledger_rows(tmp_path):
+    write_policy(str(tmp_path), {"max_cost_usd": 100.0})
+    payload = json.dumps({
+        "hook_event_name": "PreToolUse",
+        "tool_name": "run_subagent",
+        "tool_input": {"task": "do thing", "profile": "researcher",
+                       "title": "t"},
+    })
+    env = dict(os.environ, DEVIN_STATE_DIR=str(tmp_path))
+    result = subprocess.run(
+        [sys.executable, VALIDATE_SCRIPT],
+        input=payload, capture_output=True, text=True, timeout=15,
+        encoding="utf-8", errors="replace", env=env,
+    )
+    assert result.returncode == 0
+    assert ledger_lines(str(tmp_path)) == []
+
+def test_missing_session_id_does_not_write_unknown_profile_state(tmp_path):
+    payload = json.dumps({
+        "hook_event_name": "PreToolUse",
+        "tool_name": "run_subagent",
+        "tool_input": {"task": "do thing", "profile": "researcher",
+                       "title": "t"},
+    })
+    env = dict(os.environ, DEVIN_STATE_DIR=str(tmp_path))
+    result = subprocess.run(
+        [sys.executable, VALIDATE_SCRIPT],
+        input=payload, capture_output=True, text=True, timeout=15,
+        encoding="utf-8", errors="replace", env=env,
+    )
+    assert result.returncode == 0
+    assert not os.path.exists(os.path.join(
+        str(tmp_path), "subagent-unknown.jsonl"))
+    assert not os.path.exists(os.path.join(
+        str(tmp_path), "subagent-unknown.json"))
+
