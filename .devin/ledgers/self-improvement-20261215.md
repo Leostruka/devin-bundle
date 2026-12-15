@@ -437,6 +437,20 @@ metric: focused context-pressure and adjacent validation suites 30 passed in 2.6
 verdict: accepted
 artifact: scripts/context-pressure.py
 
+cycle: 44
+change: reproduced same-digest index races, sqlite lock loss, blob replace races, and read-only tmp cleanup failure in output-evidence
+test: `.devin/scratch/battery9-red.txt`, `battery9-red2.txt`, `battery9-red3.txt`, `battery9-red4.txt`, and the first `battery9-race-probe.txt`
+metric: duplicate insert returned sqlite error; connect lock raised; replace winner lost recall; stress initially produced blob/sqlite errors
+verdict: red baseline established
+artifact: tests/test_output_evidence_store.py
+
+cycle: 45
+change: made blob writes collision-safe and dedupe-aware, made sqlite dedupe atomic, enveloped connection lock failure, and retried transient locks idempotently
+test: `.devin/scratch/battery9-green-focused.txt`, `battery9-race-probe.txt`, and `battery9-green-full.txt`
+metric: focused 5 passed; stress 16/16, 32/32, and 64/64 concurrent identical writes succeeded with zero errors; full output-evidence suites 37 passed in 153.14s
+verdict: accepted
+artifact: extensions/output-evidence/store.py
+
 ## Stage 5 close
 
 pending

@@ -52,6 +52,8 @@ import time
 _BUNDLE_VERSION = None
 WRAPPER = "output-evidence-store"
 SQLITE_TIMEOUT_S = 10.0
+SQLITE_LOCK_ATTEMPTS = 4
+SQLITE_LOCK_RETRY_BASE_S = 0.02
 BINARY_SNIFF_BYTES = 8192
 SNIPPET_TOKENS = 32
 
@@ -189,6 +191,19 @@ def _write_all(fd, data):
         written += count
 
 
+def _unlink_file(path):
+    try:
+        os.unlink(path)
+    except PermissionError:
+        # Blob tmp files are created read-only (0o444). Windows refuses to
+        # delete read-only files until the attribute is cleared.
+        try:
+            os.chmod(path, 0o600)
+        except OSError:
+            pass
+        os.unlink(path)
+
+
 def _is_binary(raw):
     if b"\x00" in raw[:BINARY_SNIFF_BYTES]:
         return True
@@ -217,9 +232,11 @@ def put_bytes(raw, root, tool="", session=""):
     deduped = blob.is_file()
     if not deduped:
         blob.parent.mkdir(parents=True, exist_ok=True)
-        tmp = blob.with_name(blob.name + ".tmp-%d" % os.getpid())
+        tmp = blob.with_name(
+            blob.name + ".tmp-%d-%d" % (os.getpid(), time.time_ns()))
         try:
-            # O_EXCL: concurrent writers never clobber a half-written tmp
+            # O_EXCL plus a nanosecond-qualified name: concurrent writers
+            # never clobber a half-written tmp, even inside one process.
             fd = os.open(str(tmp),
                          os.O_WRONLY | os.O_CREAT | os.O_EXCL | _O_BIN,
                          0o444)
@@ -227,39 +244,64 @@ def put_bytes(raw, root, tool="", session=""):
                 _write_all(fd, raw)
             finally:
                 os.close(fd)
-            os.replace(str(tmp), str(blob))
+            try:
+                os.replace(str(tmp), str(blob))
+            except OSError:
+                if not blob.is_file():
+                    raise
+                # Another writer won the same content-addressed race while
+                # this blob was being written. The path is the sha256 of the
+                # same bytes, so this is dedupe success, not data loss.
+                deduped = True
+                try:
+                    _unlink_file(str(tmp))
+                except OSError:
+                    pass
         except OSError as exc:
             try:
-                os.unlink(str(tmp))
+                _unlink_file(str(tmp))
             except OSError:
                 pass
             return None, "cannot write blob: %s" % exc
 
     root.mkdir(parents=True, exist_ok=True)
-    conn = _connect(root)
-    try:
-        existing = conn.execute(
-            "SELECT 1 FROM entries WHERE sha256 = ?", (digest,)).fetchone()
-        if not existing:
-            preview = text[:240] if text else ""
-            conn.execute(
-                "INSERT INTO entries VALUES (?,?,?,?,?,?,?,?)",
-                (digest, time.time(), tool or "", session or "",
-                 len(raw), redactions,
-                 "binary" if binary else "utf-8", preview))
-            if text:
-                conn.execute(
-                    "INSERT INTO entries_fts (sha256, content) VALUES (?,?)",
-                    (digest, text))
-            conn.commit()
-    except sqlite3.Error as exc:
-        return None, "sqlite error: %s" % exc
-    finally:
-        conn.close()
+    inserted = False
+    preview = text[:240] if text else ""
+    for attempt in range(SQLITE_LOCK_ATTEMPTS):
+        try:
+            conn = _connect(root)
+            try:
+                # INSERT OR IGNORE makes same-digest concurrency atomic. A
+                # loser of the race is successful dedupe because the identical
+                # blob and first metadata row are already durable; it must not
+                # error or duplicate the FTS row.
+                cursor = conn.execute(
+                    "INSERT OR IGNORE INTO entries VALUES (?,?,?,?,?,?,?,?)",
+                    (digest, time.time(), tool or "", session or "",
+                     len(raw), redactions,
+                     "binary" if binary else "utf-8", preview))
+                inserted = cursor.rowcount != 0
+                if inserted and text:
+                    conn.execute(
+                        "INSERT INTO entries_fts (sha256, content) VALUES (?,?)",
+                        (digest, text))
+                conn.commit()
+            finally:
+                conn.close()
+            break
+        except sqlite3.OperationalError as exc:
+            locked = "locked" in str(exc).lower()
+            if not locked or attempt + 1 >= SQLITE_LOCK_ATTEMPTS:
+                return None, "sqlite error: %s" % exc
+            time.sleep(SQLITE_LOCK_RETRY_BASE_S * (2 ** attempt))
+        except sqlite3.Error as exc:
+            return None, "sqlite error: %s" % exc
+    entry_deduped = not inserted
 
     return {
         "sha256": digest, "bytes": len(raw), "redactions": redactions,
-        "encoding": "binary" if binary else "utf-8", "deduped": deduped,
+        "encoding": "binary" if binary else "utf-8",
+        "deduped": deduped or entry_deduped,
         "blob": str(blob)}, None
 
 

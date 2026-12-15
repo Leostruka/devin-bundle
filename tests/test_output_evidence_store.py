@@ -440,3 +440,100 @@ def test_recall_out_writes_complete_file_when_os_write_is_short(store, monkeypat
     assert rc == 0
     assert out.read_bytes() == expected
 
+def test_put_bytes_same_index_insert_race_dedupes(store, monkeypatch):
+    """A concurrent writer can commit the same digest after our SELECT.
+
+    The content-addressed blob is already correct in that case; the losing
+    writer must report dedupe success instead of discarding recall metadata
+    as a sqlite primary-key error.
+    """
+    sys.path.insert(0, str(CLI.parent))
+    import store as store_mod
+    calls = []
+
+    class RacingConn:
+        def execute(self, sql, params=()):
+            calls.append(sql)
+            if sql.startswith("SELECT 1 FROM entries"):
+                class Result:
+                    def fetchone(self):
+                        return None
+                return Result()
+            if sql.startswith("INSERT INTO entries VALUES"):
+                raise store_mod.sqlite3.IntegrityError(
+                    "UNIQUE constraint failed: entries.sha256")
+            if sql.startswith("INSERT OR IGNORE INTO entries VALUES"):
+                class InsertResult:
+                    rowcount = 0
+                return InsertResult()
+            return self
+
+        def commit(self):
+            calls.append("commit")
+
+        def rollback(self):
+            calls.append("rollback")
+
+        def close(self):
+            calls.append("close")
+
+    monkeypatch.setattr(store_mod, "_connect", lambda root: RacingConn())
+    result, error = store_mod.put_bytes(
+        b"same overflow payload", store, tool="exec", session="s")
+    assert error is None
+    assert result["deduped"] is True
+    assert not any(sql.startswith("INSERT INTO entries_fts") for sql in calls)
+
+def test_put_bytes_connect_lock_returns_error_not_raise(store, monkeypatch):
+    sys.path.insert(0, str(CLI.parent))
+    import store as store_mod
+
+    def locked_connect(root):
+        raise store_mod.sqlite3.OperationalError("database is locked")
+
+    monkeypatch.setattr(store_mod, "_connect", locked_connect)
+    result, error = store_mod.put_bytes(
+        b"locked store payload", store, tool="exec", session="s")
+    assert result is None
+    assert "database is locked" in error
+
+def test_put_bytes_blob_replace_race_dedupes_existing_digest(store, monkeypatch):
+    sys.path.insert(0, str(CLI.parent))
+    import store as store_mod
+    payload = b"same overflow payload"
+    real_replace = os.replace
+
+    def replace_after_winner(src, dst):
+        dst_path = Path(dst)
+        if ".tmp-" in Path(src).name and not dst_path.exists():
+            dst_path.write_bytes(payload)
+            raise FileExistsError("concurrent winner installed blob")
+        return real_replace(src, dst)
+
+    monkeypatch.setattr(os, "replace", replace_after_winner)
+    result, error = store_mod.put_bytes(
+        payload, store, tool="exec", session="s")
+    assert error is None
+    assert result["deduped"] is True
+    assert _blob_bytes(store, result["sha256"]) == payload
+    assert not list(store.glob("blobs/*/*.tmp-*"))
+
+def test_put_bytes_retries_transient_sqlite_lock(store, monkeypatch):
+    sys.path.insert(0, str(CLI.parent))
+    import store as store_mod
+    real_connect = store_mod._connect
+    calls = {"connect": 0}
+
+    def flaky_connect(root):
+        calls["connect"] += 1
+        if calls["connect"] == 1:
+            raise store_mod.sqlite3.OperationalError("database is locked")
+        return real_connect(root)
+
+    monkeypatch.setattr(store_mod, "_connect", flaky_connect)
+    monkeypatch.setattr(store_mod.time, "sleep", lambda seconds: None)
+    result, error = store_mod.put_bytes(
+        b"transient lock payload", store, tool="exec", session="s")
+    assert error is None
+    assert calls["connect"] == 2
+
