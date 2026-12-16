@@ -1846,7 +1846,7 @@
     {
       "name": "_hookrun.py",
       "purpose": "Shared in-process hook runner \u2014 merges N hook checks into one spawn",
-      "export_hash": "fce06e7adfff1423a145b3f75b6b004a5ef828f42186845ffe15da2652a91be8",
+      "export_hash": "bd8f681cd3102d4a0b876647e9e657f2a9946fc7533a06e708a1f9f1cea5f4e7",
       "exported_at": "2026-11-17"
     },
     {
@@ -1922,7 +1922,7 @@
     {
       "name": "compact-gate.py",
       "purpose": "Layer 7 Smart Window trigger: session digest + pressure bands (compact-gate-v1/boundary-v1); injects one-line directive in assist, logs in shadow",
-      "export_hash": "11263bfbd92177312f7cd1987b12f3766796d49fa107168ed2a01b0f426ac8e9",
+      "export_hash": "4c38573cf317644a2d5d43b5b678669aae671a59842d71b2cad10885bc60d7fa",
       "exported_at": "2026-11-25"
     },
     {
@@ -1940,7 +1940,7 @@
     {
       "name": "context-pressure.py",
       "purpose": "PostToolUse hook \u2014 estimates cumulative context-window pressure and warns at thresholds",
-      "export_hash": "b922f9e940e2e91cb380a7bec411c064d7560414d9359619a7fb0def9a75111c",
+      "export_hash": "0626a38f54c232a908e2216f19e25b39ef2b39c5ff0ea87152ae84d9d336fa12",
       "exported_at": "2026-11-25"
     },
     {
@@ -2123,7 +2123,7 @@
     {
       "name": "output-evidence-hook.py",
       "purpose": "PostToolUse hook - archives CLI overflow output into the redacting output-evidence store, quick-exit when no overflow",
-      "export_hash": "03dc3a9f96b4e7bd26ecfaaccfbfb603be9c7475b0bc1eaf6889e6d7b4151b7a",
+      "export_hash": "0d0e9d2ebaa021e499c95fe2bfa4cb6dee4ad7b2f9ada534864867ff23470f81",
       "exported_at": "2026-12-15"
     },
     {

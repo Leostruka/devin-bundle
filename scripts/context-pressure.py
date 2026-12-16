@@ -390,6 +390,12 @@ def process_hook(payload_str):
 
     pct = 100.0 * total_est / window if window > 0 else 0
 
+    # compact-gate runs immediately after this hook in the consolidated
+    # PostToolUse chain. Persist the estimate it would otherwise recompute
+    # from the same static model/rules/MCP inputs on every tool call.
+    marker["total_est_tokens"] = total_est
+    marker["context_window"] = window
+
     save_marker(marker)
 
     # Report only at/above warn_pct (no per-call noise). stderr covers direct

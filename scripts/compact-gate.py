@@ -394,10 +394,28 @@ def _save_json(path, obj):
         pass
 
 
-def _pressure():
+def _snapshot_pressure(marker):
+    total = marker.get("total_est_tokens")
+    window = marker.get("context_window")
+    numeric = (int, float)
+    if (isinstance(total, numeric) and not isinstance(total, bool)
+            and isinstance(window, numeric) and not isinstance(window, bool)
+            and total >= 0 and window > 0):
+        return total / window
+    return None
+
+
+def _pressure(payload=None):
     """p = estimated tokens / window, mirroring context-pressure.py."""
     marker = _load_json(
         os.path.join(_devin_home(), "context-pressure.json"), {})
+    if (isinstance(payload, dict)
+            and payload.get("hook_event_name") == "PostToolUse"):
+        sid = payload.get("session_id", "")
+        if sid and marker.get("session_id") == sid:
+            snapshot = _snapshot_pressure(marker)
+            if snapshot is not None:
+                return snapshot
     window = 262144
     for base in (os.environ.get("DEVIN_PROJECT_DIR"), os.getcwd(),
                  _devin_home()):
@@ -554,7 +572,7 @@ def main():
         _save_json(_state_path(), state)
         sys.exit(0)
 
-    p = _pressure()
+    p = _pressure(payload)
     floor, at, force = (cfgd["eval_floor"], cfgd["compact_at"],
                         cfgd["force_at"])
     due = (ev == "UserPromptSubmit" and p > floor) \

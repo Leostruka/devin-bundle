@@ -129,6 +129,66 @@ def test_compact_gate_action_follows_pressure(tmp_path):
     assert entries[-1]["action"] == "prune" and entries[-1]["p"] == 0.75
 
 
+def test_pressure_hook_records_derived_pressure_snapshot(tmp_path):
+    env = _env(tmp_path)
+    proj = _make_proj(tmp_path, window=10000)
+    ptu = {"hook_event_name": "PostToolUse", "tool_name": "exec",
+           "session_id": "S1",
+           "tool_output": {"output": "x" * 4000}}
+
+    assert _run("context-pressure.py", ptu, env, proj).returncode == 0
+
+    marker = _marker(tmp_path)
+    assert marker["total_est_tokens"] == 1200
+    assert marker["context_window"] == 10000
+
+
+def test_compact_gate_posttool_uses_session_pressure_snapshot(tmp_path):
+    env = _env(tmp_path)
+    proj = _make_proj(tmp_path, window=10000)
+    d = tmp_path / "home" / "devin"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "context-pressure.json").write_text(json.dumps({
+        # Raw inputs would recompute to p=.9. The same-session snapshot
+        # written by context-pressure in the production post-exec chain is
+        # fresher and must win for PostToolUse.
+        "tool_output_tokens": 9000, "calls": 0,
+        "total_est_tokens": 5000, "context_window": 10000,
+        "session_start": "2026-11-25T08:00:00", "session_id": "mid",
+    }), encoding="utf-8")
+    ptu = {"hook_event_name": "PostToolUse", "tool_name": "write",
+           "session_id": "mid", "tool_input": {"file_path": "f.txt"},
+           "tool_output": {"output": "ok"}}
+
+    assert _run("compact-gate.py", ptu, env, proj).returncode == 0
+
+    entries = _shadow_entries(tmp_path)
+    assert len(entries) == 1
+    assert entries[0]["p"] == 0.5
+    assert entries[0]["action"] == "continue"
+
+
+def test_compact_gate_user_prompt_recomputes_pressure(tmp_path):
+    env = _env(tmp_path)
+    proj = _make_proj(tmp_path, window=10000)
+    d = tmp_path / "home" / "devin"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "context-pressure.json").write_text(json.dumps({
+        "tool_output_tokens": 9000, "calls": 0,
+        "total_est_tokens": 5000, "context_window": 10000,
+        "session_start": "2026-11-25T08:00:00", "session_id": "mid",
+    }), encoding="utf-8")
+    ups = {"hook_event_name": "UserPromptSubmit", "session_id": "mid",
+           "prompt": "continue the current task"}
+
+    assert _run("compact-gate.py", ups, env, proj).returncode == 0
+
+    entries = _shadow_entries(tmp_path)
+    assert len(entries) == 1
+    assert entries[0]["p"] == 0.9
+    assert entries[0]["action"] == "prune"
+
+
 def test_compact_gate_state_resets_on_postcompaction(tmp_path):
     env = _env(tmp_path)
     proj = _make_proj(tmp_path)

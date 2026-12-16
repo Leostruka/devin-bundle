@@ -561,6 +561,7 @@ def run(script_names, payload, event=None, payload_state=None):
     # but the immutable payload only needs one serialization per batch. Large
     # PostToolUse outputs previously paid this cost once per child.
     payload_text = json.dumps(payload)
+    payload_meta["payload_chars"] = len(payload_text)
     for name in script_names:
         ts = time.time()
         code, out, err = _run_one(name, payload, payload_text)

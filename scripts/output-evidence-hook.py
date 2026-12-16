@@ -10,8 +10,6 @@ The hook is advisory and fail-open; storage failures never block tool use.
 import importlib.util
 import json
 import os
-import shlex
-from pathlib import Path
 import sys
 import time
 
@@ -26,6 +24,7 @@ _STORE = None
 
 
 def _store_script_path():
+    from pathlib import Path
     return (Path(__file__).resolve().parents[1] / "extensions" /
             "output-evidence" / "store.py")
 
@@ -51,6 +50,7 @@ def _max_bytes():
 
 
 def _store_root():
+    from pathlib import Path
     override = os.environ.get("OUTPUT_EVIDENCE_ROOT")
     if override:
         return Path(override).resolve()
@@ -78,6 +78,7 @@ def _shell_quote(value):
     text = str(value)
     if os.name == "nt":
         return '"' + text.replace('"', '') + '"'
+    import shlex
     return shlex.quote(text)
 
 
@@ -100,6 +101,7 @@ def main():
     if not isinstance(overflow, str) or not overflow:
         return 0
     started = time.monotonic()
+    from pathlib import Path
     path = Path(overflow)
     try:
         size = path.stat().st_size

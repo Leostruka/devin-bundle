@@ -55,6 +55,7 @@ def test_hookrun_metric_records_context_and_quick_exit(monkeypatch, capsys):
     assert rec["payload_meta"]["tool_name"] == "write"
     assert rec["payload_meta"]["tool_input_type"] == "dict"
     assert rec["payload_meta"]["file_ext"] == ".py"
+    assert rec["payload_meta"]["payload_chars"] == len(json.dumps(payload))
     serialized = json.dumps(rec)
     assert "src/x.py" not in serialized
     assert "print(1)" not in serialized

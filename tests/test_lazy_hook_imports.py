@@ -47,6 +47,7 @@ CASES = [
     ("git-diff-stat.py", {"subprocess"}),
     ("staged-artifact-guard.py", {"subprocess", "shlex"}),
     ("memory-post-exec.py", {"glob"}),
+    ("output-evidence-hook.py", {"pathlib", "shlex"}),
     ("untrusted-content-gate.py",
      {"argparse", "bundle_envelope", "hashlib", "pathlib", "shlex",
       "urllib.parse"}),
