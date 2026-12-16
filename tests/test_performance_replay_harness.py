@@ -373,15 +373,16 @@ def test_cli_replay_rejects_candidate_slower_beyond_noise(tmp_path):
         "    end = time.perf_counter() + seconds\n"
         "    while time.perf_counter() < end:\n"
         "        pass\n"
-        # 2ms/25ms not 1ms/8ms: the detection path requires excess above the
-        # noise floor, and floors above 5ms were observed on windows-latest
-        # py3.11 (run 47103316754); a 23ms excess survives realistic CI noise
-        # for ~135ms of added wall time
+        # 2ms/80ms not 1ms/8ms: the detection path requires excess above the
+        # noise floor. Floors above 5ms were observed on windows-latest py3.11
+        # (run 47103316754), and a 23ms excess still flaked inconclusive under
+        # local xdist load on 2026-12-16; a 78ms excess keeps the regression
+        # resolvable for well under one second of added wall time.
         "def baseline(values):\n"
         "    spin(0.002)\n"
         "    return {'total': sum(values)}\n"
         "def candidate(values):\n"
-        "    spin(0.025)\n"
+        "    spin(0.080)\n"
         "    return {'total': sum(values)}\n",
         encoding="utf-8")
     log = tmp_path / "calls.jsonl"
