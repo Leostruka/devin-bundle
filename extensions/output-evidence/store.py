@@ -17,7 +17,8 @@ whose Elastic License 2.0 forbids copying):
 Commands:
   put     read content from stdin or --file, redact, store, return hash
   query   FTS5 ranked search with redacted snippets
-  recall  fetch a bounded inline view by default, or complete bytes with --full/--out
+  recall  fetch a bounded inline view by default, ranged bytes with --start/--tail,
+          or complete bytes with --full/--out
   stats   store size/entry/redaction counters
   gc      orphan and max-age cleanup, dry-run unless --yes
 
@@ -106,6 +107,16 @@ def _fail(message, rc=2, **extra):
     result.update(extra)
     _emit({"ok": False, "status": "error", "result": result})
     return rc
+
+
+class JsonArgumentParser(argparse.ArgumentParser):
+    """Argparse errors follow the same stamped JSON contract as domain errors."""
+
+    def error(self, message):
+        _emit({"ok": False, "status": "error", "result": {
+            "error": message,
+        }})
+        raise SystemExit(2)
 
 
 # -- redaction ---------------------------------------------------------------
@@ -478,6 +489,8 @@ def cmd_recall(args):
     citation = {"trust": TRUST_LABEL,
                 "metadata_complete": bool(metadata)}
     citation.update(metadata)
+    if args.out and (args.start is not None or args.tail):
+        return _fail("--out and ranged recall are mutually exclusive")
     if args.out:
         out_path = Path(args.out)
         if out_path.exists():
@@ -503,13 +516,30 @@ def cmd_recall(args):
                  else args.max_bytes)
     if max_bytes <= 0:
         return _fail("--max-bytes must be a positive integer")
+    if args.start is not None and args.start < 0:
+        return _fail("--start must be a non-negative integer")
+    if args.start is not None and args.tail:
+        return _fail("--start and --tail are mutually exclusive")
+    if args.full and args.start is not None:
+        return _fail("--full and --start are mutually exclusive")
+    if args.full and args.tail:
+        return _fail("--full and --tail are mutually exclusive")
     if args.full and args.max_bytes is not None:
         return _fail("--full and --max-bytes are mutually exclusive")
-    view = raw
-    truncated = False
-    if not args.full and len(raw) > max_bytes:
-        view = raw[:max_bytes]
-        truncated = True
+    start = 0
+    if args.full:
+        view = raw
+    else:
+        if args.tail:
+            start = max(0, len(raw) - max_bytes)
+        else:
+            start = 0 if args.start is None else args.start
+        if start > len(raw):
+            return _fail("--start exceeds blob byte length")
+        end = min(len(raw), start + max_bytes)
+        view = raw[start:end]
+    end = start + len(view)
+    truncated = len(view) != len(raw)
     encoding = "binary" if _is_binary(raw) else "utf-8"
     if encoding == "binary":
         content = base64.b64encode(view).decode("ascii")
@@ -518,7 +548,7 @@ def cmd_recall(args):
     result = {
         "sha256": digest, "bytes": len(raw), "encoding": encoding,
         "returned_bytes": len(view), "truncated": truncated,
-        "byte_range": {"start": 0, "end_exclusive": len(view),
+        "byte_range": {"start": start, "end_exclusive": end,
                        "total": len(raw)},
         "content": content}
     result.update(citation)
@@ -526,6 +556,8 @@ def cmd_recall(args):
         result["truncation"] = {
             "max_bytes": max_bytes,
             "omitted_bytes": len(raw) - len(view),
+            "omitted_prefix_bytes": start,
+            "omitted_suffix_bytes": len(raw) - end,
             "complete_file_hint": "use --out PATH to write the complete blob to a file",
             "full_inline_hint": "use --full only when the complete inline payload is intended",
         }
@@ -631,36 +663,43 @@ def _default_root():
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(
+    parser = JsonArgumentParser(
         description="per-project raw tool output evidence store")
     parser.add_argument("--root", type=Path, default=_default_root(),
                         help="store root (default .devin/output-evidence)")
-    sub = parser.add_subparsers(dest="command", required=True)
+    root_parent = argparse.ArgumentParser(add_help=False)
+    root_parent.add_argument("--root", type=Path, default=argparse.SUPPRESS)
+    sub = parser.add_subparsers(
+        dest="command", required=True, parser_class=JsonArgumentParser)
 
-    p_put = sub.add_parser("put")
+    p_put = sub.add_parser("put", parents=[root_parent])
     p_put.add_argument("--tool", default="")
     p_put.add_argument("--session", default="")
     p_put.add_argument("--file", default="")
     p_put.set_defaults(func=cmd_put)
 
-    p_query = sub.add_parser("query")
+    p_query = sub.add_parser("query", parents=[root_parent])
     p_query.add_argument("query")
     p_query.add_argument("--limit", type=int, default=10)
     p_query.set_defaults(func=cmd_query)
 
-    p_recall = sub.add_parser("recall")
+    p_recall = sub.add_parser("recall", parents=[root_parent])
     p_recall.add_argument("sha256")
     p_recall.add_argument("--out", default="")
     p_recall.add_argument("--max-bytes", type=int, default=None,
                           help="inline byte budget, default 8192")
+    p_recall.add_argument("--start", type=int, default=None,
+                          help="inline recall start byte offset")
+    p_recall.add_argument("--tail", action="store_true",
+                          help="recall the final --max-bytes bytes inline")
     p_recall.add_argument("--full", action="store_true",
                           help="return the complete blob inline")
     p_recall.set_defaults(func=cmd_recall)
 
-    p_stats = sub.add_parser("stats")
+    p_stats = sub.add_parser("stats", parents=[root_parent])
     p_stats.set_defaults(func=cmd_stats)
 
-    p_gc = sub.add_parser("gc")
+    p_gc = sub.add_parser("gc", parents=[root_parent])
     p_gc.add_argument("--max-age-days", type=float, default=None)
     p_gc.add_argument("--yes", action="store_true")
     p_gc.set_defaults(func=cmd_gc)

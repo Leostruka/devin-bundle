@@ -86,8 +86,11 @@ offsec-tools, rea-ops, rz-ops, stock-footage, blender-operator,
 comfyui-operator, laya-tools.
 
 output-evidence (#749): `store.py` stamps all five
-subcommands (put/query/recall/stats/gc); errors always emit
-`{"ok": false}` envelopes and exit non-zero.
+subcommands (put/query/recall/stats/gc); errors, including argparse usage
+errors, always emit `{"ok": false}` envelopes and exit non-zero. `--root`
+is accepted before or after the subcommand. Inline recall supports byte
+ranges through `--start` and `--tail`; `--out` remains the complete-file
+path and rejects ranged modes.
 
 Utility CLIs (wave 5, #604): `scrape-tools/{scrape,parse,dom_elements}.py`
 (shared stamp via `st_common.emit`) and `asr/{bootstrap,transcribe}.py`

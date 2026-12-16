@@ -62,6 +62,35 @@ def put_text(root, text, tool="exec", session="test"):
     return env["result"]
 
 
+# -- CLI contract -----------------------------------------------------------
+
+
+def test_usage_error_emits_stamped_json(store):
+    proc = subprocess.run(
+        [sys.executable, str(CLI), "--root", str(store), "stats", "--bogus"],
+        capture_output=True, timeout=30)
+    assert proc.returncode == 2
+    env = parse_envelope(proc)
+    assert env["ok"] is False
+    assert env["status"] == "error"
+    assert env["api_version"] == 2
+    assert env["meta"]["answered_by"]["wrapper"] == "output-evidence-store"
+    assert "unrecognized arguments" in env["result"]["error"]
+    assert proc.stderr == b""
+
+
+def test_global_root_accepted_after_subcommand(store):
+    put_text(store, "postpositional root fixture")
+    proc = subprocess.run(
+        [sys.executable, str(CLI), "stats", "--root", str(store)],
+        capture_output=True, timeout=30)
+    assert proc.returncode == 0, proc.stderr
+    env = parse_envelope(proc)
+    assert env["ok"] is True
+    assert env["result"]["entries"] == 1
+    assert Path(env["result"]["root"]) == store
+
+
 # -- happy paths ------------------------------------------------------------
 
 def test_put_query_recall_roundtrip(store):
@@ -78,6 +107,67 @@ def test_put_query_recall_roundtrip(store):
     assert env["result"]["content"] == ("pytest fixtures explain "
                                         "tmp_path usage clearly")
     assert env["result"]["encoding"] == "utf-8"
+
+
+def test_recall_tail_returns_bounded_suffix(store):
+    payload = "a" * 9000 + "TAIL-MARKER"
+    res = put_text(store, payload)
+    proc = run_cli(store, ["recall", res["sha256"], "--tail"], expect_rc=0)
+    result = parse_envelope(proc)["result"]
+    assert result["content"].endswith("TAIL-MARKER")
+    assert result["returned_bytes"] == 8192
+    assert result["truncated"] is True
+    assert result["byte_range"] == {
+        "start": len(payload) - 8192,
+        "end_exclusive": len(payload),
+        "total": len(payload),
+    }
+    assert result["truncation"]["omitted_prefix_bytes"] == len(payload) - 8192
+    assert result["truncation"]["omitted_suffix_bytes"] == 0
+
+
+def test_recall_start_returns_middle_range(store):
+    payload = "0123456789" * 1000
+    res = put_text(store, payload)
+    proc = run_cli(store, [
+        "recall", res["sha256"], "--start", "100", "--max-bytes", "25",
+    ], expect_rc=0)
+    result = parse_envelope(proc)["result"]
+    assert result["content"] == payload[100:125]
+    assert result["byte_range"] == {
+        "start": 100, "end_exclusive": 125, "total": len(payload),
+    }
+    assert result["truncation"]["omitted_prefix_bytes"] == 100
+    assert result["truncation"]["omitted_suffix_bytes"] == len(payload) - 125
+
+
+def test_recall_rejects_conflicting_range_modes(store):
+    res = put_text(store, "range conflict fixture")
+    combos = (
+        ["--full", "--start", "1"],
+        ["--full", "--start", "0"],
+        ["--full", "--tail"],
+        ["--start", "1", "--tail"],
+        ["--start", "0", "--tail"],
+        ["--out", str(store / "out.txt"), "--tail"],
+        ["--out", str(store / "out2.txt"), "--start", "1"],
+        ["--out", str(store / "out3.txt"), "--start", "0"],
+    )
+    for extra in combos:
+        proc = run_cli(store, ["recall", res["sha256"], *extra], expect_rc=2)
+        env = parse_envelope(proc)
+        assert env["ok"] is False
+        assert "mutually exclusive" in env["result"]["error"]
+
+
+def test_recall_rejects_invalid_start(store):
+    res = put_text(store, "short range fixture")
+    for start in ("-1", str(len("short range fixture") + 1)):
+        proc = run_cli(store, ["recall", res["sha256"], "--start", start],
+                       expect_rc=2)
+        env = parse_envelope(proc)
+        assert env["ok"] is False
+        assert "--start" in env["result"]["error"]
 
 
 def test_query_hit_carries_citation_provenance(store):
@@ -643,7 +733,9 @@ def test_recall_out_writes_complete_file_when_os_write_is_short(store, monkeypat
 
     monkeypatch.setattr(os, "write", short_write)
     out = store / "recalled.bin"
-    args = types.SimpleNamespace(root=store, sha256=res["sha256"], out=str(out))
+    args = types.SimpleNamespace(
+        root=store, sha256=res["sha256"], out=str(out), start=None,
+        tail=False, max_bytes=None, full=False)
     rc = store_mod.cmd_recall(args)
     assert rc == 0
     assert out.read_bytes() == expected

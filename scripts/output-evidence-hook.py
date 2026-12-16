@@ -139,7 +139,7 @@ def main():
         "output-evidence: archived complete overflow output "
         "sha256=%s bytes=%s redactions=%s encoding=%s. "
         "Recall bounded with `%s recall %s`; "
-        "for complete bytes add `--out <path>` to that command."
+        "add `--tail` for final bytes or `--out <path>` for complete bytes."
         % (result["sha256"], result["bytes"], result["redactions"],
            result["encoding"], store_cmd, result["sha256"]))
     _emit_context(context)
