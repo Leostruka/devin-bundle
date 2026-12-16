@@ -534,6 +534,10 @@ class _FakeAcpWire:
             self.lines.put(json.dumps({
                 "jsonrpc": "2.0", "id": msg["id"],
                 "result": {"sessionId": "s%d" % self.sid_counter}}) + newline)
+        elif method == "session/set_mode":
+            self.lines.put(json.dumps({
+                "jsonrpc": "2.0", "id": msg["id"],
+                "result": {}}) + newline)
         elif method == "session/prompt":
             self.lines.put(json.dumps({
                 "jsonrpc": "2.0", "method": "session/update",
@@ -883,3 +887,39 @@ def test_init_lean_config_refuses_overwrite(tmp_path):
     assert result["ok"] is False
     assert result["error"] == "output_exists"
     assert cfg_path.read_bytes() == before
+
+
+def test_acp_mode_is_set_after_session_new():
+    import tempfile
+    fake = _FakeAcpWire()
+    b = mod.AcpBackend("devin", tempfile.gettempdir(), 10,
+                       acp_mode="smart")
+    b._proc = type("P", (), {"poll": lambda s: None, "stdin": fake})()
+    b._q, b._seq = fake.lines, 0
+    text, usage, err = b.prompt("hi")
+    assert err is None and text == "ok"
+    set_calls = [json.loads(w) for w in fake.writes
+                 if '"session/set_mode"' in w]
+    assert len(set_calls) == 1
+    assert set_calls[0]["params"] == {"sessionId": "s1", "modeId": "smart"}
+    assert _prompt_sids(fake) == ["s1"]
+
+
+def test_acp_mode_defaults_off_and_cli_reaches_serve(monkeypatch):
+    import tempfile
+    fake = _FakeAcpWire()
+    b = mod.AcpBackend("devin", tempfile.gettempdir(), 10)
+    b._proc = type("P", (), {"poll": lambda s: None, "stdin": fake})()
+    b._q, b._seq = fake.lines, 0
+    text, usage, err = b.prompt("hi")
+    assert err is None
+    assert not any('"session/set_mode"' in w for w in fake.writes)
+
+    captured = {}
+    monkeypatch.setattr(sys, "argv",
+                        ["bridge.py", "serve", "--backend", "acp",
+                         "--acp-mode", "smart"])
+    monkeypatch.setattr(mod, "serve",
+                        lambda args: captured.update(vars(args)))
+    mod.main()
+    assert captured["acp_mode"] == "smart"

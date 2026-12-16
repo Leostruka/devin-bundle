@@ -29,6 +29,16 @@ real token usage (verified live: chunks arrive as the agent generates).
 One process = serialized prompts; a fresh `session/new` per request
 keeps the OpenAI contract stateless.
 
+ACP sessions start in the CLI's current mode by default. In the observed
+default `accept-edits` mode, an exec request can wait for permission until
+the backend timeout because the bridge is non-interactive. For explicit
+bot operation, `--acp-mode smart` calls `session/set_mode` after every
+`session/new`; smart auto-approves actions the model judges safe. Live
+proof in a generated guardrails home: one harmless Python one-liner exec
+completed in 3.295s and returned `done` with real usage. `--acp-mode bypass`
+is available for high-risk operator-controlled automation and should not be
+exposed on a LAN without independent authorization controls.
+
 ### Lean config home
 
 `--config-home PATH` sets `DEVIN_CONFIG_HOME` for backend child processes.
@@ -43,7 +53,8 @@ an existing config:
 
 ```bash
 python extensions/api-bridge/bridge.py init-lean-config lean-devin-config
-python extensions/api-bridge/bridge.py serve --backend acp     --config-home lean-devin-config
+python extensions/api-bridge/bridge.py serve --backend acp \
+    --config-home lean-devin-config
 ```
 
 The default `guardrails` profile copies only the preventive hook surface

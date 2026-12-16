@@ -287,10 +287,12 @@ class AcpBackend:
     """
 
     def __init__(self, devin, workdir, timeout, model=None,
-                 session_ttl=1800, config_home=None):
+                 session_ttl=1800, config_home=None, acp_mode=None):
         self.devin, self.workdir = devin, workdir
         self.timeout, self.model = timeout, model
         self.config_home = config_home
+        self.acp_mode = acp_mode
+        self.last_error = None
         self._lock = threading.Lock()
         self._proc = self._q = self._seq = None
         self._sessions = {}
@@ -377,11 +379,30 @@ class AcpBackend:
 
     def _new_session_locked(self):
         """Mint a fresh ACP session. Caller must hold the lock."""
+        self.last_error = None
         sid_r = self._rpc("session/new", {
             "cwd": self.workdir, "mcpServers": []})
+        sid = None
         for m in self._read(self.timeout):
             if m.get("id") == sid_r:
-                return ((m.get("result") or {}).get("sessionId"))
+                sid = (m.get("result") or {}).get("sessionId")
+                break
+        if not sid:
+            return None
+        if not self.acp_mode:
+            return sid
+        mode_r = self._rpc("session/set_mode", {
+            "sessionId": sid, "modeId": self.acp_mode})
+        for m in self._read(min(5.0, float(self.timeout))):
+            if m.get("id") == mode_r:
+                if m.get("error"):
+                    message = str((m.get("error") or {}).get("message")
+                                  or m.get("error"))[:200]
+                    self.last_error = (
+                        "upstream", f"acp session/set_mode failed: {message}")
+                    return None
+                return sid
+        self.last_error = ("timeout", "acp session/set_mode timeout")
         return None
 
     def _keyed_sid_locked(self, key):
@@ -439,7 +460,8 @@ class AcpBackend:
                 else:
                     sid = self._new_session_locked()
                 if not sid:
-                    return "", None, ("timeout", "acp session/new timeout")
+                    return "", None, (self.last_error or
+                                      ("timeout", "acp session/new timeout"))
                 rid = self._rpc("session/prompt", {
                     "sessionId": sid,
                     "prompt": [{"type": "text", "text": text}]})
@@ -1284,7 +1306,8 @@ def serve(args):
     # effective concurrency 1 regardless of --concurrency
     httpd.acp = (AcpBackend(devin, workdir, args.timeout,
                             session_ttl=args.session_ttl,
-                            config_home=httpd.config_home)
+                            config_home=httpd.config_home,
+                            acp_mode=args.acp_mode)
                  if args.backend == "acp" else None)
     httpd.internal = None
     if args.backend == "internal":
@@ -1335,6 +1358,11 @@ def main():
                          "token usage (#489); internal=direct Connect "
                          "endpoint — real tool_calls round-trip "
                          "(undocumented, INTERNAL-PROTOCOL.md)")
+    sv.add_argument("--acp-mode",
+                    choices=("accept-edits", "smart", "ask", "plan", "bypass"),
+                    help="set the ACP session mode after every session/new; "
+                         "smart auto-approves actions the model judges safe, "
+                         "bypass auto-approves tool calls and is high risk")
     lc = sub.add_parser("init-lean-config")
     lc.add_argument("path", help="lean DEVIN_CONFIG_HOME root to create")
     lc.add_argument("--profile", choices=("guardrails", "full-hooks", "empty"),
