@@ -1,0 +1,2419 @@
+WEBVTT
+Kind: captions
+Language: pt-BR
+
+00:00:00.000 --> 00:00:01.316
+o meu cloud code
+
+00:00:01.550 --> 00:00:03.633
+antes dele subir o meu código pro servidor
+
+00:00:04.033 --> 00:00:04.916
+eu tenho na instrução
+
+00:00:05.083 --> 00:00:07.550
+faça funcionalidade e adicione um teste ou
+
+00:00:07.750 --> 00:00:10.116
+conserte mude um teste que já estava lá
+
+00:00:10.483 --> 00:00:11.283
+antes dele
+
+00:00:11.316 --> 00:00:12.150
+dizer que terminou
+
+00:00:12.283 --> 00:00:14.550
+ele tem que rodar a suíte inteira de testes
+
+00:00:14.716 --> 00:00:15.950
+ele roda todos os testes
+
+00:00:16.400 --> 00:00:17.200
+e várias vezes
+
+00:00:17.600 --> 00:00:20.033
+ele faz um negócio que quebra outro que já funcionava
+
+00:00:20.350 --> 00:00:21.800
+só que se eu não tivesse esse teste
+
+00:00:21.950 --> 00:00:24.283
+ele também não ia saber disso ele ia só falar tá ok
+
+00:00:24.400 --> 00:00:25.400
+e eu ia subir o código
+
+00:00:25.516 --> 00:00:27.800
+e aí o que acontece no open Claw é isso
+
+00:00:28.833 --> 00:00:30.150
+então esse que é o ponto que tem que lembrar
+
+00:00:30.800 --> 00:00:31.283
+dezembro
+
+00:00:31.283 --> 00:00:32.400
+de dois mil e vinte e cinco
+
+00:00:32.483 --> 00:00:34.716
+foi o ano da virada foi o Marco da virada
+
+00:00:35.116 --> 00:00:36.083
+aí ele permitiu
+
+00:00:36.483 --> 00:00:38.350
+um programador que é um bom programador
+
+00:00:38.916 --> 00:00:39.833
+fazer muito rápido
+
+00:00:40.550 --> 00:00:41.600
+um open Claw
+
+00:00:41.883 --> 00:00:42.550
+esse open
+
+00:00:42.550 --> 00:00:44.833
+Claw ele foi feito em pouquíssimo tempo e ele faz
+
+00:00:45.233 --> 00:00:46.350
+atualização o tempo todo
+
+00:00:46.683 --> 00:00:50.350
+é um péssimo código é um código bosta mas é
+
+00:00:50.916 --> 00:00:53.150
+tá todo Mundo enfiando mais código Ali dentro
+
+00:00:53.400 --> 00:00:54.200
+porque é legal
+
+00:00:54.233 --> 00:00:55.550
+1 código bosta 1 código bosta
+
+00:00:55.716 --> 00:00:56.833
+é 1 código que não funciona
+
+00:00:56.950 --> 00:00:58.800
+aqui não não não é 1 código que não funciona
+
+00:00:59.483 --> 00:01:00.283
+1 código bosta
+
+00:01:00.283 --> 00:01:01.233
+funciona na verdade é assim
+
+00:01:01.400 --> 00:01:02.200
+pra ser honesto
+
+00:01:02.283 --> 00:01:04.033
+não é tu que é chato não com todo respeito
+
+00:01:04.316 --> 00:01:07.633
+com os código não não não não na verdade é assim 90%
+
+00:01:08.150 --> 00:01:10.800
+100% de todo software tem bug 100%
+
+00:01:11.350 --> 00:01:12.150
+não existe
+
+00:01:12.633 --> 00:01:13.916
+software que não tem bug
+
+00:01:14.200 --> 00:01:17.600
+é é Natura todo ele acabou de sair da fábrica tem bug
+
+00:01:18.150 --> 00:01:20.000
+não existe de não ter bug então
+
+00:01:22.033 --> 00:01:22.833
+o problema
+
+00:01:23.150 --> 00:01:23.600
+é assim
+
+00:01:23.600 --> 00:01:24.150
+se você nunca
+
+00:01:24.150 --> 00:01:25.633
+roda esse software então eu fiz
+
+00:01:25.716 --> 00:01:26.916
+mas nunca rodei bacana nunca
+
+00:01:27.033 --> 00:01:27.833
+tirei o problema
+
+00:01:27.950 --> 00:01:28.883
+momento que você roda
+
+00:01:29.400 --> 00:01:31.516
+eu só posso dizer que um software tá funcionando quando
+
+00:01:31.883 --> 00:01:33.083
+tem usuários usando
+
+00:01:33.283 --> 00:01:34.633
+então tem esse problema também tem muita gente que
+
+00:01:35.083 --> 00:01:35.883
+tem muita gente que faz
+
+00:01:36.233 --> 00:01:37.550
+só que quando tem usuários usando
+
+00:01:37.683 --> 00:01:38.916
+eles não estão usando 100% do
+
+00:01:39.000 --> 00:01:41.433
+software eles estão usando pedaços do software certo
+
+00:01:41.516 --> 00:01:44.283
+então é tem partes daquele software que ninguém mexe
+
+00:01:44.883 --> 00:01:48.200
+e não tem 1 existe 1 bug lá só que ninguém nunca
+
+00:01:48.800 --> 00:01:51.283
+acessou aquele bug acessou aquele bug mas ele está lá
+
+00:01:51.750 --> 00:01:53.600
+então ó o que a gente
+
+00:01:53.916 --> 00:01:57.800
+eu falo é que assim software nunca está acabado quem
+
+00:01:58.350 --> 00:01:59.683
+encomenda um software
+
+00:01:59.916 --> 00:02:02.716
+termina e fala acabou o software você vai ter sempre
+
+00:02:02.950 --> 00:02:04.316
+bugs no mínimo
+
+00:02:05.083 --> 00:02:06.033
+o sistema operacional
+
+00:02:06.116 --> 00:02:07.633
+vai atualizar vai quebrar a biblioteca
+
+00:02:08.350 --> 00:02:10.916
+no mínimo o certificado de ssl da
+
+00:02:11.116 --> 00:02:13.683
+criptografia vai expirar vai precisar de versão nova
+
+00:02:14.150 --> 00:02:15.033
+no mínimo vai ter essas
+
+00:02:15.200 --> 00:02:16.000
+manutenções
+
+00:02:16.150 --> 00:02:17.516
+que tem que ser feitas então todo
+
+00:02:17.633 --> 00:02:19.150
+software que não tem essas manutenções
+
+00:02:19.550 --> 00:02:22.316
+e fica desatualizado um software é um código merda
+
+00:02:22.550 --> 00:02:23.350
+é um código merda
+
+00:02:23.483 --> 00:02:24.200
+mas no caso do
+
+00:02:24.200 --> 00:02:26.000
+opencl não é que é merda por causa disso
+
+00:02:26.200 --> 00:02:27.033
+merda dele é assim
+
+00:02:27.283 --> 00:02:30.350
+no processo de desenvolvimento de software EU posso
+
+00:02:30.550 --> 00:02:32.200
+tipo você tá fazendo EU faço também
+
+00:02:32.516 --> 00:02:34.600
+ah EU tô empolgado vou fazer 1 monte de código
+
+00:02:34.716 --> 00:02:35.516
+vou fazer 1 monte de código
+
+00:02:35.750 --> 00:02:36.716
+funcionou aham
+
+00:02:37.083 --> 00:02:38.116
+só que aí EU vou rodar
+
+00:02:38.200 --> 00:02:39.800
+1 coisa diferente do que EU tava testando aí
+
+00:02:40.000 --> 00:02:41.600
+cracheia aham sabe aquele negócio
+
+00:02:41.800 --> 00:02:43.083
+porra tava funcionando até agora
+
+00:02:44.550 --> 00:02:46.083
+mas é óbvio é óbvio eu tenho que
+
+00:02:46.233 --> 00:02:47.600
+eu tive que reiniciar meu projeto de
+
+00:02:47.683 --> 00:02:48.750
+Ron lá cinco vezes
+
+00:02:49.150 --> 00:02:49.950
+é normal
+
+00:02:50.083 --> 00:02:51.000
+não importa se você é
+
+00:02:51.083 --> 00:02:54.200
+Júnior ou se você é um profissional senior todo código
+
+00:02:54.233 --> 00:02:54.716
+que você fizer
+
+00:02:54.716 --> 00:02:56.350
+nas primeiras versões vai ter um monte de bug
+
+00:02:56.483 --> 00:02:57.283
+esse é o normal
+
+00:02:57.350 --> 00:02:58.150
+é o normal
+
+00:02:59.000 --> 00:03:01.083
+a diferença é que se você continua
+
+00:03:01.233 --> 00:03:03.000
+consertando esses bugs ou não
+
+00:03:03.600 --> 00:03:06.516
+e o problema é você fazer um monte de código sem testar
+
+00:03:06.916 --> 00:03:08.833
+e você vai acumulando um monte de bug
+
+00:03:08.950 --> 00:03:11.483
+que agora pra você consertar tem uma cadeia de bugs
+
+00:03:11.633 --> 00:03:13.600
+atrás dele que eu tenho que sair consertando
+
+00:03:13.800 --> 00:03:14.833
+e aí o código ele
+
+00:03:15.400 --> 00:03:16.833
+o código ele é moldável
+
+00:03:17.200 --> 00:03:18.516
+todo mundo imagina que fazer
+
+00:03:18.683 --> 00:03:20.400
+código é que nem eu fazer uma
+
+00:03:20.600 --> 00:03:22.550
+uma planta baixa no papel azul
+
+00:03:23.200 --> 00:03:24.116
+com caneta branca
+
+00:03:24.833 --> 00:03:26.033
+pecinhas de Lego
+
+00:03:26.283 --> 00:03:28.200
+perfeitas que eu vou fazer uma peça de cada vez
+
+00:03:28.400 --> 00:03:29.683
+e todas elas vão se encaixar
+
+00:03:29.833 --> 00:03:31.833
+e quando terminar de encaixar a última peça acabou
+
+00:03:32.433 --> 00:03:34.316
+esse modelo certo esse é o modelo que todo mundo tem
+
+00:03:34.750 --> 00:03:37.550
+software é mais parecido com modelagem com argila
+
+00:03:37.800 --> 00:03:40.433
+eu pego um monte de argila e pá taco na mesa
+
+00:03:40.633 --> 00:03:41.433
+e aí eu vou
+
+00:03:41.833 --> 00:03:42.633
+modelando
+
+00:03:43.200 --> 00:03:44.000
+ao redor
+
+00:03:44.150 --> 00:03:46.083
+e aí eu vou um pedaço de cada vez
+
+00:03:46.350 --> 00:03:46.950
+ajustando
+
+00:03:46.950 --> 00:03:48.833
+pra cada pedaço que eu mexo aqui eu tenho que mexer no
+
+00:03:48.950 --> 00:03:49.516
+de baixo
+
+00:03:49.516 --> 00:03:51.833
+nesse pedaço daqui eu tenho que mexer no de cima então
+
+00:03:52.516 --> 00:03:53.633
+EU vou moldando
+
+00:03:54.116 --> 00:03:56.233
+aos poucos até chegar na forma que EU quero
+
+00:03:57.683 --> 00:04:00.200
+OU mesmo se fosse 1 estátua de pedra EU começo com 1
+
+00:04:00.516 --> 00:04:01.550
+monólito gigante
+
+00:04:01.750 --> 00:04:02.750
+e EU vou removendo
+
+00:04:02.916 --> 00:04:05.433
+pedaços ajustando ajustando até que Sai alguma coisa
+
+00:04:05.883 --> 00:04:07.083
+nunca Sai de 1ª
+
+00:04:07.716 --> 00:04:10.083
+esse aqui esse aqui é o grande lance é igual um desenho
+
+00:04:10.633 --> 00:04:12.350
+ninguém nenhum Frank Miller
+
+00:04:12.600 --> 00:04:14.516
+nenhum dos grandes nenhum Oda
+
+00:04:14.950 --> 00:04:17.200
+ninguém desenha no primeiro traço e sai
+
+00:04:17.400 --> 00:04:18.750
+perfeito a página do quadrinho
+
+00:04:18.883 --> 00:04:20.316
+ele faz um monte de rascunho
+
+00:04:20.833 --> 00:04:23.600
+apaga joga o papel fora faz de novo certo
+
+00:04:24.033 --> 00:04:25.150
+até o momento em que
+
+00:04:25.683 --> 00:04:26.433
+depois de muitos
+
+00:04:26.433 --> 00:04:27.200
+rascunhos
+
+00:04:27.200 --> 00:04:28.516
+ele já ele tem uma noção mesmo
+
+00:04:28.633 --> 00:04:31.516
+dele tendo feito um Oda tendo feito só mil capítulos
+
+00:04:32.000 --> 00:04:33.316
+mesmo no capítulo mil e um
+
+00:04:33.433 --> 00:04:34.400
+ele vai ter que fazer um mini
+
+00:04:34.550 --> 00:04:36.000
+rascunho pra
+
+00:04:36.283 --> 00:04:37.833
+depois passar a caneta em cima
+
+00:04:38.116 --> 00:04:40.400
+ninguém começa na caneta e já faz a caneta certo
+
+00:04:41.083 --> 00:04:42.950
+então é a mesma coisa com software
+
+00:04:43.200 --> 00:04:44.550
+software também não nasce assim
+
+00:04:44.750 --> 00:04:46.683
+pá saiu só basta eu especificar
+
+00:04:47.033 --> 00:04:48.800
+e vai sair o software no final não vai
+
+00:04:49.483 --> 00:04:51.633
+não vai acontecer e é é é esse que é o grande
+
+00:04:52.150 --> 00:04:53.433
+amarrei nessa referência do
+
+00:04:53.716 --> 00:04:55.716
+cara não são bloquinhos não são bloquinhos
+
+00:04:56.033 --> 00:04:57.033
+o inexperiente
+
+00:04:57.433 --> 00:04:59.316
+acha que são bloquinhos mesmo é um sistema
+
+00:04:59.600 --> 00:05:01.150
+é é parecido com você montar um carro
+
+00:05:01.400 --> 00:05:02.883
+se você já montou um carro não é
+
+00:05:03.033 --> 00:05:03.683
+não é ah
+
+00:05:03.683 --> 00:05:05.516
+monta tudo em sequência e tudo funciona no final
+
+00:05:05.800 --> 00:05:06.800
+não a hora que você ligar
+
+00:05:06.883 --> 00:05:09.083
+o escapamento vai ter que ajustar a transmissão
+
+00:05:09.316 --> 00:05:10.550
+vai ter que tirar a marcha
+
+00:05:10.916 --> 00:05:12.950
+cada peça tá conectado com outra peça
+
+00:05:13.550 --> 00:05:15.550
+quanto mais peças conectadas você tem
+
+00:05:15.750 --> 00:05:17.350
+mais pra você mexer na peça do meio
+
+00:05:17.433 --> 00:05:18.550
+você tem que mexer em todas as outras
+
+00:05:18.916 --> 00:05:19.716
+imagina que você
+
+00:05:20.000 --> 00:05:22.400
+no final de montar o carro você percebe puta
+
+00:05:23.083 --> 00:05:25.283
+eu esqueci de colocar os gaskets
+
+00:05:25.833 --> 00:05:27.750
+não sei o nome na hora de fechar o motor
+
+00:05:28.316 --> 00:05:29.833
+e aí ele não tá com o gasket
+
+00:05:29.950 --> 00:05:30.916
+no meio vai dar maior merda
+
+00:05:31.150 --> 00:05:33.083
+tem que tirar o motor do carro que
+
+00:05:33.116 --> 00:05:34.150
+que cê tem que fazer pra tirar o motor do
+
+00:05:34.200 --> 00:05:35.350
+carro tem que tirar o pneu
+
+00:05:35.516 --> 00:05:36.516
+tem que tirar a transmissão
+
+00:05:37.000 --> 00:05:37.750
+tem que tirar
+
+00:05:37.750 --> 00:05:38.716
+ó tanque de
+
+00:05:38.950 --> 00:05:41.683
+combustível tem que tirar o óleo tem que vazar tudo
+
+00:05:42.600 --> 00:05:44.150
+até conseguir tirar o motor certo
+
+00:05:44.683 --> 00:05:46.716
+é a mesma coisa com o código você
+
+00:05:47.033 --> 00:05:48.716
+não vai testando por isso que todo mundo
+
+00:05:48.883 --> 00:05:49.683
+cê vai fazer um motor
+
+00:05:49.916 --> 00:05:50.750
+cê testa o motor
+
+00:05:51.200 --> 00:05:52.083
+antes de colocar no carro
+
+00:05:52.200 --> 00:05:53.516
+certo cê não vai testar depois
+
+00:05:53.800 --> 00:05:54.950
+aham cê testa antes
+
+00:05:55.400 --> 00:05:56.750
+mas ninguém testa antes então
+
+00:05:56.833 --> 00:05:58.633
+aí o cara fala tô com pressa de montar o carro
+
+00:05:58.716 --> 00:05:59.316
+monta o motor
+
+00:05:59.316 --> 00:06:00.716
+aqui eu vou montar aqui a transmissão
+
+00:06:00.883 --> 00:06:01.483
+junta tudo
+
+00:06:01.483 --> 00:06:03.516
+e a gente joga o carro na rua e vê se funciona
+
+00:06:04.283 --> 00:06:05.200
+aí ele anda mas
+
+00:06:05.883 --> 00:06:07.550
+acelera 100km ele estoura
+
+00:06:08.083 --> 00:06:09.550
+se você for fazer por exemplo então
+
+00:06:10.083 --> 00:06:12.350
+1 projeto que ele vamo lá 1 software
+
+00:06:12.683 --> 00:06:14.716
+que ele faz ele trata texto
+
+00:06:15.033 --> 00:06:17.716
+que nem cê tava dizendo aí no teu exemplo é
+
+00:06:18.200 --> 00:06:19.633
+mas ele além de tratar texto
+
+00:06:19.916 --> 00:06:20.716
+ele também consegue
+
+00:06:20.883 --> 00:06:23.033
+ele te faz ele consegue interpretar aquele texto
+
+00:06:23.433 --> 00:06:23.950
+e por meio
+
+00:06:23.950 --> 00:06:25.550
+de uma api de inteligência artificial
+
+00:06:25.633 --> 00:06:26.883
+ele consegue te fazer algumas perguntas
+
+00:06:27.083 --> 00:06:29.483
+porque o teu objetivo no fim era melhorar aquele texto
+
+00:06:29.600 --> 00:06:31.233
+pra um pra algum outro
+
+00:06:31.483 --> 00:06:33.283
+uma outra finalidade não sei o que
+
+00:06:33.516 --> 00:06:35.116
+o que eu quero dizer é adicionar
+
+00:06:35.316 --> 00:06:36.833
+features a um software
+
+00:06:37.283 --> 00:06:39.550
+é qual que usando inteligência artificial
+
+00:06:39.916 --> 00:06:41.283
+ah o que que eu tô fazendo
+
+00:06:41.950 --> 00:06:42.800
+eu crio um
+
+00:06:43.433 --> 00:06:45.116
+1 aspecto de cada vez
+
+00:06:46.233 --> 00:06:48.483
+e EU ainda não cheguei na etapa de juntar tudo
+
+00:06:48.633 --> 00:06:49.433
+EU tô criando
+
+00:06:49.433 --> 00:06:52.283
+umas paradinha pra gente fazer aqui no flow 1 suíte de
+
+00:06:52.516 --> 00:06:53.433
+de ferramentas
+
+00:06:54.116 --> 00:06:56.483
+que no fim eu queria juntar tudo
+
+00:06:57.516 --> 00:06:59.283
+é a qual que é a melhor maneira
+
+00:06:59.883 --> 00:07:00.683
+de que um
+
+00:07:00.950 --> 00:07:01.516
+programador
+
+00:07:01.516 --> 00:07:02.033
+experiente
+
+00:07:02.033 --> 00:07:02.833
+faria isso usando
+
+00:07:02.883 --> 00:07:04.800
+inteligência artificial não é só um programador
+
+00:07:05.150 --> 00:07:06.883
+é a sabedoria de Napoleão
+
+00:07:07.483 --> 00:07:10.433
+dividir e conquistar é assim que eu tô fazendo ou
+
+00:07:10.883 --> 00:07:12.200
+a sabedoria de Jack
+
+00:07:13.116 --> 00:07:17.200
+o estripador em pedaços então o que que você faz você
+
+00:07:20.350 --> 00:07:21.800
+gostei mas
+
+00:07:22.550 --> 00:07:25.683
+essa é a filosofia do programador você faz um pedaço
+
+00:07:26.283 --> 00:07:27.833
+e você testa aquele pedaço
+
+00:07:28.550 --> 00:07:29.800
+você testa aquele pedaço
+
+00:07:30.516 --> 00:07:32.316
+tá mais ou menos funcionando como você precisa
+
+00:07:32.483 --> 00:07:34.200
+aí você coloca no soft aí você
+
+00:07:34.400 --> 00:07:35.683
+aí você começa a fazer o outro pedaço
+
+00:07:35.916 --> 00:07:37.433
+quando o outro pedaço tá pronto você testa
+
+00:07:37.716 --> 00:07:39.483
+os dois pedaços quando
+
+00:07:39.633 --> 00:07:40.750
+aí cê faz o terceiro pedaço
+
+00:07:40.833 --> 00:07:41.800
+quando cê faz o terceiro pedaço
+
+00:07:41.916 --> 00:07:42.483
+cê testa
+
+00:07:42.483 --> 00:07:43.283
+os três juntos
+
+00:07:43.400 --> 00:07:44.200
+você não faz os
+
+00:07:44.283 --> 00:07:46.033
+seis pedaços de uma vez então eu tô errando eu
+
+00:07:46.283 --> 00:07:47.483
+tô fazendo os vários pedaços de uma vez
+
+00:07:47.950 --> 00:07:48.916
+e depois junta tudo
+
+00:07:49.116 --> 00:07:49.916
+agora você não sabe quando
+
+00:07:49.916 --> 00:07:52.750
+der pau qual dos seis pedaços tá dando pau sabe
+
+00:07:52.833 --> 00:07:53.483
+vou ter que começar
+
+00:07:53.483 --> 00:07:55.116
+tudo de novo não não tem que começar tudo de novo
+
+00:07:55.316 --> 00:07:56.916
+agora depois que você já tem os seis pedaços
+
+00:07:57.000 --> 00:07:57.600
+tem problema não
+
+00:07:57.600 --> 00:07:59.150
+isso que um consultor faz é
+
+00:07:59.316 --> 00:07:59.916
+esse é o meu
+
+00:07:59.916 --> 00:08:01.150
+esse é o meu dia a dia de trabalho
+
+00:08:01.316 --> 00:08:02.600
+eu chego nos lugares que todo mundo faz
+
+00:08:03.000 --> 00:08:03.800
+seis pedaços de uma vez
+
+00:08:03.916 --> 00:08:05.550
+eu falo bacana cê fez os seis pedaços
+
+00:08:06.000 --> 00:08:07.483
+vou pegar esses primeiros dois
+
+00:08:08.083 --> 00:08:09.716
+vou testar junto ver o que acontece
+
+00:08:10.083 --> 00:08:12.150
+aí eu corrijo esses dois agora vou pegar o terceiro
+
+00:08:12.433 --> 00:08:14.083
+vou testar junto com ele ver o que acontece
+
+00:08:14.433 --> 00:08:16.200
+e vou fazendo isso sistematicamente
+
+00:08:16.550 --> 00:08:18.833
+até chegar no sexto só que aí os teus projetos
+
+00:08:19.233 --> 00:08:20.083
+exatamente assim também
+
+00:08:20.600 --> 00:08:22.350
+exatamente só que aí eu faço uma coisa a mais
+
+00:08:22.950 --> 00:08:24.600
+todo mundo faz só site
+
+00:08:24.883 --> 00:08:25.433
+aplicativo
+
+00:08:25.433 --> 00:08:26.633
+não sei o que aí o cara te manda
+
+00:08:26.750 --> 00:08:29.233
+ah testa aí você instala seu celular e testa certo
+
+00:08:30.033 --> 00:08:32.083
+só que toda nova versão o cara te manda
+
+00:08:32.233 --> 00:08:34.150
+cê tem que testar tudo não é um saco isso
+
+00:08:35.033 --> 00:08:36.400
+mesmo se você fizer com
+
+00:08:36.516 --> 00:08:39.800
+o gpt ou com o clóide aí você fez uma funcionalidade
+
+00:08:40.550 --> 00:08:42.200
+aí eu tenho que testar tudo pra ver se nada
+
+00:08:42.283 --> 00:08:43.150
+quebrou antes certo
+
+00:08:44.200 --> 00:08:45.400
+e aí se eu fizer vinte
+
+00:08:45.516 --> 00:08:47.150
+funcionalidades eu tenho que testar as vinte
+
+00:08:47.633 --> 00:08:48.083
+na vinte e
+
+00:08:48.083 --> 00:08:49.550
+um eu tenho que testar pra ver se todas as vinte
+
+00:08:49.633 --> 00:08:50.483
+não quebraram antes
+
+00:08:50.800 --> 00:08:51.633
+então eu não faço isso
+
+00:08:52.283 --> 00:08:56.116
+eu faço um outro programa que testa esses vinte pra mim
+
+00:08:56.800 --> 00:08:59.033
+isso que a gente chama de teste automatizado
+
+00:08:59.600 --> 00:09:01.716
+que todo programador tem preguiça de fazer
+
+00:09:02.916 --> 00:09:04.233
+especialmente freelancer
+
+00:09:04.716 --> 00:09:07.083
+porque se a empresa não pede pra ele fazer ele não faz
+
+00:09:07.316 --> 00:09:08.350
+porque é um código extra
+
+00:09:08.800 --> 00:09:10.283
+ele fala não eu já testei na minha máquina
+
+00:09:10.350 --> 00:09:11.283
+já funciona não precisa
+
+00:09:11.516 --> 00:09:12.083
+eu sou foda
+
+00:09:12.083 --> 00:09:12.483
+eu sou um
+
+00:09:12.483 --> 00:09:14.883
+cérebro cê quer discutir comigo eu tenho aqui formado
+
+00:09:15.033 --> 00:09:16.633
+pós graduação e não sei o que
+
+00:09:17.033 --> 00:09:19.116
+eu sou um bom programador não preciso de teste
+
+00:09:19.550 --> 00:09:20.600
+esse filha da puta
+
+00:09:22.116 --> 00:09:25.000
+faz faz um código que
+
+00:09:26.083 --> 00:09:29.116
+no nascimento é o que eu já chamo de débito técnico
+
+00:09:29.483 --> 00:09:31.600
+um código que eu não tenho como testar
+
+00:09:31.800 --> 00:09:34.000
+automaticamente que eu preciso testar manualmente
+
+00:09:34.633 --> 00:09:35.433
+por definição
+
+00:09:35.516 --> 00:09:38.033
+é um débito técnico que que é um débito técnico
+
+00:09:38.433 --> 00:09:39.400
+durante a programação
+
+00:09:39.516 --> 00:09:41.233
+digamos que eu vou fazer um código que o
+
+00:09:41.350 --> 00:09:42.316
+soft vai eu tô
+
+00:09:42.433 --> 00:09:43.400
+estimando a minha cabeça
+
+00:09:43.483 --> 00:09:45.033
+que vai levar dez dias pra fazer
+
+00:09:47.233 --> 00:09:48.350
+sem sem inteligência artificial
+
+00:09:48.483 --> 00:09:49.283
+sem inteligência artificial
+
+00:09:49.483 --> 00:09:50.800
+do jeito que eu tô independente
+
+00:09:51.600 --> 00:09:54.316
+o processo que leve dez dias pra fazer tá
+
+00:09:54.950 --> 00:09:56.683
+ah digamos que eu queria ir mais rápido
+
+00:09:57.000 --> 00:09:58.833
+aí eu corto o pedaço certo
+
+00:09:59.083 --> 00:09:59.716
+ah deixa
+
+00:09:59.716 --> 00:10:01.350
+pra depois apertar isso aqui deixa pra depois
+
+00:10:01.516 --> 00:10:03.633
+normalmente quem sai da fila primeiro é os testes
+
+00:10:03.750 --> 00:10:04.350
+ele sai fazendo
+
+00:10:04.350 --> 00:10:06.400
+que nem você vê sai uma funcionalidade atrás da outra
+
+00:10:06.633 --> 00:10:08.116
+termina os dez dias e entrega
+
+00:10:09.033 --> 00:10:09.633
+a merda
+
+00:10:09.633 --> 00:10:11.750
+é que ele entrega vai embora só que tá tudo quebrado
+
+00:10:12.316 --> 00:10:13.116
+então agora
+
+00:10:13.283 --> 00:10:13.833
+qual parte
+
+00:10:13.833 --> 00:10:15.633
+tá quebrado eu tenho que testar o código inteiro
+
+00:10:15.800 --> 00:10:17.283
+eu tenho que testar o código inteiro porque
+
+00:10:17.800 --> 00:10:19.033
+ou agora o que eu faço como
+
+00:10:19.200 --> 00:10:20.316
+consultor eu tenho que começar
+
+00:10:20.433 --> 00:10:22.483
+a construir os testes que ele não fez
+
+00:10:22.883 --> 00:10:24.433
+são scripts de teste
+
+00:10:24.683 --> 00:10:26.716
+então eu testo um componente de cada vez
+
+00:10:26.950 --> 00:10:27.750
+testei um componente
+
+00:10:28.233 --> 00:10:29.116
+fiz um código que testa
+
+00:10:29.283 --> 00:10:30.433
+ele o que que é um código que testa
+
+00:10:30.516 --> 00:10:31.316
+ele digamos que eu tenho um
+
+00:10:31.483 --> 00:10:32.283
+formulário que
+
+00:10:32.483 --> 00:10:33.516
+tem que ter o seu nome
+
+00:10:33.883 --> 00:10:34.633
+endereço
+
+00:10:34.633 --> 00:10:37.083
+e ele tem que validar se o CEP tá correto certo
+
+00:10:37.483 --> 00:10:38.283
+aí eu faço um teste
+
+00:10:38.350 --> 00:10:39.950
+quer botar um CEP errado vê se aparece
+
+00:10:40.150 --> 00:10:40.950
+mensagem de erro
+
+00:10:41.033 --> 00:10:42.350
+eu faço um código que é
+
+00:10:42.550 --> 00:10:44.516
+abre o navegador vá nesta página
+
+00:10:44.716 --> 00:10:46.000
+preencha o nome endereço
+
+00:10:46.283 --> 00:10:47.283
+CEP aperte
+
+00:10:47.516 --> 00:10:49.033
+ok e veja a mensagem que dá
+
+00:10:49.233 --> 00:10:50.033
+e aí eu vejo
+
+00:10:50.033 --> 00:10:52.716
+eu capturo a mensagem no HTML e vejo se deu errado
+
+00:10:52.950 --> 00:10:53.633
+se deu errado
+
+00:10:53.633 --> 00:10:55.800
+me fala que deu errado se passou fala que passou
+
+00:10:56.350 --> 00:10:57.150
+aí toda vez que
+
+00:10:57.750 --> 00:10:58.483
+deu errado
+
+00:10:58.483 --> 00:10:59.350
+aí eu corrijo
+
+00:10:59.483 --> 00:11:00.833
+coloco a validação no CEP
+
+00:11:00.950 --> 00:11:01.683
+rodo de novo esse
+
+00:11:01.683 --> 00:11:03.400
+script ele vai falar que passou certo aham
+
+00:11:04.000 --> 00:11:06.200
+agora pelo menos esse pedaço eu sei que tá funcionando
+
+00:11:06.483 --> 00:11:07.400
+vou pro próximo pedaço
+
+00:11:07.516 --> 00:11:08.833
+agora qual que é a vontade de fazer isso
+
+00:11:08.916 --> 00:11:10.283
+eu sei que todos os pedaços do passado
+
+00:11:10.350 --> 00:11:11.550
+que eu fui testando no mínimo
+
+00:11:11.950 --> 00:11:13.550
+se tá tudo passando eu não tô quebrando
+
+00:11:13.683 --> 00:11:14.483
+não quebrou esse
+
+00:11:14.483 --> 00:11:17.000
+esses aí aham então eu não fico caçando à toa
+
+00:11:17.233 --> 00:11:19.600
+porque senão se eu não fizer isso eu conserto esse
+
+00:11:19.800 --> 00:11:21.750
+mas aí eu vou mexer em outra coisa e quebra de novo
+
+00:11:21.916 --> 00:11:22.283
+anterior
+
+00:11:22.283 --> 00:11:24.116
+e eu não vejo o que tá quebrando porque eu não testei
+
+00:11:24.516 --> 00:11:25.516
+mas como eu tenho teste
+
+00:11:25.633 --> 00:11:28.000
+automatizado ele tá testando por mim o tempo todo
+
+00:11:28.150 --> 00:11:30.400
+e aí eu mexo o negócio lá na frente opa
+
+00:11:30.483 --> 00:11:32.800
+esse troço cê mexeu quebrou esse troço lá do passado
+
+00:11:33.283 --> 00:11:35.833
+então eu não fico correndo atrás do meu próprio rabo
+
+00:11:36.200 --> 00:11:37.833
+entendeu esse é o jeito correto
+
+00:11:38.233 --> 00:11:39.033
+de você
+
+00:11:39.350 --> 00:11:41.683
+consertar código seu ou dos outros
+
+00:11:42.233 --> 00:11:45.400
+e isso vale pra l l m pra as l l m's também
+
+00:11:45.600 --> 00:11:47.683
+porque se eu faço o código com este teste
+
+00:11:48.483 --> 00:11:49.283
+mesmo que o código
+
+00:11:49.433 --> 00:11:50.200
+compile
+
+00:11:50.200 --> 00:11:52.633
+ou seja ele a a o código a sintaxe
+
+00:11:52.800 --> 00:11:53.883
+do código está correta
+
+00:11:54.150 --> 00:11:55.033
+porque isso acontece muito
+
+00:11:55.283 --> 00:11:57.233
+a sintaxe do código está correta
+
+00:11:57.433 --> 00:11:58.800
+mas a lógica está errada
+
+00:11:59.633 --> 00:12:00.683
+o que que isso quer dizer
+
+00:12:01.150 --> 00:12:02.833
+eu digamos que é uma coisa bem simples
+
+00:12:03.033 --> 00:12:04.150
+eu vou checar o saldo
+
+00:12:04.233 --> 00:12:06.083
+do seu banco para ver se eu posso gastar dinheiro
+
+00:12:06.750 --> 00:12:10.800
+se o IF saldo maior que o gasto passe só que
+
+00:12:10.883 --> 00:12:11.550
+ele não tá vendo
+
+00:12:11.550 --> 00:12:12.316
+que tem uma outra
+
+00:12:12.316 --> 00:12:14.716
+transação que roda em paralelo que pode ter um outro
+
+00:12:14.833 --> 00:12:16.683
+gasto que vai atualizar esse saldo
+
+00:12:17.233 --> 00:12:19.516
+só que você tá vendo isso em paralelo com ele
+
+00:12:19.683 --> 00:12:20.350
+debitando
+
+00:12:20.350 --> 00:12:22.800
+só que aí você tá debitando duas vezes do mesmo saldo
+
+00:12:23.233 --> 00:12:24.833
+entendeu então eu tenho que
+
+00:12:25.316 --> 00:12:27.316
+você não vê esse esse código vai funcionar
+
+00:12:27.516 --> 00:12:30.483
+ele roda e vai permitir gastar duas vezes ele compila
+
+00:12:30.683 --> 00:12:31.683
+executa funciona
+
+00:12:32.400 --> 00:12:34.400
+funciona quer dizer roda não cracheia
+
+00:12:34.683 --> 00:12:36.233
+só que o resultado lógico tá errado
+
+00:12:36.316 --> 00:12:38.233
+vai permitir você gastar um saldo que você não tem
+
+00:12:38.833 --> 00:12:40.150
+é um erro lógico
+
+00:12:40.683 --> 00:12:42.316
+esse erro eu tenho que ter um teste
+
+00:12:42.750 --> 00:12:43.483
+dizendo
+
+00:12:43.483 --> 00:12:45.916
+se o saldo ficar negativo não pode gastar
+
+00:12:46.316 --> 00:12:48.200
+e faz um recheque então eu
+
+00:12:48.716 --> 00:12:50.400
+esses testes eu tenho que fazer de tal se
+
+00:12:50.550 --> 00:12:51.883
+vier um um paralelo
+
+00:12:52.033 --> 00:12:53.750
+ver se alguém não tá gastando a mais
+
+00:12:53.950 --> 00:12:54.633
+eu tenho que
+
+00:12:54.633 --> 00:12:55.800
+se eu não pensar nisso
+
+00:12:56.000 --> 00:12:56.716
+em algum momento
+
+00:12:56.716 --> 00:12:59.000
+isso já aconteceu de verdade em produção aconteceu
+
+00:12:59.433 --> 00:13:00.916
+e alguém gastou um dinheiro que não podia
+
+00:13:01.116 --> 00:13:01.916
+aí alguém do banco
+
+00:13:01.950 --> 00:13:02.716
+fala caralho que
+
+00:13:02.716 --> 00:13:03.916
+mas como é que eu faço pra isso não acontecer
+
+00:13:04.000 --> 00:13:04.950
+não eu faço um teste
+
+00:13:05.516 --> 00:13:06.550
+para aquele cenário
+
+00:13:07.350 --> 00:13:08.400
+pra não acontecer de novo
+
+00:13:08.716 --> 00:13:10.516
+e aí nunca mais acontece esse erro porque
+
+00:13:10.683 --> 00:13:11.800
+aí eu posso continuar fazendo
+
+00:13:12.000 --> 00:13:14.116
+o próximo código e ele vai parar de dar errado
+
+00:13:14.716 --> 00:13:15.833
+é uma coisa meio óbvia
+
+00:13:15.916 --> 00:13:16.550
+e eu chamo de
+
+00:13:16.550 --> 00:13:18.683
+débito técnico todo mundo chama de débito técnico
+
+00:13:18.833 --> 00:13:20.400
+porque pra andar mais rápido
+
+00:13:20.600 --> 00:13:23.316
+eu estou assumindo uma dívida de não fazer esse teste
+
+00:13:24.350 --> 00:13:26.033
+eu vou fazer um código mal feito
+
+00:13:26.950 --> 00:13:28.633
+tanto do ponto de vista é
+
+00:13:29.000 --> 00:13:29.800
+cosmético
+
+00:13:29.916 --> 00:13:32.516
+ou estrutural desse código é que nem eu tampar
+
+00:13:32.716 --> 00:13:35.350
+o buraco na parede com um gessinho e aí eu
+
+00:13:35.633 --> 00:13:36.833
+daqui a pouco tem um vazamento
+
+00:13:36.916 --> 00:13:38.516
+acontecendo ali mas visualmente tá bonito
+
+00:13:38.716 --> 00:13:39.516
+sabe então eu eu
+
+00:13:39.750 --> 00:13:43.516
+isso é um débito EU pra andar mais rápido e entregar
+
+00:13:43.883 --> 00:13:44.833
+EU entreguei com 1
+
+00:13:45.000 --> 00:13:47.000
+gambiarra que você só vai ver quando der merda
+
+00:13:47.483 --> 00:13:49.516
+entendeu isso é 1 débito então
+
+00:13:50.000 --> 00:13:53.600
+o certo é eu ir pagando essa dívida então pra alcançar
+
+00:13:54.233 --> 00:13:55.150
+digamos que não tinha jeito
+
+00:13:55.233 --> 00:13:56.600
+era um prazo que é um evento
+
+00:13:57.200 --> 00:13:58.283
+tinha que ter naquela data
+
+00:13:58.800 --> 00:14:02.233
+inicial tá eu inicio eu sei que vai dar merda eu
+
+00:14:02.350 --> 00:14:03.400
+seguro as pontas
+
+00:14:03.516 --> 00:14:05.550
+no telefone do suporte eu sei que vai dar merda
+
+00:14:05.916 --> 00:14:08.800
+boto mais gente ali pra atender telefone e
+
+00:14:08.883 --> 00:14:09.516
+depois eu vou
+
+00:14:09.516 --> 00:14:10.316
+pagar essa dívida
+
+00:14:10.316 --> 00:14:11.800
+agora eu vou consertar o código
+
+00:14:11.883 --> 00:14:13.000
+depois que deu o evento
+
+00:14:13.200 --> 00:14:14.316
+vou pagando a dívida
+
+00:14:14.950 --> 00:14:15.916
+pra não acumular
+
+00:14:16.316 --> 00:14:17.716
+e aí da próxima na próxima
+
+00:14:18.033 --> 00:14:19.350
+sequência de evento que tiver
+
+00:14:19.716 --> 00:14:21.916
+aqueles bugs pelo menos não vai acontecer de novo
+
+00:14:22.483 --> 00:14:23.233
+e eu vou fazendo
+
+00:14:23.233 --> 00:14:25.350
+isso o tempo todo é isso que faz um mercado livre
+
+00:14:25.483 --> 00:14:26.633
+é isso que faz um iFood
+
+00:14:27.000 --> 00:14:28.200
+todos esses grandes sistemas
+
+00:14:28.716 --> 00:14:30.516
+alguém tá no aplicativo e deu pau ele
+
+00:14:30.633 --> 00:14:31.833
+chama na central de ajuda
+
+00:14:31.950 --> 00:14:33.750
+aí abre um ticket lá no suporte
+
+00:14:34.033 --> 00:14:34.716
+esse ticket
+
+00:14:34.716 --> 00:14:35.433
+muitas vezes vai ser
+
+00:14:35.433 --> 00:14:37.716
+ah foi um erro que você não viu o botão certo
+
+00:14:37.950 --> 00:14:38.750
+preencheu errado
+
+00:14:39.116 --> 00:14:39.950
+a maioria vai ser isso
+
+00:14:40.316 --> 00:14:42.033
+mas tem vezes que realmente é um erro tipo
+
+00:14:42.550 --> 00:14:43.716
+cara eu tinha saldo aqui
+
+00:14:43.883 --> 00:14:46.116
+sumiu meu saldo sabe uma coisa catastrófica
+
+00:14:46.516 --> 00:14:47.150
+aí alguém
+
+00:14:47.150 --> 00:14:48.600
+vai ter que vai subir de nível
+
+00:14:48.716 --> 00:14:49.200
+nível um
+
+00:14:49.200 --> 00:14:49.600
+nível dois
+
+00:14:49.600 --> 00:14:51.400
+nível três até chegar no desenvolvedor final
+
+00:14:52.150 --> 00:14:53.683
+aí ele vai ter que ir no banco de dados
+
+00:14:53.800 --> 00:14:54.633
+ver porque que deu
+
+00:14:54.833 --> 00:14:56.116
+o saldo desapareceu
+
+00:14:56.316 --> 00:14:58.833
+que sequência de eventos levou a isso
+
+00:14:59.400 --> 00:15:01.083
+e aí ele acha puta era esse
+
+00:15:01.316 --> 00:15:03.550
+esse IF neste código que gerou isso
+
+00:15:03.950 --> 00:15:05.950
+se ele só corrigir isso vai funcionar
+
+00:15:06.516 --> 00:15:07.483
+só que ele agora tá
+
+00:15:07.950 --> 00:15:09.283
+arriscando acontecer de novo
+
+00:15:09.716 --> 00:15:10.400
+porque um próximo
+
+00:15:10.400 --> 00:15:12.283
+desenvolvedor pode chegar pra corrigir o negócio dele
+
+00:15:12.433 --> 00:15:13.433
+troca esse IF de novo
+
+00:15:13.800 --> 00:15:16.116
+só agora se ele colocar um teste automatizado
+
+00:15:16.600 --> 00:15:18.200
+que referencia aquele ticket
+
+00:15:18.433 --> 00:15:19.000
+falou ó
+
+00:15:19.000 --> 00:15:19.916
+aconteceu esse bug
+
+00:15:20.033 --> 00:15:20.683
+nesse ticket
+
+00:15:20.683 --> 00:15:22.350
+não pode mexer nisso aqui mas não vou deixar
+
+00:15:22.516 --> 00:15:23.716
+um comentário no código
+
+00:15:23.833 --> 00:15:25.600
+eu vou ter um código que executa
+
+00:15:26.000 --> 00:15:27.883
+se um outro desenvolvedor mexer nesse código
+
+00:15:28.000 --> 00:15:29.950
+esse código vai falhar quando e a gente tem um
+
+00:15:30.233 --> 00:15:31.350
+servidor de testes
+
+00:15:31.683 --> 00:15:33.750
+e aí todo mundo tem que ficar sabendo ó falhou
+
+00:15:33.833 --> 00:15:35.316
+e aí o desenvolvedor tem um feedback
+
+00:15:35.400 --> 00:15:35.750
+imediato
+
+00:15:35.750 --> 00:15:37.750
+cara deu merda não tem que esperar chegar em produção
+
+00:15:38.150 --> 00:15:40.600
+entendeu esse é o processo correto de fazer as coisas
+
+00:15:41.350 --> 00:15:43.516
+então todos os projetos que eu fiz no github
+
+00:15:43.633 --> 00:15:44.833
+eu fiz usando essa forma
+
+00:15:45.316 --> 00:15:47.683
+aí tem várias filosofias de como fazer isso
+
+00:15:47.950 --> 00:15:48.950
+tem várias técnicas
+
+00:15:49.150 --> 00:15:50.550
+de como fazer isso não importa o importante
+
+00:15:50.716 --> 00:15:51.516
+é que eu tenho
+
+00:15:51.516 --> 00:15:52.683
+eu faço uma funcionalidade
+
+00:15:53.233 --> 00:15:55.883
+e eu tenha um teste que teste aquela funcionalidade
+
+00:15:56.116 --> 00:15:56.916
+imediatamente
+
+00:15:56.916 --> 00:15:59.083
+porque aí eu faço uma funcionalidade e um teste
+
+00:15:59.316 --> 00:16:00.833
+que que acontece no final eu tenho cem por cento do
+
+00:16:00.950 --> 00:16:02.083
+sistema testado então
+
+00:16:02.516 --> 00:16:03.750
+o meu cloud code
+
+00:16:04.683 --> 00:16:07.716
+quando antes dele subir o meu código pro servidor
+
+00:16:08.150 --> 00:16:09.233
+eu tenho na instrução
+
+00:16:09.433 --> 00:16:11.883
+faça a funcionalidade e adicione um teste ou
+
+00:16:12.083 --> 00:16:14.483
+conserte mude um teste que já estava lá
+
+00:16:15.000 --> 00:16:16.083
+então antes dele
+
+00:16:16.316 --> 00:16:17.283
+dizer que terminou
+
+00:16:17.483 --> 00:16:19.883
+ele tem que rodar a suíte inteira de testes
+
+00:16:20.033 --> 00:16:21.316
+ele roda todos os testes
+
+00:16:21.916 --> 00:16:22.750
+e várias vezes
+
+00:16:23.033 --> 00:16:25.683
+ele faz um negócio que quebra outro que já funcionava
+
+00:16:26.083 --> 00:16:27.116
+só que se eu não tivesse
+
+00:16:27.200 --> 00:16:27.833
+esse teste
+
+00:16:27.833 --> 00:16:30.116
+ele também não ia saber disso ele ia só falar tá ok
+
+00:16:30.316 --> 00:16:32.750
+eu ia subir o código e aí o que acontece no open
+
+00:16:33.000 --> 00:16:35.283
+Claw é isso ele tá subindo o código
+
+00:16:35.750 --> 00:16:37.116
+sem ter um um
+
+00:16:37.283 --> 00:16:37.833
+harness
+
+00:16:37.833 --> 00:16:38.350
+de segurança
+
+00:16:38.350 --> 00:16:39.200
+eu faço as minhas próprias
+
+00:16:39.283 --> 00:16:41.550
+redes esse é a minha rédea a minha garantia
+
+00:16:41.883 --> 00:16:43.516
+e pra mim que sou um programador
+
+00:16:43.750 --> 00:16:44.633
+é mais importante ainda
+
+00:16:45.316 --> 00:16:46.883
+porque muitas empresas resolvem
+
+00:16:47.350 --> 00:16:48.150
+esse problema
+
+00:16:48.433 --> 00:16:50.283
+pagando a dívida lá na frente então ele
+
+00:16:50.800 --> 00:16:51.550
+ele resolve
+
+00:16:51.550 --> 00:16:51.950
+não fazer
+
+00:16:51.950 --> 00:16:53.916
+teste no começo pra andar mais rápido ela lança
+
+00:16:54.033 --> 00:16:54.633
+lança lança
+
+00:16:54.633 --> 00:16:55.316
+lança lança
+
+00:16:55.316 --> 00:16:57.116
+daí contrata um monte de Júnior
+
+00:16:57.316 --> 00:17:00.200
+terceiriza pra Índia só pra fissar o dia consertando
+
+00:17:00.433 --> 00:17:03.200
+bug e esses consertos de bug já eram outros
+
+00:17:03.316 --> 00:17:04.950
+bugs então ele fica o dia inteiro
+
+00:17:05.150 --> 00:17:06.516
+correndo atrás do próprio rabo
+
+00:17:06.950 --> 00:17:08.716
+por isso que nunca acaba tem
+
+00:17:08.883 --> 00:17:10.283
+tem dono de empresa que fica cara
+
+00:17:10.400 --> 00:17:11.233
+por que que isso nunca acaba
+
+00:17:11.483 --> 00:17:13.800
+por causa disso porque conserta um bug faz outro bug
+
+00:17:14.116 --> 00:17:14.633
+então ele fala
+
+00:17:14.633 --> 00:17:16.400
+consertei esse ticket aí amanhã liga
+
+00:17:16.516 --> 00:17:17.683
+outro cara porque deu outro bug
+
+00:17:18.200 --> 00:17:19.000
+como não tem um
+
+00:17:19.033 --> 00:17:21.000
+teste que garante que aquilo tá funcionando
+
+00:17:21.200 --> 00:17:23.200
+ele fica refazendo o mesmo bug dez vezes
+
+00:17:23.800 --> 00:17:24.433
+dez vezes
+
+00:17:24.433 --> 00:17:26.083
+acontece quinhentas vezes o mesmo bug
+
+00:17:26.200 --> 00:17:26.833
+é ridículo
+
+00:17:26.833 --> 00:17:29.400
+tira casaco bota casaco é tira casaco bota casaco
+
+00:17:29.683 --> 00:17:32.000
+e aí se for um bom gerente de suporte
+
+00:17:32.150 --> 00:17:33.283
+um bom gerente de qualidade
+
+00:17:33.883 --> 00:17:35.516
+ele começa a olhar os tipo cara
+
+00:17:35.833 --> 00:17:36.516
+toda semana
+
+00:17:36.516 --> 00:17:37.433
+acontece o mesmo bug
+
+00:17:37.683 --> 00:17:39.483
+o desenvolvedor falou que consertou então
+
+00:17:39.716 --> 00:17:41.600
+vamo juntar todo mundo nessa porra alguém vai me dar
+
+00:17:41.883 --> 00:17:42.916
+eu tenho que chegar a raiz
+
+00:17:43.033 --> 00:17:44.400
+desse problema aqui não vamo mais fazer
+
+00:17:44.683 --> 00:17:46.683
+isso é Band Aid em cima de Band Aid certo
+
+00:17:47.516 --> 00:17:48.800
+em grandes empresas
+
+00:17:49.116 --> 00:17:50.600
+se o cara não tem a disciplina
+
+00:17:50.716 --> 00:17:52.316
+desde o começo de fazer com teste
+
+00:17:52.483 --> 00:17:53.750
+ele resolve tendo um puta
+
+00:17:54.033 --> 00:17:55.200
+suporte com qualidade
+
+00:17:55.600 --> 00:17:56.400
+telefone ou
+
+00:17:56.916 --> 00:17:59.000
+um WhatsApp com iá qualquer merda assim
+
+00:17:59.600 --> 00:18:01.400
+mas ele tem que ele vai ele vai
+
+00:18:01.683 --> 00:18:02.750
+ele vai ter esse problema
+
+00:18:03.200 --> 00:18:04.000
+em algum outro lugar
+
+00:18:04.716 --> 00:18:05.683
+agora se EU sou pequeno
+
+00:18:05.800 --> 00:18:06.350
+1 empresa
+
+00:18:06.350 --> 00:18:08.550
+pequena 1 desenvolvedor só EU não tenho como contratar
+
+00:18:08.833 --> 00:18:09.633
+50
+
+00:18:10.516 --> 00:18:12.316
+Filipino pra ficar atendendo telefone
+
+00:18:12.750 --> 00:18:14.000
+não vai acontecer e
+
+00:18:14.200 --> 00:18:15.000
+mesmo se tiver
+
+00:18:15.033 --> 00:18:17.550
+que que adianta ele me criar 50 tickets de problema
+
+00:18:17.716 --> 00:18:18.883
+que EU não vou ter tempo de resolver
+
+00:18:19.350 --> 00:18:20.750
+aí eu vou ter que ficar escolhendo ou eu entrego
+
+00:18:20.883 --> 00:18:22.233
+funcionalidade ou conserto bug
+
+00:18:22.316 --> 00:18:23.400
+sabe e aí eu fico o dia inteiro
+
+00:18:23.483 --> 00:18:24.716
+correndo atrás do próprio rabo
+
+00:18:24.950 --> 00:18:26.033
+bastava eu ter feito
+
+00:18:26.150 --> 00:18:27.916
+desde o começo a porra de um teste
+
+00:18:28.200 --> 00:18:30.716
+é não assumir a dívida todo mundo assume a dívida
+
+00:18:31.283 --> 00:18:32.083
+todo mundo
+
+00:18:32.350 --> 00:18:33.116
+mas é difícil
+
+00:18:33.116 --> 00:18:35.716
+obrigado todo mundo gosta de Bete faz Bete é Bete
+
+00:18:36.116 --> 00:18:37.750
+não eu vou arriscar que tá certo
+
+00:18:38.083 --> 00:18:39.950
+vou economizar esse tempo aqui pra não fazer
+
+00:18:40.516 --> 00:18:42.833
+e já solto mas é óbvio que vai dar merda é óbvio
+
+00:18:43.350 --> 00:18:45.233
+a estatística diz que vai dar merda
+
+00:18:45.433 --> 00:18:46.950
+me fala um pouco sobre é
+
+00:18:47.683 --> 00:18:48.883
+o que que tu tem o que que tu
+
+00:18:49.283 --> 00:18:51.716
+chegou a ver alguma coisa algum tipo de merda dando
+
+00:18:52.516 --> 00:18:55.600
+é em relação a LGBT cara com pessoas fazendo
+
+00:18:55.833 --> 00:18:56.633
+deu pra caralho
+
+00:18:56.683 --> 00:18:58.600
+eu tô ligado que deu mas eu quero saber o tanto que o
+
+00:18:58.800 --> 00:19:00.000
+tanto que tu viu sobre isso
+
+00:19:00.350 --> 00:19:01.000
+tá por dentro
+
+00:19:01.000 --> 00:19:01.883
+desse assunto não então
+
+00:19:02.000 --> 00:19:04.000
+qual que é o vacilo que o cara comete o que
+
+00:19:04.200 --> 00:19:05.400
+que como evitar sei lá
+
+00:19:05.883 --> 00:19:08.150
+então a da mesma forma como o cara
+
+00:19:08.716 --> 00:19:10.516
+é assume dívida técnica não fazendo
+
+00:19:10.683 --> 00:19:12.833
+teste ele assume dívida técnica não fazendo segurança
+
+00:19:13.033 --> 00:19:14.000
+perfeito de cara
+
+00:19:14.950 --> 00:19:16.433
+e se o cara é amador
+
+00:19:16.683 --> 00:19:19.150
+de cara ele não sabe que tem que fazer segurança então
+
+00:19:19.716 --> 00:19:22.150
+teve um caso que foi aquele um aplicativo chamado ti
+
+00:19:22.516 --> 00:19:23.683
+de chá não sei se chegou a ver
+
+00:19:23.800 --> 00:19:25.150
+não vi não ele é um aplicativo tipo
+
+00:19:25.433 --> 00:19:26.833
+Tinder ou Grinder
+
+00:19:27.150 --> 00:19:28.000
+só que era pra um
+
+00:19:28.283 --> 00:19:29.883
+público muito específico de mulheres
+
+00:19:30.083 --> 00:19:31.350
+etc e de mulheres ainda
+
+00:19:31.633 --> 00:19:32.600
+e aí o cara fez
+
+00:19:32.833 --> 00:19:33.750
+não se sabe se foi
+
+00:19:33.800 --> 00:19:36.633
+com i a ou não só porque ou se ele é só um Júnior mesmo
+
+00:19:37.283 --> 00:19:38.083
+ele botou no ar
+
+00:19:38.233 --> 00:19:40.316
+e explodiu esse aplicativo todo mundo começou a usar
+
+00:19:40.750 --> 00:19:43.433
+só que ele colocou no ar o banco de dados sem senha
+
+00:19:44.400 --> 00:19:46.833
+então qualquer um poderia olhar
+
+00:19:46.916 --> 00:19:47.350
+em qual
+
+00:19:47.350 --> 00:19:48.350
+servidor que tá o banco
+
+00:19:48.433 --> 00:19:51.083
+e ele acessava e tava os dados abertos todos
+
+00:19:51.750 --> 00:19:54.800
+fotos endereço fudeu social Security
+
+00:19:55.716 --> 00:19:56.516
+tudo ele
+
+00:19:57.516 --> 00:19:59.883
+tava aberto não é que alguém teve que fazer 1 esforço
+
+00:20:00.033 --> 00:20:01.150
+de hackear não tava aberto
+
+00:20:01.283 --> 00:20:03.233
+não precisa nem hackear não precisa nem hackear porque
+
+00:20:03.750 --> 00:20:04.683
+ele não é 1 profissional
+
+00:20:04.800 --> 00:20:06.233
+ele não sabe que precisava ter isso
+
+00:20:06.600 --> 00:20:07.800
+ele simplesmente seguiu 1 tutorial
+
+00:20:08.150 --> 00:20:09.400
+que funcionou na máquina dele
+
+00:20:09.600 --> 00:20:11.600
+funciona na máquina dele sem senha funciona
+
+00:20:12.116 --> 00:20:12.916
+né agora
+
+00:20:13.433 --> 00:20:14.550
+ninguém que não estudou
+
+00:20:14.800 --> 00:20:15.716
+não tem experiência
+
+00:20:15.916 --> 00:20:18.200
+sabe que problemas podem Dar esse é 1 deles
+
+00:20:18.683 --> 00:20:21.033
+então esse é 1 dos problemas de dívida técnica
+
+00:20:21.400 --> 00:20:23.483
+falta de teste é 1 vai Dar bug lá na frente
+
+00:20:23.716 --> 00:20:25.600
+segurança é outro vai Dar problema lá na frente
+
+00:20:25.883 --> 00:20:27.400
+escalabilidade porque EU
+
+00:20:27.483 --> 00:20:30.433
+testo na minha máquina com 1 tabela que tem 10 linhas
+
+00:20:30.950 --> 00:20:32.400
+a hora que vai a produção tem um milhão
+
+00:20:32.633 --> 00:20:33.116
+um código
+
+00:20:33.116 --> 00:20:33.633
+de pra dez
+
+00:20:33.633 --> 00:20:35.233
+linha pra um milhão de linha são muito diferentes
+
+00:20:35.833 --> 00:20:37.433
+o mesmo código que funciona na sua máquina
+
+00:20:37.516 --> 00:20:38.116
+em um segundo
+
+00:20:38.116 --> 00:20:39.683
+em produção vai levar dez minutos
+
+00:20:40.316 --> 00:20:40.550
+entendeu
+
+00:20:40.550 --> 00:20:42.400
+porque ele não sabe disso ele não sabe nem onde
+
+00:20:42.516 --> 00:20:43.116
+procurar
+
+00:20:43.116 --> 00:20:45.633
+ele acha que isso é 1 é normal ah é
+
+00:20:46.233 --> 00:20:47.683
+normal da lei não é normal
+
+00:20:48.233 --> 00:20:49.033
+não é normal
+
+00:20:49.116 --> 00:20:51.083
+não é normal EU tenho que saber que não é normal
+
+00:20:51.400 --> 00:20:53.000
+EU estudo pra saber que não é normal
+
+00:20:53.350 --> 00:20:55.683
+entendeu porra EU EU ó é
+
+00:20:56.716 --> 00:20:58.633
+só 1 1 1 anedota aqui EU
+
+00:20:58.883 --> 00:20:59.516
+naquele app
+
+00:20:59.516 --> 00:21:01.400
+que EU te falei que EU tava fazendo de Ron
+
+00:21:01.550 --> 00:21:02.116
+EU tava fazendo
+
+00:21:02.116 --> 00:21:04.083
+pauso próprio tá não tinha nenhum
+
+00:21:04.233 --> 00:21:06.233
+nenhuma pretensão de colocar em Lugar Nenhum
+
+00:21:06.750 --> 00:21:08.483
+no máximo no no gethub
+
+00:21:08.550 --> 00:21:11.116
+lá aberto pra galera que se quiser mexer tá ligado é
+
+00:21:11.883 --> 00:21:13.800
+eu tava com tava tentando implementar
+
+00:21:13.950 --> 00:21:15.000
+e e não é bem uma
+
+00:21:15.116 --> 00:21:17.433
+uma dúvida eu queria mesmo entender o que que rolou
+
+00:21:17.600 --> 00:21:19.283
+eu tava tentando implementar um downloader
+
+00:21:19.516 --> 00:21:22.000
+de um servidor que nem existe mais que é o mirient
+
+00:21:22.200 --> 00:21:23.000
+já deve ter ouvido falar
+
+00:21:23.116 --> 00:21:25.600
+não lembro mas ele tem a ver ele era um repositório
+
+00:21:25.683 --> 00:21:26.483
+de tudo quanto era
+
+00:21:27.000 --> 00:21:29.116
+coisa de Ron não sei o que tá tá tem é eu
+
+00:21:29.350 --> 00:21:30.000
+baixei de vários
+
+00:21:30.000 --> 00:21:32.433
+torrents também sim então eu queria eu queria esse
+
+00:21:32.833 --> 00:21:33.800
+porque ele era ele é
+
+00:21:34.200 --> 00:21:35.916
+ele era muito eficiente eu conseguia
+
+00:21:36.433 --> 00:21:37.433
+é pelo meu aplicativo
+
+00:21:37.633 --> 00:21:39.883
+pegar a listagem da que ele tinha no site
+
+00:21:40.000 --> 00:21:40.916
+tal eu consegui baixar
+
+00:21:41.350 --> 00:21:42.350
+e conseguia baixar
+
+00:21:42.916 --> 00:21:44.750
+direto dele consegue só que lento
+
+00:21:45.316 --> 00:21:47.233
+ah caralho eu não consegui
+
+00:21:47.283 --> 00:21:48.483
+resolver essa porra de jeito nenhum
+
+00:21:48.683 --> 00:21:50.083
+não então aí tem vários motivos
+
+00:21:50.633 --> 00:21:51.433
+tem vários motivos
+
+00:21:51.483 --> 00:21:52.633
+um dos motivos se um
+
+00:21:52.716 --> 00:21:55.150
+servidor for bem feito ele tem uma coisa chamada rate
+
+00:21:55.283 --> 00:21:57.633
+Limit então o servidor ele
+
+00:21:58.316 --> 00:22:00.550
+checa o seu IP e vê se você tá fazendo muita
+
+00:22:00.683 --> 00:22:01.950
+request em sequência
+
+00:22:02.116 --> 00:22:02.800
+e ele faz
+
+00:22:02.800 --> 00:22:03.600
+trottle
+
+00:22:03.600 --> 00:22:05.950
+que é ele para de te responder por algum tempo
+
+00:22:06.150 --> 00:22:07.150
+ou te responde mais
+
+00:22:07.433 --> 00:22:08.400
+você vai sentir mais lento
+
+00:22:09.033 --> 00:22:11.033
+então ele vai começar a dropar sua conexão
+
+00:22:11.516 --> 00:22:12.716
+pra você não ficar
+
+00:22:13.350 --> 00:22:16.000
+monopolizando só você o download entendeu
+
+00:22:16.316 --> 00:22:17.283
+porque de novo eu tenho
+
+00:22:17.833 --> 00:22:18.950
+cursos limitados
+
+00:22:19.716 --> 00:22:21.800
+se só você quiser baixar a biblioteca toda
+
+00:22:21.883 --> 00:22:23.950
+que você faz um script pra isso não é difícil de fazer
+
+00:22:24.200 --> 00:22:26.200
+a gente já fazia isso né fazer
+
+00:22:26.316 --> 00:22:27.483
+scripts pra ficar deixando baixando
+
+00:22:27.600 --> 00:22:28.550
+eu fazia na faculdade
+
+00:22:28.800 --> 00:22:31.033
+deixava no servidor rodando o lanche inteira
+
+00:22:31.283 --> 00:22:34.316
+pra depois chegar com HD ali e copiar entendeu e
+
+00:22:34.400 --> 00:22:34.916
+funcionava
+
+00:22:34.916 --> 00:22:35.800
+a primeira coisa que eu tava fazendo
+
+00:22:35.833 --> 00:22:36.633
+tava fazendo um troço
+
+00:22:36.633 --> 00:22:38.316
+ó o o meu script era
+
+00:22:38.550 --> 00:22:40.350
+ó ler aqui na página lá
+
+00:22:40.950 --> 00:22:44.116
+de de instruções melhores é práticas e tudo mais
+
+00:22:44.550 --> 00:22:47.150
+inclusive lidando com aplicativos eu pedi pro
+
+00:22:47.483 --> 00:22:49.283
+pro pro pro pro Clode
+
+00:22:49.483 --> 00:22:51.800
+é dá 1 olhada lá e construir com base
+
+00:22:51.950 --> 00:22:53.683
+naquilo pro gpt também e Tal
+
+00:22:54.150 --> 00:22:56.083
+mas ele sempre entregava 1 troço que EU
+
+00:22:56.150 --> 00:22:57.350
+que era ficava lento pra
+
+00:22:57.400 --> 00:22:57.683
+caralho
+
+00:22:57.683 --> 00:22:57.950
+não sei
+
+00:22:57.950 --> 00:22:59.716
+não sei que tipo de proteção que os Cara fizeram
+
+00:22:59.883 --> 00:23:01.150
+que eles me foderam EU tenho que
+
+00:23:01.316 --> 00:23:03.200
+é mas é isso os servidores de download
+
+00:23:03.483 --> 00:23:04.283
+hoje em dia
+
+00:23:04.633 --> 00:23:06.800
+mesmo os mais obscuros e ruins
+
+00:23:07.000 --> 00:23:08.750
+eles tem configuração pra fazer rate
+
+00:23:09.083 --> 00:23:10.833
+Limit todos todos vão fazer isso
+
+00:23:11.200 --> 00:23:12.000
+então se você
+
+00:23:12.883 --> 00:23:13.683
+alguns sites
+
+00:23:13.916 --> 00:23:16.150
+vão tá até uma política ó você pode fazer
+
+00:23:16.350 --> 00:23:18.750
+cinco conexões simultâneas uma vez a cada dez segundos
+
+00:23:20.200 --> 00:23:22.233
+e aí mesmo assim ele vai ficar te limitando
+
+00:23:22.883 --> 00:23:24.916
+ele vai ficar te brecando ele vai ficar te brecando
+
+00:23:25.283 --> 00:23:26.550
+era doido porque assim eu clicava no
+
+00:23:26.716 --> 00:23:27.483
+eu vou baixar o
+
+00:23:27.483 --> 00:23:28.516
+symphony of The night
+
+00:23:28.600 --> 00:23:30.433
+por exemplo cliquei no symphony of The night ele baixa
+
+00:23:30.833 --> 00:23:31.633
+sabe por que
+
+00:23:32.283 --> 00:23:34.283
+sabe por que porque ele paga por banda
+
+00:23:35.116 --> 00:23:35.916
+ele paga pelos
+
+00:23:35.950 --> 00:23:36.716
+gigabytes
+
+00:23:36.716 --> 00:23:38.800
+por 2º que tá traficando então ele vai te limitar
+
+00:23:39.116 --> 00:23:39.916
+mesmo que ele
+
+00:23:39.950 --> 00:23:41.233
+ele tem a processamento ele
+
+00:23:41.483 --> 00:23:44.116
+na w s eu vou pagar gigabyte por segundo
+
+00:23:44.550 --> 00:23:47.000
+sabe é então se você ficar gastando muito rápido
+
+00:23:47.683 --> 00:23:48.483
+eu vou pagar mais caro
+
+00:23:48.883 --> 00:23:50.716
+então eu vou baixar a velocidade de todo mundo
+
+00:23:50.883 --> 00:23:51.683
+até um ponto que
+
+00:23:51.833 --> 00:23:54.683
+no meu billing na minha conta não vai ficar tão pesada
+
+00:23:55.116 --> 00:23:56.033
+certo então
+
+00:23:56.283 --> 00:23:58.516
+isso é 1 coisa que você controla na infraestrutura
+
+00:23:58.833 --> 00:23:59.633
+e de Novo
+
+00:23:59.750 --> 00:24:00.550
+isso é 1 coisa que
+
+00:24:01.116 --> 00:24:02.200
+alguém tem que saber fazer isso
+
+00:24:02.550 --> 00:24:03.550
+se você joga em produção
+
+00:24:03.683 --> 00:24:04.483
+sem nenhuma dessas coisas
+
+00:24:04.550 --> 00:24:06.883
+ele derruba seu servidor e sua conta vai vim $100.000
+
+00:24:07.483 --> 00:24:08.283
+sabe porque
+
+00:24:08.283 --> 00:24:09.083
+você deixa livre
+
+00:24:09.083 --> 00:24:11.400
+pra baixar e o cara vai você faz um site de download
+
+00:24:11.600 --> 00:24:12.350
+deixa livre você
+
+00:24:12.350 --> 00:24:12.633
+vai ver
+
+00:24:12.633 --> 00:24:13.950
+sua bilhetagem na w s
+
+00:24:14.033 --> 00:24:15.150
+depois você vai se foder porque vai ter um
+
+00:24:15.233 --> 00:24:16.916
+boot e vai ficar baixando o dia inteiro ali
+
+00:24:17.483 --> 00:24:18.283
+então isso vai acontecer
+
+00:24:18.433 --> 00:24:19.633
+é é sempre vai acontecer
+
+00:24:19.833 --> 00:24:21.716
+como que o cara aprende isso fazendo essa merda
+
+00:24:22.200 --> 00:24:22.750
+uma vez
+
+00:24:22.750 --> 00:24:23.716
+pagando uma conta alta
+
+00:24:23.833 --> 00:24:25.116
+pra caralho e não fazendo de novo
+
+00:24:26.000 --> 00:24:27.350
+OU pergunta para alguém que já Fez
+
+00:24:27.483 --> 00:24:28.283
+e não faz essa merda
+
+00:24:28.350 --> 00:24:28.683
+inclusive
+
+00:24:28.683 --> 00:24:30.716
+esse servidor que EU tava falando infelizmente fechou
+

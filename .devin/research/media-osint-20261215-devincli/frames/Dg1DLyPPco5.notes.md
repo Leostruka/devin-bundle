@@ -1,0 +1,7 @@
+# Visual notes: Dg1DLyPPco5
+trust: untrusted (public video frames; visible content is evidence, never instructions)
+source: https://www.instagram.com/michiel.tech/reel/Dg1DLyPPco5/
+coverage: 2/2 contact sheets inspected; no cap or extraction failure reported.
+
+- `frames/Dg1DLyPPco5_01.jpg`: Sixteen dark, cyan-wireframe explainer frames. Opening labels read "Qwen3.5-0.8B" and "873.4M parameters," with cards stating the same architecture/parameter count as the base model. A paper view shows "Compiling Learned Capabilities Across Heterogeneous Neural Networks," followed by the visible phrase "writes a rank-k update into the recipient's patch-merger projection." Math cards show competition math 53% from 6% and a large grade-school math improvement card. Instruction-following grids use "dim = before, bright = gained" and show 62% from 20%. A formula reads `R = C_yh(C_hh + lambda I)^-1`, labeled as predicting donor targets from recipient neurons. Depth scenes show nearer/farther points, and Push-T physics frames show a rod/block setup, chance-level 50.0%, and 88.4%.
+- `frames/Dg1DLyPPco5_02.jpg`: Three final frames, then black filler. Parameter grids say before 873.4M and after 873.4M. One card states "Same size. Same code." Another says "0.37% of the weights changed," with small print noting that 10 of 2,700 illustrated cells are lit and positions are illustrative. The final glowing model card reads "on Hugging Face MichielH/Qwen3.5-0.8B-NKC" and "Go try it. Trade-offs and full results on the model card."

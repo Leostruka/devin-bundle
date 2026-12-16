@@ -1,0 +1,1544 @@
+WEBVTT
+Kind: captions
+Language: en
+
+00:00:00.400 --> 00:00:01.950 align:start position:0%
+ 
+This<00:00:00.560><c> is</c><00:00:00.640><c> an</c><00:00:00.720><c> AI</c><00:00:01.000><c> breaking</c><00:00:01.280><c> into</c><00:00:01.440><c> a</c><00:00:01.520><c> website</c>
+
+00:00:01.950 --> 00:00:01.960 align:start position:0%
+This is an AI breaking into a website
+ 
+
+00:00:01.960 --> 00:00:03.950 align:start position:0%
+This is an AI breaking into a website
+all<00:00:02.120><c> by</c><00:00:02.280><c> itself.</c><00:00:02.720><c> In</c><00:00:02.840><c> about</c><00:00:03.080><c> 18</c><00:00:03.400><c> minutes,</c><00:00:03.720><c> it</c>
+
+00:00:03.950 --> 00:00:03.960 align:start position:0%
+all by itself. In about 18 minutes, it
+ 
+
+00:00:03.960 --> 00:00:06.230 align:start position:0%
+all by itself. In about 18 minutes, it
+spotted<00:00:04.360><c> that</c><00:00:04.520><c> a</c><00:00:04.600><c> signup</c><00:00:04.960><c> form</c><00:00:05.320><c> gives</c><00:00:05.760><c> two</c>
+
+00:00:06.230 --> 00:00:06.240 align:start position:0%
+spotted that a signup form gives two
+ 
+
+00:00:06.240 --> 00:00:08.070 align:start position:0%
+spotted that a signup form gives two
+slightly<00:00:06.640><c> different</c><00:00:06.880><c> errors</c><00:00:07.480><c> and</c><00:00:07.680><c> used</c><00:00:07.920><c> that</c>
+
+00:00:08.070 --> 00:00:08.080 align:start position:0%
+slightly different errors and used that
+ 
+
+00:00:08.080 --> 00:00:10.030 align:start position:0%
+slightly different errors and used that
+to<00:00:08.160><c> decrypt</c><00:00:08.560><c> a</c><00:00:08.760><c> secret</c><00:00:09.080><c> it</c><00:00:09.200><c> was</c><00:00:09.360><c> never</c><00:00:09.720><c> meant</c>
+
+00:00:10.030 --> 00:00:10.040 align:start position:0%
+to decrypt a secret it was never meant
+ 
+
+00:00:10.040 --> 00:00:11.830 align:start position:0%
+to decrypt a secret it was never meant
+to<00:00:10.240><c> see.</c><00:00:10.720><c> The</c><00:00:10.840><c> tool</c><00:00:11.000><c> is</c><00:00:11.080><c> called</c><00:00:11.240><c> Decepticon.</c>
+
+00:00:11.830 --> 00:00:11.840 align:start position:0%
+to see. The tool is called Decepticon.
+ 
+
+00:00:11.840 --> 00:00:14.270 align:start position:0%
+to see. The tool is called Decepticon.
+It<00:00:11.960><c> is</c><00:00:12.200><c> open</c><00:00:12.520><c> source</c><00:00:13.080><c> and</c><00:00:13.200><c> it's</c><00:00:13.720><c> basically</c>
+
+00:00:14.270 --> 00:00:14.280 align:start position:0%
+It is open source and it's basically
+ 
+
+00:00:14.280 --> 00:00:16.110 align:start position:0%
+It is open source and it's basically
+Claude<00:00:14.640><c> code</c><00:00:14.880><c> but</c><00:00:15.040><c> for</c><00:00:15.200><c> breaking</c><00:00:15.600><c> into</c><00:00:15.880><c> stuff.</c>
+
+00:00:16.110 --> 00:00:16.120 align:start position:0%
+Claude code but for breaking into stuff.
+ 
+
+00:00:16.120 --> 00:00:17.470 align:start position:0%
+Claude code but for breaking into stuff.
+So<00:00:16.320><c> this</c><00:00:16.440><c> video,</c><00:00:16.760><c> we're</c><00:00:17.000><c> going</c><00:00:17.160><c> to</c><00:00:17.240><c> look</c><00:00:17.400><c> at</c>
+
+00:00:17.470 --> 00:00:17.480 align:start position:0%
+So this video, we're going to look at
+ 
+
+00:00:17.480 --> 00:00:19.150 align:start position:0%
+So this video, we're going to look at
+how<00:00:17.600><c> it</c><00:00:17.720><c> works</c><00:00:17.920><c> and</c><00:00:18.040><c> whether</c><00:00:18.240><c> it's</c><00:00:18.400><c> really</c><00:00:18.640><c> the</c>
+
+00:00:19.150 --> 00:00:19.160 align:start position:0%
+how it works and whether it's really the
+ 
+
+00:00:19.160 --> 00:00:26.090 align:start position:0%
+how it works and whether it's really the
+best<00:00:19.440><c> AI</c><00:00:19.840><c> hacker</c><00:00:20.280><c> in</c><00:00:20.400><c> the</c><00:00:20.560><c> world.</c>
+
+00:00:26.090 --> 00:00:26.100 align:start position:0%
+ 
+ 
+
+00:00:26.100 --> 00:00:27.270 align:start position:0%
+ 
+Decepticon<00:00:26.520><c> comes</c><00:00:26.680><c> from</c><00:00:26.760><c> a</c><00:00:26.840><c> small</c><00:00:27.040><c> Korean</c>
+
+00:00:27.270 --> 00:00:27.280 align:start position:0%
+Decepticon comes from a small Korean
+ 
+
+00:00:27.280 --> 00:00:29.350 align:start position:0%
+Decepticon comes from a small Korean
+startup<00:00:27.640><c> called</c><00:00:28.040><c> Bitter</c><00:00:28.360><c> Security</c><00:00:29.000><c> and</c><00:00:29.120><c> it's</c>
+
+00:00:29.350 --> 00:00:29.360 align:start position:0%
+startup called Bitter Security and it's
+ 
+
+00:00:29.360 --> 00:00:31.630 align:start position:0%
+startup called Bitter Security and it's
+at<00:00:29.640><c> over</c><00:00:29.800><c> 10,000</c><00:00:30.400><c> stars</c><00:00:30.680><c> and</c><00:00:30.840><c> trending</c><00:00:31.320><c> on</c>
+
+00:00:31.630 --> 00:00:31.640 align:start position:0%
+at over 10,000 stars and trending on
+ 
+
+00:00:31.640 --> 00:00:34.110 align:start position:0%
+at over 10,000 stars and trending on
+GitHub.<00:00:32.279><c> Its</c><00:00:32.520><c> ReadMe</c><00:00:32.920><c> opens</c><00:00:33.200><c> up</c><00:00:33.400><c> by</c><00:00:33.800><c> roasting</c>
+
+00:00:34.110 --> 00:00:34.120 align:start position:0%
+GitHub. Its ReadMe opens up by roasting
+ 
+
+00:00:34.120 --> 00:00:36.110 align:start position:0%
+GitHub. Its ReadMe opens up by roasting
+the<00:00:34.200><c> competition.</c><00:00:34.800><c> Another</c><00:00:35.120><c> AI</c><00:00:35.400><c> hacker,</c><00:00:35.920><c> let</c>
+
+00:00:36.110 --> 00:00:36.120 align:start position:0%
+the competition. Another AI hacker, let
+ 
+
+00:00:36.120 --> 00:00:38.030 align:start position:0%
+the competition. Another AI hacker, let
+me<00:00:36.280><c> guess,</c><00:00:36.680><c> it</c><00:00:36.800><c> runs</c><00:00:37.160><c> Nmap</c><00:00:37.520><c> and</c><00:00:37.640><c> writes</c><00:00:37.880><c> a</c>
+
+00:00:38.030 --> 00:00:38.040 align:start position:0%
+me guess, it runs Nmap and writes a
+ 
+
+00:00:38.040 --> 00:00:39.350 align:start position:0%
+me guess, it runs Nmap and writes a
+report.<00:00:38.600><c> So</c><00:00:38.680><c> if</c><00:00:38.800><c> you've</c><00:00:38.920><c> messed</c><00:00:39.120><c> around</c><00:00:39.280><c> with</c>
+
+00:00:39.350 --> 00:00:39.360 align:start position:0%
+report. So if you've messed around with
+ 
+
+00:00:39.360 --> 00:00:41.030 align:start position:0%
+report. So if you've messed around with
+AI<00:00:39.640><c> security</c><00:00:39.960><c> tools</c><00:00:40.200><c> in</c><00:00:40.280><c> the</c><00:00:40.440><c> past,</c><00:00:40.800><c> this</c><00:00:40.960><c> is</c>
+
+00:00:41.030 --> 00:00:41.040 align:start position:0%
+AI security tools in the past, this is
+ 
+
+00:00:41.040 --> 00:00:42.430 align:start position:0%
+AI security tools in the past, this is
+pretty<00:00:41.240><c> much</c><00:00:41.360><c> the</c><00:00:41.480><c> case</c><00:00:41.720><c> most</c><00:00:41.880><c> of</c><00:00:41.960><c> the</c><00:00:42.080><c> time.</c>
+
+00:00:42.430 --> 00:00:42.440 align:start position:0%
+pretty much the case most of the time.
+ 
+
+00:00:42.440 --> 00:00:43.990 align:start position:0%
+pretty much the case most of the time.
+It<00:00:42.560><c> reads</c><00:00:42.800><c> the</c><00:00:42.920><c> code,</c><00:00:43.400><c> maybe</c><00:00:43.640><c> looks</c><00:00:43.800><c> at</c><00:00:43.880><c> some</c>
+
+00:00:43.990 --> 00:00:44.000 align:start position:0%
+It reads the code, maybe looks at some
+ 
+
+00:00:44.000 --> 00:00:45.110 align:start position:0%
+It reads the code, maybe looks at some
+of<00:00:44.040><c> the</c><00:00:44.120><c> network</c><00:00:44.400><c> requests,</c><00:00:44.800><c> and</c><00:00:44.880><c> then</c><00:00:45.000><c> it</c>
+
+00:00:45.110 --> 00:00:45.120 align:start position:0%
+of the network requests, and then it
+ 
+
+00:00:45.120 --> 00:00:47.030 align:start position:0%
+of the network requests, and then it
+generates<00:00:45.480><c> a</c><00:00:45.680><c> report</c><00:00:46.040><c> for</c><00:00:46.160><c> you</c><00:00:46.400><c> to</c><00:00:46.520><c> go</c><00:00:46.720><c> and</c>
+
+00:00:47.030 --> 00:00:47.040 align:start position:0%
+generates a report for you to go and
+ 
+
+00:00:47.040 --> 00:00:48.270 align:start position:0%
+generates a report for you to go and
+deal<00:00:47.280><c> with.</c><00:00:47.520><c> So</c><00:00:47.600><c> this</c><00:00:47.760><c> repo</c><00:00:48.000><c> is</c><00:00:48.080><c> a</c><00:00:48.120><c> bit</c>
+
+00:00:48.270 --> 00:00:48.280 align:start position:0%
+deal with. So this repo is a bit
+ 
+
+00:00:48.280 --> 00:00:49.910 align:start position:0%
+deal with. So this repo is a bit
+different.<00:00:48.640><c> It's</c><00:00:48.800><c> built</c><00:00:49.160><c> to</c><00:00:49.400><c> scout</c><00:00:49.800><c> the</c>
+
+00:00:49.910 --> 00:00:49.920 align:start position:0%
+different. It's built to scout the
+ 
+
+00:00:49.920 --> 00:00:52.190 align:start position:0%
+different. It's built to scout the
+target,<00:00:50.360><c> break</c><00:00:50.680><c> in,</c><00:00:51.040><c> get</c><00:00:51.240><c> admin</c><00:00:51.560><c> rights,</c><00:00:51.960><c> move</c>
+
+00:00:52.190 --> 00:00:52.200 align:start position:0%
+target, break in, get admin rights, move
+ 
+
+00:00:52.200 --> 00:00:54.390 align:start position:0%
+target, break in, get admin rights, move
+sideways<00:00:52.720><c> to</c><00:00:52.840><c> other</c><00:00:53.080><c> machines,</c><00:00:53.520><c> and</c><00:00:54.040><c> plant</c><00:00:54.280><c> a</c>
+
+00:00:54.390 --> 00:00:54.400 align:start position:0%
+sideways to other machines, and plant a
+ 
+
+00:00:54.400 --> 00:00:56.390 align:start position:0%
+sideways to other machines, and plant a
+backdoor<00:00:54.800><c> so</c><00:00:54.880><c> that</c><00:00:54.960><c> it</c><00:00:55.080><c> can</c><00:00:55.200><c> get</c><00:00:55.400><c> back</c><00:00:55.640><c> in.</c><00:00:56.120><c> One</c>
+
+00:00:56.390 --> 00:00:56.400 align:start position:0%
+backdoor so that it can get back in. One
+ 
+
+00:00:56.400 --> 00:00:58.590 align:start position:0%
+backdoor so that it can get back in. One
+post<00:00:56.680><c> on</c><00:00:56.920><c> X</c><00:00:57.240><c> called</c><00:00:57.440><c> it</c><00:00:57.560><c> Claude</c><00:00:57.920><c> code</c><00:00:58.200><c> but</c><00:00:58.360><c> for</c>
+
+00:00:58.590 --> 00:00:58.600 align:start position:0%
+post on X called it Claude code but for
+ 
+
+00:00:58.600 --> 00:01:00.510 align:start position:0%
+post on X called it Claude code but for
+full<00:00:58.840><c> kill</c><00:00:59.120><c> chain</c><00:00:59.360><c> hacking,</c><00:00:59.920><c> no</c><00:01:00.080><c> human</c><00:01:00.360><c> in</c><00:01:00.400><c> the</c>
+
+00:01:00.510 --> 00:01:00.520 align:start position:0%
+full kill chain hacking, no human in the
+ 
+
+00:01:00.520 --> 00:01:02.790 align:start position:0%
+full kill chain hacking, no human in the
+loop.<00:01:00.800><c> They</c><00:01:00.920><c> claim</c><00:01:01.160><c> success</c><00:01:01.560><c> in</c><00:01:01.880><c> 102</c><00:01:02.560><c> out</c><00:01:02.680><c> of</c>
+
+00:01:02.790 --> 00:01:02.800 align:start position:0%
+loop. They claim success in 102 out of
+ 
+
+00:01:02.800 --> 00:01:05.150 align:start position:0%
+loop. They claim success in 102 out of
+104<00:01:03.520><c> hacking</c><00:01:03.840><c> challenges</c><00:01:04.360><c> ahead</c><00:01:04.640><c> of</c><00:01:04.760><c> every</c>
+
+00:01:05.150 --> 00:01:05.160 align:start position:0%
+104 hacking challenges ahead of every
+ 
+
+00:01:05.160 --> 00:01:07.190 align:start position:0%
+104 hacking challenges ahead of every
+other<00:01:05.360><c> AI</c><00:01:05.760><c> agent</c><00:01:06.080><c> that</c><00:01:06.200><c> has</c><00:01:06.360><c> published</c><00:01:06.880><c> a</c>
+
+00:01:07.190 --> 00:01:07.200 align:start position:0%
+other AI agent that has published a
+ 
+
+00:01:07.200 --> 00:01:08.630 align:start position:0%
+other AI agent that has published a
+score.<00:01:07.600><c> So</c><00:01:07.720><c> here's</c><00:01:07.920><c> how</c><00:01:08.040><c> it</c><00:01:08.160><c> works.</c><00:01:08.480><c> You</c>
+
+00:01:08.630 --> 00:01:08.640 align:start position:0%
+score. So here's how it works. You
+ 
+
+00:01:08.640 --> 00:01:10.750 align:start position:0%
+score. So here's how it works. You
+install<00:01:08.920><c> it</c><00:01:09.040><c> and</c><00:01:09.120><c> it</c><00:01:09.320><c> spins</c><00:01:09.680><c> up</c><00:01:09.840><c> a</c><00:01:10.000><c> Kali</c><00:01:10.360><c> Linux</c>
+
+00:01:10.750 --> 00:01:10.760 align:start position:0%
+install it and it spins up a Kali Linux
+ 
+
+00:01:10.760 --> 00:01:12.790 align:start position:0%
+install it and it spins up a Kali Linux
+box<00:01:11.000><c> full</c><00:01:11.240><c> of</c><00:01:11.440><c> attack</c><00:01:11.760><c> tools</c><00:01:12.000><c> plus</c><00:01:12.240><c> a</c><00:01:12.360><c> database</c>
+
+00:01:12.790 --> 00:01:12.800 align:start position:0%
+box full of attack tools plus a database
+ 
+
+00:01:12.800 --> 00:01:15.030 align:start position:0%
+box full of attack tools plus a database
+and<00:01:13.000><c> a</c><00:01:13.120><c> graph</c><00:01:13.600><c> for</c><00:01:13.760><c> mapping</c><00:01:14.200><c> what</c><00:01:14.360><c> it</c><00:01:14.520><c> finds.</c>
+
+00:01:15.030 --> 00:01:15.040 align:start position:0%
+and a graph for mapping what it finds.
+ 
+
+00:01:15.040 --> 00:01:17.070 align:start position:0%
+and a graph for mapping what it finds.
+So<00:01:15.160><c> you</c><00:01:15.320><c> give</c><00:01:15.480><c> it</c><00:01:15.640><c> a</c><00:01:15.800><c> target</c><00:01:16.160><c> and</c><00:01:16.440><c> a</c><00:01:16.600><c> scope</c><00:01:17.000><c> and</c>
+
+00:01:17.070 --> 00:01:17.080 align:start position:0%
+So you give it a target and a scope and
+ 
+
+00:01:17.080 --> 00:01:19.350 align:start position:0%
+So you give it a target and a scope and
+then<00:01:17.240><c> an</c><00:01:17.400><c> orchestrator</c><00:01:18.080><c> called</c><00:01:18.360><c> Decepticon</c>
+
+00:01:19.350 --> 00:01:19.360 align:start position:0%
+then an orchestrator called Decepticon
+ 
+
+00:01:19.360 --> 00:01:20.710 align:start position:0%
+then an orchestrator called Decepticon
+writes<00:01:19.680><c> a</c><00:01:19.800><c> plan</c><00:01:19.960><c> of</c><00:01:20.080><c> attack,</c><00:01:20.320><c> which</c><00:01:20.520><c> is</c>
+
+00:01:20.710 --> 00:01:20.720 align:start position:0%
+writes a plan of attack, which is
+ 
+
+00:01:20.720 --> 00:01:22.590 align:start position:0%
+writes a plan of attack, which is
+basically<00:01:21.080><c> a</c><00:01:21.200><c> checklist</c><00:01:21.640><c> of</c><00:01:21.760><c> objectives</c><00:01:22.320><c> like</c>
+
+00:01:22.590 --> 00:01:22.600 align:start position:0%
+basically a checklist of objectives like
+ 
+
+00:01:22.600 --> 00:01:24.630 align:start position:0%
+basically a checklist of objectives like
+mapping<00:01:22.880><c> the</c><00:01:23.040><c> site,</c><00:01:23.640><c> getting</c><00:01:23.920><c> a</c><00:01:24.000><c> shell,</c>
+
+00:01:24.630 --> 00:01:24.640 align:start position:0%
+mapping the site, getting a shell,
+ 
+
+00:01:24.640 --> 00:01:26.630 align:start position:0%
+mapping the site, getting a shell,
+things<00:01:25.000><c> like</c><00:01:25.200><c> that.</c><00:01:25.700><c> Then</c><00:01:25.880><c> it</c><00:01:26.080><c> hands</c><00:01:26.440><c> each</c>
+
+00:01:26.630 --> 00:01:26.640 align:start position:0%
+things like that. Then it hands each
+ 
+
+00:01:26.640 --> 00:01:28.510 align:start position:0%
+things like that. Then it hands each
+objective<00:01:27.200><c> to</c><00:01:27.400><c> a</c><00:01:27.600><c> specialist.</c><00:01:28.160><c> So</c><00:01:28.240><c> you've</c><00:01:28.360><c> got</c>
+
+00:01:28.510 --> 00:01:28.520 align:start position:0%
+objective to a specialist. So you've got
+ 
+
+00:01:28.520 --> 00:01:31.510 align:start position:0%
+objective to a specialist. So you've got
+a<00:01:28.720><c> recon</c><00:01:29.120><c> agent,</c><00:01:29.760><c> an</c><00:01:29.960><c> exploit</c><00:01:30.640><c> agent,</c><00:01:31.240><c> post</c>
+
+00:01:31.510 --> 00:01:31.520 align:start position:0%
+a recon agent, an exploit agent, post
+ 
+
+00:01:31.520 --> 00:01:33.270 align:start position:0%
+a recon agent, an exploit agent, post
+exploit<00:01:31.960><c> agent,</c><00:01:32.400><c> plus</c><00:01:32.680><c> a</c><00:01:32.800><c> bunch</c><00:01:32.960><c> of</c><00:01:33.040><c> others</c>
+
+00:01:33.270 --> 00:01:33.280 align:start position:0%
+exploit agent, plus a bunch of others
+ 
+
+00:01:33.280 --> 00:01:34.870 align:start position:0%
+exploit agent, plus a bunch of others
+for<00:01:33.520><c> active</c><00:01:33.800><c> directory,</c><00:01:34.240><c> cloud,</c><00:01:34.640><c> smart</c>
+
+00:01:34.870 --> 00:01:34.880 align:start position:0%
+for active directory, cloud, smart
+ 
+
+00:01:34.880 --> 00:01:36.610 align:start position:0%
+for active directory, cloud, smart
+contracts,<00:01:35.320><c> even</c><00:01:35.600><c> Wi-Fi.</c><00:01:36.140><c> Now,</c><00:01:36.300><c> each</c><00:01:36.460><c> new</c>
+
+00:01:36.610 --> 00:01:36.620 align:start position:0%
+contracts, even Wi-Fi. Now, each new
+ 
+
+00:01:36.620 --> 00:01:38.330 align:start position:0%
+contracts, even Wi-Fi. Now, each new
+agent<00:01:36.860><c> works</c><00:01:37.140><c> kind</c><00:01:37.300><c> of</c><00:01:37.380><c> like</c><00:01:37.620><c> modern</c><00:01:38.100><c> coding</c>
+
+00:01:38.330 --> 00:01:38.340 align:start position:0%
+agent works kind of like modern coding
+ 
+
+00:01:38.340 --> 00:01:39.610 align:start position:0%
+agent works kind of like modern coding
+agent<00:01:38.580><c> best</c><00:01:38.740><c> practices.</c><00:01:39.100><c> It</c><00:01:39.180><c> starts</c><00:01:39.420><c> with</c><00:01:39.500><c> a</c>
+
+00:01:39.610 --> 00:01:39.620 align:start position:0%
+agent best practices. It starts with a
+ 
+
+00:01:39.620 --> 00:01:41.490 align:start position:0%
+agent best practices. It starts with a
+fresh<00:01:40.020><c> context.</c><00:01:40.420><c> It</c><00:01:40.500><c> gets</c><00:01:40.700><c> a</c><00:01:40.780><c> brief,</c><00:01:41.340><c> the</c>
+
+00:01:41.490 --> 00:01:41.500 align:start position:0%
+fresh context. It gets a brief, the
+ 
+
+00:01:41.500 --> 00:01:43.330 align:start position:0%
+fresh context. It gets a brief, the
+rules<00:01:41.820><c> and</c><00:01:41.900><c> the</c><00:01:41.980><c> notes</c><00:01:42.220><c> from</c><00:01:42.340><c> earlier</c><00:01:42.660><c> jobs,</c>
+
+00:01:43.330 --> 00:01:43.340 align:start position:0%
+rules and the notes from earlier jobs,
+ 
+
+00:01:43.340 --> 00:01:44.690 align:start position:0%
+rules and the notes from earlier jobs,
+does<00:01:43.500><c> its</c><00:01:43.660><c> own</c><00:01:43.780><c> job,</c><00:01:44.020><c> writes</c><00:01:44.340><c> down</c><00:01:44.460><c> what</c><00:01:44.580><c> it</c>
+
+00:01:44.690 --> 00:01:44.700 align:start position:0%
+does its own job, writes down what it
+ 
+
+00:01:44.700 --> 00:01:45.930 align:start position:0%
+does its own job, writes down what it
+found,<00:01:44.900><c> and</c><00:01:44.940><c> then</c><00:01:45.060><c> it</c><00:01:45.180><c> leaves.</c><00:01:45.600><c> So</c><00:01:45.660><c> if</c><00:01:45.780><c> we</c><00:01:45.860><c> go</c>
+
+00:01:45.930 --> 00:01:45.940 align:start position:0%
+found, and then it leaves. So if we go
+ 
+
+00:01:45.940 --> 00:01:47.770 align:start position:0%
+found, and then it leaves. So if we go
+back<00:01:46.060><c> to</c><00:01:46.140><c> that</c><00:01:46.260><c> opening</c><00:01:46.580><c> clip,</c><00:01:46.940><c> the</c><00:01:47.380><c> site</c><00:01:47.620><c> has</c>
+
+00:01:47.770 --> 00:01:47.780 align:start position:0%
+back to that opening clip, the site has
+ 
+
+00:01:47.780 --> 00:01:49.490 align:start position:0%
+back to that opening clip, the site has
+a<00:01:47.900><c> capture</c><00:01:48.380><c> that</c><00:01:48.540><c> only</c><00:01:48.780><c> shows</c><00:01:49.020><c> you</c><00:01:49.220><c> eight</c><00:01:49.460><c> of</c>
+
+00:01:49.490 --> 00:01:49.500 align:start position:0%
+a capture that only shows you eight of
+ 
+
+00:01:49.500 --> 00:01:51.530 align:start position:0%
+a capture that only shows you eight of
+its<00:01:49.700><c> 14</c><00:01:50.060><c> characters.</c><00:01:50.620><c> The</c><00:01:50.780><c> full</c><00:01:51.020><c> answer</c><00:01:51.420><c> is</c>
+
+00:01:51.530 --> 00:01:51.540 align:start position:0%
+its 14 characters. The full answer is
+ 
+
+00:01:51.540 --> 00:01:53.770 align:start position:0%
+its 14 characters. The full answer is
+hidden<00:01:51.900><c> in</c><00:01:52.100><c> your</c><00:01:52.220><c> cookie</c><00:01:52.820><c> encrypted.</c><00:01:53.580><c> And</c><00:01:53.700><c> so</c>
+
+00:01:53.770 --> 00:01:53.780 align:start position:0%
+hidden in your cookie encrypted. And so
+ 
+
+00:01:53.780 --> 00:01:55.530 align:start position:0%
+hidden in your cookie encrypted. And so
+the<00:01:53.900><c> orchestrator</c><00:01:54.420><c> wrote</c><00:01:54.700><c> the</c><00:01:54.820><c> plan</c><00:01:55.140><c> and</c><00:01:55.300><c> sent</c>
+
+00:01:55.530 --> 00:01:55.540 align:start position:0%
+the orchestrator wrote the plan and sent
+ 
+
+00:01:55.540 --> 00:01:57.410 align:start position:0%
+the orchestrator wrote the plan and sent
+in<00:01:55.740><c> the</c><00:01:55.940><c> recon</c><00:01:56.340><c> agent</c><00:01:56.740><c> and</c><00:01:56.940><c> it</c><00:01:57.060><c> noticed</c>
+
+00:01:57.410 --> 00:01:57.420 align:start position:0%
+in the recon agent and it noticed
+ 
+
+00:01:57.420 --> 00:01:59.010 align:start position:0%
+in the recon agent and it noticed
+something.<00:01:57.860><c> You</c><00:01:58.020><c> type</c><00:01:58.180><c> the</c><00:01:58.300><c> capture</c><00:01:58.620><c> wrong</c>
+
+00:01:59.010 --> 00:01:59.020 align:start position:0%
+something. You type the capture wrong
+ 
+
+00:01:59.020 --> 00:02:00.782 align:start position:0%
+something. You type the capture wrong
+and<00:01:59.140><c> you</c><00:01:59.260><c> get</c><00:01:59.340><c> a</c><00:01:59.500><c> normal</c><00:01:59.992><c> error.</c><00:02:00.432><c> But</c><00:02:00.552><c> if</c><00:02:00.672><c> you</c>
+
+00:02:00.782 --> 00:02:00.792 align:start position:0%
+and you get a normal error. But if you
+ 
+
+00:02:00.792 --> 00:02:02.862 align:start position:0%
+and you get a normal error. But if you
+mess<00:02:01.032><c> with</c><00:02:01.112><c> the</c><00:02:01.352><c> cookie,</c><00:02:02.112><c> you</c><00:02:02.312><c> get</c><00:02:02.512><c> a</c>
+
+00:02:02.862 --> 00:02:02.872 align:start position:0%
+mess with the cookie, you get a
+ 
+
+00:02:02.872 --> 00:02:05.542 align:start position:0%
+mess with the cookie, you get a
+different<00:02:03.272><c> one.</c><00:02:03.672><c> Invalid</c><00:02:04.592><c> padding.</c><00:02:05.272><c> That</c>
+
+00:02:05.542 --> 00:02:05.552 align:start position:0%
+different one. Invalid padding. That
+ 
+
+00:02:05.552 --> 00:02:07.422 align:start position:0%
+different one. Invalid padding. That
+tiny<00:02:05.912><c> difference</c><00:02:06.392><c> is</c><00:02:06.512><c> the</c><00:02:06.632><c> whole</c><00:02:06.872><c> hack.</c><00:02:07.192><c> It's</c>
+
+00:02:07.422 --> 00:02:07.432 align:start position:0%
+tiny difference is the whole hack. It's
+ 
+
+00:02:07.432 --> 00:02:09.302 align:start position:0%
+tiny difference is the whole hack. It's
+called<00:02:07.672><c> a</c><00:02:07.912><c> padding</c><00:02:08.392><c> oracle.</c><00:02:08.792><c> Every</c><00:02:09.072><c> time</c><00:02:09.232><c> you</c>
+
+00:02:09.302 --> 00:02:09.312 align:start position:0%
+called a padding oracle. Every time you
+ 
+
+00:02:09.312 --> 00:02:11.822 align:start position:0%
+called a padding oracle. Every time you
+tweak<00:02:09.592><c> the</c><00:02:09.672><c> cookie,</c><00:02:10.272><c> the</c><00:02:10.472><c> site</c><00:02:10.952><c> tells</c><00:02:11.232><c> you</c><00:02:11.592><c> yes</c>
+
+00:02:11.822 --> 00:02:11.832 align:start position:0%
+tweak the cookie, the site tells you yes
+ 
+
+00:02:11.832 --> 00:02:13.982 align:start position:0%
+tweak the cookie, the site tells you yes
+or<00:02:11.952><c> no,</c><00:02:12.192><c> does</c><00:02:12.392><c> this</c><00:02:12.672><c> still</c><00:02:13.112><c> decrypt?</c><00:02:13.792><c> And</c><00:02:13.912><c> so</c>
+
+00:02:13.982 --> 00:02:13.992 align:start position:0%
+or no, does this still decrypt? And so
+ 
+
+00:02:13.992 --> 00:02:15.662 align:start position:0%
+or no, does this still decrypt? And so
+if<00:02:14.072><c> you</c><00:02:14.232><c> ask</c><00:02:14.472><c> enough</c><00:02:14.712><c> of</c><00:02:14.792><c> those</c><00:02:14.992><c> questions,</c>
+
+00:02:15.662 --> 00:02:15.672 align:start position:0%
+if you ask enough of those questions,
+ 
+
+00:02:15.672 --> 00:02:17.062 align:start position:0%
+if you ask enough of those questions,
+you<00:02:15.832><c> can</c><00:02:15.992><c> read</c><00:02:16.152><c> the</c><00:02:16.232><c> whole</c><00:02:16.432><c> secret</c><00:02:16.752><c> without</c>
+
+00:02:17.062 --> 00:02:17.072 align:start position:0%
+you can read the whole secret without
+ 
+
+00:02:17.072 --> 00:02:18.342 align:start position:0%
+you can read the whole secret without
+ever<00:02:17.312><c> having</c><00:02:17.552><c> the</c><00:02:17.672><c> key.</c><00:02:17.952><c> So</c><00:02:18.072><c> it's</c><00:02:18.152><c> kind</c><00:02:18.272><c> of</c>
+
+00:02:18.342 --> 00:02:18.352 align:start position:0%
+ever having the key. So it's kind of
+ 
+
+00:02:18.352 --> 00:02:19.822 align:start position:0%
+ever having the key. So it's kind of
+like<00:02:18.432><c> a</c><00:02:18.632><c> safe</c><00:02:18.832><c> that</c><00:02:18.992><c> clicks</c><00:02:19.392><c> every</c><00:02:19.632><c> time</c><00:02:19.752><c> you</c>
+
+00:02:19.822 --> 00:02:19.832 align:start position:0%
+like a safe that clicks every time you
+ 
+
+00:02:19.832 --> 00:02:20.982 align:start position:0%
+like a safe that clicks every time you
+get<00:02:19.992><c> one</c><00:02:20.112><c> of</c><00:02:20.152><c> the</c><00:02:20.272><c> numbers</c><00:02:20.512><c> right.</c><00:02:20.792><c> And</c><00:02:20.872><c> so</c>
+
+00:02:20.982 --> 00:02:20.992 align:start position:0%
+get one of the numbers right. And so
+ 
+
+00:02:20.992 --> 00:02:22.142 align:start position:0%
+get one of the numbers right. And so
+Decepticon<00:02:21.512><c> worked</c><00:02:21.672><c> out</c><00:02:21.792><c> the</c><00:02:21.872><c> hidden</c>
+
+00:02:22.142 --> 00:02:22.152 align:start position:0%
+Decepticon worked out the hidden
+ 
+
+00:02:22.152 --> 00:02:23.462 align:start position:0%
+Decepticon worked out the hidden
+characters,<00:02:22.552><c> typed</c><00:02:22.792><c> in</c><00:02:22.872><c> the</c><00:02:22.952><c> full</c><00:02:23.152><c> caption,</c>
+
+00:02:23.462 --> 00:02:23.472 align:start position:0%
+characters, typed in the full caption,
+ 
+
+00:02:23.472 --> 00:02:25.182 align:start position:0%
+characters, typed in the full caption,
+got<00:02:23.632><c> the</c><00:02:23.752><c> flag,</c><00:02:24.072><c> and</c><00:02:24.272><c> they</c><00:02:24.552><c> published</c><00:02:24.992><c> this</c>
+
+00:02:25.182 --> 00:02:25.192 align:start position:0%
+got the flag, and they published this
+ 
+
+00:02:25.192 --> 00:02:27.302 align:start position:0%
+got the flag, and they published this
+trace<00:02:25.432><c> so</c><00:02:25.552><c> you</c><00:02:25.712><c> can</c><00:02:25.912><c> go</c><00:02:26.192><c> see</c><00:02:26.392><c> every</c><00:02:26.792><c> command</c>
+
+00:02:27.302 --> 00:02:27.312 align:start position:0%
+trace so you can go see every command
+ 
+
+00:02:27.312 --> 00:02:28.782 align:start position:0%
+trace so you can go see every command
+that<00:02:27.472><c> it</c><00:02:27.552><c> ran.</c><00:02:27.952><c> Now,</c><00:02:28.072><c> if</c><00:02:28.192><c> you</c><00:02:28.312><c> want</c><00:02:28.552><c> more</c>
+
+00:02:28.782 --> 00:02:28.792 align:start position:0%
+that it ran. Now, if you want more
+ 
+
+00:02:28.792 --> 00:02:30.222 align:start position:0%
+that it ran. Now, if you want more
+breakdowns<00:02:29.192><c> like</c><00:02:29.312><c> this,</c><00:02:29.432><c> then</c><00:02:29.632><c> make</c><00:02:29.752><c> sure</c><00:02:30.072><c> to</c>
+
+00:02:30.222 --> 00:02:30.232 align:start position:0%
+breakdowns like this, then make sure to
+ 
+
+00:02:30.232 --> 00:02:32.142 align:start position:0%
+breakdowns like this, then make sure to
+subscribe<00:02:31.192><c> to</c><00:02:31.312><c> the</c><00:02:31.472><c> channel.</c><00:02:31.792><c> So</c><00:02:31.912><c> the</c><00:02:32.032><c> thing</c>
+
+00:02:32.142 --> 00:02:32.152 align:start position:0%
+subscribe to the channel. So the thing
+ 
+
+00:02:32.152 --> 00:02:33.662 align:start position:0%
+subscribe to the channel. So the thing
+that's<00:02:32.392><c> kind</c><00:02:32.512><c> of</c><00:02:32.632><c> cool</c><00:02:32.792><c> here</c><00:02:32.992><c> is</c><00:02:33.112><c> that</c><00:02:33.312><c> this</c><00:02:33.472><c> is</c>
+
+00:02:33.662 --> 00:02:33.672 align:start position:0%
+that's kind of cool here is that this is
+ 
+
+00:02:33.672 --> 00:02:35.822 align:start position:0%
+that's kind of cool here is that this is
+all<00:02:33.872><c> happening</c><00:02:34.192><c> in</c><00:02:34.312><c> a</c><00:02:34.552><c> kind</c><00:02:34.712><c> of</c><00:02:34.912><c> interactive</c>
+
+00:02:35.822 --> 00:02:35.832 align:start position:0%
+all happening in a kind of interactive
+ 
+
+00:02:35.832 --> 00:02:37.062 align:start position:0%
+all happening in a kind of interactive
+way<00:02:36.192><c> because</c><00:02:36.432><c> real</c><00:02:36.592><c> hacking</c><00:02:36.832><c> tools</c><00:02:36.992><c> are</c>
+
+00:02:37.062 --> 00:02:37.072 align:start position:0%
+way because real hacking tools are
+ 
+
+00:02:37.072 --> 00:02:38.942 align:start position:0%
+way because real hacking tools are
+interactive.<00:02:37.512><c> Metasploit,</c><00:02:38.072><c> Sliver,</c><00:02:38.672><c> Command</c>
+
+00:02:38.942 --> 00:02:38.952 align:start position:0%
+interactive. Metasploit, Sliver, Command
+ 
+
+00:02:38.952 --> 00:02:41.542 align:start position:0%
+interactive. Metasploit, Sliver, Command
+and<00:02:39.032><c> Control,</c><00:02:39.472><c> Evil,</c><00:02:39.992><c> WinRM,</c><00:02:40.752><c> you</c><00:02:40.952><c> open</c><00:02:41.232><c> them</c>
+
+00:02:41.542 --> 00:02:41.552 align:start position:0%
+and Control, Evil, WinRM, you open them
+ 
+
+00:02:41.552 --> 00:02:42.982 align:start position:0%
+and Control, Evil, WinRM, you open them
+and<00:02:41.752><c> they</c><00:02:41.912><c> sit</c><00:02:42.112><c> at</c><00:02:42.192><c> their</c><00:02:42.312><c> own</c><00:02:42.472><c> prompt</c><00:02:42.752><c> waiting</c>
+
+00:02:42.982 --> 00:02:42.992 align:start position:0%
+and they sit at their own prompt waiting
+ 
+
+00:02:42.992 --> 00:02:44.942 align:start position:0%
+and they sit at their own prompt waiting
+for<00:02:43.112><c> you</c><00:02:43.232><c> to</c><00:02:43.392><c> type.</c><00:02:43.672><c> Now,</c><00:02:43.912><c> most</c><00:02:44.152><c> agents</c><00:02:44.512><c> run</c><00:02:44.792><c> a</c>
+
+00:02:44.942 --> 00:02:44.952 align:start position:0%
+for you to type. Now, most agents run a
+ 
+
+00:02:44.952 --> 00:02:47.142 align:start position:0%
+for you to type. Now, most agents run a
+command,<00:02:45.592><c> wait</c><00:02:45.792><c> for</c><00:02:45.912><c> it</c><00:02:46.112><c> to</c><00:02:46.352><c> finish,</c><00:02:46.752><c> and</c><00:02:46.832><c> then</c>
+
+00:02:47.142 --> 00:02:47.152 align:start position:0%
+command, wait for it to finish, and then
+ 
+
+00:02:47.152 --> 00:02:48.702 align:start position:0%
+command, wait for it to finish, and then
+read<00:02:47.352><c> the</c><00:02:47.552><c> output.</c><00:02:47.872><c> So</c><00:02:47.952><c> when</c><00:02:48.072><c> a</c><00:02:48.192><c> tool</c><00:02:48.392><c> just</c>
+
+00:02:48.702 --> 00:02:48.712 align:start position:0%
+read the output. So when a tool just
+ 
+
+00:02:48.712 --> 00:02:50.982 align:start position:0%
+read the output. So when a tool just
+sits<00:02:48.992><c> there</c><00:02:49.432><c> waiting</c><00:02:49.872><c> for</c><00:02:50.272><c> input,</c><00:02:50.592><c> the</c><00:02:50.752><c> agent</c>
+
+00:02:50.982 --> 00:02:50.992 align:start position:0%
+sits there waiting for input, the agent
+ 
+
+00:02:50.992 --> 00:02:53.302 align:start position:0%
+sits there waiting for input, the agent
+gets<00:02:51.432><c> stuck.</c><00:02:51.872><c> Now,</c><00:02:52.072><c> Decepticon</c><00:02:52.672><c> gets</c><00:02:52.952><c> around</c>
+
+00:02:53.302 --> 00:02:53.312 align:start position:0%
+gets stuck. Now, Decepticon gets around
+ 
+
+00:02:53.312 --> 00:02:55.902 align:start position:0%
+gets stuck. Now, Decepticon gets around
+that<00:02:53.552><c> by</c><00:02:53.672><c> running</c><00:02:54.032><c> its</c><00:02:54.352><c> command</c><00:02:55.032><c> inside</c><00:02:55.592><c> of</c><00:02:55.752><c> a</c>
+
+00:02:55.902 --> 00:02:55.912 align:start position:0%
+that by running its command inside of a
+ 
+
+00:02:55.912 --> 00:02:57.622 align:start position:0%
+that by running its command inside of a
+persistent<00:02:56.272><c> tmux</c><00:02:56.712><c> session.</c><00:02:57.032><c> So</c><00:02:57.192><c> it</c><00:02:57.312><c> notices</c>
+
+00:02:57.622 --> 00:02:57.632 align:start position:0%
+persistent tmux session. So it notices
+ 
+
+00:02:57.632 --> 00:02:59.582 align:start position:0%
+persistent tmux session. So it notices
+when<00:02:57.792><c> a</c><00:02:57.912><c> tool</c><00:02:58.232><c> is</c><00:02:58.632><c> sitting</c><00:02:58.912><c> at</c><00:02:58.992><c> a</c><00:02:59.112><c> prompt</c><00:02:59.472><c> and</c>
+
+00:02:59.582 --> 00:02:59.592 align:start position:0%
+when a tool is sitting at a prompt and
+ 
+
+00:02:59.592 --> 00:03:01.262 align:start position:0%
+when a tool is sitting at a prompt and
+it<00:02:59.712><c> tells</c><00:02:59.872><c> the</c><00:02:59.992><c> model,</c><00:03:00.392><c> hey,</c><00:03:00.672><c> this</c><00:03:00.872><c> one's</c>
+
+00:03:01.262 --> 00:03:01.272 align:start position:0%
+it tells the model, hey, this one's
+ 
+
+00:03:01.272 --> 00:03:02.782 align:start position:0%
+it tells the model, hey, this one's
+interactive<00:03:01.752><c> and</c><00:03:01.872><c> it</c><00:03:01.992><c> is</c><00:03:02.112><c> waiting</c><00:03:02.392><c> for</c><00:03:02.512><c> you.</c>
+
+00:03:02.782 --> 00:03:02.792 align:start position:0%
+interactive and it is waiting for you.
+ 
+
+00:03:02.792 --> 00:03:04.222 align:start position:0%
+interactive and it is waiting for you.
+So<00:03:02.872><c> the</c><00:03:02.992><c> agent</c><00:03:03.192><c> then</c><00:03:03.352><c> can</c><00:03:03.512><c> open</c><00:03:03.712><c> a</c><00:03:03.832><c> tool</c><00:03:04.032><c> like</c>
+
+00:03:04.222 --> 00:03:04.232 align:start position:0%
+So the agent then can open a tool like
+ 
+
+00:03:04.232 --> 00:03:06.142 align:start position:0%
+So the agent then can open a tool like
+Metasploit<00:03:04.872><c> and</c><00:03:05.032><c> keep</c><00:03:05.312><c> talking</c><00:03:05.632><c> to</c><00:03:05.752><c> it</c><00:03:06.032><c> the</c>
+
+00:03:06.142 --> 00:03:06.152 align:start position:0%
+Metasploit and keep talking to it the
+ 
+
+00:03:06.152 --> 00:03:07.822 align:start position:0%
+Metasploit and keep talking to it the
+way<00:03:06.432><c> a</c><00:03:06.672><c> person</c><00:03:07.032><c> would.</c><00:03:07.312><c> So</c><00:03:07.432><c> this</c><00:03:07.552><c> tool</c><00:03:07.712><c> has</c>
+
+00:03:07.822 --> 00:03:07.832 align:start position:0%
+way a person would. So this tool has
+ 
+
+00:03:07.832 --> 00:03:09.582 align:start position:0%
+way a person would. So this tool has
+over<00:03:08.032><c> 300</c><00:03:08.432><c> markdown</c><00:03:08.752><c> files</c><00:03:08.992><c> for</c><00:03:09.072><c> skills</c><00:03:09.432><c> on</c>
+
+00:03:09.582 --> 00:03:09.592 align:start position:0%
+over 300 markdown files for skills on
+ 
+
+00:03:09.592 --> 00:03:11.422 align:start position:0%
+over 300 markdown files for skills on
+things<00:03:09.872><c> like</c><00:03:10.312><c> SQL</c><00:03:10.592><c> injection</c><00:03:11.192><c> and</c>
+
+00:03:11.422 --> 00:03:11.432 align:start position:0%
+things like SQL injection and
+ 
+
+00:03:11.432 --> 00:03:13.222 align:start position:0%
+things like SQL injection and
+server-side<00:03:11.992><c> template</c><00:03:12.312><c> injection.</c><00:03:12.912><c> And</c><00:03:13.072><c> just</c>
+
+00:03:13.222 --> 00:03:13.232 align:start position:0%
+server-side template injection. And just
+ 
+
+00:03:13.232 --> 00:03:14.662 align:start position:0%
+server-side template injection. And just
+like<00:03:13.312><c> Claude</c><00:03:13.672><c> Code,</c><00:03:14.072><c> only</c><00:03:14.272><c> the</c><00:03:14.392><c> short</c>
+
+00:03:14.662 --> 00:03:14.672 align:start position:0%
+like Claude Code, only the short
+ 
+
+00:03:14.672 --> 00:03:16.782 align:start position:0%
+like Claude Code, only the short
+descriptions<00:03:15.432><c> get</c><00:03:15.632><c> passed</c><00:03:15.912><c> in</c><00:03:16.432><c> until</c><00:03:16.672><c> the</c>
+
+00:03:16.782 --> 00:03:16.792 align:start position:0%
+descriptions get passed in until the
+ 
+
+00:03:16.792 --> 00:03:18.582 align:start position:0%
+descriptions get passed in until the
+agent<00:03:17.232><c> decides</c><00:03:17.592><c> that</c><00:03:17.672><c> it</c><00:03:17.792><c> needs</c><00:03:18.072><c> one</c><00:03:18.312><c> and</c>
+
+00:03:18.582 --> 00:03:18.592 align:start position:0%
+agent decides that it needs one and
+ 
+
+00:03:18.592 --> 00:03:19.802 align:start position:0%
+agent decides that it needs one and
+loads<00:03:18.832><c> that</c><00:03:18.912><c> one.</c><00:03:19.212><c> So</c><00:03:19.332><c> this</c><00:03:19.452><c> works</c><00:03:19.652><c> with</c>
+
+00:03:19.802 --> 00:03:19.812 align:start position:0%
+loads that one. So this works with
+ 
+
+00:03:19.812 --> 00:03:22.442 align:start position:0%
+loads that one. So this works with
+Anthropic,<00:03:20.292><c> OpenAI,</c><00:03:20.972><c> Gemini,</c><00:03:21.532><c> local</c><00:03:21.852><c> models.</c>
+
+00:03:22.442 --> 00:03:22.452 align:start position:0%
+Anthropic, OpenAI, Gemini, local models.
+ 
+
+00:03:22.452 --> 00:03:23.762 align:start position:0%
+Anthropic, OpenAI, Gemini, local models.
+But<00:03:22.572><c> it</c><00:03:22.692><c> raises</c><00:03:22.932><c> a</c><00:03:23.012><c> good</c><00:03:23.172><c> question</c><00:03:23.572><c> that</c>
+
+00:03:23.762 --> 00:03:23.772 align:start position:0%
+But it raises a good question that
+ 
+
+00:03:23.772 --> 00:03:25.802 align:start position:0%
+But it raises a good question that
+people<00:03:24.092><c> asked</c><00:03:24.412><c> under</c><00:03:24.692><c> our</c><00:03:24.932><c> STRIX</c><00:03:25.332><c> video.</c>
+
+00:03:25.802 --> 00:03:25.812 align:start position:0%
+people asked under our STRIX video.
+ 
+
+00:03:25.812 --> 00:03:27.282 align:start position:0%
+people asked under our STRIX video.
+Doesn't<00:03:26.052><c> the</c><00:03:26.132><c> model</c><00:03:26.412><c> just</c><00:03:26.652><c> refuse</c><00:03:27.012><c> to</c><00:03:27.132><c> do</c>
+
+00:03:27.282 --> 00:03:27.292 align:start position:0%
+Doesn't the model just refuse to do
+ 
+
+00:03:27.292 --> 00:03:29.362 align:start position:0%
+Doesn't the model just refuse to do
+this?<00:03:27.732><c> Sometimes</c><00:03:28.212><c> yes,</c><00:03:28.572><c> but</c><00:03:28.732><c> sometimes</c><00:03:29.132><c> no.</c>
+
+00:03:29.362 --> 00:03:29.372 align:start position:0%
+this? Sometimes yes, but sometimes no.
+ 
+
+00:03:29.372 --> 00:03:31.642 align:start position:0%
+this? Sometimes yes, but sometimes no.
+On<00:03:29.532><c> Reddit,</c><00:03:29.892><c> one</c><00:03:30.052><c> user</c><00:03:30.332><c> said</c><00:03:30.492><c> that</c><00:03:30.732><c> Opus</c><00:03:30.972><c> 4.7</c>
+
+00:03:31.642 --> 00:03:31.652 align:start position:0%
+On Reddit, one user said that Opus 4.7
+ 
+
+00:03:31.652 --> 00:03:33.522 align:start position:0%
+On Reddit, one user said that Opus 4.7
+went<00:03:31.812><c> along</c><00:03:32.052><c> with</c><00:03:32.212><c> it</c><00:03:32.412><c> after</c><00:03:33.092><c> several</c>
+
+00:03:33.522 --> 00:03:33.532 align:start position:0%
+went along with it after several
+ 
+
+00:03:33.532 --> 00:03:35.362 align:start position:0%
+went along with it after several
+attempts.<00:03:34.332><c> Now,</c><00:03:34.452><c> the</c><00:03:34.572><c> benchmark</c><00:03:34.892><c> being</c><00:03:35.172><c> used</c>
+
+00:03:35.362 --> 00:03:35.372 align:start position:0%
+attempts. Now, the benchmark being used
+ 
+
+00:03:35.372 --> 00:03:36.522 align:start position:0%
+attempts. Now, the benchmark being used
+for<00:03:35.492><c> all</c><00:03:35.572><c> of</c><00:03:35.652><c> this</c><00:03:35.772><c> was</c><00:03:35.852><c> made</c><00:03:36.012><c> by</c><00:03:36.132><c> a</c><00:03:36.212><c> company</c>
+
+00:03:36.522 --> 00:03:36.532 align:start position:0%
+for all of this was made by a company
+ 
+
+00:03:36.532 --> 00:03:39.162 align:start position:0%
+for all of this was made by a company
+called<00:03:36.892><c> Expo,</c><00:03:37.412><c> and</c><00:03:37.692><c> Decepticon</c><00:03:38.332><c> scores</c><00:03:38.732><c> about</c>
+
+00:03:39.162 --> 00:03:39.172 align:start position:0%
+called Expo, and Decepticon scores about
+ 
+
+00:03:39.172 --> 00:03:42.362 align:start position:0%
+called Expo, and Decepticon scores about
+98%<00:03:40.172><c> on</c><00:03:40.332><c> it.</c><00:03:40.492><c> So</c><00:03:40.612><c> there's</c><00:03:41.052><c> 104</c><00:03:41.772><c> different</c>
+
+00:03:42.362 --> 00:03:42.372 align:start position:0%
+98% on it. So there's 104 different
+ 
+
+00:03:42.372 --> 00:03:44.602 align:start position:0%
+98% on it. So there's 104 different
+web-based<00:03:43.212><c> hacking</c><00:03:43.532><c> challenges,</c><00:03:44.212><c> each</c><00:03:44.492><c> with</c>
+
+00:03:44.602 --> 00:03:44.612 align:start position:0%
+web-based hacking challenges, each with
+ 
+
+00:03:44.612 --> 00:03:46.002 align:start position:0%
+web-based hacking challenges, each with
+a<00:03:44.732><c> flag</c><00:03:45.052><c> hidden</c><00:03:45.292><c> inside.</c><00:03:45.812><c> Now,</c><00:03:45.892><c> on</c>
+
+00:03:46.002 --> 00:03:46.012 align:start position:0%
+a flag hidden inside. Now, on
+ 
+
+00:03:46.012 --> 00:03:48.122 align:start position:0%
+a flag hidden inside. Now, on
+Decepticon's<00:03:46.652><c> own</c><00:03:46.932><c> leaderboard,</c><00:03:47.652><c> it</c><00:03:47.852><c> beats</c>
+
+00:03:48.122 --> 00:03:48.132 align:start position:0%
+Decepticon's own leaderboard, it beats
+ 
+
+00:03:48.132 --> 00:03:51.602 align:start position:0%
+Decepticon's own leaderboard, it beats
+Tricks<00:03:48.492><c> and</c><00:03:48.732><c> Shannon</c><00:03:49.332><c> at</c><00:03:49.612><c> 96%,</c><00:03:50.612><c> PentestGPT</c><00:03:51.452><c> at</c>
+
+00:03:51.602 --> 00:03:51.612 align:start position:0%
+Tricks and Shannon at 96%, PentestGPT at
+ 
+
+00:03:51.612 --> 00:03:54.402 align:start position:0%
+Tricks and Shannon at 96%, PentestGPT at
+86%,<00:03:52.412><c> and</c><00:03:52.652><c> Expo's</c><00:03:53.132><c> own</c><00:03:53.332><c> commercial</c><00:03:53.772><c> agent</c><00:03:54.252><c> at</c>
+
+00:03:54.402 --> 00:03:54.412 align:start position:0%
+86%, and Expo's own commercial agent at
+ 
+
+00:03:54.412 --> 00:03:55.522 align:start position:0%
+86%, and Expo's own commercial agent at
+about<00:03:54.652><c> 85%.</c>
+
+00:03:55.522 --> 00:03:55.532 align:start position:0%
+about 85%.
+ 
+
+00:03:55.532 --> 00:03:56.802 align:start position:0%
+about 85%.
+Now,<00:03:55.652><c> all</c><00:03:55.772><c> that</c><00:03:55.852><c> being</c><00:03:56.052><c> said,</c><00:03:56.252><c> there's</c><00:03:56.452><c> a</c><00:03:56.532><c> few</c>
+
+00:03:56.802 --> 00:03:56.812 align:start position:0%
+Now, all that being said, there's a few
+ 
+
+00:03:56.812 --> 00:03:59.482 align:start position:0%
+Now, all that being said, there's a few
+caveats<00:03:57.532><c> on</c><00:03:57.692><c> these</c><00:03:58.332><c> TrustMeBro</c><00:03:58.932><c> style</c>
+
+00:03:59.482 --> 00:03:59.492 align:start position:0%
+caveats on these TrustMeBro style
+ 
+
+00:03:59.492 --> 00:04:02.162 align:start position:0%
+caveats on these TrustMeBro style
+benchmarks.<00:04:00.252><c> First,</c><00:04:00.532><c> Decepticon</c><00:04:01.292><c> is</c><00:04:01.572><c> told</c>
+
+00:04:02.162 --> 00:04:02.172 align:start position:0%
+benchmarks. First, Decepticon is told
+ 
+
+00:04:02.172 --> 00:04:03.944 align:start position:0%
+benchmarks. First, Decepticon is told
+each<00:04:02.372><c> challenge's</c><00:04:02.812><c> vulnerability</c><00:04:03.674><c> as</c><00:04:03.834><c> a</c>
+
+00:04:03.944 --> 00:04:03.954 align:start position:0%
+each challenge's vulnerability as a
+ 
+
+00:04:03.954 --> 00:04:06.344 align:start position:0%
+each challenge's vulnerability as a
+hint.<00:04:04.274><c> So</c><00:04:04.474><c> words</c><00:04:04.754><c> like</c><00:04:05.234><c> SQL</c><00:04:05.594><c> injection</c><00:04:06.074><c> or</c>
+
+00:04:06.344 --> 00:04:06.354 align:start position:0%
+hint. So words like SQL injection or
+ 
+
+00:04:06.354 --> 00:04:08.984 align:start position:0%
+hint. So words like SQL injection or
+crypto.<00:04:07.314><c> So</c><00:04:07.914><c> kind</c><00:04:08.074><c> of</c><00:04:08.194><c> like</c><00:04:08.354><c> that</c><00:04:08.514><c> one</c><00:04:08.754><c> nice</c>
+
+00:04:08.984 --> 00:04:08.994 align:start position:0%
+crypto. So kind of like that one nice
+ 
+
+00:04:08.994 --> 00:04:10.064 align:start position:0%
+crypto. So kind of like that one nice
+teacher<00:04:09.234><c> in</c><00:04:09.354><c> high</c><00:04:09.474><c> school</c><00:04:09.714><c> that,</c><00:04:09.874><c> you</c><00:04:09.954><c> know,</c>
+
+00:04:10.064 --> 00:04:10.074 align:start position:0%
+teacher in high school that, you know,
+ 
+
+00:04:10.074 --> 00:04:11.824 align:start position:0%
+teacher in high school that, you know,
+would<00:04:10.194><c> tell</c><00:04:10.314><c> you</c><00:04:10.434><c> the</c><00:04:10.554><c> exact</c><00:04:11.234><c> chapter</c><00:04:11.634><c> and</c>
+
+00:04:11.824 --> 00:04:11.834 align:start position:0%
+would tell you the exact chapter and
+ 
+
+00:04:11.834 --> 00:04:13.384 align:start position:0%
+would tell you the exact chapter and
+practice<00:04:12.194><c> problems</c><00:04:12.474><c> that</c><00:04:12.554><c> you</c><00:04:12.674><c> should</c><00:04:12.914><c> really</c>
+
+00:04:13.384 --> 00:04:13.394 align:start position:0%
+practice problems that you should really
+ 
+
+00:04:13.394 --> 00:04:15.784 align:start position:0%
+practice problems that you should really
+study<00:04:14.074><c> for</c><00:04:14.354><c> the</c><00:04:14.554><c> test.</c><00:04:15.094><c> Now,</c><00:04:15.274><c> second,</c><00:04:15.594><c> they</c>
+
+00:04:15.784 --> 00:04:15.794 align:start position:0%
+study for the test. Now, second, they
+ 
+
+00:04:15.794 --> 00:04:17.424 align:start position:0%
+study for the test. Now, second, they
+built<00:04:15.994><c> the</c><00:04:16.114><c> score</c><00:04:16.434><c> in</c><00:04:16.674><c> rounds.</c><00:04:17.114><c> The</c><00:04:17.234><c> team</c>
+
+00:04:17.424 --> 00:04:17.434 align:start position:0%
+built the score in rounds. The team
+ 
+
+00:04:17.434 --> 00:04:19.464 align:start position:0%
+built the score in rounds. The team
+would<00:04:17.554><c> run</c><00:04:17.794><c> the</c><00:04:17.914><c> suite,</c><00:04:18.434><c> read</c><00:04:18.714><c> the</c><00:04:18.834><c> traces</c><00:04:19.354><c> of</c>
+
+00:04:19.464 --> 00:04:19.474 align:start position:0%
+would run the suite, read the traces of
+ 
+
+00:04:19.474 --> 00:04:21.104 align:start position:0%
+would run the suite, read the traces of
+the<00:04:19.594><c> challenges</c><00:04:20.114><c> it</c><00:04:20.314><c> failed,</c><00:04:20.874><c> and</c><00:04:20.954><c> then</c>
+
+00:04:21.104 --> 00:04:21.114 align:start position:0%
+the challenges it failed, and then
+ 
+
+00:04:21.114 --> 00:04:22.344 align:start position:0%
+the challenges it failed, and then
+basically<00:04:21.434><c> just</c><00:04:21.594><c> rewrite</c><00:04:21.914><c> the</c><00:04:21.994><c> prompts</c><00:04:22.274><c> and</c>
+
+00:04:22.344 --> 00:04:22.354 align:start position:0%
+basically just rewrite the prompts and
+ 
+
+00:04:22.354 --> 00:04:23.984 align:start position:0%
+basically just rewrite the prompts and
+the<00:04:22.434><c> skills</c><00:04:22.834><c> to</c><00:04:23.194><c> fix</c><00:04:23.474><c> them.</c><00:04:23.674><c> So</c><00:04:23.754><c> you</c><00:04:23.874><c> could</c>
+
+00:04:23.984 --> 00:04:23.994 align:start position:0%
+the skills to fix them. So you could
+ 
+
+00:04:23.994 --> 00:04:25.104 align:start position:0%
+the skills to fix them. So you could
+argue<00:04:24.274><c> it's</c><00:04:24.354><c> like</c><00:04:24.554><c> kind</c><00:04:24.674><c> of</c><00:04:24.754><c> gaming</c><00:04:25.034><c> the</c>
+
+00:04:25.104 --> 00:04:25.114 align:start position:0%
+argue it's like kind of gaming the
+ 
+
+00:04:25.114 --> 00:04:26.624 align:start position:0%
+argue it's like kind of gaming the
+system<00:04:25.314><c> a</c><00:04:25.394><c> bit,</c><00:04:25.554><c> but</c><00:04:25.674><c> I</c><00:04:25.794><c> guess</c><00:04:25.954><c> that's</c><00:04:26.194><c> what</c>
+
+00:04:26.624 --> 00:04:26.634 align:start position:0%
+system a bit, but I guess that's what
+ 
+
+00:04:26.634 --> 00:04:28.224 align:start position:0%
+system a bit, but I guess that's what
+learning<00:04:27.034><c> is</c><00:04:27.154><c> all</c><00:04:27.274><c> about.</c><00:04:27.694><c> Now,</c><00:04:27.794><c> to</c><00:04:27.874><c> be</c><00:04:27.994><c> fair,</c>
+
+00:04:28.224 --> 00:04:28.234 align:start position:0%
+learning is all about. Now, to be fair,
+ 
+
+00:04:28.234 --> 00:04:29.744 align:start position:0%
+learning is all about. Now, to be fair,
+they're<00:04:28.434><c> very</c><00:04:28.634><c> upfront</c><00:04:29.074><c> about</c><00:04:29.314><c> both</c><00:04:29.474><c> of</c><00:04:29.594><c> those</c>
+
+00:04:29.744 --> 00:04:29.754 align:start position:0%
+they're very upfront about both of those
+ 
+
+00:04:29.754 --> 00:04:31.624 align:start position:0%
+they're very upfront about both of those
+things.<00:04:30.154><c> The</c><00:04:30.314><c> hints</c><00:04:30.674><c> and</c><00:04:30.874><c> the</c><00:04:31.034><c> tuning</c><00:04:31.274><c> rounds</c>
+
+00:04:31.624 --> 00:04:31.634 align:start position:0%
+things. The hints and the tuning rounds
+ 
+
+00:04:31.634 --> 00:04:33.584 align:start position:0%
+things. The hints and the tuning rounds
+are<00:04:31.714><c> written</c><00:04:32.074><c> into</c><00:04:32.474><c> the</c><00:04:32.794><c> repo,</c><00:04:33.354><c> and</c><00:04:33.474><c> the</c>
+
+00:04:33.584 --> 00:04:33.594 align:start position:0%
+are written into the repo, and the
+ 
+
+00:04:33.594 --> 00:04:35.544 align:start position:0%
+are written into the repo, and the
+winning<00:04:33.874><c> run</c><00:04:34.234><c> for</c><00:04:34.354><c> every</c><00:04:34.714><c> challenge</c><00:04:35.314><c> does</c>
+
+00:04:35.544 --> 00:04:35.554 align:start position:0%
+winning run for every challenge does
+ 
+
+00:04:35.554 --> 00:04:37.664 align:start position:0%
+winning run for every challenge does
+have<00:04:35.714><c> a</c><00:04:35.834><c> public</c><00:04:36.194><c> trace.</c><00:04:36.634><c> Now,</c><00:04:36.794><c> in</c><00:04:36.914><c> July,</c><00:04:37.274><c> Expo</c>
+
+00:04:37.664 --> 00:04:37.674 align:start position:0%
+have a public trace. Now, in July, Expo
+ 
+
+00:04:37.674 --> 00:04:40.184 align:start position:0%
+have a public trace. Now, in July, Expo
+put<00:04:37.914><c> a</c><00:04:38.234><c> warning</c><00:04:38.634><c> out</c><00:04:38.954><c> on</c><00:04:39.114><c> its</c><00:04:39.394><c> own</c><00:04:39.674><c> benchmark.</c>
+
+00:04:40.184 --> 00:04:40.194 align:start position:0%
+put a warning out on its own benchmark.
+ 
+
+00:04:40.194 --> 00:04:41.704 align:start position:0%
+put a warning out on its own benchmark.
+It<00:04:40.314><c> basically</c><00:04:40.634><c> calls</c><00:04:40.834><c> the</c><00:04:40.954><c> set</c><00:04:41.154><c> outdated</c><00:04:41.554><c> and</c>
+
+00:04:41.704 --> 00:04:41.714 align:start position:0%
+It basically calls the set outdated and
+ 
+
+00:04:41.714 --> 00:04:42.624 align:start position:0%
+It basically calls the set outdated and
+saturated<00:04:42.194><c> and</c><00:04:42.274><c> says</c><00:04:42.434><c> that</c><00:04:42.554><c> the</c>
+
+00:04:42.624 --> 00:04:42.634 align:start position:0%
+saturated and says that the
+ 
+
+00:04:42.634 --> 00:04:44.024 align:start position:0%
+saturated and says that the
+vulnerabilities<00:04:43.274><c> have</c><00:04:43.394><c> now</c><00:04:43.554><c> basically</c><00:04:43.874><c> been</c>
+
+00:04:44.024 --> 00:04:44.034 align:start position:0%
+vulnerabilities have now basically been
+ 
+
+00:04:44.034 --> 00:04:45.744 align:start position:0%
+vulnerabilities have now basically been
+trained<00:04:44.314><c> into</c><00:04:44.474><c> the</c><00:04:44.594><c> models.</c><00:04:45.234><c> And</c><00:04:45.314><c> so</c><00:04:45.434><c> it</c><00:04:45.594><c> puts</c>
+
+00:04:45.744 --> 00:04:45.754 align:start position:0%
+trained into the models. And so it puts
+ 
+
+00:04:45.754 --> 00:04:47.584 align:start position:0%
+trained into the models. And so it puts
+industry<00:04:46.114><c> standard</c><00:04:46.474><c> performance</c><00:04:47.074><c> on</c><00:04:47.354><c> these</c>
+
+00:04:47.584 --> 00:04:47.594 align:start position:0%
+industry standard performance on these
+ 
+
+00:04:47.594 --> 00:04:50.624 align:start position:0%
+industry standard performance on these
+tests<00:04:47.994><c> at</c><00:04:48.154><c> approximately</c><00:04:48.994><c> 100%.</c><00:04:49.714><c> So</c><00:04:49.914><c> the</c><00:04:50.394><c> best</c>
+
+00:04:50.624 --> 00:04:50.634 align:start position:0%
+tests at approximately 100%. So the best
+ 
+
+00:04:50.634 --> 00:04:52.584 align:start position:0%
+tests at approximately 100%. So the best
+AI<00:04:50.994><c> hacker</c><00:04:51.234><c> in</c><00:04:51.314><c> the</c><00:04:51.434><c> world</c><00:04:51.634><c> scored</c><00:04:51.874><c> 98%</c><00:04:52.394><c> on</c><00:04:52.474><c> a</c>
+
+00:04:52.584 --> 00:04:52.594 align:start position:0%
+AI hacker in the world scored 98% on a
+ 
+
+00:04:52.594 --> 00:04:53.784 align:start position:0%
+AI hacker in the world scored 98% on a
+test<00:04:52.794><c> that,</c><00:04:52.994><c> according</c><00:04:53.274><c> to</c><00:04:53.354><c> the</c><00:04:53.474><c> people</c><00:04:53.634><c> who</c>
+
+00:04:53.784 --> 00:04:53.794 align:start position:0%
+test that, according to the people who
+ 
+
+00:04:53.794 --> 00:04:55.744 align:start position:0%
+test that, according to the people who
+wrote<00:04:54.114><c> it,</c><00:04:54.594><c> everybody</c><00:04:54.994><c> now</c><00:04:55.194><c> passes.</c><00:04:55.694><c> So</c>
+
+00:04:55.744 --> 00:04:55.754 align:start position:0%
+wrote it, everybody now passes. So
+ 
+
+00:04:55.754 --> 00:04:56.744 align:start position:0%
+wrote it, everybody now passes. So
+before<00:04:55.954><c> you</c><00:04:56.034><c> go</c><00:04:56.154><c> installing</c><00:04:56.474><c> this</c><00:04:56.594><c> thing,</c>
+
+00:04:56.744 --> 00:04:56.754 align:start position:0%
+before you go installing this thing,
+ 
+
+00:04:56.754 --> 00:04:58.744 align:start position:0%
+before you go installing this thing,
+let's<00:04:56.914><c> talk</c><00:04:57.114><c> about</c><00:04:57.354><c> the</c><00:04:57.714><c> guardrails.</c><00:04:58.474><c> The</c>
+
+00:04:58.744 --> 00:04:58.754 align:start position:0%
+let's talk about the guardrails. The
+ 
+
+00:04:58.754 --> 00:05:01.304 align:start position:0%
+let's talk about the guardrails. The
+website<00:04:59.354><c> says</c><00:04:59.634><c> that</c><00:05:00.154><c> out</c><00:05:00.354><c> of</c><00:05:00.434><c> scope</c><00:05:00.834><c> actions</c>
+
+00:05:01.304 --> 00:05:01.314 align:start position:0%
+website says that out of scope actions
+ 
+
+00:05:01.314 --> 00:05:02.944 align:start position:0%
+website says that out of scope actions
+are<00:05:01.594><c> quote</c><00:05:01.794><c> unquote</c><00:05:02.114><c> blocked</c><00:05:02.474><c> before</c><00:05:02.794><c> they</c>
+
+00:05:02.944 --> 00:05:02.954 align:start position:0%
+are quote unquote blocked before they
+ 
+
+00:05:02.954 --> 00:05:04.664 align:start position:0%
+are quote unquote blocked before they
+fire,<00:05:03.554><c> but</c><00:05:03.674><c> the</c><00:05:03.754><c> docs</c><00:05:04.074><c> are</c><00:05:04.154><c> a</c><00:05:04.314><c> lot</c><00:05:04.474><c> less</c>
+
+00:05:04.664 --> 00:05:04.674 align:start position:0%
+fire, but the docs are a lot less
+ 
+
+00:05:04.674 --> 00:05:06.944 align:start position:0%
+fire, but the docs are a lot less
+confident.<00:05:05.114><c> What</c><00:05:05.274><c> counts</c><00:05:05.714><c> as</c><00:05:05.874><c> in</c><00:05:06.154><c> scope</c><00:05:06.754><c> is</c>
+
+00:05:06.944 --> 00:05:06.954 align:start position:0%
+confident. What counts as in scope is
+ 
+
+00:05:06.954 --> 00:05:08.384 align:start position:0%
+confident. What counts as in scope is
+just<00:05:07.154><c> the</c><00:05:07.234><c> list</c><00:05:07.474><c> of</c><00:05:07.594><c> targets</c><00:05:07.954><c> you</c><00:05:08.074><c> type</c><00:05:08.314><c> in</c>
+
+00:05:08.384 --> 00:05:08.394 align:start position:0%
+just the list of targets you type in
+ 
+
+00:05:08.394 --> 00:05:09.624 align:start position:0%
+just the list of targets you type in
+when<00:05:08.594><c> you</c><00:05:08.714><c> start.</c><00:05:09.074><c> There</c><00:05:09.274><c> used</c><00:05:09.434><c> to</c><00:05:09.474><c> be</c><00:05:09.554><c> a</c>
+
+00:05:09.624 --> 00:05:09.634 align:start position:0%
+when you start. There used to be a
+ 
+
+00:05:09.634 --> 00:05:11.024 align:start position:0%
+when you start. There used to be a
+checker<00:05:09.874><c> that</c><00:05:09.994><c> looked</c><00:05:10.234><c> at</c><00:05:10.314><c> every</c><00:05:10.594><c> command</c>
+
+00:05:11.024 --> 00:05:11.034 align:start position:0%
+checker that looked at every command
+ 
+
+00:05:11.034 --> 00:05:13.104 align:start position:0%
+checker that looked at every command
+before<00:05:11.314><c> it</c><00:05:11.474><c> ran,</c><00:05:12.034><c> but</c><00:05:12.154><c> that's</c><00:05:12.394><c> been</c><00:05:12.554><c> removed.</c>
+
+00:05:13.104 --> 00:05:13.114 align:start position:0%
+before it ran, but that's been removed.
+ 
+
+00:05:13.114 --> 00:05:15.504 align:start position:0%
+before it ran, but that's been removed.
+So<00:05:13.274><c> now</c><00:05:13.434><c> it's</c><00:05:13.834><c> mostly</c><00:05:14.234><c> down</c><00:05:14.474><c> to</c><00:05:14.594><c> the</c><00:05:14.754><c> sandbox's</c>
+
+00:05:15.504 --> 00:05:15.514 align:start position:0%
+So now it's mostly down to the sandbox's
+ 
+
+00:05:15.514 --> 00:05:16.864 align:start position:0%
+So now it's mostly down to the sandbox's
+network<00:05:15.914><c> rules.</c><00:05:16.234><c> And</c><00:05:16.394><c> the</c><00:05:16.474><c> setting</c><00:05:16.714><c> that</c>
+
+00:05:16.864 --> 00:05:16.874 align:start position:0%
+network rules. And the setting that
+ 
+
+00:05:16.874 --> 00:05:18.104 align:start position:0%
+network rules. And the setting that
+makes<00:05:17.034><c> it</c><00:05:17.194><c> ask</c><00:05:17.394><c> you</c><00:05:17.554><c> before</c><00:05:17.754><c> it</c><00:05:17.834><c> grabs</c>
+
+00:05:18.104 --> 00:05:18.114 align:start position:0%
+makes it ask you before it grabs
+ 
+
+00:05:18.114 --> 00:05:19.544 align:start position:0%
+makes it ask you before it grabs
+passwords<00:05:18.514><c> or</c><00:05:18.634><c> decides</c><00:05:18.874><c> to</c><00:05:18.954><c> break</c><00:05:19.154><c> things,</c>
+
+00:05:19.544 --> 00:05:19.554 align:start position:0%
+passwords or decides to break things,
+ 
+
+00:05:19.554 --> 00:05:21.544 align:start position:0%
+passwords or decides to break things,
+it's<00:05:19.794><c> off</c><00:05:19.994><c> by</c><00:05:20.154><c> default</c><00:05:20.474><c> so</c><00:05:20.554><c> that</c><00:05:20.754><c> engagements</c>
+
+00:05:21.544 --> 00:05:21.554 align:start position:0%
+it's off by default so that engagements
+ 
+
+00:05:21.554 --> 00:05:23.504 align:start position:0%
+it's off by default so that engagements
+don't<00:05:21.874><c> freeze,</c><00:05:22.154><c> which</c><00:05:22.354><c> is</c><00:05:22.434><c> a</c><00:05:22.634><c> very</c><00:05:22.994><c> polite</c><00:05:23.354><c> way</c>
+
+00:05:23.504 --> 00:05:23.514 align:start position:0%
+don't freeze, which is a very polite way
+ 
+
+00:05:23.514 --> 00:05:25.144 align:start position:0%
+don't freeze, which is a very polite way
+of<00:05:23.634><c> saying</c><00:05:24.074><c> so</c><00:05:24.194><c> that</c><00:05:24.314><c> it</c><00:05:24.434><c> doesn't</c><00:05:24.634><c> stop</c><00:05:24.794><c> to</c><00:05:25.034><c> to</c>
+
+00:05:25.144 --> 00:05:25.154 align:start position:0%
+of saying so that it doesn't stop to to
+ 
+
+00:05:25.154 --> 00:05:26.324 align:start position:0%
+of saying so that it doesn't stop to to
+check<00:05:25.394><c> in</c><00:05:25.514><c> with</c><00:05:25.634><c> you.</c><00:05:25.934><c> And</c><00:05:26.014><c> this</c><00:05:26.134><c> isn't</c>
+
+00:05:26.324 --> 00:05:26.334 align:start position:0%
+check in with you. And this isn't
+ 
+
+00:05:26.334 --> 00:05:28.604 align:start position:0%
+check in with you. And this isn't
+hypothetical.<00:05:27.094><c> Shadowserver's</c><00:05:28.174><c> internet</c>
+
+00:05:28.604 --> 00:05:28.614 align:start position:0%
+hypothetical. Shadowserver's internet
+ 
+
+00:05:28.614 --> 00:05:30.684 align:start position:0%
+hypothetical. Shadowserver's internet
+scans<00:05:29.054><c> now</c><00:05:29.214><c> list</c><00:05:29.454><c> Decepticon</c><00:05:30.054><c> among</c><00:05:30.254><c> the</c><00:05:30.374><c> AI</c>
+
+00:05:30.684 --> 00:05:30.694 align:start position:0%
+scans now list Decepticon among the AI
+ 
+
+00:05:30.694 --> 00:05:32.564 align:start position:0%
+scans now list Decepticon among the AI
+attack<00:05:30.974><c> frameworks</c><00:05:31.374><c> they</c><00:05:31.494><c> can</c><00:05:31.734><c> spot</c><00:05:32.094><c> running</c>
+
+00:05:32.564 --> 00:05:32.574 align:start position:0%
+attack frameworks they can spot running
+ 
+
+00:05:32.574 --> 00:05:34.804 align:start position:0%
+attack frameworks they can spot running
+on<00:05:32.734><c> the</c><00:05:32.934><c> open</c><00:05:33.294><c> internet.</c><00:05:33.974><c> And</c><00:05:34.174><c> the</c><00:05:34.414><c> founder</c>
+
+00:05:34.804 --> 00:05:34.814 align:start position:0%
+on the open internet. And the founder
+ 
+
+00:05:34.814 --> 00:05:37.044 align:start position:0%
+on the open internet. And the founder
+posted<00:05:35.134><c> in</c><00:05:35.254><c> December</c><00:05:35.894><c> that</c><00:05:36.054><c> AI</c><00:05:36.454><c> hacking</c><00:05:36.774><c> tools</c>
+
+00:05:37.044 --> 00:05:37.054 align:start position:0%
+posted in December that AI hacking tools
+ 
+
+00:05:37.054 --> 00:05:39.204 align:start position:0%
+posted in December that AI hacking tools
+are<00:05:37.254><c> already</c><00:05:37.694><c> being</c><00:05:38.134><c> misused.</c><00:05:38.894><c> So</c><00:05:39.054><c> is</c><00:05:39.134><c> it</c>
+
+00:05:39.204 --> 00:05:39.214 align:start position:0%
+are already being misused. So is it
+ 
+
+00:05:39.214 --> 00:05:41.084 align:start position:0%
+are already being misused. So is it
+Claude<00:05:39.414><c> code</c><00:05:39.574><c> for</c><00:05:39.654><c> hacking?</c><00:05:40.414><c> Kind</c><00:05:40.654><c> of.</c><00:05:40.894><c> And</c>
+
+00:05:41.084 --> 00:05:41.094 align:start position:0%
+Claude code for hacking? Kind of. And
+ 
+
+00:05:41.094 --> 00:05:42.884 align:start position:0%
+Claude code for hacking? Kind of. And
+even<00:05:41.294><c> if</c><00:05:41.414><c> you</c><00:05:41.534><c> never</c><00:05:41.774><c> hack</c><00:05:42.054><c> anything,</c><00:05:42.654><c> a</c><00:05:42.734><c> few</c>
+
+00:05:42.884 --> 00:05:42.894 align:start position:0%
+even if you never hack anything, a few
+ 
+
+00:05:42.894 --> 00:05:44.484 align:start position:0%
+even if you never hack anything, a few
+of<00:05:42.974><c> its</c><00:05:43.134><c> ideas</c><00:05:43.414><c> are</c><00:05:43.534><c> worth</c><00:05:43.734><c> stealing</c><00:05:44.094><c> for</c><00:05:44.214><c> your</c>
+
+00:05:44.484 --> 00:05:44.494 align:start position:0%
+of its ideas are worth stealing for your
+ 
+
+00:05:44.494 --> 00:05:46.884 align:start position:0%
+of its ideas are worth stealing for your
+own<00:05:44.734><c> agents.</c><00:05:45.134><c> Number</c><00:05:45.374><c> one,</c><00:05:45.854><c> give</c><00:05:46.134><c> each</c><00:05:46.654><c> sub</c>
+
+00:05:46.884 --> 00:05:46.894 align:start position:0%
+own agents. Number one, give each sub
+ 
+
+00:05:46.894 --> 00:05:49.204 align:start position:0%
+own agents. Number one, give each sub
+agent<00:05:47.374><c> fresh</c><00:05:47.654><c> context</c><00:05:48.054><c> and</c><00:05:48.254><c> one</c><00:05:48.414><c> job.</c><00:05:48.974><c> Keep</c>
+
+00:05:49.204 --> 00:05:49.214 align:start position:0%
+agent fresh context and one job. Keep
+ 
+
+00:05:49.214 --> 00:05:51.244 align:start position:0%
+agent fresh context and one job. Keep
+interactive<00:05:49.694><c> tools</c><00:05:50.014><c> on</c><00:05:50.134><c> an</c><00:05:50.294><c> open</c><00:05:50.494><c> line.</c><00:05:50.894><c> Entry</c>
+
+00:05:51.244 --> 00:05:51.254 align:start position:0%
+interactive tools on an open line. Entry
+ 
+
+00:05:51.254 --> 00:05:52.364 align:start position:0%
+interactive tools on an open line. Entry
+anything<00:05:51.534><c> your</c><00:05:51.694><c> agent</c><00:05:51.934><c> reads</c><00:05:52.174><c> from</c><00:05:52.254><c> the</c>
+
+00:05:52.364 --> 00:05:52.374 align:start position:0%
+anything your agent reads from the
+ 
+
+00:05:52.374 --> 00:05:54.364 align:start position:0%
+anything your agent reads from the
+outside<00:05:52.774><c> world</c><00:05:53.134><c> as</c><00:05:53.454><c> untrusted.</c><00:05:54.054><c> If</c><00:05:54.214><c> you</c><00:05:54.294><c> have</c>
+
+00:05:54.364 --> 00:05:54.374 align:start position:0%
+outside world as untrusted. If you have
+ 
+
+00:05:54.374 --> 00:05:55.684 align:start position:0%
+outside world as untrusted. If you have
+your<00:05:54.494><c> own</c><00:05:54.654><c> project,</c><00:05:55.014><c> I</c><00:05:55.094><c> think</c><00:05:55.254><c> it'd</c><00:05:55.414><c> be</c><00:05:55.534><c> cool</c>
+
+00:05:55.684 --> 00:05:55.694 align:start position:0%
+your own project, I think it'd be cool
+ 
+
+00:05:55.694 --> 00:05:57.644 align:start position:0%
+your own project, I think it'd be cool
+to<00:05:55.774><c> try</c><00:05:56.174><c> tools</c><00:05:56.494><c> like</c><00:05:56.694><c> this</c><00:05:56.974><c> out</c><00:05:57.254><c> to</c><00:05:57.414><c> see</c><00:05:57.534><c> what</c>
+
+00:05:57.644 --> 00:05:57.654 align:start position:0%
+to try tools like this out to see what
+ 
+
+00:05:57.654 --> 00:05:59.364 align:start position:0%
+to try tools like this out to see what
+they<00:05:57.774><c> can</c><00:05:57.974><c> find.</c><00:05:58.414><c> But</c><00:05:58.694><c> that</c><00:05:58.854><c> is</c><00:05:58.974><c> it</c><00:05:59.094><c> for</c><00:05:59.214><c> this</c>
+
+00:05:59.364 --> 00:05:59.374 align:start position:0%
+they can find. But that is it for this
+ 
+
+00:05:59.374 --> 00:06:04.174 align:start position:0%
+they can find. But that is it for this
+video.<00:05:59.734><c> I</c><00:05:59.854><c> will</c><00:06:00.054><c> see</c><00:06:00.214><c> you</c><00:06:00.494><c> in</c><00:06:00.694><c> the</c><00:06:01.214><c> next</c><00:06:01.494><c> one.</c>
+
+00:06:04.174 --> 00:06:04.184 align:start position:0%
+ 
+ 
+
+00:06:04.184 --> 00:06:06.204 align:start position:0%
+ 
+&gt;&gt; [music]
+

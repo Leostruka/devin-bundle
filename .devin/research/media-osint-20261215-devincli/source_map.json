@@ -1,0 +1,334 @@
+{
+  "download_count": 31,
+  "duplicate_input_count": 0,
+  "errors": [],
+  "input_count": 32,
+  "ok": true,
+  "prior_card_count": 1,
+  "prior_scan_warning": null,
+  "rows": [
+    {
+      "cross_platform_collision": false,
+      "download": false,
+      "duplicate_input": false,
+      "id": "0niAU07t8cc",
+      "line": 1,
+      "platform": "youtube",
+      "prior_cards": [
+        ".devin/research/media-osint-20261214-visualcited/cards/0niAU07t8cc.md"
+      ],
+      "url": "https://www.youtube.com/watch?v=0niAU07t8cc"
+    },
+    {
+      "cross_platform_collision": false,
+      "download": true,
+      "duplicate_input": false,
+      "id": "qzQT1K8Z0yM",
+      "line": 2,
+      "platform": "youtube",
+      "prior_cards": [],
+      "url": "https://www.youtube.com/watch?v=qzQT1K8Z0yM"
+    },
+    {
+      "cross_platform_collision": false,
+      "download": true,
+      "duplicate_input": false,
+      "id": "-uInP6T3Bt4",
+      "line": 3,
+      "platform": "youtube",
+      "prior_cards": [],
+      "url": "https://www.youtube.com/watch?v=-uInP6T3Bt4"
+    },
+    {
+      "cross_platform_collision": false,
+      "download": true,
+      "duplicate_input": false,
+      "id": "PJL9FWYUaD4",
+      "line": 4,
+      "platform": "youtube",
+      "prior_cards": [],
+      "url": "https://www.youtube.com/watch?v=PJL9FWYUaD4"
+    },
+    {
+      "cross_platform_collision": false,
+      "download": true,
+      "duplicate_input": false,
+      "id": "vyShQ2Mt4WI",
+      "line": 5,
+      "platform": "youtube",
+      "prior_cards": [],
+      "url": "https://www.youtube.com/watch?v=vyShQ2Mt4WI"
+    },
+    {
+      "cross_platform_collision": false,
+      "download": true,
+      "duplicate_input": false,
+      "id": "sQ_IhUV3O7E",
+      "line": 6,
+      "platform": "youtube",
+      "prior_cards": [],
+      "url": "https://www.youtube.com/watch?v=sQ_IhUV3O7E"
+    },
+    {
+      "cross_platform_collision": false,
+      "download": true,
+      "duplicate_input": false,
+      "id": "2moKxAZjwCE",
+      "line": 7,
+      "platform": "youtube",
+      "prior_cards": [],
+      "url": "https://www.youtube.com/watch?v=2moKxAZjwCE"
+    },
+    {
+      "cross_platform_collision": false,
+      "download": true,
+      "duplicate_input": false,
+      "id": "yGmqbB6E7vc",
+      "line": 8,
+      "platform": "youtube",
+      "prior_cards": [],
+      "url": "https://www.youtube.com/watch?v=yGmqbB6E7vc"
+    },
+    {
+      "cross_platform_collision": false,
+      "download": true,
+      "duplicate_input": false,
+      "id": "Dgw5QeGxrec",
+      "line": 9,
+      "platform": "instagram",
+      "prior_cards": [],
+      "url": "https://www.instagram.com/betterstackhq/reel/Dgw5QeGxrec/"
+    },
+    {
+      "cross_platform_collision": false,
+      "download": true,
+      "duplicate_input": false,
+      "id": "Dgyf0IYNFcH",
+      "line": 10,
+      "platform": "instagram",
+      "prior_cards": [],
+      "url": "https://www.instagram.com/pythonandopy/reel/Dgyf0IYNFcH/"
+    },
+    {
+      "cross_platform_collision": false,
+      "download": true,
+      "duplicate_input": false,
+      "id": "DgzDTcTOMpW",
+      "line": 11,
+      "platform": "instagram",
+      "prior_cards": [],
+      "url": "https://www.instagram.com/tism.maxxing/reel/DgzDTcTOMpW/"
+    },
+    {
+      "cross_platform_collision": false,
+      "download": true,
+      "duplicate_input": false,
+      "id": "DgyxNT6xSIl",
+      "line": 12,
+      "platform": "instagram",
+      "prior_cards": [],
+      "url": "https://www.instagram.com/eurezendegui/reel/DgyxNT6xSIl/"
+    },
+    {
+      "cross_platform_collision": false,
+      "download": true,
+      "duplicate_input": false,
+      "id": "DgxVqAKxsJb",
+      "line": 13,
+      "platform": "instagram",
+      "prior_cards": [],
+      "url": "https://www.instagram.com/okelvinvieira/reel/DgxVqAKxsJb/"
+    },
+    {
+      "cross_platform_collision": false,
+      "download": true,
+      "duplicate_input": false,
+      "id": "DgxfT0yRrsJ",
+      "line": 14,
+      "platform": "instagram",
+      "prior_cards": [],
+      "url": "https://www.instagram.com/jobswste/reel/DgxfT0yRrsJ/"
+    },
+    {
+      "cross_platform_collision": false,
+      "download": true,
+      "duplicate_input": false,
+      "id": "Dgy9I9YO-QX",
+      "line": 15,
+      "platform": "instagram",
+      "prior_cards": [],
+      "url": "https://www.instagram.com/tism.maxxing/reel/Dgy9I9YO-QX/"
+    },
+    {
+      "cross_platform_collision": false,
+      "download": true,
+      "duplicate_input": false,
+      "id": "DgzN3YjCLvu",
+      "line": 16,
+      "platform": "instagram",
+      "prior_cards": [],
+      "url": "https://www.instagram.com/biswash.ai/reel/DgzN3YjCLvu/"
+    },
+    {
+      "cross_platform_collision": false,
+      "download": true,
+      "duplicate_input": false,
+      "id": "Dg0OOw6B70_",
+      "line": 17,
+      "platform": "instagram",
+      "prior_cards": [],
+      "url": "https://www.instagram.com/chiefgyk3d/reel/Dg0OOw6B70_/"
+    },
+    {
+      "cross_platform_collision": false,
+      "download": true,
+      "duplicate_input": false,
+      "id": "DgZgaiIg2iI",
+      "line": 18,
+      "platform": "instagram",
+      "prior_cards": [],
+      "url": "https://www.instagram.com/deemostech/p/DgZgaiIg2iI/"
+    },
+    {
+      "cross_platform_collision": false,
+      "download": true,
+      "duplicate_input": false,
+      "id": "Dg02XUpNWGK",
+      "line": 19,
+      "platform": "instagram",
+      "prior_cards": [],
+      "url": "https://www.instagram.com/chiefgyk3d/reel/Dg02XUpNWGK/"
+    },
+    {
+      "cross_platform_collision": false,
+      "download": true,
+      "duplicate_input": false,
+      "id": "Dg18OLyKdoF",
+      "line": 20,
+      "platform": "instagram",
+      "prior_cards": [],
+      "url": "https://www.instagram.com/techguyver/reel/Dg18OLyKdoF/"
+    },
+    {
+      "cross_platform_collision": false,
+      "download": true,
+      "duplicate_input": false,
+      "id": "Dg0yjXyPGcv",
+      "line": 21,
+      "platform": "instagram",
+      "prior_cards": [],
+      "url": "https://www.instagram.com/gabriel.adamuchi/reel/Dg0yjXyPGcv/"
+    },
+    {
+      "cross_platform_collision": false,
+      "download": true,
+      "duplicate_input": false,
+      "id": "De2klg7DWib",
+      "line": 22,
+      "platform": "instagram",
+      "prior_cards": [],
+      "url": "https://www.instagram.com/chiefgyk3d/reel/De2klg7DWib/"
+    },
+    {
+      "cross_platform_collision": false,
+      "download": true,
+      "duplicate_input": false,
+      "id": "Dg0NVoZI3Hj",
+      "line": 23,
+      "platform": "instagram",
+      "prior_cards": [],
+      "url": "https://www.instagram.com/justinmendez.ai/reel/Dg0NVoZI3Hj/"
+    },
+    {
+      "cross_platform_collision": false,
+      "download": true,
+      "duplicate_input": false,
+      "id": "Dg1DLyPPco5",
+      "line": 24,
+      "platform": "instagram",
+      "prior_cards": [],
+      "url": "https://www.instagram.com/michiel.tech/reel/Dg1DLyPPco5/"
+    },
+    {
+      "cross_platform_collision": false,
+      "download": true,
+      "duplicate_input": false,
+      "id": "Dg4y_K1RoFU",
+      "line": 25,
+      "platform": "instagram",
+      "prior_cards": [],
+      "url": "https://www.instagram.com/watchthediff/reel/Dg4y_K1RoFU/"
+    },
+    {
+      "cross_platform_collision": false,
+      "download": true,
+      "duplicate_input": false,
+      "id": "Dg4j6zuTE8a",
+      "line": 26,
+      "platform": "instagram",
+      "prior_cards": [],
+      "url": "https://www.instagram.com/sanjay_builds_tech/reel/Dg4j6zuTE8a/"
+    },
+    {
+      "cross_platform_collision": false,
+      "download": true,
+      "duplicate_input": false,
+      "id": "Dg75c6bpHOX",
+      "line": 27,
+      "platform": "instagram",
+      "prior_cards": [],
+      "url": "https://www.instagram.com/vm_freire/reel/Dg75c6bpHOX/"
+    },
+    {
+      "cross_platform_collision": false,
+      "download": true,
+      "duplicate_input": false,
+      "id": "Dg6BHswsCR9",
+      "line": 28,
+      "platform": "instagram",
+      "prior_cards": [],
+      "url": "https://www.instagram.com/chiefgyk3d/reel/Dg6BHswsCR9/"
+    },
+    {
+      "cross_platform_collision": false,
+      "download": true,
+      "duplicate_input": false,
+      "id": "Dg8VdcEubjN",
+      "line": 29,
+      "platform": "instagram",
+      "prior_cards": [],
+      "url": "https://www.instagram.com/pedrohtmallet/reel/Dg8VdcEubjN/"
+    },
+    {
+      "cross_platform_collision": false,
+      "download": true,
+      "duplicate_input": false,
+      "id": "Dg7rV1MJWbl",
+      "line": 30,
+      "platform": "instagram",
+      "prior_cards": [],
+      "url": "https://www.instagram.com/clipdrip22/reel/Dg7rV1MJWbl/"
+    },
+    {
+      "cross_platform_collision": false,
+      "download": true,
+      "duplicate_input": false,
+      "id": "Dg8bgaZKQHl",
+      "line": 31,
+      "platform": "instagram",
+      "prior_cards": [],
+      "url": "https://www.instagram.com/lowcodepedro/reel/Dg8bgaZKQHl/"
+    },
+    {
+      "cross_platform_collision": false,
+      "download": true,
+      "duplicate_input": false,
+      "id": "Dg8epFpB1ap",
+      "line": 32,
+      "platform": "instagram",
+      "prior_cards": [],
+      "url": "https://www.instagram.com/avaloniastudio/reel/Dg8epFpB1ap/"
+    }
+  ],
+  "unique_count": 32
+}

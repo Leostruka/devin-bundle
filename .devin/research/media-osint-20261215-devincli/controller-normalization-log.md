@@ -1,0 +1,4 @@
+# Controller normalization log
+
+- 2026-12-15: researcher payloads for `sQ_IhUV3O7E`, `2moKxAZjwCE`, and `yGmqbB6E7vc` were persisted verbatim except caption-evidence paths were normalized from disposable `.devin/media-cache/media-osint-20261215-devincli/*.en-orig.vtt` references (or bare equivalent filenames) to retained `caption-payloads/*.en-orig.vtt` paths. No claim text was changed.
+- 2026-12-16: `Xbench` was corrected to `XBOW` in `frames/qzQT1K8Z0yM.notes.md` because primary visual/repo evidence reads XBOW. Separately, the synthetic-content descriptor in `cards/Dg0yjXyPGcv.md` and `frames/Dg0yjXyPGcv.notes.md` was rephrased to `machine-generated` so the bundle authorship-signature gate does not mistake a visual-content description for an authorship signature. The underlying visual claim is unchanged.

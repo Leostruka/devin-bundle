@@ -1,0 +1,872 @@
+WEBVTT
+Kind: captions
+Language: en
+
+00:00:00.439 --> 00:00:03.150 align:start position:0%
+ 
+This<00:00:00.639><c> is</c><00:00:00.839><c> Prompt</c><00:00:01.200><c> Badge,</c><00:00:01.559><c> a</c><00:00:01.799><c> four-layer</c><00:00:02.519><c> PCB</c>
+
+00:00:03.150 --> 00:00:03.160 align:start position:0%
+This is Prompt Badge, a four-layer PCB
+ 
+
+00:00:03.160 --> 00:00:07.149 align:start position:0%
+This is Prompt Badge, a four-layer PCB
+with<00:00:03.319><c> a</c><00:00:03.440><c> 32x8</c><00:00:04.559><c> LED</c><00:00:05.360><c> matrix</c><00:00:06.000><c> drawn</c><00:00:06.320><c> entirely</c><00:00:06.880><c> by</c>
+
+00:00:07.149 --> 00:00:07.159 align:start position:0%
+with a 32x8 LED matrix drawn entirely by
+ 
+
+00:00:07.159 --> 00:00:11.269 align:start position:0%
+with a 32x8 LED matrix drawn entirely by
+AI<00:00:07.840><c> using</c><00:00:08.119><c> the</c><00:00:08.239><c> EasyEDA</c><00:00:09.079><c> Pro</c><00:00:09.439><c> CLI.</c><00:00:10.880><c> In</c><00:00:11.039><c> this</c>
+
+00:00:11.269 --> 00:00:11.279 align:start position:0%
+AI using the EasyEDA Pro CLI. In this
+ 
+
+00:00:11.279 --> 00:00:13.750 align:start position:0%
+AI using the EasyEDA Pro CLI. In this
+video,<00:00:11.640><c> we</c><00:00:11.800><c> go</c><00:00:12.000><c> from</c><00:00:12.279><c> zero</c><00:00:12.720><c> to</c><00:00:12.880><c> a</c><00:00:13.039><c> real</c><00:00:13.359><c> order</c>
+
+00:00:13.750 --> 00:00:13.760 align:start position:0%
+video, we go from zero to a real order
+ 
+
+00:00:13.760 --> 00:00:15.790 align:start position:0%
+video, we go from zero to a real order
+page<00:00:14.239><c> step</c><00:00:14.640><c> by</c><00:00:14.760><c> step.</c>
+
+00:00:15.790 --> 00:00:15.800 align:start position:0%
+page step by step.
+ 
+
+00:00:15.800 --> 00:00:20.590 align:start position:0%
+page step by step.
+Step<00:00:16.159><c> one,</c><00:00:16.680><c> install</c><00:00:17.239><c> EasyEDA</c><00:00:18.559><c> Pro.</c><00:00:19.559><c> Step</c><00:00:19.959><c> two,</c>
+
+00:00:20.590 --> 00:00:20.600 align:start position:0%
+Step one, install EasyEDA Pro. Step two,
+ 
+
+00:00:20.600 --> 00:00:24.149 align:start position:0%
+Step one, install EasyEDA Pro. Step two,
+set<00:00:20.920><c> up</c><00:00:21.120><c> your</c><00:00:21.319><c> AI</c><00:00:21.879><c> agent.</c><00:00:22.639><c> Step</c><00:00:22.959><c> three,</c><00:00:23.760><c> send</c>
+
+00:00:24.149 --> 00:00:24.159 align:start position:0%
+set up your AI agent. Step three, send
+ 
+
+00:00:24.159 --> 00:00:26.750 align:start position:0%
+set up your AI agent. Step three, send
+two<00:00:24.600><c> official</c><00:00:25.079><c> prompts.</c><00:00:25.760><c> Then</c><00:00:26.040><c> we'll</c><00:00:26.239><c> open</c><00:00:26.520><c> a</c>
+
+00:00:26.750 --> 00:00:26.760 align:start position:0%
+two official prompts. Then we'll open a
+ 
+
+00:00:26.760 --> 00:00:29.229 align:start position:0%
+two official prompts. Then we'll open a
+finished<00:00:27.159><c> reference</c><00:00:27.559><c> project,</c><00:00:28.520><c> export</c><00:00:29.040><c> the</c>
+
+00:00:29.229 --> 00:00:29.239 align:start position:0%
+finished reference project, export the
+ 
+
+00:00:29.239 --> 00:00:31.229 align:start position:0%
+finished reference project, export the
+files,<00:00:29.639><c> and</c><00:00:29.879><c> reach</c><00:00:30.079><c> the</c><00:00:30.280><c> order</c><00:00:30.639><c> page.</c>
+
+00:00:31.229 --> 00:00:31.239 align:start position:0%
+files, and reach the order page.
+ 
+
+00:00:31.239 --> 00:00:33.390 align:start position:0%
+files, and reach the order page.
+Everything<00:00:31.760><c> you</c><00:00:31.920><c> see</c><00:00:32.240><c> is</c><00:00:32.400><c> a</c><00:00:32.479><c> real</c><00:00:32.720><c> recording,</c>
+
+00:00:33.390 --> 00:00:33.400 align:start position:0%
+Everything you see is a real recording,
+ 
+
+00:00:33.400 --> 00:00:36.469 align:start position:0%
+Everything you see is a real recording,
+and<00:00:33.599><c> every</c><00:00:33.959><c> prompt</c><00:00:34.319><c> is</c><00:00:34.439><c> linked</c><00:00:34.880><c> below.</c>
+
+00:00:36.469 --> 00:00:36.479 align:start position:0%
+and every prompt is linked below.
+ 
+
+00:00:36.479 --> 00:00:39.670 align:start position:0%
+and every prompt is linked below.
+Step<00:00:36.959><c> one,</c><00:00:37.240><c> install</c><00:00:37.639><c> EasyEDA</c><00:00:38.680><c> Pro.</c><00:00:39.319><c> Go</c><00:00:39.599><c> to</c>
+
+00:00:39.670 --> 00:00:39.680 align:start position:0%
+Step one, install EasyEDA Pro. Go to
+ 
+
+00:00:39.680 --> 00:00:41.629 align:start position:0%
+Step one, install EasyEDA Pro. Go to
+easyeda.com,
+
+00:00:41.629 --> 00:00:41.639 align:start position:0%
+easyeda.com,
+ 
+
+00:00:41.639 --> 00:00:43.510 align:start position:0%
+easyeda.com,
+download<00:00:42.040><c> the</c><00:00:42.159><c> desktop</c><00:00:42.560><c> client,</c><00:00:42.959><c> and</c><00:00:43.159><c> install</c>
+
+00:00:43.510 --> 00:00:43.520 align:start position:0%
+download the desktop client, and install
+ 
+
+00:00:43.520 --> 00:00:44.249 align:start position:0%
+download the desktop client, and install
+it.
+
+00:00:44.249 --> 00:00:44.259 align:start position:0%
+it.
+ 
+
+00:00:44.259 --> 00:00:46.730 align:start position:0%
+it.
+The<00:00:44.540><c> CLI</c><00:00:45.380><c> we</c><00:00:45.540><c> need</c><00:00:45.740><c> ships</c><00:00:46.060><c> inside</c><00:00:46.299><c> the</c><00:00:46.380><c> client,</c>
+
+00:00:46.730 --> 00:00:46.740 align:start position:0%
+The CLI we need ships inside the client,
+ 
+
+00:00:46.740 --> 00:00:49.210 align:start position:0%
+The CLI we need ships inside the client,
+so<00:00:46.900><c> there</c><00:00:47.099><c> is</c><00:00:47.299><c> nothing</c><00:00:47.740><c> extra</c><00:00:48.099><c> to</c><00:00:48.220><c> install.</c>
+
+00:00:49.210 --> 00:00:49.220 align:start position:0%
+so there is nothing extra to install.
+ 
+
+00:00:49.220 --> 00:00:51.929 align:start position:0%
+so there is nothing extra to install.
+Make<00:00:49.380><c> sure</c><00:00:49.580><c> you</c><00:00:49.700><c> have</c><00:00:49.900><c> version</c><00:00:50.220><c> 4.1.70</c>
+
+00:00:51.929 --> 00:00:51.939 align:start position:0%
+Make sure you have version 4.1.70
+ 
+
+00:00:51.939 --> 00:00:55.170 align:start position:0%
+Make sure you have version 4.1.70
+or<00:00:52.180><c> later.</c><00:00:53.299><c> To</c><00:00:53.459><c> confirm</c><00:00:53.939><c> everything</c><00:00:54.659><c> works,</c>
+
+00:00:55.170 --> 00:00:55.180 align:start position:0%
+or later. To confirm everything works,
+ 
+
+00:00:55.180 --> 00:00:58.589 align:start position:0%
+or later. To confirm everything works,
+open<00:00:55.500><c> a</c><00:00:55.580><c> terminal</c><00:00:55.979><c> and</c><00:00:56.139><c> run</c><00:00:56.459><c> Eda</c><00:00:57.099><c> Pro</c><00:00:57.340><c> help.</c>
+
+00:00:58.589 --> 00:00:58.599 align:start position:0%
+open a terminal and run Eda Pro help.
+ 
+
+00:00:58.599 --> 00:00:59.809 align:start position:0%
+open a terminal and run Eda Pro help.
+You<00:00:58.700><c> should</c><00:00:58.900><c> see</c><00:00:59.020><c> the</c><00:00:59.180><c> version</c><00:00:59.580><c> in</c><00:00:59.659><c> the</c>
+
+00:00:59.809 --> 00:00:59.819 align:start position:0%
+You should see the version in the
+ 
+
+00:00:59.819 --> 00:01:03.370 align:start position:0%
+You should see the version in the
+banner.<00:01:00.540><c> Then</c><00:01:00.819><c> run</c><00:01:01.099><c> Eda</c><00:01:01.900><c> Pro</c><00:01:02.139><c> doctor.</c><00:01:02.979><c> If</c><00:01:03.220><c> it</c>
+
+00:01:03.370 --> 00:01:03.380 align:start position:0%
+banner. Then run Eda Pro doctor. If it
+ 
+
+00:01:03.380 --> 00:01:06.250 align:start position:0%
+banner. Then run Eda Pro doctor. If it
+reports<00:01:03.900><c> OK</c><00:01:04.300><c> true,</c><00:01:04.819><c> the</c><00:01:05.099><c> CLI</c><00:01:05.660><c> can</c><00:01:05.860><c> talk</c><00:01:06.059><c> to</c><00:01:06.139><c> the</c>
+
+00:01:06.250 --> 00:01:06.260 align:start position:0%
+reports OK true, the CLI can talk to the
+ 
+
+00:01:06.260 --> 00:01:08.390 align:start position:0%
+reports OK true, the CLI can talk to the
+editor<00:01:06.739><c> and</c><00:01:06.860><c> you</c><00:01:07.019><c> are</c><00:01:07.180><c> ready.</c>
+
+00:01:08.390 --> 00:01:08.400 align:start position:0%
+editor and you are ready.
+ 
+
+00:01:08.400 --> 00:01:10.250 align:start position:0%
+editor and you are ready.
+Finally,<00:01:09.139><c> create</c><00:01:09.379><c> a</c><00:01:09.580><c> folder</c><00:01:09.940><c> for</c><00:01:10.059><c> your</c>
+
+00:01:10.250 --> 00:01:10.260 align:start position:0%
+Finally, create a folder for your
+ 
+
+00:01:10.260 --> 00:01:12.210 align:start position:0%
+Finally, create a folder for your
+project<00:01:10.660><c> with</c><00:01:10.779><c> a</c><00:01:10.900><c> short</c><00:01:11.260><c> English</c><00:01:11.620><c> path,</c><00:01:12.059><c> like</c>
+
+00:01:12.210 --> 00:01:12.220 align:start position:0%
+project with a short English path, like
+ 
+
+00:01:12.220 --> 00:01:14.650 align:start position:0%
+project with a short English path, like
+the<00:01:12.379><c> Prompt</c><00:01:12.779><c> Badge</c><00:01:13.099><c> folder</c><00:01:13.459><c> on</c><00:01:13.580><c> the</c><00:01:13.699><c> D</c><00:01:13.940><c> drive.</c>
+
+00:01:14.650 --> 00:01:14.660 align:start position:0%
+the Prompt Badge folder on the D drive.
+ 
+
+00:01:14.660 --> 00:01:17.570 align:start position:0%
+the Prompt Badge folder on the D drive.
+Step<00:01:14.980><c> two,</c><00:01:15.580><c> set</c><00:01:15.940><c> up</c><00:01:16.099><c> your</c><00:01:16.300><c> AI</c><00:01:16.739><c> agent.</c><00:01:17.260><c> You</c><00:01:17.419><c> can</c>
+
+00:01:17.570 --> 00:01:17.580 align:start position:0%
+Step two, set up your AI agent. You can
+ 
+
+00:01:17.580 --> 00:01:19.650 align:start position:0%
+Step two, set up your AI agent. You can
+use<00:01:17.900><c> any</c><00:01:18.180><c> agent</c><00:01:18.500><c> that</c><00:01:18.620><c> runs</c><00:01:18.900><c> commands</c><00:01:19.419><c> and</c>
+
+00:01:19.650 --> 00:01:19.660 align:start position:0%
+use any agent that runs commands and
+ 
+
+00:01:19.660 --> 00:01:22.329 align:start position:0%
+use any agent that runs commands and
+reads<00:01:20.019><c> and</c><00:01:20.139><c> writes</c><00:01:20.540><c> files.</c><00:01:21.500><c> Here</c><00:01:21.739><c> I'm</c><00:01:21.940><c> using</c>
+
+00:01:22.329 --> 00:01:22.339 align:start position:0%
+reads and writes files. Here I'm using
+ 
+
+00:01:22.339 --> 00:01:24.449 align:start position:0%
+reads and writes files. Here I'm using
+WorkBench,<00:01:23.059><c> which</c><00:01:23.339><c> is</c><00:01:23.580><c> on</c><00:01:23.739><c> the</c><00:01:23.940><c> official</c>
+
+00:01:24.449 --> 00:01:24.459 align:start position:0%
+WorkBench, which is on the official
+ 
+
+00:01:24.459 --> 00:01:27.610 align:start position:0%
+WorkBench, which is on the official
+supported<00:01:24.980><c> list</c><00:01:25.339><c> in</c><00:01:25.419><c> the</c><00:01:25.620><c> repository.</c><00:01:27.059><c> I</c><00:01:27.300><c> open</c>
+
+00:01:27.610 --> 00:01:27.620 align:start position:0%
+supported list in the repository. I open
+ 
+
+00:01:27.620 --> 00:01:29.809 align:start position:0%
+supported list in the repository. I open
+WorkBench<00:01:28.180><c> and</c><00:01:28.379><c> point</c><00:01:28.660><c> its</c><00:01:28.900><c> workspace</c><00:01:29.459><c> at</c><00:01:29.620><c> my</c>
+
+00:01:29.809 --> 00:01:29.819 align:start position:0%
+WorkBench and point its workspace at my
+ 
+
+00:01:29.819 --> 00:01:33.290 align:start position:0%
+WorkBench and point its workspace at my
+project<00:01:30.260><c> folder,</c><00:01:31.019><c> D</c><00:01:31.339><c> drive</c><00:01:31.860><c> Prompt</c><00:01:32.300><c> Badge.</c>
+
+00:01:33.290 --> 00:01:33.300 align:start position:0%
+project folder, D drive Prompt Badge.
+ 
+
+00:01:33.300 --> 00:01:36.089 align:start position:0%
+project folder, D drive Prompt Badge.
+One<00:01:33.459><c> habit</c><00:01:33.860><c> from</c><00:01:34.059><c> now</c><00:01:34.339><c> on.</c><00:01:35.139><c> The</c><00:01:35.379><c> agent</c><00:01:35.779><c> asks</c>
+
+00:01:36.089 --> 00:01:36.099 align:start position:0%
+One habit from now on. The agent asks
+ 
+
+00:01:36.099 --> 00:01:39.049 align:start position:0%
+One habit from now on. The agent asks
+permission<00:01:36.779><c> before</c><00:01:37.099><c> every</c><00:01:37.459><c> command.</c><00:01:38.580><c> Approve</c>
+
+00:01:39.049 --> 00:01:39.059 align:start position:0%
+permission before every command. Approve
+ 
+
+00:01:39.059 --> 00:01:41.570 align:start position:0%
+permission before every command. Approve
+each<00:01:39.339><c> one.</c><00:01:39.900><c> Never</c><00:01:40.180><c> skip</c><00:01:40.500><c> the</c><00:01:40.660><c> checks.</c><00:01:41.260><c> You</c><00:01:41.459><c> are</c>
+
+00:01:41.570 --> 00:01:41.580 align:start position:0%
+each one. Never skip the checks. You are
+ 
+
+00:01:41.580 --> 00:01:44.409 align:start position:0%
+each one. Never skip the checks. You are
+the<00:01:41.739><c> safety</c><00:01:42.139><c> net.</c><00:01:42.699><c> And</c><00:01:42.940><c> don't</c><00:01:43.300><c> move</c><00:01:43.660><c> or</c><00:01:43.900><c> rename</c>
+
+00:01:44.409 --> 00:01:44.419 align:start position:0%
+the safety net. And don't move or rename
+ 
+
+00:01:44.419 --> 00:01:46.409 align:start position:0%
+the safety net. And don't move or rename
+files<00:01:44.779><c> in</c><00:01:44.900><c> this</c><00:01:45.099><c> folder</c><00:01:45.540><c> while</c><00:01:45.819><c> the</c><00:01:46.019><c> agent</c>
+
+00:01:46.409 --> 00:01:46.419 align:start position:0%
+files in this folder while the agent
+ 
+
+00:01:46.419 --> 00:01:47.490 align:start position:0%
+files in this folder while the agent
+works.
+
+00:01:47.490 --> 00:01:47.500 align:start position:0%
+works.
+ 
+
+00:01:47.500 --> 00:01:50.089 align:start position:0%
+works.
+Step<00:01:47.779><c> three,</c><00:01:48.339><c> the</c><00:01:48.459><c> prompts.</c><00:01:49.139><c> The</c><00:01:49.339><c> repository</c>
+
+00:01:50.089 --> 00:01:50.099 align:start position:0%
+Step three, the prompts. The repository
+ 
+
+00:01:50.099 --> 00:01:52.250 align:start position:0%
+Step three, the prompts. The repository
+gives<00:01:50.339><c> you</c><00:01:50.459><c> two.</c><00:01:51.180><c> Copy</c><00:01:51.540><c> them</c><00:01:51.739><c> from</c><00:01:51.860><c> the</c><00:01:51.980><c> link</c>
+
+00:01:52.250 --> 00:01:52.260 align:start position:0%
+gives you two. Copy them from the link
+ 
+
+00:01:52.260 --> 00:01:55.049 align:start position:0%
+gives you two. Copy them from the link
+below.<00:01:53.220><c> First,</c><00:01:53.540><c> the</c><00:01:53.739><c> pre-flight</c><00:01:54.300><c> prompt.</c>
+
+00:01:55.049 --> 00:01:55.059 align:start position:0%
+below. First, the pre-flight prompt.
+ 
+
+00:01:55.059 --> 00:01:57.089 align:start position:0%
+below. First, the pre-flight prompt.
+Paste<00:01:55.339><c> it</c><00:01:55.459><c> into</c><00:01:55.739><c> WorkBench.</c><00:01:56.419><c> It</c><00:01:56.620><c> makes</c><00:01:56.860><c> the</c>
+
+00:01:57.089 --> 00:01:57.099 align:start position:0%
+Paste it into WorkBench. It makes the
+ 
+
+00:01:57.099 --> 00:01:59.089 align:start position:0%
+Paste it into WorkBench. It makes the
+agent<00:01:57.419><c> read</c><00:01:57.620><c> the</c><00:01:57.739><c> official</c><00:01:58.139><c> CLI</c>
+
+00:01:59.089 --> 00:01:59.099 align:start position:0%
+agent read the official CLI
+ 
+
+00:01:59.099 --> 00:02:02.082 align:start position:0%
+agent read the official CLI
+documentation,<00:02:00.220><c> run</c><00:02:01.052><c> and</c><00:02:01.252><c> confirm</c><00:02:01.772><c> a</c><00:02:01.852><c> few</c>
+
+00:02:02.082 --> 00:02:02.092 align:start position:0%
+documentation, run and confirm a few
+ 
+
+00:02:02.092 --> 00:02:04.522 align:start position:0%
+documentation, run and confirm a few
+decisions<00:02:02.612><c> with</c><00:02:02.772><c> you.</c><00:02:03.532><c> Answer</c><00:02:03.892><c> the</c><00:02:04.052><c> questions</c>
+
+00:02:04.522 --> 00:02:04.532 align:start position:0%
+decisions with you. Answer the questions
+ 
+
+00:02:04.532 --> 00:02:07.322 align:start position:0%
+decisions with you. Answer the questions
+as<00:02:04.692><c> they</c><00:02:04.932><c> come</c><00:02:05.492><c> one</c><00:02:05.692><c> by</c><00:02:05.852><c> one.</c><00:02:06.572><c> Then</c><00:02:06.852><c> paste</c><00:02:07.172><c> the</c>
+
+00:02:07.322 --> 00:02:07.332 align:start position:0%
+as they come one by one. Then paste the
+ 
+
+00:02:07.332 --> 00:02:09.721 align:start position:0%
+as they come one by one. Then paste the
+second<00:02:07.652><c> prompt,</c><00:02:08.252><c> the</c><00:02:08.412><c> design</c><00:02:08.892><c> prompt.</c><00:02:09.532><c> It</c>
+
+00:02:09.721 --> 00:02:09.731 align:start position:0%
+second prompt, the design prompt. It
+ 
+
+00:02:09.731 --> 00:02:11.922 align:start position:0%
+second prompt, the design prompt. It
+describes<00:02:10.212><c> the</c><00:02:10.412><c> board</c><00:02:10.852><c> and</c><00:02:10.972><c> the</c><00:02:11.172><c> full</c><00:02:11.412><c> flow</c>
+
+00:02:11.922 --> 00:02:11.932 align:start position:0%
+describes the board and the full flow
+ 
+
+00:02:11.932 --> 00:02:13.882 align:start position:0%
+describes the board and the full flow
+from<00:02:12.172><c> project</c><00:02:12.652><c> creation</c><00:02:13.252><c> all</c><00:02:13.372><c> the</c><00:02:13.532><c> way</c><00:02:13.732><c> to</c>
+
+00:02:13.882 --> 00:02:13.892 align:start position:0%
+from project creation all the way to
+ 
+
+00:02:13.892 --> 00:02:16.442 align:start position:0%
+from project creation all the way to
+ordering.<00:02:14.812><c> Paste</c><00:02:15.132><c> it</c><00:02:15.452><c> and</c><00:02:15.612><c> the</c><00:02:15.772><c> agent</c><00:02:16.092><c> starts</c>
+
+00:02:16.442 --> 00:02:16.452 align:start position:0%
+ordering. Paste it and the agent starts
+ 
+
+00:02:16.452 --> 00:02:18.722 align:start position:0%
+ordering. Paste it and the agent starts
+working.<00:02:17.252><c> This</c><00:02:17.452><c> run</c><00:02:17.812><c> takes</c><00:02:18.012><c> a</c><00:02:18.092><c> while,</c><00:02:18.452><c> so</c><00:02:18.612><c> I</c>
+
+00:02:18.722 --> 00:02:18.732 align:start position:0%
+working. This run takes a while, so I
+ 
+
+00:02:18.732 --> 00:02:20.962 align:start position:0%
+working. This run takes a while, so I
+won't<00:02:18.932><c> make</c><00:02:19.092><c> you</c><00:02:19.292><c> watch</c><00:02:19.612><c> every</c><00:02:19.972><c> minute.</c><00:02:20.652><c> While</c>
+
+00:02:20.962 --> 00:02:20.972 align:start position:0%
+won't make you watch every minute. While
+ 
+
+00:02:20.972 --> 00:02:22.682 align:start position:0%
+won't make you watch every minute. While
+it<00:02:21.172><c> works,</c><00:02:21.692><c> let</c><00:02:21.892><c> me</c><00:02:22.012><c> show</c><00:02:22.172><c> you</c><00:02:22.252><c> the</c><00:02:22.372><c> finish</c>
+
+00:02:22.682 --> 00:02:22.692 align:start position:0%
+it works, let me show you the finish
+ 
+
+00:02:22.692 --> 00:02:25.442 align:start position:0%
+it works, let me show you the finish
+line.<00:02:23.372><c> The</c><00:02:23.572><c> repository</c><00:02:24.492><c> also</c><00:02:24.812><c> ships</c><00:02:25.212><c> with</c><00:02:25.332><c> a</c>
+
+00:02:25.442 --> 00:02:25.452 align:start position:0%
+line. The repository also ships with a
+ 
+
+00:02:25.452 --> 00:02:27.202 align:start position:0%
+line. The repository also ships with a
+finished<00:02:25.852><c> reference</c><00:02:26.292><c> project</c><00:02:26.732><c> so</c><00:02:26.892><c> you</c><00:02:26.972><c> know</c>
+
+00:02:27.202 --> 00:02:27.212 align:start position:0%
+finished reference project so you know
+ 
+
+00:02:27.212 --> 00:02:29.522 align:start position:0%
+finished reference project so you know
+exactly<00:02:27.732><c> what</c><00:02:27.852><c> you're</c><00:02:28.012><c> aiming</c><00:02:28.372><c> for.</c><00:02:29.212><c> Here</c><00:02:29.372><c> it</c>
+
+00:02:29.522 --> 00:02:29.532 align:start position:0%
+exactly what you're aiming for. Here it
+ 
+
+00:02:29.532 --> 00:02:31.842 align:start position:0%
+exactly what you're aiming for. Here it
+is,<00:02:29.772><c> the</c><00:02:29.972><c> reference</c><00:02:30.572><c> project.</c><00:02:31.372><c> Come</c><00:02:31.572><c> take</c><00:02:31.732><c> a</c>
+
+00:02:31.842 --> 00:02:31.852 align:start position:0%
+is, the reference project. Come take a
+ 
+
+00:02:31.852 --> 00:02:33.722 align:start position:0%
+is, the reference project. Come take a
+look.<00:02:32.412><c> This</c><00:02:32.612><c> is</c><00:02:32.692><c> the</c><00:02:32.812><c> schematic.</c><00:02:33.412><c> Here's</c><00:02:33.612><c> the</c>
+
+00:02:33.722 --> 00:02:33.732 align:start position:0%
+look. This is the schematic. Here's the
+ 
+
+00:02:33.732 --> 00:02:38.642 align:start position:0%
+look. This is the schematic. Here's the
+main<00:02:33.972><c> controller,</c><00:02:34.572><c> a</c><00:02:34.772><c> CH32V203C8T6,</c>
+
+00:02:38.642 --> 00:02:38.652 align:start position:0%
+ 
+ 
+
+00:02:38.652 --> 00:02:41.402 align:start position:0%
+ 
+and<00:02:38.852><c> over</c><00:02:39.052><c> here,</c><00:02:39.572><c> the</c><00:02:39.772><c> LED</c><00:02:40.572><c> driver</c><00:02:41.092><c> and</c><00:02:41.212><c> the</c>
+
+00:02:41.402 --> 00:02:41.412 align:start position:0%
+and over here, the LED driver and the
+ 
+
+00:02:41.412 --> 00:02:43.322 align:start position:0%
+and over here, the LED driver and the
+dot<00:02:41.772><c> matrix</c><00:02:42.332><c> sections.</c>
+
+00:02:43.322 --> 00:02:43.332 align:start position:0%
+dot matrix sections.
+ 
+
+00:02:43.332 --> 00:02:46.522 align:start position:0%
+dot matrix sections.
+And<00:02:43.452><c> there's</c><00:02:43.652><c> a</c><00:02:43.812><c> USB-C</c><00:02:44.852><c> port</c><00:02:45.212><c> for</c><00:02:45.412><c> power.</c><00:02:46.172><c> Now,</c>
+
+00:02:46.522 --> 00:02:46.532 align:start position:0%
+And there's a USB-C port for power. Now,
+ 
+
+00:02:46.532 --> 00:02:50.162 align:start position:0%
+And there's a USB-C port for power. Now,
+the<00:02:46.892><c> PCB,</c><00:02:48.132><c> a</c><00:02:48.332><c> four-layer</c><00:02:48.852><c> board,</c><00:02:49.532><c> signal</c><00:02:50.052><c> on</c>
+
+00:02:50.162 --> 00:02:50.172 align:start position:0%
+the PCB, a four-layer board, signal on
+ 
+
+00:02:50.172 --> 00:02:52.362 align:start position:0%
+the PCB, a four-layer board, signal on
+the<00:02:50.292><c> outer</c><00:02:50.532><c> layers,</c><00:02:51.332><c> a</c><00:02:51.492><c> full</c><00:02:51.732><c> ground</c><00:02:52.052><c> plane</c>
+
+00:02:52.362 --> 00:02:52.372 align:start position:0%
+the outer layers, a full ground plane
+ 
+
+00:02:52.372 --> 00:02:54.442 align:start position:0%
+the outer layers, a full ground plane
+and<00:02:52.492><c> a</c><00:02:52.652><c> five-volt</c><00:02:53.252><c> plane</c><00:02:53.572><c> inside.</c>
+
+00:02:54.442 --> 00:02:54.452 align:start position:0%
+and a five-volt plane inside.
+ 
+
+00:02:54.452 --> 00:02:57.202 align:start position:0%
+and a five-volt plane inside.
+And<00:02:54.612><c> this</c><00:02:54.812><c> is</c><00:02:54.892><c> the</c><00:02:55.052><c> finished</c><00:02:55.452><c> board</c><00:02:55.772><c> in</c><00:02:55.932><c> 3D.</c>
+
+00:02:57.202 --> 00:02:57.212 align:start position:0%
+And this is the finished board in 3D.
+ 
+
+00:02:57.212 --> 00:02:59.522 align:start position:0%
+And this is the finished board in 3D.
+Before<00:02:57.612><c> any</c><00:02:57.852><c> of</c><00:02:57.932><c> this</c><00:02:58.132><c> can</c><00:02:58.252><c> be</c><00:02:58.412><c> ordered,</c><00:02:59.292><c> one</c>
+
+00:02:59.522 --> 00:02:59.532 align:start position:0%
+Before any of this can be ordered, one
+ 
+
+00:02:59.532 --> 00:03:01.082 align:start position:0%
+Before any of this can be ordered, one
+check.
+
+00:03:01.082 --> 00:03:01.092 align:start position:0%
+check.
+ 
+
+00:03:01.092 --> 00:03:04.082 align:start position:0%
+check.
+Run<00:03:01.492><c> the</c><00:03:01.692><c> design</c><00:03:02.092><c> rule</c><00:03:02.332><c> check.</c><00:03:02.972><c> Zero</c><00:03:03.332><c> issues.</c>
+
+00:03:04.082 --> 00:03:04.092 align:start position:0%
+Run the design rule check. Zero issues.
+ 
+
+00:03:04.092 --> 00:03:06.482 align:start position:0%
+Run the design rule check. Zero issues.
+That's<00:03:04.332><c> the</c><00:03:04.572><c> quality</c><00:03:05.012><c> bar.</c><00:03:05.532><c> Your</c><00:03:05.812><c> own</c><00:03:06.052><c> run</c>
+
+00:03:06.482 --> 00:03:06.492 align:start position:0%
+That's the quality bar. Your own run
+ 
+
+00:03:06.492 --> 00:03:07.882 align:start position:0%
+That's the quality bar. Your own run
+will<00:03:06.652><c> look</c><00:03:06.852><c> different</c><00:03:07.172><c> in</c><00:03:07.332><c> placement</c><00:03:07.692><c> and</c>
+
+00:03:07.882 --> 00:03:07.892 align:start position:0%
+will look different in placement and
+ 
+
+00:03:07.892 --> 00:03:11.282 align:start position:0%
+will look different in placement and
+tracks.<00:03:08.732><c> What</c><00:03:09.012><c> must</c><00:03:09.252><c> match</c><00:03:09.612><c> is</c><00:03:09.772><c> this,</c><00:03:10.492><c> a</c><00:03:10.732><c> clean</c>
+
+00:03:11.282 --> 00:03:11.292 align:start position:0%
+tracks. What must match is this, a clean
+ 
+
+00:03:11.292 --> 00:03:12.802 align:start position:0%
+tracks. What must match is this, a clean
+DRC.
+
+00:03:12.802 --> 00:03:12.812 align:start position:0%
+DRC.
+ 
+
+00:03:12.812 --> 00:03:15.082 align:start position:0%
+DRC.
+Step<00:03:13.252><c> four,</c><00:03:13.972><c> export.</c>
+
+00:03:15.082 --> 00:03:15.092 align:start position:0%
+Step four, export.
+ 
+
+00:03:15.092 --> 00:03:17.922 align:start position:0%
+Step four, export.
+In<00:03:15.212><c> the</c><00:03:15.492><c> PCB</c><00:03:16.132><c> editor,</c><00:03:16.652><c> open</c><00:03:16.972><c> the</c><00:03:17.092><c> export</c><00:03:17.532><c> menu</c>
+
+00:03:17.922 --> 00:03:17.932 align:start position:0%
+In the PCB editor, open the export menu
+ 
+
+00:03:17.932 --> 00:03:20.922 align:start position:0%
+In the PCB editor, open the export menu
+and<00:03:18.132><c> choose</c><00:03:18.652><c> PCB</c><00:03:19.292><c> fabrication</c><00:03:19.972><c> file.</c><00:03:20.692><c> Leave</c>
+
+00:03:20.922 --> 00:03:20.932 align:start position:0%
+and choose PCB fabrication file. Leave
+ 
+
+00:03:20.932 --> 00:03:23.322 align:start position:0%
+and choose PCB fabrication file. Leave
+one<00:03:21.132><c> key</c><00:03:21.372><c> export</c><00:03:21.932><c> on</c><00:03:22.212><c> and</c><00:03:22.372><c> click</c><00:03:22.852><c> export</c>
+
+00:03:23.322 --> 00:03:23.332 align:start position:0%
+one key export on and click export
+ 
+
+00:03:23.332 --> 00:03:24.222 align:start position:0%
+one key export on and click export
+Gerber.
+
+00:03:24.222 --> 00:03:24.232 align:start position:0%
+Gerber.
+ 
+
+00:03:24.232 --> 00:03:26.422 align:start position:0%
+Gerber.
+Done.<00:03:24.792><c> The</c><00:03:24.992><c> Gerber</c><00:03:25.432><c> file</c><00:03:25.712><c> is</c><00:03:25.792><c> the</c><00:03:25.952><c> complete</c>
+
+00:03:26.422 --> 00:03:26.432 align:start position:0%
+Done. The Gerber file is the complete
+ 
+
+00:03:26.432 --> 00:03:28.222 align:start position:0%
+Done. The Gerber file is the complete
+description<00:03:26.952><c> of</c><00:03:27.112><c> your</c><00:03:27.312><c> board,</c><00:03:27.752><c> everything</c>
+
+00:03:28.222 --> 00:03:28.232 align:start position:0%
+description of your board, everything
+ 
+
+00:03:28.232 --> 00:03:30.502 align:start position:0%
+description of your board, everything
+the<00:03:28.352><c> factory</c><00:03:28.792><c> needs</c><00:03:29.032><c> to</c><00:03:29.152><c> build</c><00:03:29.432><c> it.</c><00:03:30.112><c> Step</c>
+
+00:03:30.502 --> 00:03:30.512 align:start position:0%
+the factory needs to build it. Step
+ 
+
+00:03:30.512 --> 00:03:34.382 align:start position:0%
+the factory needs to build it. Step
+five,<00:03:31.112><c> order.</c><00:03:31.672><c> Here's</c><00:03:31.952><c> the</c><00:03:32.152><c> magic.</c><00:03:32.832><c> Click</c><00:03:33.392><c> PCB</c>
+
+00:03:34.382 --> 00:03:34.392 align:start position:0%
+five, order. Here's the magic. Click PCB
+ 
+
+00:03:34.392 --> 00:03:37.302 align:start position:0%
+five, order. Here's the magic. Click PCB
+and<00:03:34.832><c> SMT</c><00:03:35.912><c> one</c><00:03:36.152><c> click</c><00:03:36.512><c> order.</c>
+
+00:03:37.302 --> 00:03:37.312 align:start position:0%
+and SMT one click order.
+ 
+
+00:03:37.312 --> 00:03:39.742 align:start position:0%
+and SMT one click order.
+Watch.<00:03:38.032><c> This</c><00:03:38.352><c> dialog</c><00:03:38.832><c> also</c><00:03:39.112><c> generates</c><00:03:39.592><c> the</c>
+
+00:03:39.742 --> 00:03:39.752 align:start position:0%
+Watch. This dialog also generates the
+ 
+
+00:03:39.752 --> 00:03:41.902 align:start position:0%
+Watch. This dialog also generates the
+BOM<00:03:40.552><c> and</c><00:03:40.752><c> pick</c><00:03:40.992><c> and</c><00:03:41.152><c> place</c><00:03:41.432><c> files</c><00:03:41.752><c> for</c>
+
+00:03:41.902 --> 00:03:41.912 align:start position:0%
+BOM and pick and place files for
+ 
+
+00:03:41.912 --> 00:03:44.702 align:start position:0%
+BOM and pick and place files for
+assembly<00:03:42.792><c> all</c><00:03:42.992><c> in</c><00:03:43.152><c> one</c><00:03:43.312><c> click.</c><00:03:43.992><c> Then</c><00:03:44.272><c> click</c>
+
+00:03:44.702 --> 00:03:44.712 align:start position:0%
+assembly all in one click. Then click
+ 
+
+00:03:44.712 --> 00:03:48.702 align:start position:0%
+assembly all in one click. Then click
+confirm.<00:03:45.832><c> Your</c><00:03:46.032><c> browser</c><00:03:46.512><c> opens</c><00:03:46.992><c> JLCPCB</c>
+
+00:03:48.702 --> 00:03:48.712 align:start position:0%
+confirm. Your browser opens JLCPCB
+ 
+
+00:03:48.712 --> 00:03:51.382 align:start position:0%
+confirm. Your browser opens JLCPCB
+and<00:03:48.912><c> uploads</c><00:03:49.392><c> everything</c><00:03:49.912><c> by</c><00:03:50.112><c> itself.</c>
+
+00:03:51.382 --> 00:03:51.392 align:start position:0%
+and uploads everything by itself.
+ 
+
+00:03:51.392 --> 00:03:53.582 align:start position:0%
+and uploads everything by itself.
+Watch<00:03:51.752><c> the</c><00:03:51.952><c> progress</c><00:03:52.512><c> bar.</c><00:03:53.192><c> When</c><00:03:53.432><c> it</c>
+
+00:03:53.582 --> 00:03:53.592 align:start position:0%
+Watch the progress bar. When it
+ 
+
+00:03:53.592 --> 00:03:56.222 align:start position:0%
+Watch the progress bar. When it
+finishes,<00:03:54.472><c> the</c><00:03:54.712><c> site</c><00:03:55.072><c> has</c><00:03:55.352><c> already</c><00:03:55.712><c> detected</c>
+
+00:03:56.222 --> 00:03:56.232 align:start position:0%
+finishes, the site has already detected
+ 
+
+00:03:56.232 --> 00:04:00.302 align:start position:0%
+finishes, the site has already detected
+your<00:03:56.472><c> board.</c><00:03:57.192><c> Four</c><00:03:57.472><c> layers,</c><00:03:58.432><c> 49</c><00:03:59.352><c> by</c><00:03:59.592><c> 96</c>
+
+00:04:00.302 --> 00:04:00.312 align:start position:0%
+your board. Four layers, 49 by 96
+ 
+
+00:04:00.312 --> 00:04:02.142 align:start position:0%
+your board. Four layers, 49 by 96
+millimeters,<00:04:01.312><c> and</c><00:04:01.472><c> the</c><00:04:01.672><c> price</c><00:04:01.992><c> is</c>
+
+00:04:02.142 --> 00:04:02.152 align:start position:0%
+millimeters, and the price is
+ 
+
+00:04:02.152 --> 00:04:03.284 align:start position:0%
+millimeters, and the price is
+calculated.
+
+00:04:03.284 --> 00:04:03.294 align:start position:0%
+calculated.
+ 
+
+00:04:03.294 --> 00:04:05.124 align:start position:0%
+calculated.
+You<00:04:03.454><c> can</c><00:04:03.574><c> still</c><00:04:03.934><c> pick</c><00:04:04.174><c> the</c><00:04:04.334><c> thickness</c><00:04:04.894><c> and</c>
+
+00:04:05.124 --> 00:04:05.134 align:start position:0%
+You can still pick the thickness and
+ 
+
+00:04:05.134 --> 00:04:07.884 align:start position:0%
+You can still pick the thickness and
+solder<00:04:05.534><c> mask</c><00:04:05.894><c> color</c><00:04:06.374><c> here.</c><00:04:07.254><c> One</c><00:04:07.534><c> prompt</c>
+
+00:04:07.884 --> 00:04:07.894 align:start position:0%
+solder mask color here. One prompt
+ 
+
+00:04:07.894 --> 00:04:10.244 align:start position:0%
+solder mask color here. One prompt
+became<00:04:08.174><c> a</c><00:04:08.374><c> real</c><00:04:08.934><c> orderable</c><00:04:09.734><c> four-layer</c>
+
+00:04:10.244 --> 00:04:10.254 align:start position:0%
+became a real orderable four-layer
+ 
+
+00:04:10.254 --> 00:04:12.804 align:start position:0%
+became a real orderable four-layer
+board.<00:04:11.134><c> This</c><00:04:11.334><c> is</c><00:04:11.414><c> where</c><00:04:11.614><c> I'll</c><00:04:11.854><c> stop.</c><00:04:12.414><c> The</c><00:04:12.574><c> next</c>
+
+00:04:12.804 --> 00:04:12.814 align:start position:0%
+board. This is where I'll stop. The next
+ 
+
+00:04:12.814 --> 00:04:15.244 align:start position:0%
+board. This is where I'll stop. The next
+click<00:04:13.334><c> is</c><00:04:13.534><c> yours.</c><00:04:14.574><c> That's</c><00:04:14.814><c> the</c><00:04:14.934><c> whole</c>
+
+00:04:15.244 --> 00:04:15.254 align:start position:0%
+click is yours. That's the whole
+ 
+
+00:04:15.254 --> 00:04:18.604 align:start position:0%
+click is yours. That's the whole
+process.<00:04:16.174><c> Install</c><00:04:17.014><c> agent,</c><00:04:17.574><c> two</c><00:04:17.933><c> prompts,</c>
+
+00:04:18.604 --> 00:04:18.614 align:start position:0%
+process. Install agent, two prompts,
+ 
+
+00:04:18.614 --> 00:04:21.964 align:start position:0%
+process. Install agent, two prompts,
+open<00:04:18.894><c> the</c><00:04:19.053><c> project,</c><00:04:19.854><c> export,</c><00:04:20.773><c> order.</c><00:04:21.534><c> Every</c>
+
+00:04:21.964 --> 00:04:21.974 align:start position:0%
+open the project, export, order. Every
+ 
+
+00:04:21.974 --> 00:04:23.804 align:start position:0%
+open the project, export, order. Every
+prompt<00:04:22.334><c> and</c><00:04:22.454><c> the</c><00:04:22.614><c> finished</c><00:04:23.134><c> project</c><00:04:23.574><c> are</c><00:04:23.694><c> in</c>
+
+00:04:23.804 --> 00:04:23.814 align:start position:0%
+prompt and the finished project are in
+ 
+
+00:04:23.814 --> 00:04:26.084 align:start position:0%
+prompt and the finished project are in
+the<00:04:23.974><c> repository</c><00:04:24.854><c> linked</c><00:04:25.334><c> below.</c>
+
+00:04:26.084 --> 00:04:26.094 align:start position:0%
+the repository linked below.
+ 
+
+00:04:26.094 --> 00:04:28.164 align:start position:0%
+the repository linked below.
+If<00:04:26.254><c> your</c><00:04:26.414><c> run</c><00:04:26.654><c> gets</c><00:04:26.894><c> stuck,</c><00:04:27.494><c> the</c><00:04:27.694><c> guide</c><00:04:27.974><c> has</c><00:04:28.094><c> a</c>
+
+00:04:28.164 --> 00:04:28.174 align:start position:0%
+If your run gets stuck, the guide has a
+ 
+
+00:04:28.174 --> 00:04:29.924 align:start position:0%
+If your run gets stuck, the guide has a
+troubleshooting<00:04:28.854><c> section</c><00:04:29.334><c> for</c><00:04:29.414><c> the</c><00:04:29.574><c> common</c>
+
+00:04:29.924 --> 00:04:29.934 align:start position:0%
+troubleshooting section for the common
+ 
+
+00:04:29.934 --> 00:04:32.724 align:start position:0%
+troubleshooting section for the common
+failures.<00:04:31.174><c> Good</c><00:04:31.334><c> luck,</c><00:04:32.054><c> and</c><00:04:32.254><c> show</c><00:04:32.414><c> us</c><00:04:32.574><c> what</c>
+
+00:04:32.724 --> 00:04:32.734 align:start position:0%
+failures. Good luck, and show us what
+ 
+
+00:04:32.734 --> 00:04:35.574 align:start position:0%
+failures. Good luck, and show us what
+your<00:04:32.934><c> agent</c><00:04:33.214><c> draws.</c>
+

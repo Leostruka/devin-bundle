@@ -1,0 +1,533 @@
+{
+  "corrected_count": 0,
+  "count": 30,
+  "invalid_forced_count": 0,
+  "invalid_transcript_count": 0,
+  "low_signal_count": 1,
+  "needs_review_count": 0,
+  "no_transcript_count": 4,
+  "ok": false,
+  "rows": [
+    {
+      "description_excerpt": "Firstmate is an open-source agent distro. You talk to one AI agent, the first mate, and it runs a crew of coding agents ",
+      "error": "missing file: .devin\\research\\media-osint-20261215-devincli\\transcripts\\-uInP6T3Bt4.json",
+      "expected_lang": "en",
+      "id": "-uInP6T3Bt4",
+      "language_source": "metadata-heuristic",
+      "scores": {
+        "accents": 0,
+        "en": 9,
+        "pt": 0
+      },
+      "status": "no-transcript"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/2moKxAZjwCE.json",
+      "canonical_transcript": "transcripts/2moKxAZjwCE.json",
+      "description_excerpt": "Join AI Builders: https://www.skool.com/ai-builders/about\n\nAll the prompts from this video: https://docs.google.com/docu",
+      "detected_lang": "en",
+      "expected_lang": "en",
+      "forced_error": null,
+      "id": "2moKxAZjwCE",
+      "language_source": "metadata-heuristic",
+      "low_signal": false,
+      "scores": {
+        "accents": 0,
+        "en": 34,
+        "pt": 0
+      },
+      "status": "auto-ok"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/De2klg7DWib.json",
+      "canonical_transcript": "transcripts/De2klg7DWib.json",
+      "description_excerpt": "Stop burning through AI credits. By setting up distinct agent teams and specific personas, you can triple your output wh",
+      "detected_lang": "en",
+      "expected_lang": "en",
+      "forced_error": null,
+      "id": "De2klg7DWib",
+      "language_source": "metadata-heuristic",
+      "low_signal": false,
+      "scores": {
+        "accents": 0,
+        "en": 5,
+        "pt": 0
+      },
+      "status": "auto-ok"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/Dg02XUpNWGK.json",
+      "canonical_transcript": "transcripts/Dg02XUpNWGK.json",
+      "description_excerpt": "A polite warning wasn’t enough. The AI accessed a key anyway. Limit permissions, use separate accounts, and enforce guar",
+      "detected_lang": "en",
+      "expected_lang": "en",
+      "forced_error": null,
+      "id": "Dg02XUpNWGK",
+      "language_source": "metadata-heuristic",
+      "low_signal": false,
+      "scores": {
+        "accents": 0,
+        "en": 3,
+        "pt": 0
+      },
+      "status": "auto-ok"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/Dg0NVoZI3Hj.json",
+      "canonical_transcript": "transcripts/Dg0NVoZI3Hj.json",
+      "description_excerpt": "Context mode is the number one trending hub repo this morning and for a very good reason it’s whole purpose is to help r",
+      "detected_lang": "en",
+      "expected_lang": "en",
+      "forced_error": null,
+      "id": "Dg0NVoZI3Hj",
+      "language_source": "metadata-heuristic",
+      "low_signal": false,
+      "scores": {
+        "accents": 0,
+        "en": 31,
+        "pt": 0
+      },
+      "status": "auto-ok"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/Dg0OOw6B70_.json",
+      "canonical_transcript": "transcripts/Dg0OOw6B70_.json",
+      "description_excerpt": "Guardrails alone left gaps in small-model testing. Hard argument gates made the difference, blocking far more prompt inj",
+      "detected_lang": "en",
+      "expected_lang": "unknown",
+      "forced_error": null,
+      "id": "Dg0OOw6B70_",
+      "language_source": "metadata-heuristic",
+      "low_signal": false,
+      "scores": {
+        "accents": 0,
+        "en": 1,
+        "pt": 0
+      },
+      "status": "auto-ok"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/Dg0yjXyPGcv.json",
+      "canonical_transcript": "transcripts/Dg0yjXyPGcv.json",
+      "description_excerpt": "Comenta ADAMUCHI pra receber na DM o anúncio oficial com a demonstração e os benchmarks.\n\nA OpenAI mostrou uma partida d",
+      "detected_lang": "pt",
+      "expected_lang": "pt",
+      "forced_error": null,
+      "id": "Dg0yjXyPGcv",
+      "language_source": "metadata-heuristic",
+      "low_signal": false,
+      "scores": {
+        "accents": 10,
+        "en": 0,
+        "pt": 6
+      },
+      "status": "auto-ok"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/Dg18OLyKdoF.json",
+      "canonical_transcript": "transcripts/Dg18OLyKdoF.json",
+      "description_excerpt": "Can you guess what I wrote before AI does?\n\nWhen new models come out, I'm curious about what new abilities they can unco",
+      "detected_lang": "en",
+      "expected_lang": "en",
+      "forced_error": null,
+      "id": "Dg18OLyKdoF",
+      "language_source": "metadata-heuristic",
+      "low_signal": false,
+      "scores": {
+        "accents": 0,
+        "en": 25,
+        "pt": 0
+      },
+      "status": "auto-ok"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/Dg1DLyPPco5.json",
+      "canonical_transcript": "transcripts/Dg1DLyPPco5.json",
+      "description_excerpt": "I gave a small AI new abilities without adding parameters. Neural Knowledge Compiler writes them straight into the weigh",
+      "detected_lang": "en",
+      "expected_lang": "en",
+      "forced_error": null,
+      "id": "Dg1DLyPPco5",
+      "language_source": "metadata-heuristic",
+      "low_signal": false,
+      "scores": {
+        "accents": 0,
+        "en": 7,
+        "pt": 0
+      },
+      "status": "auto-ok"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/Dg4j6zuTE8a.json",
+      "canonical_transcript": "transcripts/Dg4j6zuTE8a.json",
+      "description_excerpt": "5B parameters did the job of 271B (MiMiMo, part 2 of 2)\n\nXiaomi's looped model runs layers 2–23 twice, with both laps sh",
+      "detected_lang": "en",
+      "expected_lang": "en",
+      "forced_error": null,
+      "id": "Dg4j6zuTE8a",
+      "language_source": "metadata-heuristic",
+      "low_signal": false,
+      "scores": {
+        "accents": 0,
+        "en": 23,
+        "pt": 0
+      },
+      "status": "auto-ok"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/Dg4y_K1RoFU.json",
+      "canonical_transcript": "transcripts/Dg4y_K1RoFU.json",
+      "description_excerpt": "Argus is a free Windows Task Manager alternative, built in Rust. In the developer's own test on a busy PC, one click too",
+      "detected_lang": "en",
+      "expected_lang": "en",
+      "forced_error": null,
+      "id": "Dg4y_K1RoFU",
+      "language_source": "metadata-heuristic",
+      "low_signal": false,
+      "scores": {
+        "accents": 0,
+        "en": 34,
+        "pt": 0
+      },
+      "status": "auto-ok"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/Dg6BHswsCR9.json",
+      "canonical_transcript": "transcripts/Dg6BHswsCR9.json",
+      "description_excerpt": "AI agents can trust a webpage too easily. Read-only access helps—but when an attack looks like ordinary content, what wi",
+      "detected_lang": "en",
+      "expected_lang": "en",
+      "forced_error": null,
+      "id": "Dg6BHswsCR9",
+      "language_source": "metadata-heuristic",
+      "low_signal": false,
+      "scores": {
+        "accents": 0,
+        "en": 5,
+        "pt": 0
+      },
+      "status": "auto-ok"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/Dg75c6bpHOX.json",
+      "canonical_transcript": "transcripts/Dg75c6bpHOX.json",
+      "description_excerpt": "PARTE 1 - Atualizações do Fim de Semana",
+      "detected_lang": "pt",
+      "expected_lang": "pt",
+      "forced_error": null,
+      "id": "Dg75c6bpHOX",
+      "language_source": "metadata-heuristic",
+      "low_signal": false,
+      "scores": {
+        "accents": 2,
+        "en": 0,
+        "pt": 0
+      },
+      "status": "auto-ok"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/Dg7rV1MJWbl.json",
+      "canonical_transcript": "transcripts/Dg7rV1MJWbl.json",
+      "description_excerpt": "xQc gets a live prompt engineering \"cheat code\" from Grok engineer Lauren Tan that translates his casual descriptions in",
+      "detected_lang": "en",
+      "expected_lang": "en",
+      "forced_error": null,
+      "id": "Dg7rV1MJWbl",
+      "language_source": "metadata-heuristic",
+      "low_signal": false,
+      "scores": {
+        "accents": 0,
+        "en": 5,
+        "pt": 0
+      },
+      "status": "auto-ok"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/Dg8bgaZKQHl.json",
+      "canonical_transcript": "transcripts/Dg8bgaZKQHl.json",
+      "description_excerpt": "O Google Chrome soltou um repositório que pode acabar com o trabalho de muito web designer.\n\n No teste deles, o Claude C",
+      "detected_lang": "pt",
+      "expected_lang": "pt",
+      "forced_error": null,
+      "id": "Dg8bgaZKQHl",
+      "language_source": "metadata-heuristic",
+      "low_signal": false,
+      "scores": {
+        "accents": 15,
+        "en": 2,
+        "pt": 14
+      },
+      "status": "auto-ok"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/Dg8epFpB1ap.json",
+      "canonical_transcript": "transcripts/Dg8epFpB1ap.json",
+      "description_excerpt": "Como o Claude faz pixel art, se ele não gera imagem? 📖\n\nEle escreve texto. Esse livro de magia do nosso jogo é um arquiv",
+      "detected_lang": "pt",
+      "expected_lang": "pt",
+      "forced_error": null,
+      "id": "Dg8epFpB1ap",
+      "language_source": "metadata-heuristic",
+      "low_signal": false,
+      "scores": {
+        "accents": 8,
+        "en": 0,
+        "pt": 9
+      },
+      "status": "auto-ok"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/Dg8VdcEubjN.json",
+      "canonical_transcript": "transcripts/Dg8VdcEubjN.json",
+      "description_excerpt": "fórmula do sucesso:\n1. assine o claude\n2. cancele o claude \n3. assine o codex\n4. migre pro codex \n5. cancele o codex \n6.",
+      "detected_lang": "pt",
+      "expected_lang": "pt",
+      "forced_error": null,
+      "id": "Dg8VdcEubjN",
+      "language_source": "metadata-heuristic",
+      "low_signal": false,
+      "scores": {
+        "accents": 2,
+        "en": 0,
+        "pt": 1
+      },
+      "status": "auto-ok"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/Dgw5QeGxrec.json",
+      "canonical_transcript": "transcripts/Dgw5QeGxrec.json",
+      "description_excerpt": "Infected Models Are Spreading on Hugging Face #ai #aimodel #huggingface",
+      "detected_lang": "en",
+      "expected_lang": "en",
+      "forced_error": null,
+      "id": "Dgw5QeGxrec",
+      "language_source": "metadata-heuristic",
+      "low_signal": false,
+      "scores": {
+        "accents": 0,
+        "en": 2,
+        "pt": 0
+      },
+      "status": "auto-ok"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/DgxfT0yRrsJ.json",
+      "canonical_transcript": "transcripts/DgxfT0yRrsJ.json",
+      "description_excerpt": "GENTE?? Como eu não sabia disso ainda? (ad) #currículo #vagadeemprego #vagadetrabalho #carreira #parakeetaiad",
+      "detected_lang": "pt",
+      "expected_lang": "pt",
+      "forced_error": null,
+      "id": "DgxfT0yRrsJ",
+      "language_source": "metadata-heuristic",
+      "low_signal": false,
+      "scores": {
+        "accents": 2,
+        "en": 0,
+        "pt": 3
+      },
+      "status": "auto-ok"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/DgxVqAKxsJb.json",
+      "canonical_transcript": "transcripts/DgxVqAKxsJb.json",
+      "description_excerpt": "Comenta WIFI que eu te mando o link do RuView, o projeto de 106 mil estrelas no GitHub que enxerga pela parede.\n\nÉ um pr",
+      "detected_lang": "pt",
+      "expected_lang": "pt",
+      "forced_error": null,
+      "id": "DgxVqAKxsJb",
+      "language_source": "metadata-heuristic",
+      "low_signal": false,
+      "scores": {
+        "accents": 22,
+        "en": 1,
+        "pt": 9
+      },
+      "status": "auto-ok"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/Dgy9I9YO-QX.json",
+      "canonical_transcript": "transcripts/Dgy9I9YO-QX.json",
+      "description_excerpt": "comment QWEN and I’ll send it to you 👇\n\nQwen-SVG: Alibaba’s Qwen team just showed an AI that writes images, video and so",
+      "detected_lang": "en",
+      "expected_lang": "en",
+      "forced_error": null,
+      "id": "Dgy9I9YO-QX",
+      "language_source": "metadata-heuristic",
+      "low_signal": false,
+      "scores": {
+        "accents": 0,
+        "en": 24,
+        "pt": 0
+      },
+      "status": "auto-ok"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/Dgyf0IYNFcH.json",
+      "canonical_transcript": "transcripts/Dgyf0IYNFcH.json",
+      "description_excerpt": "Dezenas de noticias sobre a possível quebra de criptografia, esse vídeo eu te mostro o que um dev precisa fazer.\n\n#cienc",
+      "detected_lang": "pt",
+      "expected_lang": "pt",
+      "forced_error": null,
+      "id": "Dgyf0IYNFcH",
+      "language_source": "metadata-heuristic",
+      "low_signal": false,
+      "scores": {
+        "accents": 2,
+        "en": 0,
+        "pt": 3
+      },
+      "status": "auto-ok"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/DgyxNT6xSIl.json",
+      "canonical_transcript": "transcripts/DgyxNT6xSIl.json",
+      "description_excerpt": "",
+      "detected_lang": "en",
+      "expected_lang": "unknown",
+      "forced_error": null,
+      "id": "DgyxNT6xSIl",
+      "language_source": "metadata-heuristic",
+      "low_signal": true,
+      "scores": {
+        "accents": 0,
+        "en": 0,
+        "pt": 0
+      },
+      "status": "low-signal"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/DgzDTcTOMpW.json",
+      "canonical_transcript": "transcripts/DgzDTcTOMpW.json",
+      "description_excerpt": "This is only for Americans, but bro this is so ridiculous #greenscreen",
+      "detected_lang": "en",
+      "expected_lang": "en",
+      "forced_error": null,
+      "id": "DgzDTcTOMpW",
+      "language_source": "metadata-heuristic",
+      "low_signal": false,
+      "scores": {
+        "accents": 0,
+        "en": 3,
+        "pt": 0
+      },
+      "status": "auto-ok"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/DgzN3YjCLvu.json",
+      "canonical_transcript": "transcripts/DgzN3YjCLvu.json",
+      "description_excerpt": "You can now train your own AI model from scratch for less than 50 cents. 🤯\n\n5 free GitHub repos worth knowing:\n\n1. OpenC",
+      "detected_lang": "en",
+      "expected_lang": "en",
+      "forced_error": null,
+      "id": "DgzN3YjCLvu",
+      "language_source": "metadata-heuristic",
+      "low_signal": false,
+      "scores": {
+        "accents": 0,
+        "en": 23,
+        "pt": 0
+      },
+      "status": "auto-ok"
+    },
+    {
+      "description_excerpt": "IA quebrando criptografia e o futuro da tecnologia.\n\n~~~~~~~\n\nProcurando presente de Natal? É na INSIDER! 🎄\nGaranta brin",
+      "error": "missing file: .devin\\research\\media-osint-20261215-devincli\\transcripts\\PJL9FWYUaD4.json",
+      "expected_lang": "pt",
+      "id": "PJL9FWYUaD4",
+      "language_source": "metadata-heuristic",
+      "scores": {
+        "accents": 3,
+        "en": 1,
+        "pt": 2
+      },
+      "status": "no-transcript"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/qzQT1K8Z0yM.json",
+      "canonical_transcript": "transcripts/qzQT1K8Z0yM.json",
+      "description_excerpt": "Decepticon is an open-source AI hacking agent, like Claude Code but for breaking into things, that plans an attack and r",
+      "detected_lang": "en",
+      "expected_lang": "en",
+      "forced_error": null,
+      "id": "qzQT1K8Z0yM",
+      "language_source": "metadata-heuristic",
+      "low_signal": false,
+      "scores": {
+        "accents": 0,
+        "en": 26,
+        "pt": 0
+      },
+      "status": "auto-ok"
+    },
+    {
+      "description_excerpt": "Qwen accidentally published an unreleased model, Qwen 4 Air, in a public GitHub pull request, with an early computer-use",
+      "error": "missing file: .devin\\research\\media-osint-20261215-devincli\\transcripts\\sQ_IhUV3O7E.json",
+      "expected_lang": "en",
+      "id": "sQ_IhUV3O7E",
+      "language_source": "metadata-heuristic",
+      "scores": {
+        "accents": 0,
+        "en": 75,
+        "pt": 0
+      },
+      "status": "no-transcript"
+    },
+    {
+      "description_excerpt": "A inteligência artificial consegue criar aplicativos, escrever milhares de linhas de código e desenvolver funcionalidade",
+      "error": "missing file: .devin\\research\\media-osint-20261215-devincli\\transcripts\\vyShQ2Mt4WI.json",
+      "expected_lang": "pt",
+      "id": "vyShQ2Mt4WI",
+      "language_source": "metadata-heuristic",
+      "scores": {
+        "accents": 62,
+        "en": 1,
+        "pt": 51
+      },
+      "status": "no-transcript"
+    },
+    {
+      "auto_language_trusted": true,
+      "auto_transcript": "transcripts/yGmqbB6E7vc.json",
+      "canonical_transcript": "transcripts/yGmqbB6E7vc.json",
+      "description_excerpt": "In this tutorial, we'll show you how to use AI agents with the EasyEDA Pro CLI to design a 32 × 8 LED matrix PCB featuri",
+      "detected_lang": "en",
+      "expected_lang": "en",
+      "forced_error": null,
+      "id": "yGmqbB6E7vc",
+      "language_source": "metadata-heuristic",
+      "low_signal": false,
+      "scores": {
+        "accents": 0,
+        "en": 49,
+        "pt": 0
+      },
+      "status": "auto-ok"
+    }
+  ],
+  "untrusted_auto_language_count": 0
+}

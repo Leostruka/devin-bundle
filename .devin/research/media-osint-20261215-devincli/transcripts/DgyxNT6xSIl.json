@@ -1,0 +1,1 @@
+{"ok": true, "text": "(upbeat music)", "segments": [{"start": 0.0, "end": 2.58, "text": "(upbeat music)"}], "model": "small", "source": ".devin\\media-cache\\media-osint-20261215-devincli\\DgyxNT6xSIl.mp4", "detected_lang": "en", "lang_confidence": 0.557469, "api_version": 2, "meta": {"answered_by": {"bundle": "3.26.0", "wrapper": "asr"}}}

@@ -1,0 +1,2576 @@
+WEBVTT
+Kind: captions
+Language: en
+
+00:00:00.100 --> 00:00:02.690 align:start position:0%
+ 
+A<00:00:00.200><c> former</c><00:00:00.699><c> principal</c><00:00:01.200><c> engineer</c><00:00:01.600><c> from</c><00:00:01.799><c> Meta,</c>
+
+00:00:02.690 --> 00:00:02.700 align:start position:0%
+A former principal engineer from Meta,
+ 
+
+00:00:02.700 --> 00:00:04.390 align:start position:0%
+A former principal engineer from Meta,
+one<00:00:02.799><c> of</c><00:00:02.900><c> the</c><00:00:03.000><c> most</c><00:00:03.299><c> senior</c><00:00:03.799><c> engineering</c>
+
+00:00:04.390 --> 00:00:04.400 align:start position:0%
+one of the most senior engineering
+ 
+
+00:00:04.400 --> 00:00:07.089 align:start position:0%
+one of the most senior engineering
+levels<00:00:04.699><c> there,</c><00:00:05.599><c> left</c><00:00:05.900><c> his</c><00:00:06.099><c> job</c><00:00:06.699><c> and</c><00:00:06.800><c> did</c>
+
+00:00:07.089 --> 00:00:07.099 align:start position:0%
+levels there, left his job and did
+ 
+
+00:00:07.099 --> 00:00:09.590 align:start position:0%
+levels there, left his job and did
+something<00:00:07.500><c> most</c><00:00:07.900><c> people</c><00:00:08.199><c> in</c><00:00:08.300><c> that</c><00:00:08.500><c> spot</c><00:00:09.199><c> don't</c>
+
+00:00:09.590 --> 00:00:09.600 align:start position:0%
+something most people in that spot don't
+ 
+
+00:00:09.600 --> 00:00:10.790 align:start position:0%
+something most people in that spot don't
+do.
+
+00:00:10.790 --> 00:00:10.800 align:start position:0%
+do.
+ 
+
+00:00:10.800 --> 00:00:13.090 align:start position:0%
+do.
+He<00:00:10.899><c> didn't</c><00:00:11.199><c> raise</c><00:00:11.399><c> a</c><00:00:11.500><c> fund.</c><00:00:12.399><c> He</c><00:00:12.500><c> didn't</c><00:00:12.899><c> pitch</c>
+
+00:00:13.090 --> 00:00:13.100 align:start position:0%
+He didn't raise a fund. He didn't pitch
+ 
+
+00:00:13.100 --> 00:00:15.889 align:start position:0%
+He didn't raise a fund. He didn't pitch
+a<00:00:13.199><c> startup.</c><00:00:14.300><c> He</c><00:00:14.399><c> spent</c><00:00:14.800><c> his</c><00:00:15.000><c> time</c><00:00:15.500><c> writing</c>
+
+00:00:15.889 --> 00:00:15.899 align:start position:0%
+a startup. He spent his time writing
+ 
+
+00:00:15.899 --> 00:00:19.590 align:start position:0%
+a startup. He spent his time writing
+small<00:00:16.399><c> tools</c><00:00:17.000><c> for</c><00:00:17.100><c> his</c><00:00:17.399><c> own</c><00:00:17.899><c> AI</c><00:00:18.399><c> agents,</c><00:00:19.399><c> a</c>
+
+00:00:19.590 --> 00:00:19.600 align:start position:0%
+small tools for his own AI agents, a
+ 
+
+00:00:19.600 --> 00:00:22.990 align:start position:0%
+small tools for his own AI agents, a
+wrapper<00:00:20.200><c> around</c><00:00:20.500><c> the</c><00:00:20.600><c> GitHub</c><00:00:21.200><c> CLI,</c><00:00:22.399><c> a</c><00:00:22.500><c> wrapper</c>
+
+00:00:22.990 --> 00:00:23.000 align:start position:0%
+wrapper around the GitHub CLI, a wrapper
+ 
+
+00:00:23.000 --> 00:00:26.090 align:start position:0%
+wrapper around the GitHub CLI, a wrapper
+around<00:00:23.399><c> Chrome</c><00:00:23.799><c> DevTools,</c><00:00:25.000><c> a</c><00:00:25.200><c> Git</c><00:00:25.600><c> worktree</c>
+
+00:00:26.090 --> 00:00:26.100 align:start position:0%
+around Chrome DevTools, a Git worktree
+ 
+
+00:00:26.100 --> 00:00:29.690 align:start position:0%
+around Chrome DevTools, a Git worktree
+manager,<00:00:27.100><c> a</c><00:00:27.200><c> code</c><00:00:27.700><c> validation</c><00:00:28.399><c> gate,</c><00:00:29.299><c> even</c><00:00:29.600><c> a</c>
+
+00:00:29.690 --> 00:00:29.700 align:start position:0%
+manager, a code validation gate, even a
+ 
+
+00:00:29.700 --> 00:00:32.390 align:start position:0%
+manager, a code validation gate, even a
+tool<00:00:30.000><c> named</c><00:00:30.600><c> GNHF,</c>
+
+00:00:32.390 --> 00:00:32.400 align:start position:0%
+tool named GNHF,
+ 
+
+00:00:32.400 --> 00:00:35.390 align:start position:0%
+tool named GNHF,
+short<00:00:32.700><c> for</c><00:00:33.299><c> Good</c><00:00:33.500><c> Night,</c><00:00:34.099><c> Have</c><00:00:34.400><c> Fun,</c><00:00:35.200><c> that</c>
+
+00:00:35.390 --> 00:00:35.400 align:start position:0%
+short for Good Night, Have Fun, that
+ 
+
+00:00:35.400 --> 00:00:38.490 align:start position:0%
+short for Good Night, Have Fun, that
+keeps<00:00:35.700><c> his</c><00:00:35.900><c> agents</c><00:00:36.400><c> busy</c><00:00:37.000><c> while</c><00:00:37.200><c> he</c><00:00:37.299><c> sleeps.</c>
+
+00:00:38.490 --> 00:00:38.500 align:start position:0%
+keeps his agents busy while he sleeps.
+ 
+
+00:00:38.500 --> 00:00:40.990 align:start position:0%
+keeps his agents busy while he sleeps.
+Then<00:00:38.799><c> he</c><00:00:38.900><c> tied</c><00:00:39.500><c> all</c><00:00:39.700><c> of</c><00:00:39.799><c> them</c><00:00:40.000><c> together</c><00:00:40.599><c> into</c>
+
+00:00:40.990 --> 00:00:41.000 align:start position:0%
+Then he tied all of them together into
+ 
+
+00:00:41.000 --> 00:00:44.890 align:start position:0%
+Then he tied all of them together into
+one<00:00:41.599><c> project.</c><00:00:42.599><c> That</c><00:00:42.900><c> project</c><00:00:43.599><c> is</c><00:00:43.799><c> First</c><00:00:44.200><c> Mate,</c>
+
+00:00:44.890 --> 00:00:44.900 align:start position:0%
+one project. That project is First Mate,
+ 
+
+00:00:44.900 --> 00:00:48.390 align:start position:0%
+one project. That project is First Mate,
+and<00:00:45.000><c> it's</c><00:00:45.200><c> now</c><00:00:45.500><c> sitting</c><00:00:45.900><c> at</c><00:00:46.099><c> over</c><00:00:46.400><c> 9,300</c>
+
+00:00:48.390 --> 00:00:48.400 align:start position:0%
+and it's now sitting at over 9,300
+ 
+
+00:00:48.400 --> 00:00:52.289 align:start position:0%
+and it's now sitting at over 9,300
+stars<00:00:48.900><c> on</c><00:00:49.099><c> GitHub,</c><00:00:50.099><c> close</c><00:00:50.400><c> to</c><00:00:50.500><c> 2,900</c>
+
+00:00:52.289 --> 00:00:52.299 align:start position:0%
+stars on GitHub, close to 2,900
+ 
+
+00:00:52.299 --> 00:00:55.789 align:start position:0%
+stars on GitHub, close to 2,900
+forks,<00:00:53.200><c> and</c><00:00:53.400><c> more</c><00:00:53.599><c> than</c><00:00:53.900><c> 1,300</c>
+
+00:00:55.789 --> 00:00:55.799 align:start position:0%
+forks, and more than 1,300
+ 
+
+00:00:55.799 --> 00:00:57.089 align:start position:0%
+forks, and more than 1,300
+commits.
+
+00:00:57.089 --> 00:00:57.099 align:start position:0%
+commits.
+ 
+
+00:00:57.099 --> 00:00:59.990 align:start position:0%
+commits.
+First<00:00:57.299><c> Mate's</c><00:00:57.599><c> tagline</c><00:00:58.299><c> is</c><00:00:59.000><c> talk</c><00:00:59.400><c> to</c><00:00:59.599><c> one</c>
+
+00:00:59.990 --> 00:01:00.000 align:start position:0%
+First Mate's tagline is talk to one
+ 
+
+00:01:00.000 --> 00:01:02.789 align:start position:0%
+First Mate's tagline is talk to one
+agent,<00:01:00.700><c> ship</c><00:01:01.400><c> with</c><00:01:01.599><c> a</c><00:01:01.599><c> crew.</c>
+
+00:01:02.789 --> 00:01:02.799 align:start position:0%
+agent, ship with a crew.
+ 
+
+00:01:02.799 --> 00:01:04.890 align:start position:0%
+agent, ship with a crew.
+The<00:01:02.900><c> problem</c><00:01:03.400><c> it</c><00:01:03.500><c> goes</c><00:01:03.799><c> after</c><00:01:04.198><c> is</c><00:01:04.500><c> pretty</c>
+
+00:01:04.890 --> 00:01:04.900 align:start position:0%
+The problem it goes after is pretty
+ 
+
+00:01:04.900 --> 00:01:07.689 align:start position:0%
+The problem it goes after is pretty
+simple.<00:01:05.800><c> Running</c><00:01:06.199><c> one</c><00:01:06.500><c> coding</c><00:01:06.900><c> agent</c><00:01:07.400><c> is</c>
+
+00:01:07.689 --> 00:01:07.699 align:start position:0%
+simple. Running one coding agent is
+ 
+
+00:01:07.699 --> 00:01:10.490 align:start position:0%
+simple. Running one coding agent is
+easy,<00:01:08.699><c> but</c><00:01:08.900><c> once</c><00:01:09.199><c> you</c><00:01:09.300><c> want</c><00:01:09.699><c> three</c><00:01:10.099><c> things</c>
+
+00:01:10.490 --> 00:01:10.500 align:start position:0%
+easy, but once you want three things
+ 
+
+00:01:10.500 --> 00:01:13.290 align:start position:0%
+easy, but once you want three things
+done<00:01:10.800><c> at</c><00:01:10.900><c> the</c><00:01:11.000><c> same</c><00:01:11.500><c> time,</c><00:01:12.199><c> like</c><00:01:12.300><c> a</c><00:01:12.400><c> bug</c><00:01:12.699><c> fix,</c>
+
+00:01:13.290 --> 00:01:13.300 align:start position:0%
+done at the same time, like a bug fix,
+ 
+
+00:01:13.300 --> 00:01:16.589 align:start position:0%
+done at the same time, like a bug fix,
+an<00:01:13.400><c> investigation,</c><00:01:14.599><c> and</c><00:01:14.900><c> an</c><00:01:15.099><c> audit,</c><00:01:15.900><c> you</c><00:01:16.099><c> turn</c>
+
+00:01:16.589 --> 00:01:16.599 align:start position:0%
+an investigation, and an audit, you turn
+ 
+
+00:01:16.599 --> 00:01:19.290 align:start position:0%
+an investigation, and an audit, you turn
+into<00:01:16.800><c> a</c><00:01:16.900><c> tab</c><00:01:17.400><c> juggler.</c><00:01:18.500><c> You</c><00:01:18.599><c> babysit</c>
+
+00:01:19.290 --> 00:01:19.300 align:start position:0%
+into a tab juggler. You babysit
+ 
+
+00:01:19.300 --> 00:01:22.290 align:start position:0%
+into a tab juggler. You babysit
+sessions,<00:01:20.099><c> you</c><00:01:20.300><c> copy</c><00:01:20.699><c> context</c><00:01:21.400><c> from</c><00:01:21.599><c> one</c><00:01:21.900><c> repo</c>
+
+00:01:22.290 --> 00:01:22.300 align:start position:0%
+sessions, you copy context from one repo
+ 
+
+00:01:22.300 --> 00:01:24.589 align:start position:0%
+sessions, you copy context from one repo
+to<00:01:22.500><c> another,</c><00:01:23.300><c> and</c><00:01:23.500><c> you</c><00:01:23.599><c> forget</c><00:01:24.199><c> which</c>
+
+00:01:24.589 --> 00:01:24.599 align:start position:0%
+to another, and you forget which
+ 
+
+00:01:24.599 --> 00:01:27.390 align:start position:0%
+to another, and you forget which
+terminal<00:01:25.099><c> had</c><00:01:25.300><c> the</c><00:01:25.400><c> failing</c><00:01:25.900><c> test.</c><00:01:26.800><c> The</c><00:01:27.000><c> First</c>
+
+00:01:27.390 --> 00:01:27.400 align:start position:0%
+terminal had the failing test. The First
+ 
+
+00:01:27.400 --> 00:01:30.290 align:start position:0%
+terminal had the failing test. The First
+Mate<00:01:27.800><c> flips</c><00:01:28.199><c> that</c><00:01:28.400><c> around.</c><00:01:29.300><c> You</c><00:01:29.599><c> only</c><00:01:30.000><c> chat</c>
+
+00:01:30.290 --> 00:01:30.300 align:start position:0%
+Mate flips that around. You only chat
+ 
+
+00:01:30.300 --> 00:01:33.490 align:start position:0%
+Mate flips that around. You only chat
+with<00:01:30.599><c> one</c><00:01:31.099><c> agent.</c><00:01:32.000><c> It</c><00:01:32.199><c> spawns</c><00:01:32.800><c> autonomous</c>
+
+00:01:33.490 --> 00:01:33.500 align:start position:0%
+with one agent. It spawns autonomous
+ 
+
+00:01:33.500 --> 00:01:36.589 align:start position:0%
+with one agent. It spawns autonomous
+workers<00:01:34.199><c> called</c><00:01:34.599><c> crewmates,</c><00:01:35.800><c> gives</c><00:01:36.199><c> each</c><00:01:36.400><c> of</c>
+
+00:01:36.589 --> 00:01:36.599 align:start position:0%
+workers called crewmates, gives each of
+ 
+
+00:01:36.599 --> 00:01:39.790 align:start position:0%
+workers called crewmates, gives each of
+them<00:01:36.900><c> a</c><00:01:37.000><c> clean</c><00:01:37.599><c> Git</c><00:01:37.900><c> worktree,</c><00:01:39.000><c> watches</c><00:01:39.500><c> them</c>
+
+00:01:39.790 --> 00:01:39.800 align:start position:0%
+them a clean Git worktree, watches them
+ 
+
+00:01:39.800 --> 00:01:42.390 align:start position:0%
+them a clean Git worktree, watches them
+until<00:01:40.099><c> they</c><00:01:40.199><c> finish,</c><00:01:41.199><c> and</c><00:01:41.400><c> hands</c><00:01:41.800><c> you</c><00:01:41.900><c> back</c>
+
+00:01:42.390 --> 00:01:42.400 align:start position:0%
+until they finish, and hands you back
+ 
+
+00:01:42.400 --> 00:01:44.990 align:start position:0%
+until they finish, and hands you back
+finished<00:01:42.900><c> pull</c><00:01:43.099><c> requests,</c><00:01:44.099><c> approved</c><00:01:44.699><c> local</c>
+
+00:01:44.990 --> 00:01:45.000 align:start position:0%
+finished pull requests, approved local
+ 
+
+00:01:45.000 --> 00:01:48.890 align:start position:0%
+finished pull requests, approved local
+merges,<00:01:45.800><c> or</c><00:01:46.199><c> investigation</c><00:01:47.099><c> reports.</c><00:01:48.300><c> You're</c>
+
+00:01:48.890 --> 00:01:48.900 align:start position:0%
+merges, or investigation reports. You're
+ 
+
+00:01:48.900 --> 00:01:51.890 align:start position:0%
+merges, or investigation reports. You're
+the<00:01:49.000><c> captain.</c><00:01:50.099><c> And</c><00:01:50.300><c> yes,</c><00:01:51.000><c> the</c><00:01:51.099><c> boat</c><00:01:51.500><c> theme</c>
+
+00:01:51.890 --> 00:01:51.900 align:start position:0%
+the captain. And yes, the boat theme
+ 
+
+00:01:51.900 --> 00:01:54.189 align:start position:0%
+the captain. And yes, the boat theme
+goes<00:01:52.300><c> all</c><00:01:52.699><c> the</c><00:01:52.800><c> way</c><00:01:53.099><c> down.</c>
+
+00:01:54.189 --> 00:01:54.199 align:start position:0%
+goes all the way down.
+ 
+
+00:01:54.199 --> 00:01:56.990 align:start position:0%
+goes all the way down.
+What<00:01:54.500><c> First</c><00:01:54.800><c> Mate</c><00:01:55.199><c> actually</c><00:01:55.800><c> is</c><00:01:56.500><c> took</c><00:01:56.699><c> me</c><00:01:56.900><c> a</c>
+
+00:01:56.990 --> 00:01:57.000 align:start position:0%
+What First Mate actually is took me a
+ 
+
+00:01:57.000 --> 00:02:00.882 align:start position:0%
+What First Mate actually is took me a
+minute<00:01:57.300><c> to</c><00:01:57.400><c> get.</c><00:01:58.400><c> The</c><00:01:58.599><c> repo</c><00:01:59.000><c> says</c><00:01:59.500><c> it's</c><00:01:59.699><c> not</c>
+
+00:02:00.882 --> 00:02:00.892 align:start position:0%
+minute to get. The repo says it's not
+ 
+
+00:02:00.892 --> 00:02:04.682 align:start position:0%
+minute to get. The repo says it's not
+not<00:02:01.292><c> a</c><00:02:01.292><c> harness,</c><00:02:02.192><c> not</c><00:02:02.492><c> a</c><00:02:02.492><c> skill,</c><00:02:03.492><c> not</c><00:02:03.692><c> an</c><00:02:03.892><c> MCP</c>
+
+00:02:04.682 --> 00:02:04.692 align:start position:0%
+not a harness, not a skill, not an MCP
+ 
+
+00:02:04.692 --> 00:02:07.782 align:start position:0%
+not a harness, not a skill, not an MCP
+server,<00:02:05.492><c> and</c><00:02:05.792><c> not</c><00:02:06.192><c> a</c><00:02:06.292><c> CLI.</c>
+
+00:02:07.782 --> 00:02:07.792 align:start position:0%
+server, and not a CLI.
+ 
+
+00:02:07.792 --> 00:02:11.182 align:start position:0%
+server, and not a CLI.
+It<00:02:07.892><c> calls</c><00:02:08.292><c> itself</c><00:02:08.992><c> an</c><00:02:09.292><c> agent</c><00:02:09.992><c> distro.</c><00:02:10.992><c> That</c>
+
+00:02:11.182 --> 00:02:11.192 align:start position:0%
+It calls itself an agent distro. That
+ 
+
+00:02:11.192 --> 00:02:13.982 align:start position:0%
+It calls itself an agent distro. That
+means<00:02:11.592><c> a</c><00:02:11.692><c> portable</c><00:02:12.292><c> folder</c><00:02:12.792><c> of</c><00:02:12.892><c> instructions,</c>
+
+00:02:13.982 --> 00:02:13.992 align:start position:0%
+means a portable folder of instructions,
+ 
+
+00:02:13.992 --> 00:02:17.482 align:start position:0%
+means a portable folder of instructions,
+skills,<00:02:14.992><c> tooling,</c><00:02:15.892><c> policies,</c><00:02:16.792><c> and</c><00:02:16.992><c> state</c>
+
+00:02:17.482 --> 00:02:17.492 align:start position:0%
+skills, tooling, policies, and state
+ 
+
+00:02:17.492 --> 00:02:20.582 align:start position:0%
+skills, tooling, policies, and state
+rules<00:02:18.092><c> that</c><00:02:18.292><c> turns</c><00:02:18.692><c> a</c><00:02:18.892><c> general</c><00:02:19.392><c> purpose</c><00:02:19.892><c> agent</c>
+
+00:02:20.582 --> 00:02:20.592 align:start position:0%
+rules that turns a general purpose agent
+ 
+
+00:02:20.592 --> 00:02:22.682 align:start position:0%
+rules that turns a general purpose agent
+into<00:02:20.892><c> a</c><00:02:20.992><c> specialized</c><00:02:21.792><c> one.</c>
+
+00:02:22.682 --> 00:02:22.692 align:start position:0%
+into a specialized one.
+ 
+
+00:02:22.692 --> 00:02:25.582 align:start position:0%
+into a specialized one.
+There's<00:02:22.892><c> no</c><00:02:23.392><c> app</c><00:02:23.692><c> to</c><00:02:23.792><c> install.</c><00:02:24.892><c> The</c><00:02:25.092><c> cloned</c>
+
+00:02:25.582 --> 00:02:25.592 align:start position:0%
+There's no app to install. The cloned
+ 
+
+00:02:25.592 --> 00:02:28.982 align:start position:0%
+There's no app to install. The cloned
+repo<00:02:26.292><c> is</c><00:02:26.492><c> the</c><00:02:26.592><c> product.</c><00:02:27.692><c> Inside</c><00:02:28.492><c> you</c><00:02:28.592><c> get</c>
+
+00:02:28.982 --> 00:02:28.992 align:start position:0%
+repo is the product. Inside you get
+ 
+
+00:02:28.992 --> 00:02:30.882 align:start position:0%
+repo is the product. Inside you get
+agents.md,
+
+00:02:30.882 --> 00:02:30.892 align:start position:0%
+agents.md,
+ 
+
+00:02:30.892 --> 00:02:33.382 align:start position:0%
+agents.md,
+the<00:02:30.992><c> bundled</c><00:02:31.492><c> skills,</c><00:02:32.192><c> and</c><00:02:32.292><c> a</c><00:02:32.392><c> large</c><00:02:32.892><c> set</c><00:02:33.192><c> of</c>
+
+00:02:33.382 --> 00:02:33.392 align:start position:0%
+the bundled skills, and a large set of
+ 
+
+00:02:33.392 --> 00:02:36.682 align:start position:0%
+the bundled skills, and a large set of
+helper<00:02:33.792><c> scripts,</c><00:02:34.692><c> mostly</c><00:02:35.192><c> plain</c><00:02:35.492><c> shell.</c>
+
+00:02:36.682 --> 00:02:36.692 align:start position:0%
+helper scripts, mostly plain shell.
+ 
+
+00:02:36.692 --> 00:02:38.782 align:start position:0%
+helper scripts, mostly plain shell.
+When<00:02:36.792><c> you</c><00:02:36.992><c> launch</c><00:02:37.292><c> your</c><00:02:37.492><c> coding</c><00:02:37.892><c> agent</c><00:02:38.292><c> inside</c>
+
+00:02:38.782 --> 00:02:38.792 align:start position:0%
+When you launch your coding agent inside
+ 
+
+00:02:38.792 --> 00:02:41.482 align:start position:0%
+When you launch your coding agent inside
+that<00:02:38.992><c> folder,</c><00:02:39.792><c> it</c><00:02:39.992><c> reads</c><00:02:40.392><c> the</c><00:02:40.492><c> contract</c><00:02:41.392><c> and</c>
+
+00:02:41.482 --> 00:02:41.492 align:start position:0%
+that folder, it reads the contract and
+ 
+
+00:02:41.492 --> 00:02:44.182 align:start position:0%
+that folder, it reads the contract and
+becomes<00:02:42.192><c> your</c><00:02:42.392><c> first</c><00:02:42.992><c> mate.</c>
+
+00:02:44.182 --> 00:02:44.192 align:start position:0%
+becomes your first mate.
+ 
+
+00:02:44.192 --> 00:02:47.482 align:start position:0%
+becomes your first mate.
+One<00:02:44.492><c> liaison</c><00:02:45.192><c> is</c><00:02:45.392><c> the</c><00:02:45.492><c> first</c><00:02:46.092><c> feature</c><00:02:46.492><c> listed.</c>
+
+00:02:47.482 --> 00:02:47.492 align:start position:0%
+One liaison is the first feature listed.
+ 
+
+00:02:47.492 --> 00:02:50.382 align:start position:0%
+One liaison is the first feature listed.
+You<00:02:47.692><c> only</c><00:02:48.192><c> talk</c><00:02:48.792><c> to</c><00:02:48.892><c> the</c><00:02:48.992><c> first</c><00:02:49.492><c> mate.</c><00:02:50.292><c> It</c>
+
+00:02:50.382 --> 00:02:50.392 align:start position:0%
+You only talk to the first mate. It
+ 
+
+00:02:50.392 --> 00:02:53.482 align:start position:0%
+You only talk to the first mate. It
+dispatches<00:02:51.092><c> work,</c><00:02:51.692><c> supervises,</c><00:02:52.892><c> and</c><00:02:53.092><c> only</c>
+
+00:02:53.482 --> 00:02:53.492 align:start position:0%
+dispatches work, supervises, and only
+ 
+
+00:02:53.492 --> 00:02:56.482 align:start position:0%
+dispatches work, supervises, and only
+comes<00:02:53.792><c> back</c><00:02:54.092><c> to</c><00:02:54.192><c> you</c><00:02:54.592><c> for</c><00:02:54.892><c> real</c><00:02:55.192><c> decisions.</c>
+
+00:02:56.482 --> 00:02:56.492 align:start position:0%
+comes back to you for real decisions.
+ 
+
+00:02:56.492 --> 00:02:58.482 align:start position:0%
+comes back to you for real decisions.
+The<00:02:56.592><c> crewmates</c><00:02:57.392><c> never</c><00:02:57.792><c> talk</c><00:02:58.192><c> to</c><00:02:58.292><c> you</c>
+
+00:02:58.482 --> 00:02:58.492 align:start position:0%
+The crewmates never talk to you
+ 
+
+00:02:58.492 --> 00:02:59.782 align:start position:0%
+The crewmates never talk to you
+directly.
+
+00:02:59.782 --> 00:02:59.792 align:start position:0%
+directly.
+ 
+
+00:02:59.792 --> 00:03:02.482 align:start position:0%
+directly.
+A<00:02:59.992><c> visible</c><00:03:00.492><c> crew</c><00:03:00.992><c> comes</c><00:03:01.292><c> next.</c>
+
+00:03:02.482 --> 00:03:02.492 align:start position:0%
+A visible crew comes next.
+ 
+
+00:03:02.492 --> 00:03:05.082 align:start position:0%
+A visible crew comes next.
+Every<00:03:02.792><c> crewmate</c><00:03:03.392><c> runs</c><00:03:03.792><c> in</c><00:03:03.892><c> its</c><00:03:04.192><c> own</c><00:03:04.492><c> tmux</c>
+
+00:03:05.082 --> 00:03:05.092 align:start position:0%
+Every crewmate runs in its own tmux
+ 
+
+00:03:05.092 --> 00:03:07.482 align:start position:0%
+Every crewmate runs in its own tmux
+window<00:03:05.692><c> or</c><00:03:05.992><c> herder</c><00:03:06.492><c> tab.</c>
+
+00:03:07.482 --> 00:03:07.492 align:start position:0%
+window or herder tab.
+ 
+
+00:03:07.492 --> 00:03:09.282 align:start position:0%
+window or herder tab.
+And there's<00:03:07.692><c> experimental</c><00:03:08.492><c> support</c><00:03:09.092><c> for</c>
+
+00:03:09.282 --> 00:03:09.292 align:start position:0%
+And there's experimental support for
+ 
+
+00:03:09.292 --> 00:03:14.182 align:start position:0%
+And there's experimental support for
+zellij,<00:03:10.192><c> tmux,</c><00:03:11.292><c> orca,</c><00:03:12.092><c> turn,</c><00:03:12.792><c> and</c><00:03:13.092><c> t3</c><00:03:13.692><c> code</c>
+
+00:03:14.182 --> 00:03:14.192 align:start position:0%
+zellij, tmux, orca, turn, and t3 code
+ 
+
+00:03:14.192 --> 00:03:15.282 align:start position:0%
+zellij, tmux, orca, turn, and t3 code
+too.
+
+00:03:15.282 --> 00:03:15.292 align:start position:0%
+too.
+ 
+
+00:03:15.292 --> 00:03:17.682 align:start position:0%
+too.
+So<00:03:15.392><c> you</c><00:03:15.492><c> can</c><00:03:15.692><c> watch</c><00:03:15.992><c> a</c><00:03:16.092><c> worker</c><00:03:16.392><c> type</c><00:03:17.092><c> or</c><00:03:17.292><c> jump</c>
+
+00:03:17.682 --> 00:03:17.692 align:start position:0%
+So you can watch a worker type or jump
+ 
+
+00:03:17.692 --> 00:03:19.582 align:start position:0%
+So you can watch a worker type or jump
+in<00:03:17.992><c> and</c><00:03:18.192><c> steer</c><00:03:18.592><c> it.</c>
+
+00:03:19.582 --> 00:03:19.592 align:start position:0%
+in and steer it.
+ 
+
+00:03:19.592 --> 00:03:22.182 align:start position:0%
+in and steer it.
+Disposable<00:03:20.292><c> work</c><00:03:20.592><c> trees</c><00:03:21.192><c> keep</c><00:03:21.492><c> the</c><00:03:21.592><c> work</c><00:03:21.992><c> from</c>
+
+00:03:22.182 --> 00:03:22.192 align:start position:0%
+Disposable work trees keep the work from
+ 
+
+00:03:22.192 --> 00:03:23.482 align:start position:0%
+Disposable work trees keep the work from
+colliding.
+
+00:03:23.482 --> 00:03:23.492 align:start position:0%
+colliding.
+ 
+
+00:03:23.492 --> 00:03:26.582 align:start position:0%
+colliding.
+Each<00:03:23.792><c> task</c><00:03:24.292><c> runs</c><00:03:24.692><c> in</c><00:03:24.792><c> a</c><00:03:24.892><c> clean</c><00:03:25.392><c> work</c><00:03:25.692><c> tree</c><00:03:26.292><c> made</c>
+
+00:03:26.582 --> 00:03:26.592 align:start position:0%
+Each task runs in a clean work tree made
+ 
+
+00:03:26.592 --> 00:03:28.782 align:start position:0%
+Each task runs in a clean work tree made
+by<00:03:26.692><c> Treehouse,</c><00:03:27.792><c> which</c><00:03:27.992><c> is</c><00:03:28.092><c> another</c><00:03:28.592><c> one</c><00:03:28.692><c> of</c>
+
+00:03:28.782 --> 00:03:28.792 align:start position:0%
+by Treehouse, which is another one of
+ 
+
+00:03:28.792 --> 00:03:30.082 align:start position:0%
+by Treehouse, which is another one of
+his<00:03:28.992><c> tools.</c>
+
+00:03:30.082 --> 00:03:30.092 align:start position:0%
+his tools.
+ 
+
+00:03:30.092 --> 00:03:32.482 align:start position:0%
+his tools.
+So<00:03:30.292><c> three</c><00:03:30.792><c> agents</c><00:03:31.392><c> can</c><00:03:31.592><c> work</c><00:03:31.892><c> on</c><00:03:31.992><c> the</c><00:03:32.092><c> same</c>
+
+00:03:32.482 --> 00:03:32.492 align:start position:0%
+So three agents can work on the same
+ 
+
+00:03:32.492 --> 00:03:35.182 align:start position:0%
+So three agents can work on the same
+repo<00:03:32.892><c> at</c><00:03:33.092><c> once</c><00:03:33.992><c> and</c><00:03:34.192><c> never</c><00:03:34.592><c> step</c><00:03:34.892><c> on</c><00:03:34.992><c> each</c>
+
+00:03:35.182 --> 00:03:35.192 align:start position:0%
+repo at once and never step on each
+ 
+
+00:03:35.192 --> 00:03:38.282 align:start position:0%
+repo at once and never step on each
+other.<00:03:35.992><c> Two</c><00:03:36.192><c> task</c><00:03:36.692><c> shapes</c><00:03:37.192><c> decide</c><00:03:37.792><c> what</c><00:03:37.992><c> comes</c>
+
+00:03:38.282 --> 00:03:38.292 align:start position:0%
+other. Two task shapes decide what comes
+ 
+
+00:03:38.292 --> 00:03:39.982 align:start position:0%
+other. Two task shapes decide what comes
+out<00:03:38.492><c> the</c><00:03:38.692><c> other</c><00:03:38.992><c> end.</c>
+
+00:03:39.982 --> 00:03:39.992 align:start position:0%
+out the other end.
+ 
+
+00:03:39.992 --> 00:03:43.582 align:start position:0%
+out the other end.
+Ship<00:03:40.292><c> tasks</c><00:03:41.092><c> deliver</c><00:03:41.492><c> actual</c><00:03:42.092><c> code</c><00:03:42.392><c> changes.</c>
+
+00:03:43.582 --> 00:03:43.592 align:start position:0%
+Ship tasks deliver actual code changes.
+ 
+
+00:03:43.592 --> 00:03:46.882 align:start position:0%
+Ship tasks deliver actual code changes.
+Scout<00:03:43.992><c> tasks</c><00:03:44.792><c> only</c><00:03:45.192><c> investigate</c><00:03:46.192><c> and</c><00:03:46.392><c> leave</c><00:03:46.692><c> a</c>
+
+00:03:46.882 --> 00:03:46.892 align:start position:0%
+Scout tasks only investigate and leave a
+ 
+
+00:03:46.892 --> 00:03:49.382 align:start position:0%
+Scout tasks only investigate and leave a
+written<00:03:47.292><c> report,</c><00:03:48.192><c> which</c><00:03:48.292><c> is</c><00:03:48.492><c> great</c><00:03:49.192><c> when</c><00:03:49.292><c> you</c>
+
+00:03:49.382 --> 00:03:49.392 align:start position:0%
+written report, which is great when you
+ 
+
+00:03:49.392 --> 00:03:51.782 align:start position:0%
+written report, which is great when you
+want<00:03:49.692><c> research</c><00:03:50.492><c> before</c><00:03:50.992><c> you</c><00:03:51.092><c> commit</c><00:03:51.592><c> to</c><00:03:51.692><c> a</c>
+
+00:03:51.782 --> 00:03:51.792 align:start position:0%
+want research before you commit to a
+ 
+
+00:03:51.792 --> 00:03:53.182 align:start position:0%
+want research before you commit to a
+fix.
+
+00:03:53.182 --> 00:03:53.192 align:start position:0%
+fix.
+ 
+
+00:03:53.192 --> 00:03:56.682 align:start position:0%
+fix.
+Project<00:03:53.692><c> modes</c><00:03:54.292><c> control</c><00:03:54.892><c> how</c><00:03:55.192><c> code</c><00:03:55.692><c> lands.</c>
+
+00:03:56.682 --> 00:03:56.692 align:start position:0%
+Project modes control how code lands.
+ 
+
+00:03:56.692 --> 00:03:58.982 align:start position:0%
+Project modes control how code lands.
+Each<00:03:56.992><c> project</c><00:03:57.492><c> you</c><00:03:57.592><c> register</c><00:03:58.392><c> ships</c><00:03:58.792><c> through</c>
+
+00:03:58.982 --> 00:03:58.992 align:start position:0%
+Each project you register ships through
+ 
+
+00:03:58.992 --> 00:04:02.484 align:start position:0%
+Each project you register ships through
+no<00:03:59.292><c> mistakes</c><00:04:00.292><c> through</c><00:04:00.492><c> a</c><00:04:00.592><c> direct</c><00:04:01.092><c> PR</c><00:04:01.892><c> or</c><00:04:01.992><c> local</c>
+
+00:04:02.484 --> 00:04:02.494 align:start position:0%
+no mistakes through a direct PR or local
+ 
+
+00:04:02.494 --> 00:04:05.584 align:start position:0%
+no mistakes through a direct PR or local
+only.<00:04:03.494><c> There's</c><00:04:03.694><c> an</c><00:04:03.794><c> optional</c><00:04:04.394><c> YOLO</c><00:04:04.894><c> flag</c><00:04:05.494><c> if</c>
+
+00:04:05.584 --> 00:04:05.594 align:start position:0%
+only. There's an optional YOLO flag if
+ 
+
+00:04:05.594 --> 00:04:07.684 align:start position:0%
+only. There's an optional YOLO flag if
+you<00:04:05.694><c> want</c><00:04:05.894><c> the</c><00:04:05.994><c> first</c><00:04:06.394><c> mate</c><00:04:06.794><c> to</c><00:04:06.894><c> merge</c><00:04:07.294><c> on</c><00:04:07.494><c> its</c>
+
+00:04:07.684 --> 00:04:07.694 align:start position:0%
+you want the first mate to merge on its
+ 
+
+00:04:07.694 --> 00:04:09.784 align:start position:0%
+you want the first mate to merge on its
+own,<00:04:08.294><c> and</c><00:04:08.494><c> options</c><00:04:08.994><c> for</c><00:04:09.094><c> things</c><00:04:09.494><c> like</c><00:04:09.694><c> a</c>
+
+00:04:09.784 --> 00:04:09.794 align:start position:0%
+own, and options for things like a
+ 
+
+00:04:09.794 --> 00:04:12.484 align:start position:0%
+own, and options for things like a
+custom<00:04:10.294><c> branch</c><00:04:10.694><c> prefix</c><00:04:11.594><c> or</c><00:04:11.794><c> publishing</c><00:04:12.394><c> to</c>
+
+00:04:12.484 --> 00:04:12.494 align:start position:0%
+custom branch prefix or publishing to
+ 
+
+00:04:12.494 --> 00:04:15.684 align:start position:0%
+custom branch prefix or publishing to
+Gerrit<00:04:13.194><c> instead</c><00:04:13.594><c> of</c><00:04:13.694><c> GitHub.</c><00:04:14.694><c> Event-driven</c>
+
+00:04:15.684 --> 00:04:15.694 align:start position:0%
+Gerrit instead of GitHub. Event-driven
+ 
+
+00:04:15.694 --> 00:04:18.384 align:start position:0%
+Gerrit instead of GitHub. Event-driven
+zero<00:04:16.094><c> token</c><00:04:16.594><c> supervision</c><00:04:17.493><c> is</c><00:04:17.694><c> the</c><00:04:17.794><c> part</c><00:04:18.194><c> I</c>
+
+00:04:18.384 --> 00:04:18.394 align:start position:0%
+zero token supervision is the part I
+ 
+
+00:04:18.394 --> 00:04:21.784 align:start position:0%
+zero token supervision is the part I
+find<00:04:18.794><c> smartest.</c><00:04:20.094><c> Most</c><00:04:20.594><c> always-on</c><00:04:21.394><c> agent</c>
+
+00:04:21.784 --> 00:04:21.794 align:start position:0%
+find smartest. Most always-on agent
+ 
+
+00:04:21.794 --> 00:04:24.284 align:start position:0%
+find smartest. Most always-on agent
+setups<00:04:22.494><c> wake</c><00:04:22.894><c> the</c><00:04:22.994><c> model</c><00:04:23.294><c> up</c><00:04:23.694><c> every</c><00:04:23.994><c> few</c>
+
+00:04:24.284 --> 00:04:24.294 align:start position:0%
+setups wake the model up every few
+ 
+
+00:04:24.294 --> 00:04:27.084 align:start position:0%
+setups wake the model up every few
+seconds<00:04:24.994><c> to</c><00:04:25.094><c> check</c><00:04:25.494><c> if</c><00:04:25.694><c> anything</c><00:04:26.194><c> changed,</c>
+
+00:04:27.084 --> 00:04:27.094 align:start position:0%
+seconds to check if anything changed,
+ 
+
+00:04:27.094 --> 00:04:29.684 align:start position:0%
+seconds to check if anything changed,
+and<00:04:27.394><c> every</c><00:04:27.794><c> one</c><00:04:27.994><c> of</c><00:04:28.094><c> those</c><00:04:28.294><c> check-ins</c><00:04:29.094><c> costs</c>
+
+00:04:29.684 --> 00:04:29.694 align:start position:0%
+and every one of those check-ins costs
+ 
+
+00:04:29.694 --> 00:04:33.384 align:start position:0%
+and every one of those check-ins costs
+tokens.<00:04:30.994><c> First</c><00:04:31.394><c> mate</c><00:04:31.894><c> hands</c><00:04:32.294><c> that</c><00:04:32.494><c> job</c><00:04:33.094><c> to</c><00:04:33.294><c> a</c>
+
+00:04:33.384 --> 00:04:33.394 align:start position:0%
+tokens. First mate hands that job to a
+ 
+
+00:04:33.394 --> 00:04:36.184 align:start position:0%
+tokens. First mate hands that job to a
+bash<00:04:33.894><c> watcher.</c><00:04:34.894><c> The</c><00:04:34.994><c> script</c><00:04:35.494><c> sleeps</c><00:04:35.994><c> on</c><00:04:36.094><c> the</c>
+
+00:04:36.184 --> 00:04:36.194 align:start position:0%
+bash watcher. The script sleeps on the
+ 
+
+00:04:36.194 --> 00:04:38.984 align:start position:0%
+bash watcher. The script sleeps on the
+fleet<00:04:36.894><c> and</c><00:04:37.094><c> only</c><00:04:37.494><c> wakes</c><00:04:37.794><c> the</c><00:04:37.894><c> first</c><00:04:38.294><c> mate</c><00:04:38.794><c> when</c>
+
+00:04:38.984 --> 00:04:38.994 align:start position:0%
+fleet and only wakes the first mate when
+ 
+
+00:04:38.994 --> 00:04:41.184 align:start position:0%
+fleet and only wakes the first mate when
+something<00:04:39.594><c> needs</c><00:04:39.894><c> attention.</c><00:04:40.894><c> So</c><00:04:41.094><c> the</c>
+
+00:04:41.184 --> 00:04:41.194 align:start position:0%
+something needs attention. So the
+ 
+
+00:04:41.194 --> 00:04:43.984 align:start position:0%
+something needs attention. So the
+waiting<00:04:41.894><c> is</c><00:04:42.094><c> basically</c><00:04:42.694><c> free.</c>
+
+00:04:43.984 --> 00:04:43.994 align:start position:0%
+waiting is basically free.
+ 
+
+00:04:43.994 --> 00:04:46.184 align:start position:0%
+waiting is basically free.
+The<00:04:44.094><c> strict</c><00:04:44.494><c> project</c><00:04:44.994><c> boundary</c><00:04:45.794><c> keeps</c><00:04:46.094><c> the</c>
+
+00:04:46.184 --> 00:04:46.194 align:start position:0%
+The strict project boundary keeps the
+ 
+
+00:04:46.194 --> 00:04:49.584 align:start position:0%
+The strict project boundary keeps the
+first<00:04:46.694><c> mate</c><00:04:47.094><c> read-only</c><00:04:48.094><c> over</c><00:04:48.394><c> your</c><00:04:48.594><c> projects,</c>
+
+00:04:49.584 --> 00:04:49.594 align:start position:0%
+first mate read-only over your projects,
+ 
+
+00:04:49.594 --> 00:04:51.784 align:start position:0%
+first mate read-only over your projects,
+apart<00:04:49.894><c> from</c><00:04:50.094><c> a</c><00:04:50.194><c> few</c><00:04:50.594><c> guarded</c><00:04:51.094><c> actions</c><00:04:51.594><c> you</c>
+
+00:04:51.784 --> 00:04:51.794 align:start position:0%
+apart from a few guarded actions you
+ 
+
+00:04:51.794 --> 00:04:52.984 align:start position:0%
+apart from a few guarded actions you
+approve.
+
+00:04:52.984 --> 00:04:52.994 align:start position:0%
+approve.
+ 
+
+00:04:52.994 --> 00:04:56.484 align:start position:0%
+approve.
+It's<00:04:53.194><c> also</c><00:04:53.894><c> restart-proof.</c><00:04:55.394><c> All</c><00:04:55.594><c> state</c><00:04:56.094><c> lives</c>
+
+00:04:56.484 --> 00:04:56.494 align:start position:0%
+It's also restart-proof. All state lives
+ 
+
+00:04:56.494 --> 00:04:59.284 align:start position:0%
+It's also restart-proof. All state lives
+on<00:04:56.694><c> disk,</c><00:04:57.394><c> so</c><00:04:57.594><c> after</c><00:04:57.994><c> a</c><00:04:57.994><c> reboot,</c><00:04:58.794><c> the</c><00:04:58.894><c> next</c>
+
+00:04:59.284 --> 00:04:59.294 align:start position:0%
+on disk, so after a reboot, the next
+ 
+
+00:04:59.294 --> 00:05:02.484 align:start position:0%
+on disk, so after a reboot, the next
+session<00:04:59.794><c> picks</c><00:05:00.094><c> up</c><00:05:00.394><c> where</c><00:05:00.594><c> things</c><00:05:01.094><c> left</c><00:05:01.394><c> off.</c>
+
+00:05:02.484 --> 00:05:02.494 align:start position:0%
+session picks up where things left off.
+ 
+
+00:05:02.494 --> 00:05:04.884 align:start position:0%
+session picks up where things left off.
+Second<00:05:02.894><c> mates</c><00:05:03.294><c> are</c><00:05:03.594><c> optional</c><00:05:04.394><c> for</c><00:05:04.494><c> bigger</c>
+
+00:05:04.884 --> 00:05:04.894 align:start position:0%
+Second mates are optional for bigger
+ 
+
+00:05:04.894 --> 00:05:07.884 align:start position:0%
+Second mates are optional for bigger
+fleets.<00:05:05.894><c> They're</c><00:05:06.094><c> extra</c><00:05:06.594><c> persistent</c><00:05:07.294><c> mates</c>
+
+00:05:07.884 --> 00:05:07.894 align:start position:0%
+fleets. They're extra persistent mates
+ 
+
+00:05:07.894 --> 00:05:10.484 align:start position:0%
+fleets. They're extra persistent mates
+running<00:05:08.194><c> from</c><00:05:08.394><c> their</c><00:05:08.694><c> own</c><00:05:09.094><c> isolated</c><00:05:09.694><c> homes</c><00:05:10.394><c> on</c>
+
+00:05:10.484 --> 00:05:10.494 align:start position:0%
+running from their own isolated homes on
+ 
+
+00:05:10.494 --> 00:05:13.184 align:start position:0%
+running from their own isolated homes on
+the<00:05:10.594><c> same</c><00:05:10.994><c> machine</c><00:05:11.794><c> or</c><00:05:11.994><c> another</c><00:05:12.394><c> one</c><00:05:12.894><c> over</c>
+
+00:05:13.184 --> 00:05:13.194 align:start position:0%
+the same machine or another one over
+ 
+
+00:05:13.194 --> 00:05:16.684 align:start position:0%
+the same machine or another one over
+SSH.<00:05:14.494><c> An</c><00:05:14.594><c> optional</c><00:05:15.094><c> relay</c><00:05:15.694><c> can</c><00:05:15.894><c> also</c><00:05:16.294><c> answer</c>
+
+00:05:16.684 --> 00:05:16.694 align:start position:0%
+SSH. An optional relay can also answer
+ 
+
+00:05:16.694 --> 00:05:19.584 align:start position:0%
+SSH. An optional relay can also answer
+your<00:05:16.794><c> mentions</c><00:05:17.294><c> on</c><00:05:17.594><c> X</c><00:05:18.094><c> and</c><00:05:18.294><c> Discord.</c>
+
+00:05:19.584 --> 00:05:19.594 align:start position:0%
+your mentions on X and Discord.
+ 
+
+00:05:19.594 --> 00:05:22.184 align:start position:0%
+your mentions on X and Discord.
+Setup<00:05:19.894><c> starts</c><00:05:20.394><c> with</c><00:05:20.594><c> a</c><00:05:20.594><c> supported</c><00:05:21.194><c> harness.</c>
+
+00:05:22.184 --> 00:05:22.194 align:start position:0%
+Setup starts with a supported harness.
+ 
+
+00:05:22.194 --> 00:05:25.784 align:start position:0%
+Setup starts with a supported harness.
+Claude<00:05:22.594><c> Code,</c><00:05:23.294><c> Grok,</c><00:05:23.894><c> and</c><00:05:24.094><c> Py</c><00:05:24.894><c> are</c><00:05:24.994><c> the</c><00:05:25.094><c> three</c>
+
+00:05:25.784 --> 00:05:25.794 align:start position:0%
+Claude Code, Grok, and Py are the three
+ 
+
+00:05:25.794 --> 00:05:30.084 align:start position:0%
+Claude Code, Grok, and Py are the three
+equal<00:05:26.194><c> top</c><00:05:26.694><c> picks.</c><00:05:27.694><c> OhMyPy,</c><00:05:28.794><c> Codex,</c><00:05:29.794><c> Open</c>
+
+00:05:30.084 --> 00:05:30.094 align:start position:0%
+equal top picks. OhMyPy, Codex, Open
+ 
+
+00:05:30.094 --> 00:05:33.984 align:start position:0%
+equal top picks. OhMyPy, Codex, Open
+Code,<00:05:30.894><c> Cursor</c><00:05:31.394><c> Agent</c><00:05:31.794><c> CLI,</c><00:05:32.794><c> and</c><00:05:33.094><c> Anti-Gravity</c>
+
+00:05:33.984 --> 00:05:33.994 align:start position:0%
+Code, Cursor Agent CLI, and Anti-Gravity
+ 
+
+00:05:33.994 --> 00:05:36.684 align:start position:0%
+Code, Cursor Agent CLI, and Anti-Gravity
+CLI<00:05:34.794><c> are</c><00:05:34.994><c> verified</c><00:05:35.794><c> too.</c>
+
+00:05:36.684 --> 00:05:36.694 align:start position:0%
+CLI are verified too.
+ 
+
+00:05:36.694 --> 00:05:39.284 align:start position:0%
+CLI are verified too.
+You<00:05:36.794><c> also</c><00:05:37.194><c> need</c><00:05:37.494><c> Git</c><00:05:37.994><c> and</c><00:05:38.094><c> the</c><00:05:38.194><c> GitHub</c><00:05:38.694><c> CLI</c>
+
+00:05:39.284 --> 00:05:39.294 align:start position:0%
+You also need Git and the GitHub CLI
+ 
+
+00:05:39.294 --> 00:05:42.284 align:start position:0%
+You also need Git and the GitHub CLI
+logged<00:05:39.794><c> in,</c><00:05:40.494><c> plus</c><00:05:40.894><c> tmux,</c><00:05:41.894><c> which</c><00:05:41.994><c> is</c><00:05:42.094><c> the</c>
+
+00:05:42.284 --> 00:05:42.294 align:start position:0%
+logged in, plus tmux, which is the
+ 
+
+00:05:42.294 --> 00:05:45.284 align:start position:0%
+logged in, plus tmux, which is the
+default<00:05:42.894><c> backend.</c><00:05:44.094><c> If</c><00:05:44.194><c> something</c><00:05:44.594><c> is</c><00:05:44.794><c> missing</c>
+
+00:05:45.284 --> 00:05:45.294 align:start position:0%
+default backend. If something is missing
+ 
+
+00:05:45.294 --> 00:05:48.184 align:start position:0%
+default backend. If something is missing
+or<00:05:45.494><c> out</c><00:05:45.694><c> of</c><00:05:45.794><c> date,</c><00:05:46.494><c> the</c><00:05:46.594><c> first</c><00:05:47.094><c> mate</c><00:05:47.394><c> notices</c>
+
+00:05:48.184 --> 00:05:48.194 align:start position:0%
+or out of date, the first mate notices
+ 
+
+00:05:48.194 --> 00:05:51.184 align:start position:0%
+or out of date, the first mate notices
+and<00:05:48.394><c> offers</c><00:05:48.894><c> to</c><00:05:48.994><c> install</c><00:05:49.594><c> it,</c><00:05:50.094><c> but</c><00:05:50.294><c> only</c><00:05:50.794><c> after</c>
+
+00:05:51.184 --> 00:05:51.194 align:start position:0%
+and offers to install it, but only after
+ 
+
+00:05:51.194 --> 00:05:53.184 align:start position:0%
+and offers to install it, but only after
+you<00:05:51.394><c> say</c><00:05:51.994><c> yes.</c>
+
+00:05:53.184 --> 00:05:53.194 align:start position:0%
+you say yes.
+ 
+
+00:05:53.194 --> 00:05:57.184 align:start position:0%
+you say yes.
+Installing<00:05:53.994><c> is</c><00:05:54.294><c> three</c><00:05:54.694><c> commands.</c><00:05:55.794><c> Run</c><00:05:56.394><c> gh</c>
+
+00:05:57.184 --> 00:05:57.194 align:start position:0%
+Installing is three commands. Run gh
+ 
+
+00:05:57.194 --> 00:06:00.484 align:start position:0%
+Installing is three commands. Run gh
+auth<00:05:57.594><c> login,</c><00:05:58.494><c> then</c><00:05:58.994><c> git</c><00:05:59.294><c> clone</c><00:05:59.994><c> the</c><00:06:00.094><c> first</c>
+
+00:06:00.484 --> 00:06:00.494 align:start position:0%
+auth login, then git clone the first
+ 
+
+00:06:00.494 --> 00:06:05.484 align:start position:0%
+auth login, then git clone the first
+mate<00:06:00.794><c> repo</c><00:06:01.394><c> from</c><00:06:01.694><c> github.com/kochan/good.</c>
+
+00:06:05.484 --> 00:06:05.494 align:start position:0%
+ 
+ 
+
+00:06:05.494 --> 00:06:08.785 align:start position:0%
+ 
+Then<00:06:05.995><c> CD</c><00:06:06.595><c> into</c><00:06:06.795><c> the</c><00:06:06.895><c> first</c><00:06:07.395><c> mate</c><00:06:07.695><c> folder.</c>
+
+00:06:08.785 --> 00:06:08.795 align:start position:0%
+Then CD into the first mate folder.
+ 
+
+00:06:08.795 --> 00:06:10.685 align:start position:0%
+Then CD into the first mate folder.
+After<00:06:09.095><c> that,</c><00:06:09.695><c> you</c><00:06:09.795><c> just</c><00:06:10.195><c> launch</c><00:06:10.495><c> your</c>
+
+00:06:10.685 --> 00:06:10.695 align:start position:0%
+After that, you just launch your
+ 
+
+00:06:10.695 --> 00:06:13.285 align:start position:0%
+After that, you just launch your
+harness.<00:06:11.595><c> So</c><00:06:11.695><c> for</c><00:06:11.895><c> Claude</c><00:06:12.295><c> code,</c><00:06:12.895><c> you</c><00:06:12.995><c> type</c>
+
+00:06:13.285 --> 00:06:13.295 align:start position:0%
+harness. So for Claude code, you type
+ 
+
+00:06:13.295 --> 00:06:16.185 align:start position:0%
+harness. So for Claude code, you type
+Claude<00:06:14.295><c> and</c><00:06:14.595><c> agents.md</c>
+
+00:06:16.185 --> 00:06:16.195 align:start position:0%
+Claude and agents.md
+ 
+
+00:06:16.195 --> 00:06:18.985 align:start position:0%
+Claude and agents.md
+takes<00:06:16.595><c> over.</c><00:06:17.295><c> Grok</c><00:06:17.795><c> and</c><00:06:17.895><c> cursor</c><00:06:18.595><c> need</c><00:06:18.795><c> the</c>
+
+00:06:18.985 --> 00:06:18.995 align:start position:0%
+takes over. Grok and cursor need the
+ 
+
+00:06:18.995 --> 00:06:21.985 align:start position:0%
+takes over. Grok and cursor need the
+dash<00:06:19.495><c> dash</c><00:06:19.895><c> trust</c><00:06:20.495><c> flag</c><00:06:21.195><c> so</c><00:06:21.295><c> the</c><00:06:21.395><c> project</c>
+
+00:06:21.985 --> 00:06:21.995 align:start position:0%
+dash dash trust flag so the project
+ 
+
+00:06:21.995 --> 00:06:25.185 align:start position:0%
+dash dash trust flag so the project
+hooks<00:06:22.395><c> load</c><00:06:23.295><c> and</c><00:06:23.495><c> Pi</c><00:06:23.895><c> asks</c><00:06:24.395><c> you</c><00:06:24.495><c> to</c><00:06:24.695><c> approve</c><00:06:25.095><c> a</c>
+
+00:06:25.185 --> 00:06:25.195 align:start position:0%
+hooks load and Pi asks you to approve a
+ 
+
+00:06:25.195 --> 00:06:27.885 align:start position:0%
+hooks load and Pi asks you to approve a
+trust<00:06:25.695><c> prompt</c><00:06:26.295><c> the</c><00:06:26.395><c> first</c><00:06:26.795><c> time.</c>
+
+00:06:27.885 --> 00:06:27.895 align:start position:0%
+trust prompt the first time.
+ 
+
+00:06:27.895 --> 00:06:29.985 align:start position:0%
+trust prompt the first time.
+Talking<00:06:28.295><c> to</c><00:06:28.495><c> it</c><00:06:28.795><c> feels</c><00:06:29.095><c> like</c><00:06:29.295><c> texting</c><00:06:29.895><c> a</c>
+
+00:06:29.985 --> 00:06:29.995 align:start position:0%
+Talking to it feels like texting a
+ 
+
+00:06:29.995 --> 00:06:31.285 align:start position:0%
+Talking to it feels like texting a
+coworker.
+
+00:06:31.285 --> 00:06:31.295 align:start position:0%
+coworker.
+ 
+
+00:06:31.295 --> 00:06:33.185 align:start position:0%
+coworker.
+The<00:06:31.395><c> example</c><00:06:31.895><c> in</c><00:06:31.995><c> the</c><00:06:32.095><c> repo</c><00:06:32.595><c> goes</c><00:06:32.795><c> something</c>
+
+00:06:33.185 --> 00:06:33.195 align:start position:0%
+The example in the repo goes something
+ 
+
+00:06:33.195 --> 00:06:36.885 align:start position:0%
+The example in the repo goes something
+like,<00:06:33.895><c> ahoy,</c><00:06:34.795><c> look</c><00:06:34.995><c> at</c><00:06:35.095><c> my</c><00:06:35.295><c> GitHub</c><00:06:35.795><c> project.</c>
+
+00:06:36.885 --> 00:06:36.895 align:start position:0%
+like, ahoy, look at my GitHub project.
+ 
+
+00:06:36.895 --> 00:06:39.985 align:start position:0%
+like, ahoy, look at my GitHub project.
+Fix<00:06:37.195><c> the</c><00:06:37.295><c> flaky</c><00:06:37.795><c> login</c><00:06:38.295><c> test</c><00:06:38.995><c> and</c><00:06:39.295><c> add</c><00:06:39.695><c> dark</c>
+
+00:06:39.985 --> 00:06:39.995 align:start position:0%
+Fix the flaky login test and add dark
+ 
+
+00:06:39.995 --> 00:06:42.585 align:start position:0%
+Fix the flaky login test and add dark
+mode.<00:06:40.695><c> The</c><00:06:40.795><c> first</c><00:06:41.195><c> mate</c><00:06:41.495><c> clones</c><00:06:41.995><c> the</c><00:06:42.095><c> project</c>
+
+00:06:42.585 --> 00:06:42.595 align:start position:0%
+mode. The first mate clones the project
+ 
+
+00:06:42.595 --> 00:06:45.585 align:start position:0%
+mode. The first mate clones the project
+into<00:06:42.895><c> a</c><00:06:42.995><c> projects</c><00:06:43.695><c> folder</c><00:06:44.295><c> and</c><00:06:44.495><c> spawns</c><00:06:45.095><c> two</c>
+
+00:06:45.585 --> 00:06:45.595 align:start position:0%
+into a projects folder and spawns two
+ 
+
+00:06:45.595 --> 00:06:48.485 align:start position:0%
+into a projects folder and spawns two
+separate<00:06:46.095><c> workers.</c><00:06:47.295><c> A</c><00:06:47.395><c> few</c><00:06:47.595><c> minutes</c><00:06:47.895><c> later,</c>
+
+00:06:48.485 --> 00:06:48.495 align:start position:0%
+separate workers. A few minutes later,
+ 
+
+00:06:48.495 --> 00:06:51.485 align:start position:0%
+separate workers. A few minutes later,
+you<00:06:48.595><c> get</c><00:06:48.795><c> a</c><00:06:48.895><c> message</c><00:06:49.295><c> saying</c><00:06:49.695><c> the</c><00:06:49.895><c> PR</c><00:06:50.495><c> is</c><00:06:50.695><c> ready</c>
+
+00:06:51.485 --> 00:06:51.495 align:start position:0%
+you get a message saying the PR is ready
+ 
+
+00:06:51.495 --> 00:06:54.885 align:start position:0%
+you get a message saying the PR is ready
+with<00:06:51.695><c> a</c><00:06:51.795><c> risk</c><00:06:52.095><c> level</c><00:06:52.695><c> and</c><00:06:52.895><c> the</c><00:06:52.995><c> CI</c><00:06:53.495><c> status.</c><00:06:54.695><c> You</c>
+
+00:06:54.885 --> 00:06:54.895 align:start position:0%
+with a risk level and the CI status. You
+ 
+
+00:06:54.895 --> 00:06:57.685 align:start position:0%
+with a risk level and the CI status. You
+reply,<00:06:55.795><c> all</c><00:06:55.995><c> right,</c><00:06:56.595><c> merge</c><00:06:56.895><c> it.</c>
+
+00:06:57.685 --> 00:06:57.695 align:start position:0%
+reply, all right, merge it.
+ 
+
+00:06:57.695 --> 00:07:01.085 align:start position:0%
+reply, all right, merge it.
+That's<00:06:58.295><c> the</c><00:06:58.495><c> whole</c><00:06:59.195><c> loop.</c><00:07:00.095><c> Under</c><00:07:00.295><c> the</c><00:07:00.395><c> hood,</c>
+
+00:07:01.085 --> 00:07:01.095 align:start position:0%
+That's the whole loop. Under the hood,
+ 
+
+00:07:01.095 --> 00:07:03.685 align:start position:0%
+That's the whole loop. Under the hood,
+the<00:07:01.195><c> first</c><00:07:01.595><c> mate</c><00:07:02.095><c> writes</c><00:07:02.395><c> a</c><00:07:02.495><c> brief</c><00:07:03.095><c> for</c><00:07:03.295><c> each</c>
+
+00:07:03.685 --> 00:07:03.695 align:start position:0%
+the first mate writes a brief for each
+ 
+
+00:07:03.695 --> 00:07:06.585 align:start position:0%
+the first mate writes a brief for each
+task<00:07:04.595><c> and</c><00:07:04.795><c> a</c><00:07:04.795><c> spawn</c><00:07:05.395><c> script</c><00:07:05.895><c> opens</c><00:07:06.295><c> a</c><00:07:06.295><c> new</c>
+
+00:07:06.585 --> 00:07:06.595 align:start position:0%
+task and a spawn script opens a new
+ 
+
+00:07:06.595 --> 00:07:09.085 align:start position:0%
+task and a spawn script opens a new
+terminal<00:07:07.095><c> session</c><00:07:07.795><c> and</c><00:07:07.995><c> work</c><00:07:08.295><c> tree</c><00:07:08.795><c> for</c><00:07:08.995><c> the</c>
+
+00:07:09.085 --> 00:07:09.095 align:start position:0%
+terminal session and work tree for the
+ 
+
+00:07:09.095 --> 00:07:10.185 align:start position:0%
+terminal session and work tree for the
+worker.
+
+00:07:10.185 --> 00:07:10.195 align:start position:0%
+worker.
+ 
+
+00:07:10.195 --> 00:07:12.185 align:start position:0%
+worker.
+The<00:07:10.295><c> worker's</c><00:07:10.695><c> prompt</c><00:07:11.295><c> tells</c><00:07:11.595><c> it</c><00:07:11.695><c> to</c><00:07:11.895><c> work</c>
+
+00:07:12.185 --> 00:07:12.195 align:start position:0%
+The worker's prompt tells it to work
+ 
+
+00:07:12.195 --> 00:07:15.485 align:start position:0%
+The worker's prompt tells it to work
+alone,<00:07:13.095><c> stay</c><00:07:13.395><c> inside</c><00:07:13.895><c> its</c><00:07:13.995><c> work</c><00:07:14.295><c> tree,</c><00:07:14.995><c> never</c>
+
+00:07:15.485 --> 00:07:15.495 align:start position:0%
+alone, stay inside its work tree, never
+ 
+
+00:07:15.495 --> 00:07:19.185 align:start position:0%
+alone, stay inside its work tree, never
+push,<00:07:16.095><c> and</c><00:07:16.395><c> never</c><00:07:16.795><c> open</c><00:07:17.095><c> a</c><00:07:17.195><c> PR</c><00:07:17.795><c> by</c><00:07:17.995><c> itself.</c>
+
+00:07:19.185 --> 00:07:19.195 align:start position:0%
+push, and never open a PR by itself.
+ 
+
+00:07:19.195 --> 00:07:21.385 align:start position:0%
+push, and never open a PR by itself.
+When<00:07:19.295><c> a</c><00:07:19.395><c> ship</c><00:07:19.695><c> task</c><00:07:19.995><c> finishes,</c><00:07:20.795><c> it</c><00:07:20.995><c> goes</c>
+
+00:07:21.385 --> 00:07:21.395 align:start position:0%
+When a ship task finishes, it goes
+ 
+
+00:07:21.395 --> 00:07:24.285 align:start position:0%
+When a ship task finishes, it goes
+through<00:07:21.495><c> the</c><00:07:21.595><c> project's</c><00:07:22.195><c> mode,</c><00:07:22.995><c> becomes</c><00:07:23.395><c> a</c><00:07:23.495><c> PR</c>
+
+00:07:24.285 --> 00:07:24.295 align:start position:0%
+through the project's mode, becomes a PR
+ 
+
+00:07:24.295 --> 00:07:27.085 align:start position:0%
+through the project's mode, becomes a PR
+or<00:07:24.395><c> a</c><00:07:24.495><c> local</c><00:07:24.895><c> merge,</c><00:07:25.695><c> and</c><00:07:25.895><c> the</c><00:07:25.995><c> work</c><00:07:26.295><c> tree</c><00:07:26.795><c> gets</c>
+
+00:07:27.085 --> 00:07:27.095 align:start position:0%
+or a local merge, and the work tree gets
+ 
+
+00:07:27.095 --> 00:07:28.685 align:start position:0%
+or a local merge, and the work tree gets
+torn<00:07:27.495><c> down.</c>
+
+00:07:28.685 --> 00:07:28.695 align:start position:0%
+torn down.
+ 
+
+00:07:28.695 --> 00:07:31.185 align:start position:0%
+torn down.
+When<00:07:28.795><c> a</c><00:07:28.895><c> scout</c><00:07:29.295><c> task</c><00:07:29.695><c> finishes,</c><00:07:30.595><c> the</c><00:07:30.695><c> report</c>
+
+00:07:31.185 --> 00:07:31.195 align:start position:0%
+When a scout task finishes, the report
+ 
+
+00:07:31.195 --> 00:07:35.285 align:start position:0%
+When a scout task finishes, the report
+lands<00:07:31.595><c> in</c><00:07:31.695><c> a</c><00:07:31.795><c> data</c><00:07:32.295><c> folder</c><00:07:32.895><c> as</c><00:07:33.095><c> report.md</c>
+
+00:07:35.285 --> 00:07:35.295 align:start position:0%
+lands in a data folder as report.md
+ 
+
+00:07:35.295 --> 00:07:37.585 align:start position:0%
+lands in a data folder as report.md
+and<00:07:35.395><c> the</c><00:07:35.495><c> first</c><00:07:35.895><c> mate</c><00:07:36.395><c> relays</c><00:07:36.895><c> the</c><00:07:37.095><c> findings</c>
+
+00:07:37.585 --> 00:07:37.595 align:start position:0%
+and the first mate relays the findings
+ 
+
+00:07:37.595 --> 00:07:38.585 align:start position:0%
+and the first mate relays the findings
+to<00:07:37.695><c> you.</c>
+
+00:07:38.585 --> 00:07:38.595 align:start position:0%
+to you.
+ 
+
+00:07:38.595 --> 00:07:42.085 align:start position:0%
+to you.
+Built-in<00:07:39.095><c> skills</c><00:07:39.895><c> cover</c><00:07:40.195><c> the</c><00:07:40.295><c> day-to-day.</c><00:07:41.495><c> /</c>
+
+00:07:42.085 --> 00:07:42.095 align:start position:0%
+Built-in skills cover the day-to-day. /
+ 
+
+00:07:42.095 --> 00:07:45.785 align:start position:0%
+Built-in skills cover the day-to-day. /
+afk<00:07:42.995><c> puts</c><00:07:43.295><c> it</c><00:07:43.495><c> in</c><00:07:43.895><c> away</c><00:07:44.295><c> mode</c><00:07:44.995><c> so</c><00:07:45.295><c> wakes</c><00:07:45.595><c> get</c>
+
+00:07:45.785 --> 00:07:45.795 align:start position:0%
+afk puts it in away mode so wakes get
+ 
+
+00:07:45.795 --> 00:07:48.385 align:start position:0%
+afk puts it in away mode so wakes get
+handled<00:07:46.495><c> while</c><00:07:46.695><c> you</c><00:07:46.995><c> step</c><00:07:47.395><c> away.</c>
+
+00:07:48.385 --> 00:07:48.395 align:start position:0%
+handled while you step away.
+ 
+
+00:07:48.395 --> 00:07:51.585 align:start position:0%
+handled while you step away.
+/<00:07:48.795><c> quiet</c><00:07:49.695><c> keeps</c><00:07:49.995><c> routine</c><00:07:50.595><c> updates</c><00:07:51.295><c> out</c><00:07:51.495><c> of</c>
+
+00:07:51.585 --> 00:07:51.595 align:start position:0%
+/ quiet keeps routine updates out of
+ 
+
+00:07:51.595 --> 00:07:53.085 align:start position:0%
+/ quiet keeps routine updates out of
+your<00:07:51.695><c> main</c><00:07:52.095><c> chat.</c>
+
+00:07:53.085 --> 00:07:53.095 align:start position:0%
+your main chat.
+ 
+
+00:07:53.095 --> 00:07:56.285 align:start position:0%
+your main chat.
+/<00:07:53.695><c> ahoy</c><00:07:54.595><c> recaps</c><00:07:55.195><c> what</c><00:07:55.395><c> happened</c><00:07:55.895><c> since</c><00:07:56.195><c> your</c>
+
+00:07:56.285 --> 00:07:56.295 align:start position:0%
+/ ahoy recaps what happened since your
+ 
+
+00:07:56.295 --> 00:07:59.085 align:start position:0%
+/ ahoy recaps what happened since your
+last<00:07:56.695><c> message</c><00:07:57.495><c> and</c><00:07:57.695><c> walks</c><00:07:58.095><c> you</c><00:07:58.295><c> through</c><00:07:58.695><c> any</c>
+
+00:07:59.085 --> 00:07:59.095 align:start position:0%
+last message and walks you through any
+ 
+
+00:07:59.095 --> 00:08:03.385 align:start position:0%
+last message and walks you through any
+open<00:07:59.495><c> decisions</c><00:08:00.495><c> one</c><00:08:00.995><c> at</c><00:08:01.195><c> a</c><00:08:01.195><c> time.</c><00:08:02.095><c> /</c><00:08:02.595><c> bearings</c>
+
+00:08:03.385 --> 00:08:03.395 align:start position:0%
+open decisions one at a time. / bearings
+ 
+
+00:08:03.395 --> 00:08:05.685 align:start position:0%
+open decisions one at a time. / bearings
+gives<00:08:03.595><c> you</c><00:08:03.695><c> a</c><00:08:03.795><c> short</c><00:08:04.395><c> four-section</c><00:08:05.195><c> status</c>
+
+00:08:05.685 --> 00:08:05.695 align:start position:0%
+gives you a short four-section status
+ 
+
+00:08:05.695 --> 00:08:08.287 align:start position:0%
+gives you a short four-section status
+digest<00:08:06.595><c> and</c><00:08:06.795><c> you</c><00:08:06.895><c> can</c><00:08:07.095><c> save</c><00:08:07.397><c> it</c><00:08:07.597><c> as</c><00:08:07.697><c> a</c><00:08:07.797><c> dated</c>
+
+00:08:08.287 --> 00:08:08.297 align:start position:0%
+digest and you can save it as a dated
+ 
+
+00:08:08.297 --> 00:08:12.287 align:start position:0%
+digest and you can save it as a dated
+report<00:08:08.797><c> file.</c><00:08:09.697><c> Slash</c><00:08:10.297><c> lavish</c><00:08:10.897><c> URL</c><00:08:11.897><c> turns</c><00:08:12.297><c> a</c>
+
+00:08:12.287 --> 00:08:12.297 align:start position:0%
+report file. Slash lavish URL turns a
+ 
+
+00:08:12.297 --> 00:08:15.687 align:start position:0%
+report file. Slash lavish URL turns a
+webpage<00:08:13.097><c> into</c><00:08:13.297><c> a</c><00:08:13.397><c> snapshot</c><00:08:14.297><c> you</c><00:08:14.497><c> can</c><00:08:14.597><c> mark</c><00:08:14.897><c> up.</c>
+
+00:08:15.687 --> 00:08:15.697 align:start position:0%
+webpage into a snapshot you can mark up.
+ 
+
+00:08:15.697 --> 00:08:18.687 align:start position:0%
+webpage into a snapshot you can mark up.
+Slash<00:08:16.397><c> update</c><00:08:16.997><c> first</c><00:08:17.297><c> mate</c><00:08:18.097><c> updates</c><00:08:18.597><c> the</c>
+
+00:08:18.687 --> 00:08:18.697 align:start position:0%
+Slash update first mate updates the
+ 
+
+00:08:18.697 --> 00:08:21.587 align:start position:0%
+Slash update first mate updates the
+distro<00:08:19.197><c> safely</c><00:08:20.097><c> and</c><00:08:20.397><c> restarts</c><00:08:21.097><c> the</c><00:08:21.197><c> running</c>
+
+00:08:21.587 --> 00:08:21.597 align:start position:0%
+distro safely and restarts the running
+ 
+
+00:08:21.597 --> 00:08:25.187 align:start position:0%
+distro safely and restarts the running
+mates.<00:08:22.397><c> And</c><00:08:22.597><c> slash</c><00:08:23.197><c> stow</c><00:08:23.997><c> sweeps</c><00:08:24.597><c> the</c><00:08:24.697><c> session</c>
+
+00:08:25.187 --> 00:08:25.197 align:start position:0%
+mates. And slash stow sweeps the session
+ 
+
+00:08:25.197 --> 00:08:27.687 align:start position:0%
+mates. And slash stow sweeps the session
+for<00:08:25.397><c> useful</c><00:08:25.797><c> knowledge,</c><00:08:26.597><c> saves</c><00:08:26.997><c> it,</c><00:08:27.497><c> and</c>
+
+00:08:27.687 --> 00:08:27.697 align:start position:0%
+for useful knowledge, saves it, and
+ 
+
+00:08:27.697 --> 00:08:30.287 align:start position:0%
+for useful knowledge, saves it, and
+trims<00:08:28.097><c> memory</c><00:08:28.797><c> so</c><00:08:28.897><c> the</c><00:08:28.997><c> startup</c><00:08:29.497><c> context</c>
+
+00:08:30.287 --> 00:08:30.297 align:start position:0%
+trims memory so the startup context
+ 
+
+00:08:30.297 --> 00:08:32.187 align:start position:0%
+trims memory so the startup context
+doesn't<00:08:30.697><c> keep</c><00:08:30.997><c> growing.</c>
+
+00:08:32.187 --> 00:08:32.197 align:start position:0%
+doesn't keep growing.
+ 
+
+00:08:32.197 --> 00:08:35.487 align:start position:0%
+doesn't keep growing.
+Safety<00:08:32.997><c> is</c><00:08:33.097><c> where</c><00:08:33.297><c> people</c><00:08:33.797><c> push</c><00:08:34.197><c> back.</c><00:08:35.197><c> In</c><00:08:35.297><c> the</c>
+
+00:08:35.487 --> 00:08:35.497 align:start position:0%
+Safety is where people push back. In the
+ 
+
+00:08:35.497 --> 00:08:38.187 align:start position:0%
+Safety is where people push back. In the
+issue<00:08:35.697><c> tracker,</c><00:08:36.396><c> which</c><00:08:36.896><c> by</c><00:08:36.997><c> the</c><00:08:37.097><c> way</c><00:08:37.497><c> is</c><00:08:37.697><c> past</c>
+
+00:08:38.187 --> 00:08:38.197 align:start position:0%
+issue tracker, which by the way is past
+ 
+
+00:08:38.197 --> 00:08:41.386 align:start position:0%
+issue tracker, which by the way is past
+8,000<00:08:39.197><c> issue</c><00:08:39.497><c> numbers,</c><00:08:40.396><c> you'll</c><00:08:40.597><c> see</c><00:08:40.797><c> a</c><00:08:40.896><c> lot</c><00:08:41.197><c> of</c>
+
+00:08:41.386 --> 00:08:41.396 align:start position:0%
+8,000 issue numbers, you'll see a lot of
+ 
+
+00:08:41.396 --> 00:08:43.886 align:start position:0%
+8,000 issue numbers, you'll see a lot of
+threads<00:08:41.797><c> about</c><00:08:42.097><c> permissions</c><00:08:43.197><c> because</c><00:08:43.497><c> Claude</c>
+
+00:08:43.886 --> 00:08:43.896 align:start position:0%
+threads about permissions because Claude
+ 
+
+00:08:43.896 --> 00:08:46.287 align:start position:0%
+threads about permissions because Claude
+crew<00:08:44.097><c> mates</c><00:08:44.697><c> run</c><00:08:44.897><c> with</c><00:08:45.097><c> permission</c><00:08:45.697><c> prompts</c>
+
+00:08:46.287 --> 00:08:46.297 align:start position:0%
+crew mates run with permission prompts
+ 
+
+00:08:46.297 --> 00:08:48.887 align:start position:0%
+crew mates run with permission prompts
+bypassed<00:08:47.097><c> by</c><00:08:47.297><c> default.</c>
+
+00:08:48.887 --> 00:08:48.897 align:start position:0%
+bypassed by default.
+ 
+
+00:08:48.897 --> 00:08:51.187 align:start position:0%
+bypassed by default.
+The<00:08:48.997><c> idea</c><00:08:49.497><c> is</c><00:08:49.697><c> that</c><00:08:49.897><c> safety</c><00:08:50.497><c> doesn't</c><00:08:50.897><c> come</c>
+
+00:08:51.187 --> 00:08:51.197 align:start position:0%
+The idea is that safety doesn't come
+ 
+
+00:08:51.197 --> 00:08:53.687 align:start position:0%
+The idea is that safety doesn't come
+from<00:08:51.397><c> a</c><00:08:51.397><c> human</c><00:08:51.997><c> clicking</c><00:08:52.297><c> approve</c><00:08:53.097><c> on</c><00:08:53.297><c> every</c>
+
+00:08:53.687 --> 00:08:53.697 align:start position:0%
+from a human clicking approve on every
+ 
+
+00:08:53.697 --> 00:08:55.687 align:start position:0%
+from a human clicking approve on every
+tool<00:08:53.997><c> call.</c><00:08:54.797><c> It</c><00:08:54.997><c> comes</c><00:08:55.397><c> from</c><00:08:55.597><c> the</c>
+
+00:08:55.687 --> 00:08:55.697 align:start position:0%
+tool call. It comes from the
+ 
+
+00:08:55.697 --> 00:08:59.087 align:start position:0%
+tool call. It comes from the
+environment.<00:08:57.097><c> Workers</c><00:08:57.697><c> live</c><00:08:58.097><c> in</c><00:08:58.197><c> disposable</c>
+
+00:08:59.087 --> 00:08:59.097 align:start position:0%
+environment. Workers live in disposable
+ 
+
+00:08:59.097 --> 00:09:02.187 align:start position:0%
+environment. Workers live in disposable
+work<00:08:59.497><c> trees.</c><00:09:00.497><c> The</c><00:09:00.597><c> first</c><00:09:00.997><c> mate</c><00:09:01.497><c> can't</c><00:09:01.897><c> write</c>
+
+00:09:02.187 --> 00:09:02.197 align:start position:0%
+work trees. The first mate can't write
+ 
+
+00:09:02.197 --> 00:09:05.087 align:start position:0%
+work trees. The first mate can't write
+to<00:09:02.297><c> your</c><00:09:02.497><c> project.</c><00:09:03.597><c> Nothing</c><00:09:04.197><c> merges</c><00:09:04.697><c> without</c>
+
+00:09:05.087 --> 00:09:05.097 align:start position:0%
+to your project. Nothing merges without
+ 
+
+00:09:05.097 --> 00:09:07.687 align:start position:0%
+to your project. Nothing merges without
+the<00:09:05.197><c> captain's</c><00:09:05.697><c> approval</c><00:09:06.697><c> unless</c><00:09:07.097><c> you</c><00:09:07.297><c> turned</c>
+
+00:09:07.687 --> 00:09:07.697 align:start position:0%
+the captain's approval unless you turned
+ 
+
+00:09:07.697 --> 00:09:12.087 align:start position:0%
+the captain's approval unless you turned
+on<00:09:07.997><c> YOLO.</c><00:09:09.097><c> Unlanded</c><00:09:09.897><c> work</c><00:09:10.397><c> can't</c><00:09:10.797><c> be</c><00:09:10.997><c> deleted,</c>
+
+00:09:12.087 --> 00:09:12.097 align:start position:0%
+on YOLO. Unlanded work can't be deleted,
+ 
+
+00:09:12.097 --> 00:09:15.287 align:start position:0%
+on YOLO. Unlanded work can't be deleted,
+and<00:09:12.297><c> code</c><00:09:12.697><c> passes</c><00:09:13.297><c> a</c><00:09:13.397><c> validation</c><00:09:14.197><c> gate</c><00:09:14.697><c> before</c>
+
+00:09:15.287 --> 00:09:15.297 align:start position:0%
+and code passes a validation gate before
+ 
+
+00:09:15.297 --> 00:09:18.287 align:start position:0%
+and code passes a validation gate before
+it<00:09:15.397><c> ships.</c><00:09:16.397><c> An</c><00:09:16.597><c> agent</c><00:09:16.997><c> can</c><00:09:17.097><c> still</c><00:09:17.597><c> do</c><00:09:17.797><c> damage</c>
+
+00:09:18.287 --> 00:09:18.297 align:start position:0%
+it ships. An agent can still do damage
+ 
+
+00:09:18.297 --> 00:09:20.587 align:start position:0%
+it ships. An agent can still do damage
+mid-run,<00:09:19.197><c> so</c><00:09:19.397><c> you</c><00:09:19.497><c> might</c><00:09:19.797><c> not</c><00:09:19.997><c> like</c><00:09:20.297><c> that</c>
+
+00:09:20.587 --> 00:09:20.597 align:start position:0%
+mid-run, so you might not like that
+ 
+
+00:09:20.597 --> 00:09:23.787 align:start position:0%
+mid-run, so you might not like that
+tradeoff,<00:09:21.597><c> but</c><00:09:21.797><c> the</c><00:09:21.897><c> logic</c><00:09:22.397><c> is</c><00:09:22.897><c> check</c><00:09:23.397><c> at</c><00:09:23.497><c> the</c>
+
+00:09:23.787 --> 00:09:23.797 align:start position:0%
+tradeoff, but the logic is check at the
+ 
+
+00:09:23.797 --> 00:09:27.287 align:start position:0%
+tradeoff, but the logic is check at the
+exit,<00:09:24.497><c> not</c><00:09:24.997><c> at</c><00:09:25.197><c> every</c><00:09:25.497><c> step.</c><00:09:26.497><c> The</c><00:09:26.697><c> validation</c>
+
+00:09:27.287 --> 00:09:27.297 align:start position:0%
+exit, not at every step. The validation
+ 
+
+00:09:27.297 --> 00:09:30.587 align:start position:0%
+exit, not at every step. The validation
+gate<00:09:27.697><c> is</c><00:09:27.997><c> no</c><00:09:28.297><c> mistakes,</c><00:09:29.397><c> and</c><00:09:29.497><c> this</c><00:09:29.797><c> repo</c><00:09:30.197><c> has</c>
+
+00:09:30.587 --> 00:09:30.597 align:start position:0%
+gate is no mistakes, and this repo has
+ 
+
+00:09:30.597 --> 00:09:32.887 align:start position:0%
+gate is no mistakes, and this repo has
+almost<00:09:31.097><c> the</c><00:09:31.197><c> same</c><00:09:31.597><c> star</c><00:09:31.997><c> count</c><00:09:32.397><c> as</c><00:09:32.597><c> first</c>
+
+00:09:32.887 --> 00:09:32.897 align:start position:0%
+almost the same star count as first
+ 
+
+00:09:32.897 --> 00:09:36.687 align:start position:0%
+almost the same star count as first
+mate,<00:09:33.597><c> around</c><00:09:34.097><c> 9,300.</c>
+
+00:09:36.687 --> 00:09:36.697 align:start position:0%
+mate, around 9,300.
+ 
+
+00:09:36.697 --> 00:09:39.187 align:start position:0%
+mate, around 9,300.
+It<00:09:36.797><c> puts</c><00:09:37.097><c> a</c><00:09:37.197><c> local</c><00:09:37.697><c> git</c><00:09:37.997><c> proxy</c><00:09:38.597><c> in</c><00:09:38.797><c> front</c><00:09:39.097><c> of</c>
+
+00:09:39.187 --> 00:09:39.197 align:start position:0%
+It puts a local git proxy in front of
+ 
+
+00:09:39.197 --> 00:09:42.187 align:start position:0%
+It puts a local git proxy in front of
+your<00:09:39.497><c> real</c><00:09:39.797><c> remote.</c><00:09:40.897><c> Instead</c><00:09:41.297><c> of</c><00:09:41.497><c> git</c><00:09:41.797><c> push</c>
+
+00:09:42.187 --> 00:09:42.197 align:start position:0%
+your real remote. Instead of git push
+ 
+
+00:09:42.197 --> 00:09:46.787 align:start position:0%
+your real remote. Instead of git push
+origin,<00:09:43.197><c> you</c><00:09:43.297><c> run</c><00:09:43.797><c> git</c><00:09:44.197><c> push</c><00:09:44.797><c> no</c><00:09:45.197><c> mistakes.</c><00:09:46.597><c> It</c>
+
+00:09:46.787 --> 00:09:46.797 align:start position:0%
+origin, you run git push no mistakes. It
+ 
+
+00:09:46.797 --> 00:09:49.687 align:start position:0%
+origin, you run git push no mistakes. It
+spins<00:09:47.297><c> up</c><00:09:47.497><c> a</c><00:09:47.497><c> disposable</c><00:09:48.297><c> work</c><00:09:48.597><c> tree</c><00:09:49.197><c> and</c><00:09:49.397><c> runs</c>
+
+00:09:49.687 --> 00:09:49.697 align:start position:0%
+spins up a disposable work tree and runs
+ 
+
+00:09:49.697 --> 00:09:53.687 align:start position:0%
+spins up a disposable work tree and runs
+an<00:09:49.997><c> AI</c><00:09:50.397><c> pipeline,</c><00:09:51.297><c> review,</c><00:09:52.197><c> test,</c><00:09:52.897><c> docs,</c>
+
+00:09:53.687 --> 00:09:53.697 align:start position:0%
+an AI pipeline, review, test, docs,
+ 
+
+00:09:53.697 --> 00:09:57.587 align:start position:0%
+an AI pipeline, review, test, docs,
+lint,<00:09:54.397><c> then</c><00:09:54.697><c> push.</c><00:09:55.597><c> Open</c><00:09:55.897><c> the</c><00:09:55.997><c> PR</c><00:09:56.897><c> and</c><00:09:57.097><c> watch</c>
+
+00:09:57.587 --> 00:09:57.597 align:start position:0%
+lint, then push. Open the PR and watch
+ 
+
+00:09:57.597 --> 00:10:01.087 align:start position:0%
+lint, then push. Open the PR and watch
+CI.<00:09:58.697><c> Safe</c><00:09:59.197><c> mechanical</c><00:09:59.797><c> fixes</c><00:10:00.297><c> get</c><00:10:00.497><c> applied</c>
+
+00:10:01.087 --> 00:10:01.097 align:start position:0%
+CI. Safe mechanical fixes get applied
+ 
+
+00:10:01.097 --> 00:10:03.487 align:start position:0%
+CI. Safe mechanical fixes get applied
+automatically.<00:10:02.397><c> Anything</c><00:10:02.897><c> that</c><00:10:03.097><c> touches</c>
+
+00:10:03.487 --> 00:10:03.497 align:start position:0%
+automatically. Anything that touches
+ 
+
+00:10:03.497 --> 00:10:05.587 align:start position:0%
+automatically. Anything that touches
+your<00:10:03.697><c> intent</c><00:10:04.297><c> gets</c><00:10:04.597><c> sent</c><00:10:04.897><c> back</c><00:10:05.097><c> to</c><00:10:05.297><c> you</c><00:10:05.397><c> to</c>
+
+00:10:05.587 --> 00:10:05.597 align:start position:0%
+your intent gets sent back to you to
+ 
+
+00:10:05.597 --> 00:10:08.487 align:start position:0%
+your intent gets sent back to you to
+approve,<00:10:06.497><c> fix,</c><00:10:07.197><c> or</c><00:10:07.297><c> skip.</c>
+
+00:10:08.487 --> 00:10:08.497 align:start position:0%
+approve, fix, or skip.
+ 
+
+00:10:08.497 --> 00:10:11.488 align:start position:0%
+approve, fix, or skip.
+Your<00:10:08.797><c> branch</c><00:10:09.297><c> only</c><00:10:09.697><c> reaches</c><00:10:10.197><c> the</c><00:10:10.298><c> real</c><00:10:10.698><c> remote</c>
+
+00:10:11.488 --> 00:10:11.498 align:start position:0%
+Your branch only reaches the real remote
+ 
+
+00:10:11.498 --> 00:10:14.188 align:start position:0%
+Your branch only reaches the real remote
+after<00:10:11.798><c> every</c><00:10:12.298><c> check</c><00:10:12.698><c> is</c><00:10:12.898><c> green.</c>
+
+00:10:14.188 --> 00:10:14.198 align:start position:0%
+after every check is green.
+ 
+
+00:10:14.198 --> 00:10:17.488 align:start position:0%
+after every check is green.
+Setup<00:10:14.698><c> is</c><00:10:14.898><c> a</c><00:10:14.898><c> curl</c><00:10:15.498><c> install</c><00:10:15.998><c> script.</c><00:10:16.898><c> Then</c><00:10:17.198><c> no</c>
+
+00:10:17.488 --> 00:10:17.498 align:start position:0%
+Setup is a curl install script. Then no
+ 
+
+00:10:17.498 --> 00:10:20.188 align:start position:0%
+Setup is a curl install script. Then no
+mistakes<00:10:18.098><c> in</c><00:10:18.298><c> it</c><00:10:18.698><c> in</c><00:10:18.798><c> your</c><00:10:18.898><c> repo.</c>
+
+00:10:20.188 --> 00:10:20.198 align:start position:0%
+mistakes in it in your repo.
+ 
+
+00:10:20.198 --> 00:10:22.888 align:start position:0%
+mistakes in it in your repo.
+Treehouse<00:10:20.998><c> handles</c><00:10:21.398><c> the</c><00:10:21.498><c> work</c><00:10:21.798><c> trees.</c><00:10:22.798><c> It</c>
+
+00:10:22.888 --> 00:10:22.898 align:start position:0%
+Treehouse handles the work trees. It
+ 
+
+00:10:22.898 --> 00:10:25.688 align:start position:0%
+Treehouse handles the work trees. It
+keeps<00:10:23.298><c> a</c><00:10:23.298><c> pool</c><00:10:23.798><c> of</c><00:10:23.998><c> reusable</c><00:10:24.698><c> work</c><00:10:24.998><c> trees</c><00:10:25.398><c> per</c>
+
+00:10:25.688 --> 00:10:25.698 align:start position:0%
+keeps a pool of reusable work trees per
+ 
+
+00:10:25.698 --> 00:10:28.788 align:start position:0%
+keeps a pool of reusable work trees per
+repo.<00:10:26.598><c> So</c><00:10:26.798><c> when</c><00:10:26.898><c> an</c><00:10:27.098><c> agent</c><00:10:27.498><c> finishes</c><00:10:28.398><c> the</c><00:10:28.498><c> work</c>
+
+00:10:28.788 --> 00:10:28.798 align:start position:0%
+repo. So when an agent finishes the work
+ 
+
+00:10:28.798 --> 00:10:30.888 align:start position:0%
+repo. So when an agent finishes the work
+tree<00:10:29.198><c> goes</c><00:10:29.498><c> back</c><00:10:29.798><c> into</c><00:10:29.998><c> the</c><00:10:30.098><c> pool</c><00:10:30.698><c> with</c>
+
+00:10:30.888 --> 00:10:30.898 align:start position:0%
+tree goes back into the pool with
+ 
+
+00:10:30.898 --> 00:10:33.488 align:start position:0%
+tree goes back into the pool with
+dependencies<00:10:31.898><c> and</c><00:10:32.098><c> build</c><00:10:32.398><c> cache</c><00:10:32.998><c> still</c><00:10:33.298><c> in</c>
+
+00:10:33.488 --> 00:10:33.498 align:start position:0%
+dependencies and build cache still in
+ 
+
+00:10:33.498 --> 00:10:34.688 align:start position:0%
+dependencies and build cache still in
+place.
+
+00:10:34.688 --> 00:10:34.698 align:start position:0%
+place.
+ 
+
+00:10:34.698 --> 00:10:37.188 align:start position:0%
+place.
+The<00:10:34.798><c> next</c><00:10:35.198><c> agent</c><00:10:35.698><c> gets</c><00:10:35.898><c> a</c><00:10:35.998><c> ready</c><00:10:36.398><c> environment</c>
+
+00:10:37.188 --> 00:10:37.198 align:start position:0%
+The next agent gets a ready environment
+ 
+
+00:10:37.198 --> 00:10:39.588 align:start position:0%
+The next agent gets a ready environment
+instantly<00:10:38.098><c> instead</c><00:10:38.598><c> of</c><00:10:38.698><c> reinstalling</c>
+
+00:10:39.588 --> 00:10:39.598 align:start position:0%
+instantly instead of reinstalling
+ 
+
+00:10:39.598 --> 00:10:40.788 align:start position:0%
+instantly instead of reinstalling
+everything.
+
+00:10:40.788 --> 00:10:40.798 align:start position:0%
+everything.
+ 
+
+00:10:40.798 --> 00:10:43.888 align:start position:0%
+everything.
+And<00:10:40.898><c> GNHF</c><00:10:41.898><c> is</c><00:10:42.098><c> the</c><00:10:42.298><c> overnight</c><00:10:42.898><c> piece,</c><00:10:43.798><c> the</c>
+
+00:10:43.888 --> 00:10:43.898 align:start position:0%
+And GNHF is the overnight piece, the
+ 
+
+00:10:43.898 --> 00:10:47.188 align:start position:0%
+And GNHF is the overnight piece, the
+tool<00:10:44.398><c> you</c><00:10:44.498><c> hand</c><00:10:44.898><c> work</c><00:10:45.198><c> to</c><00:10:45.498><c> before</c><00:10:45.898><c> bed.</c>
+
+00:10:47.188 --> 00:10:47.198 align:start position:0%
+tool you hand work to before bed.
+ 
+
+00:10:47.198 --> 00:10:50.088 align:start position:0%
+tool you hand work to before bed.
+Axi<00:10:47.898><c> is</c><00:10:48.098><c> the</c><00:10:48.198><c> idea</c><00:10:48.698><c> that</c><00:10:48.898><c> ties</c><00:10:49.398><c> the</c><00:10:49.498><c> smaller</c>
+
+00:10:50.088 --> 00:10:50.098 align:start position:0%
+Axi is the idea that ties the smaller
+ 
+
+00:10:50.098 --> 00:10:51.688 align:start position:0%
+Axi is the idea that ties the smaller
+tools<00:10:50.498><c> together.</c>
+
+00:10:51.688 --> 00:10:51.698 align:start position:0%
+tools together.
+ 
+
+00:10:51.698 --> 00:10:55.488 align:start position:0%
+tools together.
+It<00:10:51.798><c> stands</c><00:10:52.298><c> for</c><00:10:52.798><c> Agent</c><00:10:53.398><c> Experience</c><00:10:54.298><c> Interface</c>
+
+00:10:55.488 --> 00:10:55.498 align:start position:0%
+It stands for Agent Experience Interface
+ 
+
+00:10:55.498 --> 00:10:58.488 align:start position:0%
+It stands for Agent Experience Interface
+and<00:10:55.598><c> it's</c><00:10:55.798><c> a</c><00:10:55.898><c> repo</c><00:10:56.498><c> of</c><00:10:56.698><c> 10</c><00:10:57.098><c> design</c><00:10:57.598><c> principles</c>
+
+00:10:58.488 --> 00:10:58.498 align:start position:0%
+and it's a repo of 10 design principles
+ 
+
+00:10:58.498 --> 00:11:00.788 align:start position:0%
+and it's a repo of 10 design principles
+for<00:10:58.598><c> building</c><00:10:58.998><c> command</c><00:10:59.598><c> line</c><00:10:59.898><c> tools</c><00:11:00.698><c> where</c>
+
+00:11:00.788 --> 00:11:00.798 align:start position:0%
+for building command line tools where
+ 
+
+00:11:00.798 --> 00:11:04.888 align:start position:0%
+for building command line tools where
+the<00:11:00.998><c> user</c><00:11:01.598><c> is</c><00:11:01.798><c> an</c><00:11:01.998><c> AI</c><00:11:02.498><c> agent,</c><00:11:03.298><c> not</c><00:11:03.798><c> a</c><00:11:03.898><c> person.</c>
+
+00:11:04.888 --> 00:11:04.898 align:start position:0%
+the user is an AI agent, not a person.
+ 
+
+00:11:04.898 --> 00:11:07.988 align:start position:0%
+the user is an AI agent, not a person.
+Use<00:11:05.098><c> a</c><00:11:05.198><c> compact</c><00:11:05.898><c> format</c><00:11:06.498><c> called</c><00:11:06.898><c> tune</c><00:11:07.698><c> instead</c>
+
+00:11:07.988 --> 00:11:07.998 align:start position:0%
+Use a compact format called tune instead
+ 
+
+00:11:07.998 --> 00:11:11.188 align:start position:0%
+Use a compact format called tune instead
+of<00:11:08.198><c> JSON,</c><00:11:09.198><c> which</c><00:11:09.398><c> saves</c><00:11:09.698><c> around</c><00:11:10.098><c> 40%</c><00:11:11.098><c> of</c>
+
+00:11:11.188 --> 00:11:11.198 align:start position:0%
+of JSON, which saves around 40% of
+ 
+
+00:11:11.198 --> 00:11:12.388 align:start position:0%
+of JSON, which saves around 40% of
+tokens.
+
+00:11:12.388 --> 00:11:12.398 align:start position:0%
+tokens.
+ 
+
+00:11:12.398 --> 00:11:15.688 align:start position:0%
+tokens.
+Show<00:11:12.698><c> three</c><00:11:13.198><c> or</c><00:11:13.398><c> four</c><00:11:13.798><c> fields</c><00:11:14.298><c> per</c><00:11:14.598><c> item,</c><00:11:15.198><c> not</c>
+
+00:11:15.688 --> 00:11:15.698 align:start position:0%
+Show three or four fields per item, not
+ 
+
+00:11:15.698 --> 00:11:16.688 align:start position:0%
+Show three or four fields per item, not
+10.
+
+00:11:16.688 --> 00:11:16.698 align:start position:0%
+10.
+ 
+
+00:11:16.698 --> 00:11:19.388 align:start position:0%
+10.
+Include<00:11:17.198><c> counts</c><00:11:17.698><c> upfront</c><00:11:18.598><c> so</c><00:11:18.798><c> the</c><00:11:18.998><c> agent</c>
+
+00:11:19.388 --> 00:11:19.398 align:start position:0%
+Include counts upfront so the agent
+ 
+
+00:11:19.398 --> 00:11:21.488 align:start position:0%
+Include counts upfront so the agent
+skips<00:11:19.898><c> an</c><00:11:20.098><c> extra</c><00:11:20.498><c> call.</c>
+
+00:11:21.488 --> 00:11:21.498 align:start position:0%
+skips an extra call.
+ 
+
+00:11:21.498 --> 00:11:24.188 align:start position:0%
+skips an extra call.
+Return<00:11:22.098><c> structured</c><00:11:22.798><c> errors,</c><00:11:23.598><c> never</c>
+
+00:11:24.188 --> 00:11:24.198 align:start position:0%
+Return structured errors, never
+ 
+
+00:11:24.198 --> 00:11:27.488 align:start position:0%
+Return structured errors, never
+interactive<00:11:24.798><c> prompts.</c><00:11:25.898><c> Show</c><00:11:26.298><c> live</c><00:11:26.698><c> data</c><00:11:27.298><c> when</c>
+
+00:11:27.488 --> 00:11:27.498 align:start position:0%
+interactive prompts. Show live data when
+ 
+
+00:11:27.498 --> 00:11:30.588 align:start position:0%
+interactive prompts. Show live data when
+run<00:11:27.898><c> with</c><00:11:28.198><c> no</c><00:11:28.598><c> arguments</c><00:11:29.798><c> and</c><00:11:29.898><c> suggest</c><00:11:30.498><c> the</c>
+
+00:11:30.588 --> 00:11:30.598 align:start position:0%
+run with no arguments and suggest the
+ 
+
+00:11:30.598 --> 00:11:33.988 align:start position:0%
+run with no arguments and suggest the
+next<00:11:30.998><c> command</c><00:11:31.698><c> after</c><00:11:32.098><c> every</c><00:11:32.698><c> output.</c>
+
+00:11:33.988 --> 00:11:33.998 align:start position:0%
+next command after every output.
+ 
+
+00:11:33.998 --> 00:11:36.588 align:start position:0%
+next command after every output.
+The<00:11:34.198><c> benchmarks</c><00:11:35.098><c> are</c><00:11:35.298><c> what</c><00:11:35.498><c> made</c><00:11:35.898><c> this</c><00:11:36.198><c> click</c>
+
+00:11:36.588 --> 00:11:36.598 align:start position:0%
+The benchmarks are what made this click
+ 
+
+00:11:36.598 --> 00:11:37.688 align:start position:0%
+The benchmarks are what made this click
+for<00:11:36.698><c> me.</c>
+
+00:11:37.688 --> 00:11:37.698 align:start position:0%
+for me.
+ 
+
+00:11:37.698 --> 00:11:42.688 align:start position:0%
+for me.
+On<00:11:37.898><c> 17</c><00:11:38.698><c> GitHub</c><00:11:39.098><c> tasks,</c><00:11:40.098><c> 425</c><00:11:41.398><c> runs</c><00:11:41.798><c> total</c><00:11:42.498><c> with</c>
+
+00:11:42.688 --> 00:11:42.698 align:start position:0%
+On 17 GitHub tasks, 425 runs total with
+ 
+
+00:11:42.698 --> 00:11:45.288 align:start position:0%
+On 17 GitHub tasks, 425 runs total with
+Claude<00:11:43.098><c> Sonnet</c><00:11:43.598><c> 4.6.</c>
+
+00:11:45.288 --> 00:11:45.298 align:start position:0%
+Claude Sonnet 4.6.
+ 
+
+00:11:45.298 --> 00:11:49.788 align:start position:0%
+Claude Sonnet 4.6.
+GH<00:11:45.898><c> Axi</c><00:11:46.398><c> succeeded</c><00:11:47.098><c> 100%</c><00:11:48.598><c> of</c><00:11:48.698><c> the</c><00:11:48.798><c> time.</c><00:11:49.698><c> The</c>
+
+00:11:49.788 --> 00:11:49.798 align:start position:0%
+GH Axi succeeded 100% of the time. The
+ 
+
+00:11:49.798 --> 00:11:53.688 align:start position:0%
+GH Axi succeeded 100% of the time. The
+raw<00:11:50.198><c> GH</c><00:11:50.798><c> CLI</c><00:11:51.598><c> hit</c><00:11:51.998><c> 86%</c>
+
+00:11:53.688 --> 00:11:53.698 align:start position:0%
+raw GH CLI hit 86%
+ 
+
+00:11:53.698 --> 00:11:57.988 align:start position:0%
+raw GH CLI hit 86%
+and<00:11:53.898><c> the</c><00:11:53.998><c> GitHub</c><00:11:54.598><c> MCP</c><00:11:55.398><c> server</c><00:11:56.098><c> hit</c><00:11:56.398><c> 87%</c>
+
+00:11:57.988 --> 00:11:57.998 align:start position:0%
+and the GitHub MCP server hit 87%
+ 
+
+00:11:57.998 --> 00:12:01.788 align:start position:0%
+and the GitHub MCP server hit 87%
+at<00:11:58.198><c> almost</c><00:11:58.698><c> three</c><00:11:59.098><c> times</c><00:11:59.598><c> the</c><00:11:59.798><c> cost</c><00:12:00.298><c> per</c><00:12:00.498><c> task.</c>
+
+00:12:01.788 --> 00:12:01.798 align:start position:0%
+at almost three times the cost per task.
+ 
+
+00:12:01.798 --> 00:12:05.788 align:start position:0%
+at almost three times the cost per task.
+Compared<00:12:02.298><c> to</c><00:12:02.298><c> the</c><00:12:02.498><c> MCP</c><00:12:03.198><c> server,</c><00:12:04.098><c> GH</c><00:12:04.798><c> Axi</c><00:12:05.498><c> was</c>
+
+00:12:05.788 --> 00:12:05.798 align:start position:0%
+Compared to the MCP server, GH Axi was
+ 
+
+00:12:05.798 --> 00:12:11.588 align:start position:0%
+Compared to the MCP server, GH Axi was
+66%<00:12:07.198><c> cheaper,</c><00:12:08.098><c> used</c><00:12:08.498><c> 74%</c><00:12:09.798><c> fewer</c><00:12:10.298><c> input</c><00:12:10.698><c> tokens</c>
+
+00:12:11.588 --> 00:12:11.598 align:start position:0%
+66% cheaper, used 74% fewer input tokens
+ 
+
+00:12:11.598 --> 00:12:13.589 align:start position:0%
+66% cheaper, used 74% fewer input tokens
+and<00:12:11.798><c> took</c><00:12:12.098><c> half</c><00:12:12.498><c> the</c>
+
+00:12:13.589 --> 00:12:13.599 align:start position:0%
+and took half the
+ 
+
+00:12:13.599 --> 00:12:17.689 align:start position:0%
+and took half the
+On<00:12:13.699><c> the</c><00:12:13.799><c> browser</c><00:12:14.299><c> side,</c><00:12:15.199><c> 14</c><00:12:15.699><c> tasks</c><00:12:16.299><c> and</c><00:12:16.399><c> 490</c>
+
+00:12:17.689 --> 00:12:17.699 align:start position:0%
+On the browser side, 14 tasks and 490
+ 
+
+00:12:17.699 --> 00:12:21.589 align:start position:0%
+On the browser side, 14 tasks and 490
+runs.<00:12:18.699><c> Chrome</c><00:12:19.099><c> -</c><00:12:19.599><c> DevTools</c><00:12:20.399><c> Axi</c><00:12:21.299><c> was</c><00:12:21.499><c> the</c>
+
+00:12:21.589 --> 00:12:21.599 align:start position:0%
+runs. Chrome - DevTools Axi was the
+ 
+
+00:12:21.599 --> 00:12:24.789 align:start position:0%
+runs. Chrome - DevTools Axi was the
+cheapest<00:12:22.299><c> and</c><00:12:22.499><c> fastest</c><00:12:23.299><c> of</c><00:12:23.499><c> seven</c><00:12:23.999><c> setups</c>
+
+00:12:24.789 --> 00:12:24.799 align:start position:0%
+cheapest and fastest of seven setups
+ 
+
+00:12:24.799 --> 00:12:29.689 align:start position:0%
+cheapest and fastest of seven setups
+with<00:12:24.999><c> 100%</c><00:12:26.299><c> success</c><00:12:27.299><c> and</c><00:12:27.499><c> used</c><00:12:27.799><c> 57%</c><00:12:29.199><c> fewer</c>
+
+00:12:29.689 --> 00:12:29.699 align:start position:0%
+with 100% success and used 57% fewer
+ 
+
+00:12:29.699 --> 00:12:32.089 align:start position:0%
+with 100% success and used 57% fewer
+input<00:12:30.099><c> tokens</c><00:12:30.899><c> than</c><00:12:30.999><c> the</c><00:12:31.099><c> raw</c><00:12:31.599><c> Chrome</c>
+
+00:12:32.089 --> 00:12:32.099 align:start position:0%
+input tokens than the raw Chrome
+ 
+
+00:12:32.099 --> 00:12:35.289 align:start position:0%
+input tokens than the raw Chrome
+DevTools<00:12:32.899><c> MCP</c><00:12:33.799><c> it</c><00:12:33.999><c> wraps.</c>
+
+00:12:35.289 --> 00:12:35.299 align:start position:0%
+DevTools MCP it wraps.
+ 
+
+00:12:35.299 --> 00:12:38.489 align:start position:0%
+DevTools MCP it wraps.
+GH<00:12:35.899><c> Axi</c><00:12:36.699><c> is</c><00:12:36.899><c> the</c><00:12:37.099><c> GitHub</c><00:12:37.599><c> one.</c><00:12:38.399><c> The</c>
+
+00:12:38.489 --> 00:12:38.499 align:start position:0%
+GH Axi is the GitHub one. The
+ 
+
+00:12:38.499 --> 00:12:42.489 align:start position:0%
+GH Axi is the GitHub one. The
+recommended<00:12:39.199><c> install</c><00:12:39.899><c> is</c><00:12:40.199><c> npm</c><00:12:41.199><c> skills</c><00:12:41.799><c> add</c>
+
+00:12:42.489 --> 00:12:42.499 align:start position:0%
+recommended install is npm skills add
+ 
+
+00:12:42.499 --> 00:12:47.389 align:start position:0%
+recommended install is npm skills add
+kunchang<00:12:43.299><c> guid/gh-axi</c>
+
+00:12:47.389 --> 00:12:47.399 align:start position:0%
+ 
+ 
+
+00:12:47.399 --> 00:12:51.089 align:start position:0%
+ 
+with<00:12:47.499><c> the</c><00:12:47.599><c> skill</c><00:12:48.099><c> flag</c><00:12:48.799><c> and</c><00:12:49.099><c> -g</c><00:12:50.199><c> to</c><00:12:50.399><c> install</c><00:12:50.899><c> it</c>
+
+00:12:51.089 --> 00:12:51.099 align:start position:0%
+with the skill flag and -g to install it
+ 
+
+00:12:51.099 --> 00:12:52.989 align:start position:0%
+with the skill flag and -g to install it
+for<00:12:51.299><c> all</c><00:12:51.599><c> projects.</c>
+
+00:12:52.989 --> 00:12:52.999 align:start position:0%
+for all projects.
+ 
+
+00:12:52.999 --> 00:12:56.689 align:start position:0%
+for all projects.
+You<00:12:53.099><c> still</c><00:12:53.499><c> need</c><00:12:53.899><c> GH</c><00:12:54.499><c> logged</c><00:12:54.899><c> in</c><00:12:55.399><c> and</c><00:12:55.599><c> node</c><00:12:55.999><c> 20</c>
+
+00:12:56.689 --> 00:12:56.699 align:start position:0%
+You still need GH logged in and node 20
+ 
+
+00:12:56.699 --> 00:12:57.989 align:start position:0%
+You still need GH logged in and node 20
+or<00:12:56.899><c> newer.</c>
+
+00:12:57.989 --> 00:12:57.999 align:start position:0%
+or newer.
+ 
+
+00:12:57.999 --> 00:13:00.389 align:start position:0%
+or newer.
+If<00:12:58.099><c> you</c><00:12:58.299><c> don't</c><00:12:58.599><c> want</c><00:12:58.899><c> to</c><00:12:58.999><c> install</c><00:12:59.499><c> anything,</c>
+
+00:13:00.389 --> 00:13:00.399 align:start position:0%
+If you don't want to install anything,
+ 
+
+00:13:00.399 --> 00:13:03.589 align:start position:0%
+If you don't want to install anything,
+you<00:13:00.499><c> can</c><00:13:00.699><c> just</c><00:13:00.999><c> tell</c><00:13:01.199><c> your</c><00:13:01.499><c> agent</c><00:13:01.899><c> to</c><00:13:01.999><c> run</c><00:13:02.499><c> npm</c>
+
+00:13:03.589 --> 00:13:03.599 align:start position:0%
+you can just tell your agent to run npm
+ 
+
+00:13:03.599 --> 00:13:07.289 align:start position:0%
+you can just tell your agent to run npm
+-y<00:13:04.899><c> gh-axi.</c>
+
+00:13:07.289 --> 00:13:07.299 align:start position:0%
+-y gh-axi.
+ 
+
+00:13:07.299 --> 00:13:09.489 align:start position:0%
+-y gh-axi.
+And<00:13:07.399><c> if</c><00:13:07.499><c> you</c><00:13:07.599><c> want</c><00:13:07.799><c> your</c><00:13:07.999><c> repo's</c><00:13:08.599><c> open</c><00:13:08.999><c> issues</c>
+
+00:13:09.489 --> 00:13:09.499 align:start position:0%
+And if you want your repo's open issues
+ 
+
+00:13:09.499 --> 00:13:11.989 align:start position:0%
+And if you want your repo's open issues
+and<00:13:09.699><c> PRs</c><00:13:10.299><c> loaded</c><00:13:10.799><c> into</c><00:13:11.099><c> every</c><00:13:11.499><c> session</c>
+
+00:13:11.989 --> 00:13:11.999 align:start position:0%
+and PRs loaded into every session
+ 
+
+00:13:11.999 --> 00:13:14.889 align:start position:0%
+and PRs loaded into every session
+automatically,<00:13:13.299><c> install</c><00:13:13.799><c> it</c><00:13:13.999><c> globally</c><00:13:14.699><c> with</c>
+
+00:13:14.889 --> 00:13:14.899 align:start position:0%
+automatically, install it globally with
+ 
+
+00:13:14.899 --> 00:13:19.589 align:start position:0%
+automatically, install it globally with
+npm<00:13:15.899><c> and</c><00:13:16.099><c> run</c><00:13:16.399><c> gh</c><00:13:17.299><c> Axi</c><00:13:17.699><c> setup</c><00:13:18.299><c> hooks.</c>
+
+00:13:19.589 --> 00:13:19.599 align:start position:0%
+npm and run gh Axi setup hooks.
+ 
+
+00:13:19.599 --> 00:13:21.589 align:start position:0%
+npm and run gh Axi setup hooks.
+Running<00:13:19.899><c> it</c><00:13:19.999><c> with</c><00:13:20.199><c> no</c><00:13:20.499><c> arguments</c><00:13:21.299><c> gives</c><00:13:21.499><c> a</c>
+
+00:13:21.589 --> 00:13:21.599 align:start position:0%
+Running it with no arguments gives a
+ 
+
+00:13:21.599 --> 00:13:23.389 align:start position:0%
+Running it with no arguments gives a
+live<00:13:22.099><c> dashboard.</c>
+
+00:13:23.389 --> 00:13:23.399 align:start position:0%
+live dashboard.
+ 
+
+00:13:23.399 --> 00:13:26.389 align:start position:0%
+live dashboard.
+From<00:13:23.599><c> there,</c><00:13:24.099><c> it</c><00:13:24.299><c> covers</c><00:13:24.699><c> issues,</c><00:13:25.399><c> PRs,</c>
+
+00:13:26.389 --> 00:13:26.399 align:start position:0%
+From there, it covers issues, PRs,
+ 
+
+00:13:26.399 --> 00:13:30.089 align:start position:0%
+From there, it covers issues, PRs,
+failed<00:13:26.899><c> CI</c><00:13:27.299><c> logs,</c><00:13:27.899><c> releases,</c><00:13:28.799><c> and</c><00:13:28.999><c> secrets.</c>
+
+00:13:30.089 --> 00:13:30.099 align:start position:0%
+failed CI logs, releases, and secrets.
+ 
+
+00:13:30.099 --> 00:13:33.689 align:start position:0%
+failed CI logs, releases, and secrets.
+Chrome<00:13:30.499><c> -</c><00:13:30.899><c> DevTools</c><00:13:31.799><c> -</c><00:13:32.299><c> Axi</c><00:13:32.999><c> is</c><00:13:33.199><c> the</c><00:13:33.299><c> browser</c>
+
+00:13:33.689 --> 00:13:33.699 align:start position:0%
+Chrome - DevTools - Axi is the browser
+ 
+
+00:13:33.699 --> 00:13:36.689 align:start position:0%
+Chrome - DevTools - Axi is the browser
+one<00:13:34.399><c> and</c><00:13:34.499><c> it</c><00:13:34.599><c> installs</c><00:13:35.199><c> the</c><00:13:35.299><c> same</c><00:13:35.799><c> way.</c>
+
+00:13:36.689 --> 00:13:36.699 align:start position:0%
+one and it installs the same way.
+ 
+
+00:13:36.699 --> 00:13:39.489 align:start position:0%
+one and it installs the same way.
+You<00:13:36.899><c> open</c><00:13:37.199><c> a</c><00:13:37.299><c> URL</c><00:13:38.199><c> and</c><00:13:38.299><c> you</c><00:13:38.399><c> get</c><00:13:38.699><c> back</c><00:13:38.999><c> the</c><00:13:39.099><c> page</c>
+
+00:13:39.489 --> 00:13:39.499 align:start position:0%
+You open a URL and you get back the page
+ 
+
+00:13:39.499 --> 00:13:42.589 align:start position:0%
+You open a URL and you get back the page
+title,<00:13:40.299><c> a</c><00:13:40.399><c> trimmed</c><00:13:40.899><c> accessibility</c><00:13:41.699><c> snapshot</c>
+
+00:13:42.589 --> 00:13:42.599 align:start position:0%
+title, a trimmed accessibility snapshot
+ 
+
+00:13:42.599 --> 00:13:44.989 align:start position:0%
+title, a trimmed accessibility snapshot
+with<00:13:42.799><c> short</c><00:13:43.199><c> references</c><00:13:43.899><c> for</c><00:13:44.199><c> each</c><00:13:44.499><c> clickable</c>
+
+00:13:44.989 --> 00:13:44.999 align:start position:0%
+with short references for each clickable
+ 
+
+00:13:44.999 --> 00:13:48.189 align:start position:0%
+with short references for each clickable
+element<00:13:45.899><c> and</c><00:13:46.099><c> a</c><00:13:46.199><c> hint</c><00:13:46.699><c> for</c><00:13:46.799><c> the</c><00:13:46.899><c> next</c><00:13:47.299><c> command,</c>
+
+00:13:48.189 --> 00:13:48.199 align:start position:0%
+element and a hint for the next command,
+ 
+
+00:13:48.199 --> 00:13:51.489 align:start position:0%
+element and a hint for the next command,
+like<00:13:48.699><c> click</c><00:13:49.099><c> this</c><00:13:49.399><c> ref</c><00:13:49.899><c> to</c><00:13:50.099><c> open</c><00:13:50.499><c> that</c><00:13:50.799><c> link.</c>
+
+00:13:51.489 --> 00:13:51.499 align:start position:0%
+like click this ref to open that link.
+ 
+
+00:13:51.499 --> 00:13:53.189 align:start position:0%
+like click this ref to open that link.
+And<00:13:51.699><c> if</c><00:13:51.699><c> the</c><00:13:51.899><c> agent</c><00:13:52.299><c> tries</c><00:13:52.599><c> to</c><00:13:52.799><c> click</c><00:13:52.999><c> an</c>
+
+00:13:53.189 --> 00:13:53.199 align:start position:0%
+And if the agent tries to click an
+ 
+
+00:13:53.199 --> 00:13:55.889 align:start position:0%
+And if the agent tries to click an
+element<00:13:53.599><c> from</c><00:13:53.699><c> an</c><00:13:53.799><c> old</c><00:13:54.199><c> snapshot,</c><00:13:55.299><c> it</c><00:13:55.399><c> doesn't</c>
+
+00:13:55.889 --> 00:13:55.899 align:start position:0%
+element from an old snapshot, it doesn't
+ 
+
+00:13:55.899 --> 00:13:57.489 align:start position:0%
+element from an old snapshot, it doesn't
+fail<00:13:56.299><c> quietly.</c>
+
+00:13:57.489 --> 00:13:57.499 align:start position:0%
+fail quietly.
+ 
+
+00:13:57.499 --> 00:14:00.389 align:start position:0%
+fail quietly.
+It<00:13:57.599><c> returns</c><00:13:58.199><c> a</c><00:13:58.299><c> stale</c><00:13:58.899><c> ref</c><00:13:59.299><c> error,</c><00:14:00.099><c> so</c><00:14:00.199><c> the</c>
+
+00:14:00.389 --> 00:14:00.399 align:start position:0%
+It returns a stale ref error, so the
+ 
+
+00:14:00.399 --> 00:14:03.089 align:start position:0%
+It returns a stale ref error, so the
+agent<00:14:00.799><c> knows</c><00:14:01.199><c> to</c><00:14:01.299><c> take</c><00:14:01.499><c> a</c><00:14:01.599><c> fresh</c><00:14:01.999><c> snapshot</c><00:14:02.899><c> and</c>
+
+00:14:03.089 --> 00:14:03.099 align:start position:0%
+agent knows to take a fresh snapshot and
+ 
+
+00:14:03.099 --> 00:14:04.389 align:start position:0%
+agent knows to take a fresh snapshot and
+try<00:14:03.299><c> again.</c>
+
+00:14:04.389 --> 00:14:04.399 align:start position:0%
+try again.
+ 
+
+00:14:04.399 --> 00:14:07.289 align:start position:0%
+try again.
+The<00:14:04.699><c> error</c><00:14:04.999><c> itself</c><00:14:05.899><c> teaches</c><00:14:06.299><c> the</c><00:14:06.499><c> agent</c><00:14:07.099><c> how</c>
+
+00:14:07.289 --> 00:14:07.299 align:start position:0%
+The error itself teaches the agent how
+ 
+
+00:14:07.299 --> 00:14:10.789 align:start position:0%
+The error itself teaches the agent how
+to<00:14:07.399><c> recover.</c><00:14:08.399><c> The</c><00:14:08.599><c> Axi</c><00:14:09.199><c> catalog</c><00:14:09.999><c> already</c><00:14:10.399><c> has</c>
+
+00:14:10.789 --> 00:14:10.799 align:start position:0%
+to recover. The Axi catalog already has
+ 
+
+00:14:10.799 --> 00:14:14.489 align:start position:0%
+to recover. The Axi catalog already has
+community<00:14:11.299><c> tools</c><00:14:11.699><c> for</c><00:14:11.899><c> Notion,</c><00:14:12.799><c> Jira,</c><00:14:13.599><c> Slack,</c>
+
+00:14:14.489 --> 00:14:14.499 align:start position:0%
+community tools for Notion, Jira, Slack,
+ 
+
+00:14:14.499 --> 00:14:19.191 align:start position:0%
+community tools for Notion, Jira, Slack,
+Postgres,<00:14:15.499><c> Vercel,</c><00:14:16.501><c> AWS,</c><00:14:17.501><c> and</c><00:14:17.801><c> plenty</c><00:14:18.201><c> more.</c>
+
+00:14:19.191 --> 00:14:19.201 align:start position:0%
+Postgres, Vercel, AWS, and plenty more.
+ 
+
+00:14:19.201 --> 00:14:23.291 align:start position:0%
+Postgres, Vercel, AWS, and plenty more.
+To<00:14:19.301><c> build</c><00:14:19.701><c> your</c><00:14:19.901><c> own,</c><00:14:20.501><c> run</c><00:14:21.001><c> npx</c><00:14:21.901><c> skills</c><00:14:22.501><c> add</c>
+
+00:14:23.291 --> 00:14:23.301 align:start position:0%
+To build your own, run npx skills add
+ 
+
+00:14:23.301 --> 00:14:25.091 align:start position:0%
+To build your own, run npx skills add
+create-react-app
+
+00:14:25.091 --> 00:14:25.101 align:start position:0%
+create-react-app
+ 
+
+00:14:25.101 --> 00:14:28.591 align:start position:0%
+create-react-app
+/<00:14:25.701><c> axi</c><00:14:26.801><c> and</c><00:14:27.001><c> your</c><00:14:27.201><c> agent</c><00:14:27.901><c> gets</c><00:14:28.101><c> the</c><00:14:28.201><c> full</c>
+
+00:14:28.591 --> 00:14:28.601 align:start position:0%
+/ axi and your agent gets the full
+ 
+
+00:14:28.601 --> 00:14:29.891 align:start position:0%
+/ axi and your agent gets the full
+guide.
+
+00:14:29.891 --> 00:14:29.901 align:start position:0%
+guide.
+ 
+
+00:14:29.901 --> 00:14:32.591 align:start position:0%
+guide.
+Copying<00:14:30.301><c> his</c><00:14:30.501><c> whole</c><00:14:30.901><c> stack</c><00:14:31.601><c> is</c><00:14:31.801><c> not</c><00:14:32.201><c> really</c>
+
+00:14:32.591 --> 00:14:32.601 align:start position:0%
+Copying his whole stack is not really
+ 
+
+00:14:32.601 --> 00:14:35.691 align:start position:0%
+Copying his whole stack is not really
+the<00:14:32.701><c> takeaway.</c><00:14:33.701><c> First</c><00:14:34.001><c> mate</c><00:14:34.301><c> changes</c><00:14:34.901><c> fast,</c>
+
+00:14:35.691 --> 00:14:35.701 align:start position:0%
+the takeaway. First mate changes fast,
+ 
+
+00:14:35.701 --> 00:14:38.091 align:start position:0%
+the takeaway. First mate changes fast,
+so<00:14:35.901><c> adopting</c><00:14:36.401><c> it</c><00:14:36.801><c> means</c><00:14:37.101><c> taking</c><00:14:37.501><c> on</c><00:14:37.701><c> his</c>
+
+00:14:38.091 --> 00:14:38.101 align:start position:0%
+so adopting it means taking on his
+ 
+
+00:14:38.101 --> 00:14:39.691 align:start position:0%
+so adopting it means taking on his
+choices<00:14:38.501><c> too.</c>
+
+00:14:39.691 --> 00:14:39.701 align:start position:0%
+choices too.
+ 
+
+00:14:39.701 --> 00:14:41.891 align:start position:0%
+choices too.
+The<00:14:39.801><c> better</c><00:14:40.101><c> move</c><00:14:40.701><c> is</c><00:14:40.901><c> the</c><00:14:41.001><c> pattern</c><00:14:41.401><c> behind</c>
+
+00:14:41.891 --> 00:14:41.901 align:start position:0%
+The better move is the pattern behind
+ 
+
+00:14:41.901 --> 00:14:42.691 align:start position:0%
+The better move is the pattern behind
+it.
+
+00:14:42.691 --> 00:14:42.701 align:start position:0%
+it.
+ 
+
+00:14:42.701 --> 00:14:45.491 align:start position:0%
+it.
+Wrap<00:14:43.001><c> the</c><00:14:43.101><c> CLIs</c><00:14:43.801><c> you</c><00:14:44.001><c> already</c><00:14:44.501><c> use</c><00:14:45.201><c> so</c><00:14:45.301><c> they</c>
+
+00:14:45.491 --> 00:14:45.501 align:start position:0%
+Wrap the CLIs you already use so they
+ 
+
+00:14:45.501 --> 00:14:48.691 align:start position:0%
+Wrap the CLIs you already use so they
+return<00:14:46.001><c> exactly</c><00:14:46.801><c> what</c><00:14:47.001><c> your</c><00:14:47.201><c> agent</c><00:14:47.601><c> needs.</c>
+
+00:14:48.691 --> 00:14:48.701 align:start position:0%
+return exactly what your agent needs.
+ 
+
+00:14:48.701 --> 00:14:50.991 align:start position:0%
+return exactly what your agent needs.
+Build<00:14:49.101><c> the</c><00:14:49.201><c> small</c><00:14:49.601><c> tool</c><00:14:50.301><c> when</c><00:14:50.401><c> it</c><00:14:50.601><c> doesn't</c>
+
+00:14:50.991 --> 00:14:51.001 align:start position:0%
+Build the small tool when it doesn't
+ 
+
+00:14:51.001 --> 00:14:53.891 align:start position:0%
+Build the small tool when it doesn't
+exist.<00:14:52.101><c> Put</c><00:14:52.301><c> the</c><00:14:52.401><c> checking</c><00:14:52.901><c> at</c><00:14:53.001><c> the</c><00:14:53.201><c> end</c><00:14:53.801><c> with</c>
+
+00:14:53.891 --> 00:14:53.901 align:start position:0%
+exist. Put the checking at the end with
+ 
+
+00:14:53.901 --> 00:14:57.291 align:start position:0%
+exist. Put the checking at the end with
+a<00:14:54.001><c> gate</c><00:14:54.701><c> instead</c><00:14:55.101><c> of</c><00:14:55.201><c> approving</c><00:14:55.901><c> every</c><00:14:56.301><c> step</c>
+
+00:14:57.291 --> 00:14:57.301 align:start position:0%
+a gate instead of approving every step
+ 
+
+00:14:57.301 --> 00:15:00.091 align:start position:0%
+a gate instead of approving every step
+and<00:14:57.501><c> keep</c><00:14:57.801><c> one</c><00:14:58.201><c> set</c><00:14:58.401><c> of</c><00:14:58.501><c> conventions</c><00:14:59.401><c> so</c><00:14:59.701><c> every</c>
+
+00:15:00.091 --> 00:15:00.101 align:start position:0%
+and keep one set of conventions so every
+ 
+
+00:15:00.101 --> 00:15:02.591 align:start position:0%
+and keep one set of conventions so every
+new<00:15:00.301><c> project</c><00:15:01.101><c> gets</c><00:15:01.301><c> the</c><00:15:01.401><c> same</c><00:15:01.801><c> setup</c><00:15:02.501><c> for</c>
+
+00:15:02.591 --> 00:15:02.601 align:start position:0%
+new project gets the same setup for
+ 
+
+00:15:02.601 --> 00:15:03.791 align:start position:0%
+new project gets the same setup for
+free.
+
+00:15:03.791 --> 00:15:03.801 align:start position:0%
+free.
+ 
+
+00:15:03.801 --> 00:15:06.891 align:start position:0%
+free.
+Every<00:15:04.101><c> tool</c><00:15:04.501><c> you</c><00:15:04.701><c> write</c><00:15:05.201><c> has</c><00:15:05.501><c> upkeep,</c><00:15:06.401><c> so</c><00:15:06.601><c> this</c>
+
+00:15:06.891 --> 00:15:06.901 align:start position:0%
+Every tool you write has upkeep, so this
+ 
+
+00:15:06.901 --> 00:15:09.991 align:start position:0%
+Every tool you write has upkeep, so this
+pays<00:15:07.201><c> off</c><00:15:07.401><c> most</c><00:15:08.201><c> if</c><00:15:08.301><c> you</c><00:15:08.501><c> already</c><00:15:09.101><c> run</c><00:15:09.401><c> several</c>
+
+00:15:09.991 --> 00:15:10.001 align:start position:0%
+pays off most if you already run several
+ 
+
+00:15:10.001 --> 00:15:13.191 align:start position:0%
+pays off most if you already run several
+agents<00:15:10.701><c> at</c><00:15:10.901><c> once.</c><00:15:11.801><c> If</c><00:15:11.901><c> you</c><00:15:12.101><c> only</c><00:15:12.501><c> run</c><00:15:12.801><c> one</c>
+
+00:15:13.191 --> 00:15:13.201 align:start position:0%
+agents at once. If you only run one
+ 
+
+00:15:13.201 --> 00:15:16.691 align:start position:0%
+agents at once. If you only run one
+agent<00:15:13.701><c> on</c><00:15:14.001><c> one</c><00:15:14.301><c> project,</c><00:15:15.301><c> a</c><00:15:15.401><c> simpler</c><00:15:15.901><c> setup</c><00:15:16.501><c> is</c>
+
+00:15:16.691 --> 00:15:16.701 align:start position:0%
+agent on one project, a simpler setup is
+ 
+
+00:15:16.701 --> 00:15:19.801 align:start position:0%
+agent on one project, a simpler setup is
+probably<00:15:17.201><c> enough.</c>
+

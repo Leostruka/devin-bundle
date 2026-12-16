@@ -1,0 +1,234 @@
+{
+  "count": 30,
+  "error_count": 0,
+  "none_count": 23,
+  "noop_reason": null,
+  "ok": true,
+  "present_count": 7,
+  "rows": [
+    {
+      "caption_file": "-uInP6T3Bt4.ar-orig.vtt",
+      "id": "-uInP6T3Bt4",
+      "kind": "automatic",
+      "line_count": 542,
+      "original_track": "yes",
+      "status": "present",
+      "track": "ar-orig"
+    },
+    {
+      "caption_file": "2moKxAZjwCE.ar-orig.vtt",
+      "id": "2moKxAZjwCE",
+      "kind": "automatic",
+      "line_count": 720,
+      "original_track": "yes",
+      "status": "present",
+      "track": "ar-orig"
+    },
+    {
+      "id": "De2klg7DWib",
+      "kind": null,
+      "line_count": 0,
+      "status": "none",
+      "track": null
+    },
+    {
+      "id": "Dg02XUpNWGK",
+      "kind": null,
+      "line_count": 0,
+      "status": "none",
+      "track": null
+    },
+    {
+      "id": "Dg0NVoZI3Hj",
+      "kind": null,
+      "line_count": 0,
+      "status": "none",
+      "track": null
+    },
+    {
+      "id": "Dg0OOw6B70_",
+      "kind": null,
+      "line_count": 0,
+      "status": "none",
+      "track": null
+    },
+    {
+      "id": "Dg0yjXyPGcv",
+      "kind": null,
+      "line_count": 0,
+      "status": "none",
+      "track": null
+    },
+    {
+      "id": "Dg18OLyKdoF",
+      "kind": null,
+      "line_count": 0,
+      "status": "none",
+      "track": null
+    },
+    {
+      "id": "Dg1DLyPPco5",
+      "kind": null,
+      "line_count": 0,
+      "status": "none",
+      "track": null
+    },
+    {
+      "id": "Dg4j6zuTE8a",
+      "kind": null,
+      "line_count": 0,
+      "status": "none",
+      "track": null
+    },
+    {
+      "id": "Dg4y_K1RoFU",
+      "kind": null,
+      "line_count": 0,
+      "status": "none",
+      "track": null
+    },
+    {
+      "id": "Dg6BHswsCR9",
+      "kind": null,
+      "line_count": 0,
+      "status": "none",
+      "track": null
+    },
+    {
+      "id": "Dg75c6bpHOX",
+      "kind": null,
+      "line_count": 0,
+      "status": "none",
+      "track": null
+    },
+    {
+      "id": "Dg7rV1MJWbl",
+      "kind": null,
+      "line_count": 0,
+      "status": "none",
+      "track": null
+    },
+    {
+      "id": "Dg8bgaZKQHl",
+      "kind": null,
+      "line_count": 0,
+      "status": "none",
+      "track": null
+    },
+    {
+      "id": "Dg8epFpB1ap",
+      "kind": null,
+      "line_count": 0,
+      "status": "none",
+      "track": null
+    },
+    {
+      "id": "Dg8VdcEubjN",
+      "kind": null,
+      "line_count": 0,
+      "status": "none",
+      "track": null
+    },
+    {
+      "id": "Dgw5QeGxrec",
+      "kind": null,
+      "line_count": 0,
+      "status": "none",
+      "track": null
+    },
+    {
+      "id": "DgxfT0yRrsJ",
+      "kind": null,
+      "line_count": 0,
+      "status": "none",
+      "track": null
+    },
+    {
+      "id": "DgxVqAKxsJb",
+      "kind": null,
+      "line_count": 0,
+      "status": "none",
+      "track": null
+    },
+    {
+      "id": "Dgy9I9YO-QX",
+      "kind": null,
+      "line_count": 0,
+      "status": "none",
+      "track": null
+    },
+    {
+      "id": "Dgyf0IYNFcH",
+      "kind": null,
+      "line_count": 0,
+      "status": "none",
+      "track": null
+    },
+    {
+      "id": "DgyxNT6xSIl",
+      "kind": null,
+      "line_count": 0,
+      "status": "none",
+      "track": null
+    },
+    {
+      "id": "DgzDTcTOMpW",
+      "kind": null,
+      "line_count": 0,
+      "status": "none",
+      "track": null
+    },
+    {
+      "id": "DgzN3YjCLvu",
+      "kind": null,
+      "line_count": 0,
+      "status": "none",
+      "track": null
+    },
+    {
+      "caption_file": "PJL9FWYUaD4.pt-orig.vtt",
+      "id": "PJL9FWYUaD4",
+      "kind": "automatic",
+      "line_count": 8039,
+      "original_track": "yes",
+      "status": "present",
+      "track": "pt-orig"
+    },
+    {
+      "caption_file": "qzQT1K8Z0yM.en-orig.vtt",
+      "id": "qzQT1K8Z0yM",
+      "kind": "automatic",
+      "line_count": 380,
+      "original_track": "yes",
+      "status": "present",
+      "track": "en-orig"
+    },
+    {
+      "caption_file": "sQ_IhUV3O7E.ar-orig.vtt",
+      "id": "sQ_IhUV3O7E",
+      "kind": "automatic",
+      "line_count": 548,
+      "original_track": "yes",
+      "status": "present",
+      "track": "ar-orig"
+    },
+    {
+      "caption_file": "vyShQ2Mt4WI.pt-BR.vtt",
+      "id": "vyShQ2Mt4WI",
+      "kind": "manual",
+      "line_count": 804,
+      "original_track": "yes",
+      "status": "present",
+      "track": "pt-BR"
+    },
+    {
+      "caption_file": "yGmqbB6E7vc.ar-orig.vtt",
+      "id": "yGmqbB6E7vc",
+      "kind": "automatic",
+      "line_count": 194,
+      "original_track": "yes",
+      "status": "present",
+      "track": "ar-orig"
+    }
+  ]
+}
