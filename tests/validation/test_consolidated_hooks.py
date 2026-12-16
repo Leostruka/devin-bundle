@@ -9,13 +9,13 @@ ROOT = Path(__file__).parents[2]
 AI_SIG = "# Generated with " + "Devin\n"
 
 
-def run(script, payload):
+def run(script, payload, cwd=None):
     return subprocess.run(
-        [sys.executable, f"scripts/{script}"],
+        [sys.executable, str(ROOT / "scripts" / script)],
         input=json.dumps(payload),
         capture_output=True,
         text=True, encoding="utf-8", errors="replace",
-        cwd=ROOT,
+        cwd=cwd or ROOT,
         timeout=60,
     )
 
@@ -84,8 +84,11 @@ def test_post_exec_passes_clean():
     assert p.returncode == 0
 
 
-def test_stop_guard_passes_clean():
-    p = run("stop-guard.py", {"hook_event_name": "Stop", "stop_hook_active": False})
+def test_stop_guard_passes_clean(tmp_path):
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True,
+                   capture_output=True)
+    p = run("stop-guard.py", {"hook_event_name": "Stop", "stop_hook_active": False},
+            cwd=tmp_path)
     assert p.returncode == 0
 
 

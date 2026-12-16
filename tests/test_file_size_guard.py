@@ -41,9 +41,10 @@ def test_small_file_silent(tmp_path):
     assert r.returncode == 0 and r.stdout.strip() == ""
 
 
-def test_large_code_file_warns(tmp_path):
+def test_large_code_file_warns(tmp_path, monkeypatch):
     p = tmp_path / "big.py"
     p.write_text("x = 1\n" * 900, encoding="utf-8")
+    monkeypatch.setenv("DEVIN_PROJECT_DIR", str(tmp_path))
     r = run_hook(json.dumps({"tool_input": {"file_path": str(p)}}))
     assert r.returncode == 0
     out = json.loads(r.stdout)
