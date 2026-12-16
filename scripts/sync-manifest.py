@@ -18,6 +18,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -61,6 +62,20 @@ def is_stale(path, expected):
     return expected.lower() not in hash_variants(path)
 
 
+def normalized_skill_description(path):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            text = fh.read()
+    except OSError:
+        return ""
+    match = re.search(
+        r"^description:\s*(.+?)(?:\n[a-z]|\n---)", text,
+        re.MULTILINE | re.DOTALL)
+    if not match:
+        return ""
+    return " ".join(match.group(1).split())
+
+
 def collect():
     skills = sorted(
         d for d in os.listdir("skills")
@@ -87,6 +102,9 @@ def diff_state(manifest, skills, agents, scripts):
         path = os.path.join("skills", name, "SKILL.md")
         if is_stale(path, entry.get("export_hash", "")):
             changes.append(("skill", name, sha(path)))
+        purpose = normalized_skill_description(path)
+        if purpose and " ".join(str(entry.get("purpose", "")).split()) != purpose:
+            changes.append(("purpose", name, purpose))
     for name in entries:
         if name not in skills:
             problems.append("manifest skill missing on disk: " + name)
@@ -169,6 +187,9 @@ def main():
     for kind, name, want in changes:
         if kind == "skill" and name in entries:
             entries[name]["export_hash"] = want
+            applied.append(kind + ":" + name)
+        elif kind == "purpose" and name in entries:
+            entries[name]["purpose"] = want
             applied.append(kind + ":" + name)
         elif kind == "agent" and name in agent_entries:
             agent_entries[name]["export_hash"] = want

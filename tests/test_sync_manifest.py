@@ -83,3 +83,42 @@ def test_manifest_rewrite_preserves_escaped_unicode_bytes(tmp_path):
     assert len(changed) == 1
     assert "export_hash" in before_lines[changed[0]]
     assert b"\\u2014" in after
+
+
+def test_manifest_sync_repairs_stale_skill_purpose(tmp_path):
+    (tmp_path / "skills" / "demo").mkdir(parents=True)
+    (tmp_path / "agents").mkdir()
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "skills" / "demo" / "SKILL.md").write_text(
+        "---\n"
+        "name: demo\n"
+        "description: Use when the new trigger applies. Covers concise discovery.\n"
+        "---\n"
+        "# demo\n",
+        encoding="utf-8", newline="\n")
+    manifest = {
+        "skills": [{
+            "name": "demo",
+            "purpose": "Use when the old trigger applied.",
+            "export_hash": "0",
+            "maturity": "standard",
+        }],
+        "agents": [],
+        "scripts": [],
+        "skill_count": 1,
+        "agent_count": 0,
+        "script_count": 0,
+    }
+    target = tmp_path / "manifest.json"
+    target.write_text(json.dumps(manifest, indent=2) + "\n",
+                      encoding="utf-8", newline="\n")
+
+    proc = subprocess.run(
+        [sys.executable, str(SCRIPT)], cwd=tmp_path,
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        timeout=20)
+
+    assert proc.returncode == 0, proc.stderr
+    rewritten = json.loads(target.read_text(encoding="utf-8"))
+    assert rewritten["skills"][0]["purpose"] == (
+        "Use when the new trigger applies. Covers concise discovery.")
