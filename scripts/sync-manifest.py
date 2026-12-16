@@ -133,7 +133,8 @@ def main():
         return 2
     try:
         with open("manifest.json", encoding="utf-8") as fh:
-            manifest = json.load(fh)
+            manifest_text = fh.read()
+        manifest = json.loads(manifest_text)
     except json.JSONDecodeError as exc:
         print(_dumps({"ok": False, "error": "manifest.json malformed: "
                       + str(exc)}))
@@ -179,8 +180,9 @@ def main():
             manifest[name] = want
             applied.append(kind + ":" + name)
     if applied:
+        ensure_ascii = all(ord(ch) < 128 for ch in manifest_text)
         with open("manifest.json", "w", encoding="utf-8", newline="\n") as fh:
-            json.dump(manifest, fh, indent=2, ensure_ascii=False)
+            json.dump(manifest, fh, indent=2, ensure_ascii=ensure_ascii)
             fh.write("\n")
     print(_dumps({
         "ok": True, "applied": applied, "count": len(applied),
