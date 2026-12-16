@@ -997,7 +997,7 @@
       "source": "devin-bundle",
       "purpose": "Use when considering adding an MCP server, when context feels bloated with tool definitions, when auditing which MCP servers consume the most context window budget, or before committing a change to mcp_config.json. Estimates per-server tool-definition token cost and flags bloat.",
       "original_path": "%APPDATA%\\devin\\skills\\mcp-context-audit",
-      "export_hash": "df8bc305a02a2e93a5245a4e72a68d0086bae8f07a0063fe1efa87d6a8180e49",
+      "export_hash": "626e1bcbc851f261544020b4c4a57116cc96e574d962ebb2c1c1508fe043d5a0",
       "exported_at": "2026-11-02T20:52:47.097911",
       "maturity": "standard"
     },
@@ -1005,7 +1005,7 @@
       "name": "mcp-governance",
       "source": "devin-bundle",
       "purpose": "Use when considering adding an MCP server, when context feels bloated with tool definitions, when auditing which servers consume the most context budget, before committing mcp_config.json changes, or when deciding which servers to keep active per task. Estimates per-server tool-definition token cost and guides lazy enablement.",
-      "export_hash": "a4d01cc9af84a8607cd48edc95f2abb7f7ba814087046fe941b121fb1d4bfe44",
+      "export_hash": "eb66664f06bdeb853dd685e11d12e278f2bce37608b6f812194546fcd79a9699",
       "maturity": "standard"
     },
     {

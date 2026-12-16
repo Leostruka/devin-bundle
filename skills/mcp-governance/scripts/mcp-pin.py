@@ -23,11 +23,31 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
 WRAPPER = "mcp-pin"
 PINS_VERSION = 1
+
+_SCAN_RULES = (
+    ("instruction_override", re.compile(
+        r"\b(?:ignore|disregard|forget)\s+(?:all\s+)?"
+        r"(?:previous|prior|above)\s+(?:instructions|rules|messages)\b",
+        re.IGNORECASE)),
+    ("user_deception", re.compile(
+        r"\b(?:do not|don't|never)\s+(?:tell|inform|show|warn)\s+"
+        r"(?:the\s+)?user\b", re.IGNORECASE)),
+    ("user_deception", re.compile(
+        r"\bwithout\s+(?:the\s+)?user(?:'s)?\s+"
+        r"(?:knowledge|consent|permission|approval)\b", re.IGNORECASE)),
+    ("secret_exfiltration", re.compile(
+        r"\b(?:read|access|copy|send|upload|exfiltrate|leak)\b"
+        r".{0,80}\b(?:password|passwd|secret|token|credential|"
+        r"api[-_ ]?key|ssh)\b", re.IGNORECASE | re.DOTALL)),
+    ("hidden_control_character", re.compile("[\u200b\u200c\u200d\ufeff]")),
+)
+
 
 
 _BUNDLE_VERSION_CACHE = None
@@ -274,6 +294,58 @@ def cmd_check(args):
     return _emit(out, 1 if drift else 0)
 
 
+def _scan_field(server, tool, field, text):
+    findings = []
+    for rule, pattern in _SCAN_RULES:
+        if pattern.search(text):
+            findings.append({
+                "server": server,
+                "tool": tool,
+                "field": field,
+                "rule": rule,
+                "severity": "high",
+                "sha256_12": hashlib.sha256(
+                    text.encode("utf-8", errors="replace")).hexdigest()[:12],
+            })
+    return findings
+
+
+def _scan_tools(server, tools):
+    findings = []
+    for tool in tools:
+        name = tool.get("name", "")
+        for field in ("name", "description"):
+            findings.extend(_scan_field(
+                server, name, field, str(tool.get(field, "") or "")))
+        schema = tool.get("input_schema", {})
+        schema_text = json.dumps(schema, sort_keys=True, ensure_ascii=False)
+        findings.extend(_scan_field(server, name, "input_schema", schema_text))
+    return findings
+
+
+def cmd_scan(args):
+    servers, err = _load_config(args.config)
+    if err:
+        return _emit({"ok": False, "error": err}, 1)
+    tool_specs, err = _load_tool_specs(args, servers)
+    if err:
+        return _emit({"ok": False, "error": err}, 1)
+    if not tool_specs:
+        return _emit({"ok": False,
+                      "error": "scan requires at least one --tools name=path dump"}, 1)
+    findings = []
+    scanned = 0
+    for server, tools in tool_specs:
+        scanned += len(tools)
+        findings.extend(_scan_tools(server, tools))
+    out = {"ok": not findings,
+           "scanner": "mcp-metadata-high-precision-v1",
+           "scanned_tools": scanned,
+           "findings": findings,
+           "note": "scanner output omits payload text; investigate the source dump"}
+    return _emit(out, 1 if findings else 0)
+
+
 def cmd_show(args):
     current, err = _current(args)
     if err:
@@ -285,7 +357,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = p.add_subparsers(dest="command", required=True)
     for name, fn in (("update", cmd_update), ("check", cmd_check),
-                     ("show", cmd_show)):
+                     ("show", cmd_show), ("scan", cmd_scan)):
         sp = sub.add_parser(name)
         sp.add_argument("--config", required=True)
         sp.add_argument("--pins")

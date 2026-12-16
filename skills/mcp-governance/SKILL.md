@@ -31,6 +31,10 @@ count.
    Estimates token cost (chars/4) and flags >10-15 tools. Keep the dump in the
    project root, `.devin/`, `.devin/mcp-tools/`, or `%APPDATA%/devin/mcp-tools/`
    so `context-budget.py --full` can measure it offline.
+   Optional estimate: add `--compare-code-mode --query <topic>` to compare
+   direct loading with progressively filtered discovery. Intermediate scan
+   volume is execution-side cost, not model context, and fixed adapter
+   overhead is excluded.
 3. **Decide:**
 
    | Signal | Action |
@@ -80,6 +84,7 @@ P={{APPDATA}}/devin/skills/mcp-governance/scripts/mcp-pin.py
 python3 $P update --config mcp_config.json                 # write pins
 python3 $P update --config mcp_config.json --tools gh=t.json --force
 python3 $P check  --config mcp_config.json                 # exit 1 on drift
+python3 $P scan   --config mcp_config.json --tools gh=t.json # initial poisoning scan
 ```
 
 - Pins live in `<config-stem>.pins.json` next to the config; only
@@ -92,6 +97,10 @@ python3 $P check  --config mcp_config.json                 # exit 1 on drift
 - `check` drift kinds: `added`, `removed`, `config_changed`,
   `tools_changed`. Investigate before `--force`-refreshing pins; a refresh
   you cannot explain is the attack succeeding.
+- `scan` is a high-precision initial-metadata check for obvious instruction
+  override, user deception, secret exfiltration wording, and hidden control
+  characters. It omits payload text from output. A clean scan is not proof of
+  safety; pin and least privilege still apply.
 
 ## Anti-patterns
 

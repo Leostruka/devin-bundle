@@ -67,7 +67,10 @@ exec: python3 "{{APPDATA}}/devin/skills/mcp-context-audit/scripts/mcp-context-au
 ```
 
 The script estimates token cost of the tool definitions (chars/4 heuristic)
-and flags servers over the 10-15 tool threshold.
+and flags servers over the 10-15 tool threshold. Add
+`--compare-code-mode --query <topic>` for an estimate of direct loading versus
+progressively filtered discovery. Intermediate scan volume is execution-side
+cost, not model context, and fixed adapter overhead is excluded.
 
 ### Step 3: Decide
 

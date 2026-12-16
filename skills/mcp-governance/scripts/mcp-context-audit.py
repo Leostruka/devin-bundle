@@ -100,7 +100,7 @@ def _coerce_tools(data):
     return []
 
 
-def cmd_tools(source):
+def cmd_tools(source, compare_code_mode=False, query=None):
     raw = sys.stdin.read() if source == "-" else open(source, encoding="utf-8").read()
     try:
         data = json.loads(raw)
@@ -129,6 +129,21 @@ def cmd_tools(source):
     print(f"Estimated tokens: ~{total_tok} (chars/4 heuristic)")
     print(f"Window share (200k): {100*total_tok/WINDOW_200K:.2f}%")
     print(f"Budget (5% of 200k): {TOKEN_BUDGET} tok")
+    if compare_code_mode:
+        comparison = compare_code_mode_to_direct(
+            tools, query=query)
+        saving = comparison["model_saved_tokens"]
+        pct = (100 * saving / comparison["direct_tokens"]
+               if comparison["direct_tokens"] else 0.0)
+        print("\nCODE-MODE COMPARISON (estimation only; excludes adapter fixed overhead):")
+        print(f"  direct model tokens: ~{comparison['direct_tokens']}")
+        print(f"  visible filtered tokens: ~{comparison['visible_tokens']} "
+              f"({comparison['returned_tools']} tools)")
+        print(f"  execution-side scanned tokens: ~{comparison['intermediate_tokens']} "
+              "(not model context)")
+        print(f"  model-token saving: ~{saving} ({pct:.1f}%)")
+        print(f"  scan complete: {'yes' if comparison['scan_complete'] else 'no'}")
+        print(f"  recommendation: {comparison['recommendation']}")
     flags = []
     if len(tools) > TOOL_COUNT_BLOCK:
         flags.append(f"tool count {len(tools)} > {TOOL_COUNT_BLOCK} (selection accuracy degrades, arXiv:2606.30317)")
@@ -156,10 +171,17 @@ def main():
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--config", metavar="PATH", help="mcp_config.json to analyze")
     g.add_argument("--tools", metavar="PATH", help="tools json from mcp_list_tools (- for stdin)")
+    ap.add_argument("--compare-code-mode", action="store_true",
+                    help="compare direct loading with progressively filtered discovery")
+    ap.add_argument("--query", help="optional topic used for the comparison filter")
     args = ap.parse_args()
     if args.config:
+        if args.compare_code_mode or args.query:
+            ap.error("--compare-code-mode and --query require --tools")
         return cmd_config(args.config)
-    return cmd_tools(args.tools)
+    return cmd_tools(args.tools,
+                     compare_code_mode=args.compare_code_mode,
+                     query=args.query)
 
 
 # --- Code-mode prototype: progressive tool discovery and result filtering ---
@@ -228,20 +250,56 @@ def filter_intermediate_results(discovered_tools, required_tool=None):
     return filtered or redacted
 
 
+def _sensitive_schema_name(name):
+    normalized = re.sub(r"[^a-z0-9]+", "_", str(name).lower()).strip("_")
+    return (normalized in {
+            "password", "passwd", "token", "secret", "credential",
+            "credentials", "api_key", "apikey", "key"}
+            or normalized.endswith(("_key", "_token", "_secret",
+                                    "_password", "_credential")))
+
+
+def _redact_schema_obj(node, sensitive=False):
+    if isinstance(node, dict):
+        out = {}
+        for key, value in node.items():
+            key_sensitive = _sensitive_schema_name(key)
+            if key == "properties" and isinstance(value, dict):
+                out[key] = {
+                    prop: _redact_schema_obj(
+                        prop_schema,
+                        sensitive or _sensitive_schema_name(prop))
+                    for prop, prop_schema in value.items()
+                }
+            elif sensitive and key in (
+                    "default", "const", "example", "examples", "enum"):
+                out[key] = (["<redacted>"] if isinstance(value, list)
+                            else "<redacted>")
+            elif (key_sensitive and isinstance(value, (str, int, float))
+                  and not isinstance(value, bool)):
+                out[key] = "<redacted>"
+            else:
+                out[key] = _redact_schema_obj(value, sensitive or key_sensitive)
+        return out
+    if isinstance(node, list):
+        return [_redact_schema_obj(item, sensitive) for item in node]
+    return node
+
+
 def _redact_schema(schema):
-    """Redact any obvious credential or secret fields from a JSON schema string."""
+    """Redact credential example/default values without corrupting schema shape."""
     if not schema:
         return schema
-    redacted = schema
-    for keyword in ("password", "token", "secret", "key", "credential", "api_key"):
-        # Mask the value following the keyword pattern without exposing it.
-        redacted = re.sub(
-            rf'("{keyword}"[^:]*:[^"\n]*").*?"',
-            r'\1<redacted>"',
-            redacted,
-            flags=re.IGNORECASE,
-        )
-    return redacted
+    if isinstance(schema, str):
+        try:
+            parsed = json.loads(schema)
+        except (TypeError, ValueError):
+            return schema
+        return json.dumps(_redact_schema_obj(parsed), sort_keys=True,
+                          ensure_ascii=False)
+    if isinstance(schema, (dict, list)):
+        return _redact_schema_obj(schema)
+    return schema
 
 
 def _tool_tokens(t):
@@ -253,17 +311,34 @@ def _tool_tokens(t):
     return estimate_tokens(len(name) + len(desc) + len(str(schema)))
 
 
-def compare_code_mode_to_direct(all_tools, budget_tokens=TOKEN_BUDGET):
-    """Return token counts for direct loading versus progressive code-mode loading."""
+def compare_code_mode_to_direct(all_tools, budget_tokens=TOKEN_BUDGET,
+                                query=None):
+    """Estimate direct versus progressively filtered model-visible tokens.
+
+    Intermediate discovery tokens are execution-side scan volume, not model
+    context. The visible estimate excludes fixed adapter/search-tool overhead.
+    """
     direct_total = sum(_tool_tokens(t) for t in all_tools)
-    progressive = discover_tools_progressive(["*"], all_tools, budget_tokens=budget_tokens)
-    filtered = filter_intermediate_results(progressive["discovered"])
+    progressive = discover_tools_progressive(
+        ["*"], all_tools, budget_tokens=budget_tokens)
+    filtered = filter_intermediate_results(
+        progressive["discovered"], required_tool=query)
+    visible_tokens = sum(_tool_tokens(t) for t in filtered)
+    recommendation = ("direct-mcp"
+                      if len(all_tools) <= TOOL_COUNT_WARN
+                      and direct_total <= TOKEN_BUDGET
+                      else "progressive-discovery")
     return {
         "direct_tokens": direct_total,
         "intermediate_tokens": progressive["intermediate_tokens"],
+        "visible_tokens": visible_tokens,
+        "model_saved_tokens": direct_total - visible_tokens,
         "returned_tools": len(filtered),
         "saved_tokens": direct_total - progressive["intermediate_tokens"],
         "stopped_early": progressive["stopped_early"],
+        "scan_complete": not progressive["stopped_early"],
+        "query": query,
+        "recommendation": recommendation,
     }
 
 
