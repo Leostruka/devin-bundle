@@ -164,6 +164,39 @@ def test_incremental_update_detects_delete(sample_tree, tmp_path):
     assert "gamma_innocent" not in names
 
 
+def test_unchanged_persistent_cache_not_rewritten(sample_tree, tmp_path, monkeypatch):
+    db = str(tmp_path / "precise-index.json")
+    precise.build_or_load(sample_tree, db)
+    replacements = []
+    real_replace = os.replace
+
+    def counting_replace(src, dst, *args, **kwargs):
+        replacements.append((os.fspath(src), os.fspath(dst)))
+        return real_replace(src, dst, *args, **kwargs)
+
+    monkeypatch.setattr(os, "replace", counting_replace)
+    precise.build_or_load(sample_tree, db)
+    assert replacements == []
+
+
+def test_changed_persistent_cache_is_rewritten(sample_tree, tmp_path, monkeypatch):
+    db = str(tmp_path / "precise-index.json")
+    precise.build_or_load(sample_tree, db)
+    replacements = []
+    real_replace = os.replace
+
+    def counting_replace(src, dst, *args, **kwargs):
+        replacements.append((os.fspath(src), os.fspath(dst)))
+        return real_replace(src, dst, *args, **kwargs)
+
+    target = Path(sample_tree) / "gamma.py"
+    target.write_text(target.read_text(encoding="utf-8") + "\n# changed\n",
+                      encoding="utf-8")
+    monkeypatch.setattr(os, "replace", counting_replace)
+    precise.build_or_load(sample_tree, db)
+    assert len(replacements) == 1
+
+
 def test_sets_serialize_to_lists(idx_roundtrip_check=None):
     """usages_by_name uses sets internally; persistence must serialize."""
     import json as _json

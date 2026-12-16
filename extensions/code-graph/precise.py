@@ -252,14 +252,16 @@ def build_or_load(root, db_path):
     discipline. Only edited/added files are re-parsed; deleted files
     drop out. Sets serialize as sorted lists."""
     cache = {}
-    if os.path.isfile(db_path):
+    cache_exists = os.path.isfile(db_path)
+    if cache_exists:
         try:
             with open(db_path, encoding="utf-8") as fh:
                 cache = json.load(fh)
         except (OSError, ValueError):
             cache = {}
     version = _extractor_version()
-    if cache.get("extractor_version") != version:
+    extractor_changed = cache.get("extractor_version") != version
+    if extractor_changed:
         old_files = {}
     else:
         old_files = cache.get("files") or {}
@@ -280,14 +282,15 @@ def build_or_load(root, db_path):
             "mtime": st.st_mtime, "size": st.st_size,
             "definitions": defs, "usages": sorted(usages),
             "error": err}
-    payload = {"extractor_version": version, "files": new_files}
-    tmp = db_path + ".tmp"
-    try:
-        with open(tmp, "w", encoding="utf-8") as fh:
-            json.dump(payload, fh)
-        os.replace(tmp, db_path)
-    except OSError:
-        pass
+    if not cache_exists or extractor_changed or new_files != old_files:
+        payload = {"extractor_version": version, "files": new_files}
+        tmp = db_path + ".tmp"
+        try:
+            with open(tmp, "w", encoding="utf-8") as fh:
+                json.dump(payload, fh)
+            os.replace(tmp, db_path)
+        except OSError:
+            pass
 
     definitions = []
     usages_by_name = {}
