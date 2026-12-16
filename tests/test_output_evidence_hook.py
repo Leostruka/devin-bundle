@@ -1,6 +1,7 @@
 """Regression tests for output-evidence PostToolUse overflow archiving."""
 import json
 import os
+import re
 from pathlib import Path
 import sqlite3
 import subprocess
@@ -110,4 +111,31 @@ def test_real_post_exec_runner_merges_archive_context(tmp_path):
     out = json.loads(proc.stdout)
     ctx = out["hookSpecificOutput"]["additionalContext"]
     assert "output-evidence: archived complete overflow output" in ctx
+
+def test_recall_guidance_runs_outside_bundle_repo(tmp_path):
+    project = tmp_path / "consumer-project"
+    project.mkdir()
+    overflow = tmp_path / "overflow.txt"
+    overflow.write_text("cross-project recall evidence", encoding="utf-8")
+    root = tmp_path / "custom-store"
+    env = dict(os.environ)
+    env["OUTPUT_EVIDENCE_ROOT"] = str(root)
+    env["PYTHONUTF8"] = "1"
+    proc = subprocess.run(
+        [sys.executable, str(SCRIPT)], input=json.dumps(payload_for(overflow)),
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        env=env, cwd=project, timeout=20)
+    assert proc.returncode == 0, proc.stderr
+    ctx = json.loads(proc.stdout)["hookSpecificOutput"]["additionalContext"]
+    match = re.search(r"Recall bounded with `([^`]+)`", ctx)
+    assert match, ctx
+    command = match.group(1)
+    assert str(ROOT / "extensions" / "output-evidence" / "store.py") in command
+    assert "--root" in command
+    recall = subprocess.run(
+        command, shell=True, capture_output=True, text=True,
+        encoding="utf-8", errors="replace", cwd=project, timeout=20)
+    assert recall.returncode == 0, recall.stderr
+    result = json.loads(recall.stdout)["result"]
+    assert result["content"] == "cross-project recall evidence"
 

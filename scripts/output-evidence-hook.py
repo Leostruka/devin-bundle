@@ -10,6 +10,7 @@ The hook is advisory and fail-open; storage failures never block tool use.
 import importlib.util
 import json
 import os
+import shlex
 from pathlib import Path
 import sys
 import time
@@ -21,11 +22,15 @@ DEFAULT_MAX_BYTES = 2 * 1024 * 1024
 _STORE = None
 
 
+def _store_script_path():
+    return (Path(__file__).resolve().parents[1] / "extensions" /
+            "output-evidence" / "store.py")
+
+
 def _store_module():
     global _STORE
     if _STORE is None:
-        path = (Path(__file__).resolve().parents[1] / "extensions" /
-                "output-evidence" / "store.py")
+        path = _store_script_path()
         spec = importlib.util.spec_from_file_location(
             "output_evidence_store", path)
         mod = importlib.util.module_from_spec(spec)
@@ -45,7 +50,7 @@ def _max_bytes():
 def _store_root():
     override = os.environ.get("OUTPUT_EVIDENCE_ROOT")
     if override:
-        return Path(override)
+        return Path(override).resolve()
     start = Path(os.environ.get("DEVIN_PROJECT_DIR") or os.getcwd()).resolve()
     cur = start
     for _ in range(10):
@@ -64,6 +69,13 @@ def _payload():
         return data if isinstance(data, dict) else None
     except (json.JSONDecodeError, EOFError, ValueError, OSError):
         return None
+
+
+def _shell_quote(value):
+    text = str(value)
+    if os.name == "nt":
+        return '"' + text.replace('"', '') + '"'
+    return shlex.quote(text)
 
 
 def main():
@@ -104,13 +116,16 @@ def main():
     _hookrun.emit_metric(
         "output-evidence", archived=1, bytes=result["bytes"],
         redactions=result["redactions"], elapsed_ms=elapsed_ms)
+    store_cmd = "%s %s --root %s" % (
+        _shell_quote(sys.executable), _shell_quote(_store_script_path()),
+        _shell_quote(_store_root()))
     context = (
         "output-evidence: archived complete overflow output "
         "sha256=%s bytes=%s redactions=%s encoding=%s. "
-        "Recall bounded with `python extensions/output-evidence/store.py recall %s`; "
-        "complete file with `python extensions/output-evidence/store.py recall %s --out <path>`."
+        "Recall bounded with `%s recall %s`; "
+        "for complete bytes add `--out <path>` to that command."
         % (result["sha256"], result["bytes"], result["redactions"],
-           result["encoding"], result["sha256"], result["sha256"]))
+           result["encoding"], store_cmd, result["sha256"]))
     json.dump({"hookSpecificOutput": {
         "hookEventName": "PostToolUse",
         "additionalContext": context,
