@@ -142,7 +142,7 @@ def ledger_candidates(repo, live):
     env = dict(os.environ, DEVIN_HOME=str(live), DEVIN_PROJECT_DIR=str(repo))
     try:
         proc = subprocess.run(
-            [sys.executable, str(script), "reconcile"],
+            [sys.executable, str(script), "reconcile", "--detail", "full"],
             capture_output=True, text=True, encoding="utf-8",
             errors="replace", timeout=60, cwd=str(repo), env=env)
     except (OSError, subprocess.TimeoutExpired):

@@ -251,8 +251,11 @@ emitters; all agent-facing stdout funnels through `media_osint.py`.
 - `--detail brief|compact|full`: implemented on `stock-footage search`
   (default `full`). Note `full` output also gained an additive
   `result.detail` echo key - consumers ignoring unknown keys are
-  unaffected. Deferred elsewhere; passthrough wrappers defer verbosity
-  to upstream tools.
+  unaffected. `install-ledger reconcile` defaults to `compact`: exact
+  five-state counts plus at most 50 rows per state, with explicit
+  `omitted_rows` and `truncated`; `--detail full` restores the uncapped
+  legacy row lists for automation that needs every path. Passthrough
+  wrappers otherwise defer verbosity to upstream tools.
 
 ## References
 

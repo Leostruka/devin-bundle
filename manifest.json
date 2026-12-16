@@ -2051,7 +2051,7 @@
     {
       "name": "install-ledger.py",
       "purpose": "Install drift ledger - record-all/record snapshots after install, reconcile reports Current/Outdated/Modified/Removed/Foreign (M2_06)",
-      "export_hash": "c9b3ee7603936ed7e8a695f2dc12f5061d570bf3d77350c7505e30583f77040e",
+      "export_hash": "cb18e504afdeb4877024cff2cdd5864106bfaa63b28c1ecc14c0ca2c473c5832",
       "exported_at": "2026-11-17"
     },
     {
@@ -2081,7 +2081,7 @@
     {
       "name": "managed-reconcile.py",
       "purpose": "deterministic one-command reconcile cascade - sync-live drift selection (audit-16b trees + ledger Outdated/Removed) -> sync-manifest repair -> anchored count rewrites -> settle fixed point -> verify -> audit; envelope v2",
-      "export_hash": "d97d4dfd3c72107a0bd29979d69e6f2930045a2370a207974fc1caac7a1fcbd0",
+      "export_hash": "e4dd9b2423eccdf023d5bc87da33c21a60f93ba96ea6db7a1b1633e0da1bc82c",
       "exported_at": "2026-12-03"
     },
     {
@@ -2312,7 +2312,7 @@
     {
       "name": "sync-live.py",
       "purpose": "Utility - one-step repo-to-live sync for managed files (copy + install-ledger record + envelope v2); closes the wiring-cascade friction where forgotten sync steps surfaced as egm validation failures",
-      "export_hash": "29f93a4e86f8740562ce05ecac4f95d6398b2714e71ecee761f232f7f2c76784",
+      "export_hash": "51a3ef47a8a50e8a714e1931b9bf07ef3508ef64f91180c7177ddbeea95b284c",
       "exported_at": "2026-11-30"
     },
     {

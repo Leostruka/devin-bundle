@@ -150,6 +150,42 @@ def test_corpus_index_written(env):
         root / "scripts" / "a.py")
 
 
+def _cli_output(argv, env):
+    stream = io.StringIO()
+    with patch.object(sys, "argv", ["install-ledger.py"] + argv):
+        with patch.object(sys, "stdout", stream):
+            rc = mod.main()
+    return rc, stream.getvalue()
+
+
+def test_reconcile_cli_compact_is_bounded_with_exact_counts(env):
+    root, live = env
+    for i in range(60):
+        _write(root / "scripts" / ("cur%02d.py" % i), "cur")
+        _write(live / "scripts" / ("cur%02d.py" % i), "cur")
+    rc, out_text = _cli_output(["reconcile"], env)
+    assert rc == 0
+    out = json.loads(out_text)
+    assert out["detail"] == "compact"
+    assert out["counts"]["Current"] == 60
+    assert len(out["Current"]) == 50
+    assert out["omitted_rows"]["Current"] == 10
+    assert out["truncated"] is True
+    assert len(out_text.encode("utf-8")) < 7000
+
+
+def test_reconcile_cli_full_restores_uncapped_rows(env):
+    root, live = env
+    for i in range(60):
+        _write(root / "scripts" / ("cur%02d.py" % i), "cur")
+        _write(live / "scripts" / ("cur%02d.py" % i), "cur")
+    rc, out_text = _cli_output(["reconcile", "--detail", "full"], env)
+    assert rc == 0
+    out = json.loads(out_text)
+    assert len(out["Current"]) == 60
+    assert "omitted_rows" not in out
+
+
 def test_empty_dirs_clean(env):
     rep = mod.reconcile()
     assert rep == {"Current": [], "Outdated": [], "Modified": [],

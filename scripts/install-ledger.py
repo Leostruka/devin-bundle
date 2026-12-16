@@ -340,8 +340,35 @@ def reconcile():
     return out
 
 
-def cmd_reconcile(_args):
-    print(_dumps(reconcile(), indent=2, sort_keys=True))
+_RECONCILE_STATES = ("Current", "Outdated", "Modified", "Removed", "Foreign")
+_RECONCILE_DETAIL_ROW_CAP = 50
+
+
+def compact_reconcile(report, row_cap=_RECONCILE_DETAIL_ROW_CAP):
+    """Progressive reconcile view: exact counts, bounded rows, full opt-in."""
+    counts = {state: len(report[state]) for state in _RECONCILE_STATES}
+    rows = {state: report[state][:row_cap] for state in _RECONCILE_STATES}
+    omitted = {state: max(0, counts[state] - len(rows[state]))
+               for state in _RECONCILE_STATES}
+    out = dict(rows)
+    out.update({
+        "detail": "compact",
+        "counts": counts,
+        "row_cap": row_cap,
+        "omitted_rows": omitted,
+        "truncated": any(omitted.values()),
+        "full_detail_hint": "use reconcile --detail full for uncapped rows",
+    })
+    return out
+
+
+def cmd_reconcile(args):
+    report = reconcile()
+    if getattr(args, "detail", "compact") == "full":
+        out = report
+    else:
+        out = compact_reconcile(report)
+    print(_dumps(out, indent=2, sort_keys=True))
     return 0
 
 
@@ -423,7 +450,10 @@ def main():
     sub.add_parser("record-all")
     p = sub.add_parser("record")
     p.add_argument("name", help="live-relative path under a managed dir")
-    sub.add_parser("reconcile")
+    rec = sub.add_parser("reconcile")
+    rec.add_argument("--detail", choices=("compact", "full"),
+                     default="compact",
+                     help="compact caps rows at 50 per state; full is uncapped")
     sub.add_parser("status")
     args = ap.parse_args()
     fn = {"record-all": cmd_record_all, "record": cmd_record,

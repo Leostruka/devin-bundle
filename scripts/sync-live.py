@@ -161,8 +161,12 @@ def main(argv=None):
                 capture_output=True, text=True, encoding="utf-8",
                 errors="replace", timeout=30, cwd=str(repo), env=ledger_env)
             if rep.returncode == 0:
-                counts = {k: len(v) for k, v in json.loads(rep.stdout).items()
-                          if isinstance(v, list)}
+                report = json.loads(rep.stdout)
+                if isinstance(report.get("counts"), dict):
+                    counts = report["counts"]
+                else:
+                    counts = {k: len(v) for k, v in report.items()
+                              if isinstance(v, list)}
                 reconcile = counts
         except Exception:
             reconcile = None  # reporting is advisory; sync already succeeded
