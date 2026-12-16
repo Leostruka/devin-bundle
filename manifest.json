@@ -50,8 +50,8 @@
     {
       "name": "agent-eval",
       "source": "devin-bundle",
-      "purpose": "Use when measuring whether a skill, rule, or tool actually improves agent output - run a fixed held-out prompt set through N configurations, have a judge subagent score the builds, and log every result (including regressions) to an append-only eval ledger. The bundle's held-out validation concept applied to agent work quality, adapted from Astryx-style nightly agent builds.",
-      "export_hash": "f8f1c22efd1edff2660468ef6d88f5e9c41e2f987466df78cd9c73ecb5ba6fff",
+      "purpose": "Use when measuring whether a skill, rule, or tool improves agent output. Runs fixed held-out prompt sets across configurations, judges builds, and logs regressions to an append-only eval ledger.",
+      "export_hash": "668b4d57dfd0812345a6391b686678231bae6fceab8a118981ae8fcebca2b970",
       "maturity": "standard",
       "trigger_phrases": [
         "evaluate whether a tool improves",
@@ -321,9 +321,9 @@
     {
       "name": "computer-use",
       "source": "devin-bundle",
-      "purpose": "Use when you need to see or control the local screen (screenshots, screen recording with video + contact sheet for catching transient bugs/animations, mouse clicks/movement, typing text and hotkeys) or to read/control terminals (Windows Terminal, conhost, mintty, spawned PTYs). GUI automation for desktop apps and browsers, replicating Devin Cloud Computer Use in the CLI.",
+      "purpose": "Use when seeing or controlling the local screen, screenshots, screen recording or contact sheets, mouse clicks, typing, hotkeys, or reading and controlling terminals. GUI automation for desktop apps and browsers.",
       "original_path": "%APPDATA%\\devin\\skills\\computer-use",
-      "export_hash": "a1352ad9b6a5faea9dbcbdcf6ce95a41c665d33e97fb9ca008b184335cccc3d7",
+      "export_hash": "06c91a724e1f681137f1317ec92557a07d5be07441d3cde006d1ff346723c977",
       "exported_at": "2026-09-15T23:29:25.416194",
       "maturity": "standard",
       "trigger_phrases": [
@@ -733,9 +733,9 @@
     {
       "name": "git-github-adaptive-engineering",
       "source": "devin-bundle",
-      "purpose": "Use when any task touches git history, GitHub issues/PRs/releases/CI, repo governance, or branch and merge decisions. Runs the Fase Zero situational-awareness battery, picks one of six delivery flows via the adaptive decision engine, and enforces commit/PR information-density standards. Orchestrates the gh, git-workflows, github-actions, pr, and debug/finish skills.",
+      "purpose": "Use when any task touches git history, GitHub issues, PRs, releases, CI, repo governance, or branch and merge decisions. Runs Fase Zero, picks a delivery flow, and enforces commit/PR information density.",
       "original_path": "%APPDATA%\\devin\\skills\\git-github-adaptive-engineering",
-      "export_hash": "7d7c1be321fe6d55cfba37ed62ac8b1f0a5ae7adf233416c14ec3e7936721e42",
+      "export_hash": "a95fe4f9e4c4c55aa2f46da7e15bd43c50be0b4023dbbe018c578727170bc06d",
       "exported_at": "2026-11-13T22:53:30.000000",
       "maturity": "standard"
     },
@@ -791,8 +791,8 @@
     {
       "name": "humanizer",
       "source": "devin-bundle",
-      "purpose": "Use when editing or reviewing prose for AI tells and rewriting it so it reads like the writer without changing what it says. Covers not-X-but-Y contrasts, one-line closers, staged openers, forced triads, dashes used everywhere, inflated claims, sales language, stock AI words, bold labels, and filler. Do not use for code, data, or factual verification.",
-      "export_hash": "8eab93383a1497c27b059e7076ba718da34ffe682a8bf5fefbca3ea1a29881cd",
+      "purpose": "Use when editing or reviewing prose for AI tells and rewriting it so it reads like the writer without changing meaning. Covers not-X-but-Y, one-line closers, staged openers, forced triads, inflated claims, sales language, stock AI words, bold labels, and filler.",
+      "export_hash": "983b8c2a8d7fe211babd6061884c52528bdbcfa17706b0a73ef51e5a0f4c2adb",
       "maturity": "standard"
     },
     {
@@ -814,8 +814,8 @@
     {
       "name": "image-forensics",
       "source": "devin-bundle",
-      "purpose": "Use when checking whether an image is a real camera capture or synthetic/generated, when tagging media provenance before ingestion, when verifying visual evidence for fact-check, or when validating that ai3d-gen source photos are real captures before splatting. Covers PRNU noise-residual forensics, EXIF/XMP/C2PA first pass, and PCE scoring via extensions/image-forensics.",
-      "export_hash": "32e9ab20e151ccfad93358b2729102139bf3eed2ae9bd9c5c9b068f9d572b424",
+      "purpose": "Use when checking whether an image is a real camera capture or synthetic, tagging media provenance, verifying visual evidence, or validating ai3d-gen source photos. Covers PRNU noise residuals, EXIF/XMP/C2PA, and PCE scoring.",
+      "export_hash": "b74a5eeb62b53edddc5ebf2a7635ed049e9b448d7d60514a074b1b622b6c2c02",
       "maturity": "standard"
     },
     {
@@ -1046,9 +1046,9 @@
     {
       "name": "memory-hygiene",
       "source": "devin-bundle",
-      "purpose": "Use when deciding whether to use cross-session agent memory (MEMORY.md, auto-memory), when auto-memory seems stale or bloated, when preferences leak across unrelated tasks, or when choosing between stateless and memory-equipped operation. Covers memory accumulation, temporal contamination, reasoning drift, and user-authored vs auto-saved preferences.",
+      "purpose": "Use when deciding whether to use cross-session memory, when memory seems stale or bloated, when preferences leak across tasks, or when choosing stateless versus memory-equipped operation. Covers temporal contamination, reasoning drift, and user-authored versus auto-saved preferences.",
       "original_path": "%APPDATA%\\devin\\skills\\memory-hygiene",
-      "export_hash": "2751523428958bec6b7b436e1ea7b51c71a6457dffc4daa82144ae17866a2463",
+      "export_hash": "fbd34117692b63e83db25a9bc622103c68d2d9e0fa6c214e3858e5f023dbd0a1",
       "exported_at": "2026-11-02T20:52:47.097911",
       "maturity": "standard",
       "trigger_phrases": [
@@ -1060,8 +1060,8 @@
     {
       "name": "memory-management",
       "source": "devin-bundle",
-      "purpose": "Use when deciding whether to persist knowledge in cross-session agent memory (MEMORY.md, auto-memory), when auto-memory seems stale or preferences leak across tasks, or capturing session outputs worth remembering (answered questions, business rules, conventions, failed approaches). Scope - memory hygiene only - improving skills/rules/hooks belongs to `self-improvement`.",
-      "export_hash": "9112a74198d7a1097644bf63cb3923da060342030ff2845807daa847fd42d64d",
+      "purpose": "Use when deciding whether to persist knowledge in cross-session memory, when memory seems stale or leaks across tasks, or when capturing answered questions, business rules, conventions, and failed approaches. Use self-improvement for skills, rules, and hooks.",
+      "export_hash": "e83c00a28e5c5dea8390a345746b0f6438b867ff2ece4d489640008e38486afc",
       "maturity": "standard",
       "trigger_phrases": [
         "memory candidates",
@@ -1122,10 +1122,10 @@
     {
       "name": "observability-quality",
       "source": "created:Devin bundle",
-      "purpose": "Use when adding logging, metrics, distributed tracing, error monitoring, linting, architecture testing, or test infrastructure to a project. Covers OpenTelemetry, Sentry/Datadog/Grafana, Biome/ESLint, ArchUnit, commitlint, Knip, Playwright, and coverage strategy. Infrastructure and tooling quality only; writing feature tests goes to testing or e2e-testing.",
+      "purpose": "Use when adding logging, metrics, tracing, error monitoring, linting, architecture testing, or test infrastructure. Covers OpenTelemetry, Sentry, Datadog, Grafana, Biome, ESLint, ArchUnit, commitlint, Knip, Playwright, and coverage strategy.",
       "original_path": "%APPDATA%\\devin\\skills\\observability-quality",
       "exported_at": "2026-09-08T21:39:22.442248",
-      "export_hash": "dda444bc10daced5ba81da4cd86d8402afca85b7f0a1b19223baa318436ed52b",
+      "export_hash": "d199774e5da1f45a05c14ef52d74b5fd04a94dc8caf7e54e4595e0d12575f0cb",
       "maturity": "standard"
     },
     {
@@ -1148,8 +1148,8 @@
     {
       "name": "operate-blender",
       "source": "devin-bundle",
-      "purpose": "Use when the user asks to create, build, manipulate, render, animate, or export 3D content (scenes, models, characters, environments, stylized/cartoon or hyper-real art, procedural geometry). Routes to extensions/blender-operator/wrapper.py, which drives headless Blender through a TCP exec loop with full bpy access; no GUI, no MCP addon, free/GPL tooling.",
-      "export_hash": "26a18dad93f831196468e1c7d422b2ad34c99a166f09b6d1078d258ba60d49a6",
+      "purpose": "Use when creating, manipulating, rendering, animating, or exporting 3D content such as scenes, models, characters, environments, stylized art, or procedural geometry. Routes to headless Blender through extensions/blender-operator.",
+      "export_hash": "d9f920c0a5494050d79e09d32b23de903aa2d22612daa213e597f2c9f505e89f",
       "maturity": "standard"
     },
     {
@@ -1272,8 +1272,8 @@
     {
       "name": "project-orchestrator",
       "source": "devin-bundle",
-      "purpose": "Use when driving a project from an empty folder or a fuzzy idea to a delivered product with CI/CD, coordinating specialist subagents under delegation contracts, producing the methodology documentation that fits the scope (RUP / Scrum / hybrid), with verified research before technology decisions and an excellence gate that reviews screen recordings of the real user path.",
-      "export_hash": "fe0667047a969bd81740478c8f731ffc49bd25ec93bb0c0dc38be6504a8a6d69",
+      "purpose": "Use when driving a project from an empty folder or fuzzy idea to a delivered product with CI/CD, specialist subagents, delegation contracts, methodology documentation, verified research, and an excellence gate over the real user path.",
+      "export_hash": "898d8f8e6a090c2eedf9800a4285dd77bb59a1674d53bc0df87ea0e980689af0",
       "maturity": "standard"
     },
     {
@@ -1443,9 +1443,9 @@
     {
       "name": "security-audit-cf",
       "source": "vendored:v3.18.0 cloudflare/security-audit-skill (MIT)",
-      "purpose": "Use when security guidance and vulnerability review is needed for codebases, APIs, services, CLI tools, libraries, and daemons. Use for security questions, focused reviews, vulnerability research, security audits, or pen tests. Run the complete workflow only for explicit codebase audit or pen-test requests, full/comprehensive/end-to-end reviews, or requested report artifacts.",
+      "purpose": "Use when security guidance, vulnerability review, security audit, or pen testing is needed for codebases, APIs, services, CLI tools, libraries, or daemons. Run the complete workflow only for explicit full, comprehensive, or end-to-end audits, pen-test requests, or report artifacts.",
       "original_path": "%APPDATA%\\devin\\skills\\security-audit-cf",
-      "export_hash": "aba7e5a6a3c06e39d6b34d33a2cae093b39fc03067a2db7b7703ad83ed7efe8c",
+      "export_hash": "7bc2e845a33fe3bbed9f3e4b0f771ed64b942ca3127448a1ae8a04e5dee953e9",
       "exported_at": "2026-11-03T19:51:51.994561",
       "maturity": "standard"
     },
@@ -1526,8 +1526,8 @@
     {
       "name": "social-midia",
       "source": "devin-bundle",
-      "purpose": "Use when the user wants to draft, post, schedule, or analyze content on a social network (LinkedIn, X/Twitter, Instagram, Facebook, TikTok, YouTube, Threads, Reddit), asks about a platform's official API (auth, scopes, endpoints, rate limits, analytics), or needs cross-network publishing workflows. Routes to the per-network skill; does not execute the work itself.",
-      "export_hash": "b3289a03926ebfd50ca7314de8816c9b49abf343e3f640bb6c0f6d8d70581b29",
+      "purpose": "Use when drafting, posting, scheduling, or analyzing content on LinkedIn, X/Twitter, Instagram, Facebook, TikTok, YouTube, Threads, or Reddit, or when using official platform APIs and cross-network publishing workflows. Routes to per-network skills.",
+      "export_hash": "752b9df786ab2bb7b5b4a002db7fa088a9772e6bde09c94f25e99eac9b8939cf",
       "maturity": "standard"
     },
     {
@@ -1585,8 +1585,8 @@
     {
       "name": "testing",
       "source": "devin-bundle",
-      "purpose": "Use when implementing any feature or bugfix and a test-driven approach is appropriate (red-green-refactor, seams-first), or when the user asks to find testing gaps, mutation test, or identify surviving mutants. Unit and integration tests only; browser journeys go to e2e-testing, test infrastructure to observability-quality, completion claims to gates.",
-      "export_hash": "39e80e1886f02a835445767b91ccb110611aad40942a87ed7e2d7bc74a073356",
+      "purpose": "Use when implementing a feature or bugfix with test-driven development, red-green-refactor, seams-first design, testing gaps, or mutation testing. Unit and integration only; browser journeys use e2e-testing, infrastructure uses observability-quality, completion claims use gates.",
+      "export_hash": "70d4ee923596cd253013849ff855fc1981a54566d710a2db886cd3082a9246a9",
       "maturity": "core"
     },
     {
@@ -1779,8 +1779,8 @@
     {
       "name": "wireless-probe",
       "source": "devin-bundle",
-      "purpose": "Use when assessing declared wireless/RF targets under an engagement contract (Wi-Fi capture analysis, handshake conversion, BLE/SDR signal review, RFID). Routes to extensions/offsec-tools/wrapper.py tools - aircrack-ng, hcxdumptool, hcxtools, kismet, bettercap, hashcat, urh. Offline analysis needs no hardware; capture/inject needs usbipd-win passthrough.",
-      "export_hash": "63ea1ed0ea0c48bdbb5634f90377224c29514170331830aca4b23fa6924e9b48",
+      "purpose": "Use when assessing declared wireless or RF targets under an engagement contract; Wi-Fi capture analysis, handshake conversion, BLE or SDR review, and RFID. Uses offline analysis or usbipd-win hardware passthrough.",
+      "export_hash": "326ba17440790d9b5c7d4ef2a11ccb7351caa3164b99b393d5ae34a240abda2f",
       "maturity": "standard"
     },
     {
@@ -1822,9 +1822,9 @@
     {
       "name": "youtube-fetcher",
       "source": "adapted:JimmySadek/youtube-fetcher-to-markdown (MIT)",
-      "purpose": "Use when you need to turn a YouTube URL and provider-supplied caption/metadata JSON into a raw, timestamped transcript + metadata Markdown note under `.devin/notes/youtube/` for later structured extraction, without auto-installing dependencies, invoking yt-dlp/Whisper, or calling the network. Not for publishing or posting to YouTube; use social-midia/youtube for that.",
+      "purpose": "Use when turning a YouTube URL plus provider caption/metadata JSON into a raw timestamped transcript and metadata note under .devin/notes/youtube. No network, yt-dlp, Whisper, dependency installation, publishing, or posting.",
       "original_path": "%APPDATA%\\devin\\skills\\youtube-fetcher",
-      "export_hash": "bc5d6bab694ecd73c4aece39aaf7ea10be835707272cd95f96ab7a03baf184be",
+      "export_hash": "f70e46a1d11e2f93a3687899c7784afb1496018efebaf752b02cee72557e5651",
       "exported_at": "2026-09-08T21:39:22.462266",
       "maturity": "standard",
       "trigger_phrases": [

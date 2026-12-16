@@ -1,6 +1,6 @@
 ---
 name: youtube-fetcher
-description: Use when you need to turn a YouTube URL and provider-supplied caption/metadata JSON into a raw, timestamped transcript + metadata Markdown note under `.devin/notes/youtube/` for later structured extraction, without auto-installing dependencies, invoking yt-dlp/Whisper, or calling the network. Not for publishing or posting to YouTube; use social-midia/youtube for that.
+description: Use when turning a YouTube URL plus provider caption/metadata JSON into a raw timestamped transcript and metadata note under .devin/notes/youtube. No network, yt-dlp, Whisper, dependency installation, publishing, or posting.
 version: 1.0.0
 triggers: [user]
 ---

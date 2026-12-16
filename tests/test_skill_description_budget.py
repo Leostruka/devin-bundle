@@ -17,6 +17,14 @@ HIGH_COST_BATCH = {
     "devin-integrate", "context-hygiene",
 }
 HIGH_COST_BATCH_MAX_CHARS = 3600
+HIGH_COST_BATCH_2 = {
+    "security-audit-cf", "agent-eval", "image-forensics", "computer-use",
+    "project-orchestrator", "memory-management", "youtube-fetcher",
+    "git-github-adaptive-engineering", "social-midia",
+    "observability-quality", "operate-blender", "wireless-probe",
+    "testing", "humanizer", "memory-hygiene",
+}
+HIGH_COST_BATCH_2_MAX_CHARS = 3600
 
 
 def _descriptions():
@@ -44,3 +52,11 @@ def test_high_cost_description_batch_stays_compact():
     assert missing == []
     total = sum(len(descriptions[name]) for name in HIGH_COST_BATCH)
     assert total <= HIGH_COST_BATCH_MAX_CHARS
+
+
+def test_second_high_cost_description_batch_stays_compact():
+    descriptions = _descriptions()
+    missing = sorted(HIGH_COST_BATCH_2 - set(descriptions))
+    assert missing == []
+    total = sum(len(descriptions[name]) for name in HIGH_COST_BATCH_2)
+    assert total <= HIGH_COST_BATCH_2_MAX_CHARS

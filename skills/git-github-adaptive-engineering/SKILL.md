@@ -1,6 +1,6 @@
 ---
 name: git-github-adaptive-engineering
-description: Use when any task touches git history, GitHub issues/PRs/releases/CI, repo governance, or branch and merge decisions. Runs the Fase Zero situational-awareness battery, picks one of six delivery flows via the adaptive decision engine, and enforces commit/PR information-density standards. Orchestrates the gh, git-workflows, github-actions, pr, and debug/finish skills.
+description: Use when any task touches git history, GitHub issues, PRs, releases, CI, repo governance, or branch and merge decisions. Runs Fase Zero, picks a delivery flow, and enforces commit/PR information density.
 triggers: [user, model]
 ---
 

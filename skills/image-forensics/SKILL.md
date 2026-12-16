@@ -1,6 +1,6 @@
 ---
 name: image-forensics
-description: Use when checking whether an image is a real camera capture or synthetic/generated, when tagging media provenance before ingestion, when verifying visual evidence for fact-check, or when validating that ai3d-gen source photos are real captures before splatting. Covers PRNU noise-residual forensics, EXIF/XMP/C2PA first pass, and PCE scoring via extensions/image-forensics.
+description: Use when checking whether an image is a real camera capture or synthetic, tagging media provenance, verifying visual evidence, or validating ai3d-gen source photos. Covers PRNU noise residuals, EXIF/XMP/C2PA, and PCE scoring.
 ---
 
 # Image Forensics

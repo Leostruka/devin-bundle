@@ -1,6 +1,6 @@
 ---
 name: agent-eval
-description: Use when measuring whether a skill, rule, or tool actually improves agent output - run a fixed held-out prompt set through N configurations, have a judge subagent score the builds, and log every result (including regressions) to an append-only eval ledger. The bundle's held-out validation concept applied to agent work quality, adapted from Astryx-style nightly agent builds.
+description: Use when measuring whether a skill, rule, or tool improves agent output. Runs fixed held-out prompt sets across configurations, judges builds, and logs regressions to an append-only eval ledger.
 triggers: [user, model]
 ---
 

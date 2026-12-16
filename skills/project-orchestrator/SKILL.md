@@ -1,6 +1,6 @@
 ---
 name: project-orchestrator
-description: Use when driving a project from an empty folder or a fuzzy idea to a delivered product with CI/CD, coordinating specialist subagents under delegation contracts, producing the methodology documentation that fits the scope (RUP / Scrum / hybrid), with verified research before technology decisions and an excellence gate that reviews screen recordings of the real user path.
+description: Use when driving a project from an empty folder or fuzzy idea to a delivered product with CI/CD, specialist subagents, delegation contracts, methodology documentation, verified research, and an excellence gate over the real user path.
 triggers: [user, model]
 ---
 

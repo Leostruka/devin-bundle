@@ -1,6 +1,6 @@
 ---
 name: computer-use
-description: Use when you need to see or control the local screen (screenshots, screen recording with video + contact sheet for catching transient bugs/animations, mouse clicks/movement, typing text and hotkeys) or to read/control terminals (Windows Terminal, conhost, mintty, spawned PTYs). GUI automation for desktop apps and browsers, replicating Devin Cloud Computer Use in the CLI.
+description: Use when seeing or controlling the local screen, screenshots, screen recording or contact sheets, mouse clicks, typing, hotkeys, or reading and controlling terminals. GUI automation for desktop apps and browsers.
 preflight:
   runtime_deps:
     - computer-use extension isolated Python venv

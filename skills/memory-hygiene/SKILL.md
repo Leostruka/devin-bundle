@@ -1,6 +1,6 @@
 ---
 name: memory-hygiene
-description: Use when deciding whether to use cross-session agent memory (MEMORY.md, auto-memory), when auto-memory seems stale or bloated, when preferences leak across unrelated tasks, or when choosing between stateless and memory-equipped operation. Covers memory accumulation, temporal contamination, reasoning drift, and user-authored vs auto-saved preferences.
+description: Use when deciding whether to use cross-session memory, when memory seems stale or bloated, when preferences leak across tasks, or when choosing stateless versus memory-equipped operation. Covers temporal contamination, reasoning drift, and user-authored versus auto-saved preferences.
 triggers: [user, model]
 ---
 # Memory Hygiene
