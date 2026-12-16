@@ -2365,7 +2365,7 @@
     {
       "name": "validate-tool-args.py",
       "purpose": "Validator — checks tool argument schemas",
-      "export_hash": "e406f09143e5698fcf5441e6ad84cc707d00d0bfd5fc84933eeb2e73f563e97b",
+      "export_hash": "03ee4b3d49d489530ed349a44f88ec9e16ad31ef9b10c80b2045015482df179b",
       "exported_at": "2026-11-17"
     },
     {

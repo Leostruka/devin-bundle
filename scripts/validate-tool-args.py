@@ -43,16 +43,44 @@ def _devin_home():
 
 
 HIT_LOG = os.path.join(_devin_home(), "notes", "tool-args-hits.jsonl")
+HIT_LOG_ENV = "DEVIN_TOOL_ARGS_HIT_LOG"
+MAX_HIT_LOG_BYTES = 1024 * 1024
+_CURRENT_SESSION_ID = ""
+
+
+def _hit_log_path():
+    return os.environ.get(HIT_LOG_ENV) or HIT_LOG
+
+
+def _rotate_hit_log_if_needed(path):
+    try:
+        size = os.path.getsize(path)
+    except OSError:
+        return True  # absent/unreadable: append path handles the error boundary
+    if size < MAX_HIT_LOG_BYTES:
+        return True
+    try:
+        # Keep exactly one generation. The log is ephemeral hit-rate
+        # instrumentation, not a ledger; unbounded growth measured 10.4MB/199k rows locally.
+        os.replace(path, path + ".1")
+    except OSError:
+        return False
+    return True
 
 
 def _log_hit(tool_name, result):
     # Hit-rate instrumentation (audit Phase 5d): if blocks stay ~0 for a week
-    # of usage, this hook is pure spawn cost and should be removed.
-    if not tool_name:
+    # of usage, this hook is pure spawn cost and should be removed. Synthetic
+    # hook probes without a session cannot be attributed to real usage; they
+    # are validation noise, not hit-rate evidence.
+    if not tool_name or not _CURRENT_SESSION_ID:
         return
+    path = _hit_log_path()
     try:
-        os.makedirs(os.path.dirname(HIT_LOG), exist_ok=True)
-        with open(HIT_LOG, "a", encoding="utf-8") as f:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        if not _rotate_hit_log_if_needed(path):
+            return
+        with open(path, "a", encoding="utf-8") as f:
             f.write(json.dumps({"t": int(time.time()), "tool": tool_name, "r": result}) + "\n")
     except OSError:
         pass
@@ -642,6 +670,8 @@ def main():
         sys.exit(0)
 
     session_id = data.get("session_id", "") or ""
+    global _CURRENT_SESSION_ID
+    _CURRENT_SESSION_ID = session_id
 
     # The deny gate must run unconditionally for every tool call.
     _enforce_profile_deny(session_id, tool_name, data)
