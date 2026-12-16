@@ -451,6 +451,20 @@ metric: focused 5 passed; stress 16/16, 32/32, and 64/64 concurrent identical wr
 verdict: accepted
 artifact: extensions/output-evidence/store.py
 
+cycle: 46
+change: reproduced compound-key, bearer-token, and URL-query secret persistence gaps in output evidence
+test: `.devin/scratch/battery10-red.txt` and `battery10-red2.txt`
+metric: client_secret/aws_secret_access_key/clientSecret/Bearer persisted unredacted; URL query token persisted unredacted
+verdict: red baseline established
+artifact: tests/test_output_evidence_store.py
+
+cycle: 47
+change: broadened structural redaction to compound secret key names, access keys, URL query assignments, and bearer tokens while preserving syntax
+test: `.devin/scratch/battery10-green-focused.txt`, `battery10-redaction-benchmark.txt`, and `battery10-green-full.txt`
+metric: focused 6 passed; full output-evidence suites 39 passed in 159.19s; 400k benign regex cost 20.05ms p50 versus 12.97ms old, accepted for broader secret coverage
+verdict: accepted
+artifact: extensions/output-evidence/store.py
+
 ## Stage 5 close
 
 pending

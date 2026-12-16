@@ -31,11 +31,12 @@ Honest boundaries (found in adversarial review, documented not hidden):
   persists in cleartext inside the blob; treat the store root as
   sensitive at rest, or redact upstream for binary captures.
 - the generic-secret assignment shape covers 16+ char values after
-  key/token/password/secret assignments, including quoted values with
-  spaces and JSON/YAML forms. Unquoted values stop at whitespace; the
-  broad charset intentionally over-redacts punctuation-bearing strings
-  in secret assignment positions. Specific shapes (aws, github,
-  openai, slack, jwt, private-key) remain exact.
+  key/token/password/secret assignments, including compound names such
+  as client_secret or aws_secret_access_key plus quoted JSON/YAML forms.
+  Bearer authorization values are redacted structurally. Unquoted values
+  stop at whitespace; the broad charset intentionally over-redacts
+  punctuation-bearing strings in secret assignment positions. Specific
+  shapes (aws, github, openai, slack, jwt, private-key) remain exact.
 """
 
 import argparse
@@ -124,11 +125,14 @@ _SECRET_SHAPES = [
     ("github-pat", re.compile(r"\bgithub_pat_[A-Za-z0-9_]{22,}\b")),
     ("openai-key", re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b")),
     ("slack-token", re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b")),
+    ("bearer-token", re.compile(
+        r"(?i)(\bBearer[ \t]+)[A-Za-z0-9._~+/=-]{16,}")),
     ("jwt", re.compile(
         r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{5,}\b")),
     ("generic-secret", re.compile(
-        r"(?i)(\b(?:api[_-]?key|secret|token|password|passwd)[\"']?"
-        r"\s*[:=]\s*)(?:\"([^\"]{16,})\"|'([^']{16,})'|([^\s\"']{16,}))")),
+        r"(?i)((?:api[_-]?key|access[_-]?key|secret|token|password|passwd)"
+        r"[\"']?\s*[:=]\s*)"
+        r"(?:\"([^\"]{16,})\"|'([^']{16,})'|([^\s\"']{16,}))")),
 ]
 
 
@@ -140,6 +144,8 @@ def redact(text):
         def _sub(match, kind=kind):
             nonlocal count
             count += 1
+            if kind == "bearer-token":
+                return match.group(1) + "[REDACTED:bearer-token]"
             if kind == "generic-secret":
                 # preserve assignment syntax and quote style, redact only
                 # the value. Groups 2/3/4 are double-quoted, single-quoted,

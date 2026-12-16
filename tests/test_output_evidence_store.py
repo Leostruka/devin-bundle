@@ -211,6 +211,36 @@ def test_quoted_generic_assignment_secret_may_contain_spaces(store):
     assert 'password="[REDACTED:generic-secret]"' in content
 
 
+def test_compound_generic_assignment_keys_are_redacted(store):
+    cases = [
+        ("client_secret=abcdef1234567890abcdef", "abcdef1234567890abcdef"),
+        ("aws_secret_access_key=abcdef1234567890abcdef",
+         "abcdef1234567890abcdef"),
+        ('{"clientSecret":"abcdef1234567890abcdef"}',
+         "abcdef1234567890abcdef"),
+        ("https://example.test/callback?token=abcdef1234567890abcdef",
+         "abcdef1234567890abcdef"),
+    ]
+    for text, secret in cases:
+        res = put_text(store, text)
+        assert res["redactions"] >= 1, text
+        proc = run_cli(store, ["recall", res["sha256"]], expect_rc=0)
+        content = parse_envelope(proc)["result"]["content"]
+        assert secret not in content
+        assert "[REDACTED:generic-secret]" in content
+
+
+def test_bearer_authorization_is_redacted_preserving_scheme(store):
+    secret = "abcdef1234567890abcdef1234567890"
+    text = "Authorization: Bearer " + secret
+    res = put_text(store, text)
+    assert res["redactions"] >= 1
+    proc = run_cli(store, ["recall", res["sha256"]], expect_rc=0)
+    content = parse_envelope(proc)["result"]["content"]
+    assert secret not in content
+    assert "Bearer [REDACTED:bearer-token]" in content
+
+
 def test_short_generic_assignment_is_not_over_redacted(store):
     res = put_text(store, "token=short")
     assert res["redactions"] == 0
