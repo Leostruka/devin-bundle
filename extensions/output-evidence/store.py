@@ -34,10 +34,12 @@ Honest boundaries (found in adversarial review, documented not hidden):
 - the generic-secret assignment shape covers 16+ char values after
   key/token/password/secret assignments, including compound names such
   as client_secret or aws_secret_access_key plus quoted JSON/YAML forms.
-  Bearer authorization values are redacted structurally. Unquoted values
-  stop at whitespace; the broad charset intentionally over-redacts
-  punctuation-bearing strings in secret assignment positions. Specific
-  shapes (aws, github, openai, slack, jwt, private-key) remain exact.
+  Bearer authorization values, Basic Authorization/Proxy-Authorization
+  headers, URI embedded passwords, and leading Cookie/Set-Cookie values
+  are redacted structurally. Unquoted values stop at whitespace; the
+  broad charset intentionally over-redacts punctuation-bearing strings
+  in secret assignment positions. Specific shapes (aws, github, openai, slack,
+  jwt, private-key) remain exact.
 """
 
 import argparse
@@ -130,7 +132,9 @@ class JsonArgumentParser(argparse.ArgumentParser):
 _GENERIC_SECRET_PATTERN = re.compile(
     r"(?i)((?:api[_-]?key|access[_-]?key|secret|token|password|passwd)"
     r"[\"']?\s*[:=]\s*)"
-    r"(?:\"([^\"]{16,})\"|'([^']{16,})'|([^\s\"']{16,}))")
+    r"(?:\"((?!\[REDACTED:)[^\"]{16,})\""
+    r"|'((?!\[REDACTED:)[^']{16,})'"
+    r"|((?!\[REDACTED:)[^\s\"']{16,}))")
 
 _SECRET_SHAPES = [
     ("private-key", re.compile(
@@ -146,6 +150,15 @@ _SECRET_SHAPES = [
     ("slack-token", re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b")),
     ("bearer-token", re.compile(
         r"(?i)(\bBearer[ \t]+)[A-Za-z0-9._~+/=-]{16,}")),
+    ("basic-authorization", re.compile(
+        r"(?i)(\b(?:Proxy-Authorization|Authorization)[\"']?\s*:"
+        r"\s*Basic[ \t]+)[A-Za-z0-9+/=]{4,}")),
+    ("uri-userinfo-password", re.compile(
+        r"\b([a-z][a-z0-9+.-]{1,20}://[^/\s:@?#]+:)"
+        r"[^@/\s?#]+(@)")),
+    ("cookie", re.compile(
+        r"(?i)(\b(?:Cookie|Set-Cookie)\s*:\s*[^\s=;]{1,64}=)"
+        r"[^\s;]{8,}")),
     ("jwt", re.compile(
         r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{5,}\b")),
     ("generic-secret", _GENERIC_SECRET_PATTERN),
@@ -177,6 +190,12 @@ def _shape_marker_present(kind, text, lower):
         return "xox" in text
     if kind == "bearer-token":
         return "bearer" in lower
+    if kind == "basic-authorization":
+        return "authorization" in lower and "basic" in lower
+    if kind == "uri-userinfo-password":
+        return "://" in text
+    if kind == "cookie":
+        return "cookie" in lower
     if kind == "jwt":
         return "eyJ" in text
     return True
@@ -252,6 +271,13 @@ def redact(text):
             count += 1
             if kind == "bearer-token":
                 return match.group(1) + "[REDACTED:bearer-token]"
+            if kind == "basic-authorization":
+                return match.group(1) + "[REDACTED:basic-authorization]"
+            if kind == "uri-userinfo-password":
+                return (match.group(1) +
+                        "[REDACTED:uri-userinfo-password]" + match.group(2))
+            if kind == "cookie":
+                return match.group(1) + "[REDACTED:cookie]"
             if kind == "generic-secret":
                 # preserve assignment syntax and quote style, redact only
                 # the value. Groups 2/3/4 are double-quoted, single-quoted,

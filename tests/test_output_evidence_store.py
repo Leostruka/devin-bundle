@@ -416,6 +416,28 @@ def test_bearer_authorization_is_redacted_preserving_scheme(store):
     assert "Bearer [REDACTED:bearer-token]" in content
 
 
+def test_structural_secret_shapes_are_redacted_once(store):
+    cases = [
+        ("Authorization: Basic dXNlcjpwYXNz",
+         "Authorization: Basic [REDACTED:basic-authorization]"),
+        ("Proxy-Authorization: Basic dXNlcjpwYXNz",
+         "Proxy-Authorization: Basic [REDACTED:basic-authorization]"),
+        ("postgresql://user:secretpassword@example.com/db",
+         "postgresql://user:[REDACTED:uri-userinfo-password]@example.com/db"),
+        ("Cookie: sessionid=abc123456789; Path=/",
+         "Cookie: sessionid=[REDACTED:cookie]; Path=/"),
+        ("Set-Cookie: token=abc123456789; HttpOnly",
+         "Set-Cookie: token=[REDACTED:cookie]; HttpOnly"),
+    ]
+    for source, expected in cases:
+        res = put_text(store, source)
+        assert res["redactions"] == 1, source
+        proc = run_cli(store, ["recall", res["sha256"]], expect_rc=0)
+        assert parse_envelope(proc)["result"]["content"] == expected
+    res = put_text(store, "basic authentication text")
+    assert res["redactions"] == 0
+
+
 def test_short_generic_assignment_is_not_over_redacted(store):
     res = put_text(store, "token=short")
     assert res["redactions"] == 0
@@ -599,22 +621,32 @@ def test_gc_dry_run_then_apply(store):
 # -- FD lifecycle soak ---------------------------------------------------------
 
 def test_fd_lifecycle_soak(store):
-    """200 put/query/recall cycles must not leak handles. Platform-native
-    probe: on Windows an open sqlite handle blocks file deletion; on
-    POSIX count /proc/self/fd entries when available."""
-    for i in range(200):
+    """CLI cycles stay covered, while the leak soak runs in-process.
+
+    A leaked handle inside a one-shot Python subprocess disappears when
+    that process exits, so hundreds of CLI repetitions mostly measure
+    process startup. Twenty end-to-end cycles preserve CLI coverage;
+    two hundred in-process writes/queries are the part that can actually
+    accumulate leaked sqlite handles in this test process."""
+    for i in range(20):
         res = put_text(store, "soak cycle %d content" % i)
         run_cli(store, ["query", "soak"], expect_rc=0)
         run_cli(store, ["recall", res["sha256"]], expect_rc=0)
-    # every subprocess exited: handles are per-process, so the soak also
-    # exercises connect/close inside one process via repeated CLI spawns.
-    # Direct in-process lifecycle probe:
+
     sys.path.insert(0, str(CLI.parent))
     import store as store_mod
     import tempfile
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)
-        for _ in range(100):
+        fd_dir = Path("/proc/self/fd")
+        fds_before = (len(list(fd_dir.iterdir()))
+                      if os.name != "nt" and fd_dir.is_dir() else None)
+        for i in range(200):
+            result, error = store_mod.put_bytes(
+                ("in-process soak %d content" % i).encode("utf-8"),
+                root, tool="soak", session="fd-test")
+            assert error is None
+            assert result["sha256"]
             conn = store_mod._connect(root)
             conn.execute("SELECT COUNT(*) FROM entries").fetchone()
             conn.close()
@@ -623,14 +655,9 @@ def test_fd_lifecycle_soak(store):
             # deletion fails on Windows when any handle is still open
             os.remove(str(db))
             assert not db.exists()
-        else:
-            fd_dir = Path("/proc/self/fd")
-            if fd_dir.is_dir():
-                fds_before = len(list(fd_dir.iterdir()))
-                conn = store_mod._connect(root)
-                conn.close()
-                fds_after = len(list(fd_dir.iterdir()))
-                assert fds_after <= fds_before + 1
+        elif fds_before is not None:
+            fds_after = len(list(fd_dir.iterdir()))
+            assert fds_after <= fds_before + 1
 
 
 # -- benchmarks (recorded; asserted with CI margin) ----------------------------
