@@ -11,6 +11,7 @@ import json
 import os
 import subprocess
 import sys
+import shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, "scripts", "managed-reconcile.py")
@@ -115,8 +116,8 @@ def test_cascade_repairs_drift_counts_and_manifest(tmp_path):
     assert payload["ok"] is True
     stages = payload["result"]["stages"]
     assert [s["name"] for s in stages] == [
-        "sync-live", "sync-manifest", "skill-tiers", "counts", "settle",
-        "verify", "audit"]
+        "sync-live", "merge-config", "render-hooks", "sync-manifest",
+        "skill-tiers", "counts", "settle", "verify", "audit"]
     # sync-live copied the drifted skill
     assert (live / "skills" / "sk-a" / "SKILL.md").read_text(
         encoding="utf-8").endswith("skill body v1\n")
@@ -147,6 +148,137 @@ def test_cascade_repairs_drift_counts_and_manifest(tmp_path):
         (repo / "README.md").read_bytes()
     # verify stage: no residual drift
     assert payload["result"]["residual_drift"] == []
+
+
+def _install_hook_fixture(repo, live):
+    for script in ("render-user-hooks.py", "install-ledger.py",
+                   "bundle_envelope.py"):
+        shutil.copy(os.path.join(ROOT, "scripts", script),
+                    repo / "scripts" / script)
+    (repo / "hooks.v1.json").write_text(json.dumps({
+        "PreToolUse": [{"matcher": "^exec$", "hooks": [
+            {"type": "command", "command": "python -S scripts/x.py",
+             "timeout": 5}]}]
+    }), encoding="utf-8")
+    (repo / "config.json").write_text(json.dumps({
+        "version": 1,
+        "devin": {"org_id": "MASKED", "bundle_default": True},
+        "agent": {"model": "bundle-model"},
+        "hooks": {},
+    }), encoding="utf-8")
+    (live / "config.json").write_text(json.dumps({
+        "devin": {"org_id": "local-org"}, "theme": "local-theme",
+        "hooks": {}
+    }), encoding="utf-8")
+
+
+def test_reconcile_renders_stale_live_hooks_preserving_config(tmp_path):
+    repo = _make_repo(tmp_path)
+    live = _make_live(tmp_path)
+    _install_hook_fixture(repo, live)
+    proc = _run(["--repo", str(repo), "--live", str(live), "--no-audit"])
+    assert proc.returncode == 0, proc.stderr + proc.stdout
+    payload = json.loads(proc.stdout)
+    stage = [s for s in payload["result"]["stages"]
+             if s["name"] == "render-hooks"][0]
+    assert stage["changed"] is True
+    cfg = json.loads((live / "config.json").read_text(encoding="utf-8"))
+    assert cfg["devin"]["org_id"] == "local-org"
+    assert cfg["devin"]["bundle_default"] is True
+    assert cfg["agent"]["model"] == "bundle-model"
+    assert cfg["theme"] == "local-theme"
+    command = cfg["hooks"]["PreToolUse"][0]["hooks"][0]["command"]
+    assert " -S " in command
+    expected_suffix = '"' + str(live).replace("\\", "/") + '/scripts/x.py"'
+    assert command.endswith(expected_suffix)
+    ledger = json.loads((repo / ".devin" / "install-ledger" /
+                         "installs.json").read_text(encoding="utf-8"))
+    record = ledger["files"]["config.json"]
+    assert record["rendered_hash"] == _sha(live / "config.json")
+
+
+def test_render_hooks_is_idempotent_and_dry_run_does_not_mutate(tmp_path):
+    repo = _make_repo(tmp_path)
+    live = _make_live(tmp_path)
+    _install_hook_fixture(repo, live)
+    args = ["--repo", str(repo), "--live", str(live), "--no-audit"]
+    first = _run(args)
+    assert first.returncode == 0, first.stderr + first.stdout
+    before = (live / "config.json").read_bytes()
+    second = _run(args)
+    assert second.returncode == 0, second.stderr + second.stdout
+    stage = [s for s in json.loads(second.stdout)["result"]["stages"]
+             if s["name"] == "render-hooks"][0]
+    assert stage["changed"] is False
+    assert (live / "config.json").read_bytes() == before
+
+    cfg = json.loads((live / "config.json").read_text(encoding="utf-8"))
+    cfg["hooks"] = {}
+    stale = json.dumps(cfg, indent=2) + "\n"
+    (live / "config.json").write_text(stale, encoding="utf-8")
+    dry = _run(args + ["--dry-run"])
+    assert dry.returncode == 0, dry.stderr + dry.stdout
+    dry_stage = [s for s in json.loads(dry.stdout)["result"]["stages"]
+                 if s["name"] == "render-hooks"][0]
+    assert dry_stage["status"] == "dry-run-would-render"
+    assert (live / "config.json").read_text(encoding="utf-8") == stale
+
+
+def test_match_render_hooks_still_repairs_stale_config_ledger(tmp_path):
+    repo = _make_repo(tmp_path)
+    live = _make_live(tmp_path)
+    _install_hook_fixture(repo, live)
+    args = ["--repo", str(repo), "--live", str(live), "--no-audit"]
+    first = _run(args)
+    assert first.returncode == 0, first.stderr + first.stdout
+    config_before = (live / "config.json").read_bytes()
+    ledger_path = repo / ".devin" / "install-ledger" / "installs.json"
+    ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+    ledger["files"]["config.json"]["rendered_hash"] = "stale"
+    ledger_path.write_text(json.dumps(ledger), encoding="utf-8")
+
+    second = _run(args)
+    assert second.returncode == 0, second.stderr + second.stdout
+    assert (live / "config.json").read_bytes() == config_before
+    stage = [s for s in json.loads(second.stdout)["result"]["stages"]
+             if s["name"] == "render-hooks"][0]
+    assert stage["status"] == "ledger-recorded"
+    ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+    assert ledger["files"]["config.json"]["rendered_hash"] == _sha(
+        live / "config.json")
+
+
+def test_config_is_never_selected_for_byte_copy(tmp_path):
+    repo = _make_repo(tmp_path)
+    live = _make_live(tmp_path)
+    _install_hook_fixture(repo, live)
+    first = _run(["--repo", str(repo), "--live", str(live), "--no-audit"])
+    assert first.returncode == 0, first.stderr + first.stdout
+    # Even when the raw bundle config moves forward, config.json is a rendered
+    # merge surface, not a byte-copy payload. The reconcile must repair it only
+    # through the merge-config/render-hooks stages.
+    repo_cfg = json.loads((repo / "config.json").read_text(encoding="utf-8"))
+    repo_cfg["new_bundle_default"] = "yes"
+    (repo / "config.json").write_text(json.dumps(repo_cfg), encoding="utf-8")
+    second = _run(["--repo", str(repo), "--live", str(live), "--no-audit"])
+    assert second.returncode == 0, second.stderr + second.stdout
+    payload = json.loads(second.stdout)
+    sync_stage = payload["result"]["stages"][0]
+    assert "config.json" not in sync_stage.get("selected", [])
+    cfg = json.loads((live / "config.json").read_text(encoding="utf-8"))
+    assert cfg["new_bundle_default"] == "yes"
+    assert cfg["devin"]["org_id"] == "local-org"
+    assert cfg["theme"] == "local-theme"
+
+
+def test_render_hooks_stage_is_noop_without_install_surface(tmp_path):
+    repo = _make_repo(tmp_path)
+    live = _make_live(tmp_path)
+    proc = _run(["--repo", str(repo), "--live", str(live), "--no-audit"])
+    assert proc.returncode == 0, proc.stderr + proc.stdout
+    stage = [s for s in json.loads(proc.stdout)["result"]["stages"]
+             if s["name"] == "render-hooks"][0]
+    assert stage["status"] == "noop"
 
 
 def test_explicit_file_outside_managed_trees_is_synced(tmp_path):

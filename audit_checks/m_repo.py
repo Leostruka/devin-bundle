@@ -17,6 +17,56 @@ def _prune_managed_tree_dirs(repo_dir, dirnames):
                    and not (repo_dir == 'extensions' and d == '_cache')]
 
 
+def _is_python_interpreter(token):
+    base = token.replace('\\', '/').rstrip('/').rsplit('/', 1)[-1].lower()
+    if base.endswith('.exe'):
+        base = base[:-4]
+    return base in ('python', 'pythonw') or bool(
+        re.fullmatch(r'pythonw?\d+(?:\.\d+)*', base))
+
+
+def _canonical_hook_command(command):
+    """Canonicalize only the installer-selected interpreter token.
+
+    Hook flags, script paths, quoting, ordering, timeouts, and matchers remain
+    significant. The interpreter itself is environment-specific because the
+    installer/renderers resolve whichever Python was known-good at install time.
+    """
+    s = command.strip()
+    if not s:
+        return s
+    if s[0] in ('"', "'"):
+        quote = s[0]
+        end = s.find(quote, 1)
+        if end == -1:
+            return s
+        token, rest = s[1:end], s[end + 1:]
+    else:
+        match = re.match(r'\S+', s)
+        token = match.group(0)
+        rest = s[len(token):]
+    if _is_python_interpreter(token):
+        s = 'python' + rest
+    return s.strip()
+
+
+def _canonical_hooks_for_compare(obj):
+    if isinstance(obj, dict):
+        return {k: _canonical_hook_command(v)
+                if k == 'command' and isinstance(v, str)
+                else _canonical_hooks_for_compare(v)
+                for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_canonical_hooks_for_compare(v) for v in obj]
+    return obj
+
+
+def _canonical_hooks_digest(obj):
+    canonical = _canonical_hooks_for_compare(obj)
+    wire = json.dumps(canonical, sort_keys=True, separators=(',', ':'))
+    return hashlib.sha256(wire.encode()).hexdigest()[:16]
+
+
 def c10b(ctx):
     mcp_schema_errors = []
     if not isinstance(ctx.mcp.get('mcpServers'), dict):
@@ -204,35 +254,26 @@ def c15(ctx):
         else:
             print('  SKIP ' + bundle_rel)
 
-    # config.json: compare hooks section only (org_id differs by design)
-    # hooks.v1.json is the single authored source; live hooks must equal the render.
+    # config.json: compare hooks section only (org_id differs by design).
+    # hooks.v1.json is the single authored source; the authoritative expected
+    # shape is whatever the checked-in renderer emits for this live home. Only
+    # the environment-specific interpreter token is canonicalized away.
     live_cfg = os.path.join(ctx.live_base, 'config.json')
     bundle_hooks_src = 'hooks.v1.json'
-    if os.path.exists(live_cfg) and os.path.exists(bundle_hooks_src):
+    renderer = os.path.join('scripts', 'render-user-hooks.py')
+    if os.path.exists(live_cfg) and os.path.exists(bundle_hooks_src) \
+            and os.path.exists(renderer):
         try:
-            live_hooks = json.load(open(live_cfg, encoding='utf-8-sig')).get('hooks', {})
-            bundle_hooks = json.load(open(bundle_hooks_src, encoding='utf-8-sig'))
-            # Normalize: strip the devin-home prefix (live) and quote wrappers so both
-            # sides compare as `python /scripts/x.py` — equivalent to render-user-hooks.py output.
-            def render_norm(obj, home):
-                s = json.dumps(obj, sort_keys=True)
-                if home:
-                    s = s.replace(home.replace('\\', '/').rstrip('/'), '')
-                # render-user-hooks.py now emits a resolved interpreter path
-                # (sys.executable / detected python); collapse it to `python`.
-                # Scoop shims resolve to `...\current\python` (no .exe). In the
-                # serialized JSON the trailing quote arrives escaped as `\"`, so
-                # the next char may be a backslash — require only "not a path char".
-                s = re.sub(r'[A-Za-z]:[\\/][^"\']*?[\\/]pythonw?(?:\.exe)?(?=(?:\\[\'"])|[\s\'"]|$)',
-                           'python', s)
-                s = re.sub(r'(?<![\w./\\-])pythonw?\.exe', 'python', s)
-                s = s.replace('pythonw ', 'python ')
-                s = s.replace('python scripts/', 'python /scripts/')
-                s = s.replace('\\"', '').replace('"', '')
-                return s
-            live_home = ctx.live_base
-            h1 = hashlib.sha256(render_norm(live_hooks, live_home).encode()).hexdigest()[:16]
-            h2 = hashlib.sha256(render_norm(bundle_hooks, '').encode()).hexdigest()[:16]
+            with open(live_cfg, encoding='utf-8-sig') as fh:
+                live_hooks = json.load(fh).get('hooks', {})
+            proc = subprocess.run(
+                [sys.executable, renderer, ctx.live_base], capture_output=True,
+                text=True, encoding='utf-8', errors='replace', timeout=20)
+            if proc.returncode != 0:
+                raise RuntimeError('render-user-hooks.py failed')
+            rendered_hooks = json.loads(proc.stdout)
+            h1 = _canonical_hooks_digest(live_hooks)
+            h2 = _canonical_hooks_digest(rendered_hooks)
             if h1 == h2:
                 print('  OK  config.json hooks (live=render of hooks.v1.json)')
             else:

@@ -10,23 +10,29 @@ counts, re-audit); forgotten steps surfaced downstream as repo->live drift
 warnings and egm validation failures. This tool runs the cascade in one
 invocation and verifies the end state:
 
-  1. sync-live      copy drifted managed files repo->live (+ install-ledger
-                    record). Selection = audit-check-16b tree drift UNION
-                    install-ledger Outdated/Removed UNION explicit argv.
-                    Ledger-Modified files are never auto-overwritten.
-  2. sync-manifest  repair manifest.json counts + export hashes.
-  3. skill-tiers    regenerate the mechanical SKILL-TIERS.md escape hatch.
-  4. counts         rewrite anchored skill/script count mentions in
+  1. sync-live      copy drifted byte-copy managed files repo->live (+
+                    install-ledger record). Selection = audit-check-16b tree
+                    drift UNION install-ledger Outdated/Removed UNION explicit
+                    argv. Ledger-Modified files are never auto-overwritten.
+                    Rendered config.json is never byte-copied.
+  2. merge-config   deep-merge bundle config defaults into live config with
+                    local values winning, matching installer semantics.
+  3. render-hooks   render hooks.v1.json into config.json hooks and record the
+                    resulting rendered config in the install ledger.
+  4. sync-manifest  repair manifest.json counts + export hashes.
+  5. skill-tiers    regenerate the mechanical SKILL-TIERS.md escape hatch.
+  6. counts         rewrite anchored skill/script count mentions in
                     README.md and .devin/docs/TOOLS-MAP.md.
-  5. settle         stages 2-4 mutate files already copied in stage 1, so
+  7. settle         stages 4-6 mutate files already copied in stage 1, so
                     drift is rediscovered and re-synced (fixed point).
-  6. verify         residual drift must be empty.
-  7. audit          python audit.py, errors must be 0 (unless --no-audit).
+  8. verify         residual drift must be empty.
+  9. audit          python audit.py, errors must be 0 (unless --no-audit).
 
 Deterministic: same repo+live+ledger state -> same selections, same writes,
 same exit code. --dry-run mutates nothing.
 """
 import argparse
+import copy
 import hashlib
 import json
 import os
@@ -178,6 +184,136 @@ def _run_sync_live(files, repo, live, dry_run):
     return proc.returncode, out, proc.stderr[:200]
 
 
+def _deep_merge_local_wins(bundle, local):
+    if isinstance(bundle, dict) and isinstance(local, dict):
+        merged = copy.deepcopy(bundle)
+        for key, value in local.items():
+            if key in merged:
+                merged[key] = _deep_merge_local_wins(merged[key], value)
+            else:
+                merged[key] = copy.deepcopy(value)
+        return merged
+    return copy.deepcopy(local)
+
+
+def _expand_config_home(value, live):
+    home = str(live).replace("\\", "/").rstrip("/")
+    home_parent = str(live.parent).replace("\\", "/").rstrip("/")
+    if isinstance(value, str):
+        return value.replace("{{APPDATA}}/devin", home).replace(
+            "{{APPDATA}}", home_parent)
+    if isinstance(value, list):
+        return [_expand_config_home(v, live) for v in value]
+    if isinstance(value, dict):
+        return {k: _expand_config_home(v, live) for k, v in value.items()}
+    return value
+
+
+def merged_config_state(repo, live):
+    """Return (status, detail, merged): match|mismatch|error|noop."""
+    src = repo / "config.json"
+    dst = live / "config.json"
+    if not src.is_file():
+        return "noop", "bundle config absent", None
+    try:
+        bundle = json.loads(src.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError) as exc:
+        return "error", "bundle config unreadable: " + type(exc).__name__, None
+    if not isinstance(bundle, dict):
+        return "error", "bundle config is not an object", None
+    if dst.is_file():
+        try:
+            local = json.loads(dst.read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError) as exc:
+            return "error", "live config unreadable: " + type(exc).__name__, None
+        if not isinstance(local, dict):
+            return "error", "live config is not an object", None
+    else:
+        local = {}
+    merged = _expand_config_home(_deep_merge_local_wins(bundle, local), live)
+    current = local if dst.is_file() else None
+    return ("match" if current == merged else "mismatch"), "", merged
+
+
+def write_merged_config(path, data):
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(data, fh, indent=2)
+        fh.write("\n")
+    os.replace(tmp, path)
+
+
+def _run_render_hooks(repo, live, merge=False):
+    renderer = repo / "scripts" / "render-user-hooks.py"
+    args = [sys.executable, str(renderer), str(live)]
+    if merge:
+        args += ["--merge", str(live / "config.json")]
+    try:
+        proc = subprocess.run(
+            args, capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=60, cwd=str(repo))
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return 2, "", type(exc).__name__
+    return proc.returncode, proc.stdout, proc.stderr[:300]
+
+
+def _run_record_rendered_config(repo, live):
+    ledger = repo / "scripts" / "install-ledger.py"
+    env = dict(os.environ, DEVIN_HOME=str(live))
+    try:
+        proc = subprocess.run(
+            [sys.executable, str(ledger), "record", "config.json"],
+            capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=30, cwd=str(repo), env=env)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return 2, type(exc).__name__
+    detail = " ".join((proc.stderr or proc.stdout or "").split())[:300]
+    return proc.returncode, detail
+
+
+def config_ledger_needs_record(repo, live):
+    config = live / "config.json"
+    source = repo / "config.json"
+    if not config.is_file() or not source.is_file():
+        return False
+    ledger_path = repo / ".devin" / "install-ledger" / "installs.json"
+    try:
+        ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+        record = ledger.get("files", {}).get("config.json")
+    except (OSError, ValueError):
+        record = None
+    if not isinstance(record, dict):
+        return True
+    return record.get("rendered_hash") != _sha(config) \
+        or record.get("source_hash") != _sha(source)
+
+
+def rendered_hooks_match(repo, live):
+    """Return (status, detail): match|mismatch|error|noop."""
+    renderer = repo / "scripts" / "render-user-hooks.py"
+    hooks_src = repo / "hooks.v1.json"
+    config = live / "config.json"
+    if not hooks_src.is_file() or not config.is_file():
+        return "noop", "install surface absent"
+    if not renderer.is_file():
+        return "error", "scripts/render-user-hooks.py missing"
+    rc, out, err = _run_render_hooks(repo, live, merge=False)
+    if rc != 0:
+        return "error", err or "render-user-hooks.py failed"
+    try:
+        expected = json.loads(out)
+    except ValueError:
+        return "error", "render-user-hooks.py emitted non-JSON hooks"
+    try:
+        with open(config, encoding="utf-8-sig") as fh:
+            cfg = json.load(fh)
+    except (OSError, ValueError) as exc:
+        return "error", "config.json unreadable: " + type(exc).__name__
+    if not isinstance(cfg, dict):
+        return "error", "config.json is not an object"
+    return ("match" if cfg.get("hooks", {}) == expected else "mismatch"), ""
+
+
 def _run_sync_manifest(repo, check_only):
     args = [sys.executable,
             str(Path(__file__).with_name("sync-manifest.py"))]
@@ -289,10 +425,16 @@ def main(argv=None):
     explicit = [f.replace("\\", "/") for f in args.files]
     explicit_set = set(explicit)
     # Modified files carry local live edits. Tree/ledger drift may request a
-    # repair, but only an explicit path argument may overwrite them.
-    protected_modified = sorted(set(ledger_modified) - explicit_set)
-    selected = sorted(((set(tree_drift) | set(ledger_sel))
-                       - set(protected_modified)) | explicit_set)
+    # repair, but only an explicit path argument may overwrite them. Rendered
+    # config.json is excluded here because merge-config/render-hooks own it.
+    protected_modified = sorted((set(ledger_modified) - explicit_set)
+                                - {"config.json"})
+    config_requested = sorted(
+        (set(tree_drift) | set(ledger_sel) | set(ledger_modified)
+         | explicit_set) & {"config.json"})
+    selected = sorted((((set(tree_drift) | set(ledger_sel))
+                        - set(protected_modified)) | explicit_set)
+                      - {"config.json"})
 
     # ---- stage 1: sync-live ----------------------------------------
     stage = {"name": "sync-live", "selected": selected,
@@ -310,7 +452,105 @@ def main(argv=None):
         stage["status"] = "noop"
     stages.append(stage)
 
-    # ---- stage 2: sync-manifest ------------------------------------
+    # ---- stage 2: merged user config ---------------------------------
+    stage = {"name": "merge-config"}
+    if failed:
+        stage["status"] = "skipped"
+    else:
+        merge_status, merge_detail, merged = merged_config_state(repo, live)
+        stage["action"] = "install" if not (live / "config.json").is_file() \
+            else "merge"
+        if merge_status == "noop":
+            stage["status"] = "noop"
+        elif merge_status == "error":
+            stage["status"] = "error"
+            stage["detail"] = merge_detail
+            failed = failed or "merge-config"
+        elif merge_status == "match":
+            stage["status"] = "noop"
+            stage["changed"] = False
+        elif args.dry_run:
+            stage["status"] = "dry-run-would-" + stage["action"]
+            stage["changed"] = True
+        else:
+            try:
+                write_merged_config(live / "config.json", merged)
+            except OSError as exc:
+                stage["status"] = "error"
+                stage["detail"] = type(exc).__name__
+                failed = failed or "merge-config"
+            else:
+                after, after_detail, _merged = merged_config_state(repo, live)
+                stage["changed"] = True
+                if after != "match":
+                    stage["status"] = "error"
+                    stage["detail"] = after_detail or "merged config still diverges"
+                    failed = failed or "merge-config"
+                else:
+                    stage["status"] = stage["action"] + "ed"
+    stages.append(stage)
+
+    # ---- stage 3: rendered user hooks -------------------------------
+    stage = {"name": "render-hooks"}
+    if failed:
+        stage["status"] = "skipped"
+    else:
+        status, detail = rendered_hooks_match(repo, live)
+        if status == "noop":
+            stage["status"] = "noop"
+        elif status == "error":
+            stage["status"] = "error"
+            stage["detail"] = detail
+            failed = failed or "render-hooks"
+        elif status == "match":
+            ledger_stale = config_ledger_needs_record(repo, live)
+            if ledger_stale and args.dry_run:
+                stage["status"] = "dry-run-would-record-ledger"
+                stage["changed"] = False
+            elif ledger_stale:
+                record_rc, record_detail = _run_record_rendered_config(
+                    repo, live)
+                stage["ledger_record_returncode"] = record_rc
+                if record_rc != 0:
+                    stage["status"] = "error"
+                    stage["detail"] = record_detail or "config ledger record failed"
+                    failed = failed or "render-hooks"
+                else:
+                    stage["status"] = "ledger-recorded"
+                stage["changed"] = False
+            else:
+                stage["status"] = "noop"
+                stage["changed"] = False
+        elif args.dry_run:
+            stage["status"] = "dry-run-would-render"
+            stage["changed"] = True
+        else:
+            rc, _out, err = _run_render_hooks(repo, live, merge=True)
+            stage["returncode"] = rc
+            if rc != 0:
+                stage["status"] = "error"
+                stage["detail"] = err or "render-user-hooks.py failed"
+                failed = failed or "render-hooks"
+            else:
+                after, after_detail = rendered_hooks_match(repo, live)
+                stage["changed"] = True
+                if after != "match":
+                    stage["status"] = "error"
+                    stage["detail"] = after_detail or "rendered hooks still diverge"
+                    failed = failed or "render-hooks"
+                else:
+                    record_rc, record_detail = _run_record_rendered_config(
+                        repo, live)
+                    stage["ledger_record_returncode"] = record_rc
+                    if record_rc != 0:
+                        stage["status"] = "error"
+                        stage["detail"] = record_detail or "config ledger record failed"
+                        failed = failed or "render-hooks"
+                    else:
+                        stage["status"] = "rendered"
+    stages.append(stage)
+
+    # ---- stage 4: sync-manifest ------------------------------------
     stage = {"name": "sync-manifest"}
     if failed:
         stage["status"] = "skipped"
@@ -327,7 +567,7 @@ def main(argv=None):
             failed = failed or "sync-manifest"
     stages.append(stage)
 
-    # ---- stage 3: generated skill tiers -----------------------------
+    # ---- stage 5: generated skill tiers -----------------------------
     stage = {"name": "skill-tiers"}
     if failed:
         stage["status"] = "skipped"
@@ -345,7 +585,7 @@ def main(argv=None):
             failed = failed or "skill-tiers"
     stages.append(stage)
 
-    # ---- stage 4: counts -------------------------------------------
+    # ---- stage 6: counts -------------------------------------------
     stage = {"name": "counts"}
     if failed:
         stage["status"] = "skipped"
@@ -356,7 +596,7 @@ def main(argv=None):
             stage["unmatched_anchors"] = unmatched
     stages.append(stage)
 
-    # ---- stage 5: settle (fixed point) ------------------------------
+    # ---- stage 7: settle (fixed point) ------------------------------
     stage = {"name": "settle"}
     if failed:
         stage["status"] = "skipped"
@@ -377,14 +617,14 @@ def main(argv=None):
             stage["status"] = "noop"
     stages.append(stage)
 
-    # ---- stage 6: verify --------------------------------------------
+    # ---- stage 8: verify --------------------------------------------
     residual = [] if args.dry_run else \
         sorted(set(discover_tree_drift(repo, live)))
     stages.append({"name": "verify",
                    "status": "skipped" if args.dry_run else
                              ("clean" if not residual else "drift")})
 
-    # ---- stage 7: audit ----------------------------------------------
+    # ---- stage 9: audit ----------------------------------------------
     audit_errors = None
     if not args.no_audit and not args.dry_run and not failed:
         try:
@@ -414,6 +654,7 @@ def main(argv=None):
         "stages": stages,
         "residual_drift": residual,
         "ledger_modified_untouched": protected_modified,
+        "rendered_config_managed": config_requested,
     }
     print(_dumps({"ok": ok,
                   "status": "ok" if ok else "error",
