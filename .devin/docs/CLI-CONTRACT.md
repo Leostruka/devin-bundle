@@ -172,6 +172,8 @@ error path (`--live nonexistent-probe-live --no-audit`).
 missing registry, a deterministic stamped error path with no writes.
 `scripts/probe-host-capabilities.py` is probed through `--json`, which is
 read-only and offline by default because network probing is explicit opt-in.
+`scripts/cli-release-probe.py` is probed through its invalid version-label
+error path, which emits stamped JSON before creating probe artifacts.
 `tests/held-out/test_envelope_completeness.py`
 now scans every CLI in extensions/scripts/skills: stamped files must be
 in PROBES or explicitly excluded; unmarked JSON emitters must be

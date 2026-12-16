@@ -296,7 +296,7 @@
       "name": "cli-compatibility-alignment",
       "source": "created:v3.24.x self-improvement",
       "purpose": "Use when the installed Devin CLI version diverges from validated_cli_version in data/bundle-identity.json - inspect the changelog, probe the binary empirically, update DEVIN-CLI-COMPATIBILITY.md and validation tests, and bump only after green evidence.",
-      "export_hash": "7fd58ec868313eb68402643b5285cd6fb2ff3a9f6fd3fdbf4f8ce37918ddd6f9",
+      "export_hash": "fc8aa3eec0a16c55b96036dd840a72c3132f8206a7a64ea2d46cac5dc1f9a2e4",
       "exported_at": "2026-12-03",
       "maturity": "standard"
     },
@@ -1915,6 +1915,11 @@
       "exported_at": "2026-11-17"
     },
     {
+      "name": "cli-release-probe.py",
+      "purpose": "Devin CLI release-surface probe runner - bounded artifact capture with hashes, return codes, overwrite refusal, and timeout evidence",
+      "export_hash": "c76de21e48f5bb89a914cc20df9fe4725ce65e2c886f0cf26018de8e95d6df18"
+    },
+    {
       "name": "compact-gate.py",
       "purpose": "Layer 7 Smart Window trigger: session digest + pressure bands (compact-gate-v1/boundary-v1); injects one-line directive in assist, logs in shadow",
       "export_hash": "11263bfbd92177312f7cd1987b12f3766796d49fa107168ed2a01b0f426ac8e9",
@@ -2395,7 +2400,7 @@
       "export_hash": "aa1426c384e27f24850c4444e4e2443419bf78e28ff7dae0654f28ce024361d4"
     }
   ],
-  "script_count": 92,
+  "script_count": 93,
   "mcp_count": 1,
   "agent_count": 22,
   "tool_count": 28,
