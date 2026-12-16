@@ -78,6 +78,14 @@ def _shell_quote(value):
     return shlex.quote(text)
 
 
+def _emit_context(context):
+    json.dump({"hookSpecificOutput": {
+        "hookEventName": "PostToolUse",
+        "additionalContext": context,
+    }}, sys.stdout, ensure_ascii=False)
+    sys.stdout.write("\n")
+
+
 def main():
     data = _payload()
     if not data:
@@ -95,8 +103,16 @@ def main():
     except OSError:
         _hookrun.emit_metric("output-evidence", skipped="missing-overflow")
         return 0
-    if size == 0 or size > _max_bytes():
+    max_bytes = _max_bytes()
+    if size == 0:
         _hookrun.emit_metric("output-evidence", skipped="size", bytes=size)
+        return 0
+    if size > max_bytes:
+        _hookrun.emit_metric("output-evidence", skipped="size", bytes=size)
+        _emit_context(
+            "output-evidence: overflow not archived bytes=%s cap=%s; "
+            "inspect the overflow_path from the tool response or raise "
+            "OUTPUT_EVIDENCE_MAX_BYTES." % (size, max_bytes))
         return 0
     try:
         raw = path.read_bytes()
@@ -126,11 +142,7 @@ def main():
         "for complete bytes add `--out <path>` to that command."
         % (result["sha256"], result["bytes"], result["redactions"],
            result["encoding"], store_cmd, result["sha256"]))
-    json.dump({"hookSpecificOutput": {
-        "hookEventName": "PostToolUse",
-        "additionalContext": context,
-    }}, sys.stdout, ensure_ascii=False)
-    sys.stdout.write("\n")
+    _emit_context(context)
     return 0
 
 

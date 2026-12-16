@@ -82,13 +82,20 @@ def test_missing_overflow_file_fails_open_silently(tmp_path):
     assert not (tmp_path / "store").exists()
 
 
-def test_oversize_overflow_is_skipped(tmp_path):
+def test_oversize_overflow_reports_bounded_skip(tmp_path):
     overflow = tmp_path / "overflow.bin"
     overflow.write_bytes(b"x" * (2 * 1024 * 1024 + 1))
     root = tmp_path / "store"
     proc = run_hook(payload_for(overflow), root)
     assert proc.returncode == 0
-    assert proc.stdout == ""
+    out = json.loads(proc.stdout)
+    ctx = out["hookSpecificOutput"]["additionalContext"]
+    assert "overflow not archived" in ctx
+    assert "bytes=2097153" in ctx
+    assert "cap=2097152" in ctx
+    assert "OUTPUT_EVIDENCE_MAX_BYTES" in ctx
+    assert str(overflow) not in ctx
+    assert len(ctx) < 240
     assert not root.exists()
 
 
@@ -111,6 +118,24 @@ def test_real_post_exec_runner_merges_archive_context(tmp_path):
     out = json.loads(proc.stdout)
     ctx = out["hookSpecificOutput"]["additionalContext"]
     assert "output-evidence: archived complete overflow output" in ctx
+
+def test_real_post_exec_runner_merges_oversize_skip_context(tmp_path):
+    overflow = tmp_path / "overflow.bin"
+    overflow.write_bytes(b"x" * (2 * 1024 * 1024 + 1))
+    env = dict(os.environ)
+    env["OUTPUT_EVIDENCE_ROOT"] = str(tmp_path / "store")
+    env["PYTHONUTF8"] = "1"
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "post-exec.py")],
+        input=json.dumps(payload_for(overflow)),
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        env=env, cwd=ROOT, timeout=20)
+    assert proc.returncode == 0, proc.stderr
+    ctx = json.loads(proc.stdout)["hookSpecificOutput"]["additionalContext"]
+    assert "overflow not archived" in ctx
+    assert "OUTPUT_EVIDENCE_MAX_BYTES" in ctx
+    assert not (tmp_path / "store").exists()
+
 
 def test_recall_guidance_runs_outside_bundle_repo(tmp_path):
     project = tmp_path / "consumer-project"
