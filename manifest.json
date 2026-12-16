@@ -2318,7 +2318,7 @@
     {
       "name": "sync-manifest.py",
       "purpose": "Sync manifest counts and export hashes with disk state; --check read-only drift detection (skill hash drift repair, 2026-11-26)",
-      "export_hash": "247d921c5433207e8c2e2a8af2875d42b63213454d83dd8f369b3c92b9bab1b5",
+      "export_hash": "e81d2d537c02acb458721bbfa2e5cd9f868741655825a1a25b5c5b9676024ec4",
       "exported_at": "2026-11-26"
     },
     {

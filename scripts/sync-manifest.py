@@ -179,7 +179,7 @@ def main():
             manifest[name] = want
             applied.append(kind + ":" + name)
     if applied:
-        with open("manifest.json", "w", encoding="utf-8") as fh:
+        with open("manifest.json", "w", encoding="utf-8", newline="\n") as fh:
             json.dump(manifest, fh, indent=2, ensure_ascii=False)
             fh.write("\n")
     print(_dumps({
