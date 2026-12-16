@@ -168,6 +168,7 @@ _GENERIC_SECRET_KEYWORDS = (
     "api_key", "api-key", "apikey",
     "access_key", "access-key", "accesskey",
     "secret", "token", "password", "passwd")
+_GENERIC_SECRET_PREFILTER = ("key", "secret", "token", "pass")
 _GENERIC_KEY_CANDIDATE = re.compile(r"(?i)[ytnd][\"']?\s*[:=]")
 _ASCII_FAST_PATH_MIN_CHARS = 256
 _DENSE_GENERIC_CANDIDATE_DIVISOR = 64
@@ -219,6 +220,9 @@ def _generic_replacement(match):
 
 
 def _redact_generic_ascii(text):
+    lower = text.lower()
+    if not any(keyword in lower for keyword in _GENERIC_SECRET_PREFILTER):
+        return text, 0
     threshold = max(_DENSE_GENERIC_CANDIDATE_MIN,
                     len(text) // _DENSE_GENERIC_CANDIDATE_DIVISOR)
     candidates = list(islice(
@@ -228,7 +232,6 @@ def _redact_generic_ascii(text):
         # Python-level work for almost every byte, while the original regex
         # substitution stays in C. subn is exactly the legacy replacement.
         return _GENERIC_SECRET_PATTERN.subn(_generic_replacement, text)
-    lower = text.lower()
     out = []
     cursor = 0
     search_from = 0
