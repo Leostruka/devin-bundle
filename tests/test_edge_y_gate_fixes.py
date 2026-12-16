@@ -292,6 +292,21 @@ def test_silent_error_markdown_history_not_flagged(tmp_path):
     assert r.stdout.strip() == ""
 
 
+def test_silent_error_tdd_red_proof_history_not_flagged(tmp_path):
+    output = ("metric: initial red proof 7 failed and 44 passed; precision "
+              "hardening red proof 3 failed; final focused suite 53 passed "
+              "in 6.32s\n")
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "tail ledger.md"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert r.stdout.strip() == ""
+
+
 def test_silent_error_grep_source_literals_not_flagged(tmp_path):
     # ripgrep output prefixes displayed source with path:line:. Quoted error
     # vocabulary in that source remains evidence/data, not runtime output.

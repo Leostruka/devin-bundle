@@ -302,6 +302,9 @@ META_FINDING_RE = _lazy_compile(
     r"silent-error review flagged this tool result"
     r"|(?:^|\s)exec reported success but the output contains error indicators:",
     re.IGNORECASE)
+RESOLVED_TEST_HISTORY_RE = _lazy_compile(
+    r"\bred proof\b.*\bpassed\b|\bfailed red\b.*\bpassed green\b",
+    re.IGNORECASE)
 
 
 def looks_like_source(text):
@@ -398,6 +401,11 @@ def signal_lines(text):
             without_counts = FAILURE_COUNT_RE.sub(" ", ln)
             if not any(p.search(without_counts) for p in ERROR_INDICATORS):
                 continue  # resolved ledger history, not a current failure
+        if RESOLVED_TEST_HISTORY_RE.search(ln):
+            without_counts = FAILURE_COUNT_RE.sub(" ", ln)
+            if not any(p.search(without_counts)
+                       for p in _matching_error_indicators(without_counts)):
+                continue
         if sourceish:
             ln = DOUBLE_QUOTED_RE.sub(" ", ln)
             ln = SINGLE_QUOTED_RE.sub(" ", ln)

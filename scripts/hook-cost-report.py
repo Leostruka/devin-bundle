@@ -255,27 +255,29 @@ def _accumulate(rows):
     }
     for row in rows:
         ep = _entry_point(row)
-        eacc = entries.setdefault(ep, _new_acc())
-        eacc["count"] += 1
-        eacc["latencies"].append(_num(row.get("duration_ms"), 0.0))
-        if _num(row.get("exit_code"), 0.0) == 2:
-            eacc["blocks"] += 1
-        eacc["block_samples"] += 1
-        dims["events"][str(row.get("hook_event") or "unknown")] += 1
-        if row.get("runner_event"):
-            dims["runner_events"][str(row.get("runner_event"))] += 1
-        dims["entry_points"][ep] += 1
+        is_nested = row.get("nested") is True
+        if not is_nested:
+            eacc = entries.setdefault(ep, _new_acc())
+            eacc["count"] += 1
+            eacc["latencies"].append(_num(row.get("duration_ms"), 0.0))
+            if _num(row.get("exit_code"), 0.0) == 2:
+                eacc["blocks"] += 1
+            eacc["block_samples"] += 1
+            dims["events"][str(row.get("hook_event") or "unknown")] += 1
+            if row.get("runner_event"):
+                dims["runner_events"][str(row.get("runner_event"))] += 1
+            dims["entry_points"][ep] += 1
 
-        meta = row.get("payload_meta")
-        if isinstance(meta, dict):
-            if meta.get("event"):
-                dims["payload_events"][str(meta.get("event"))] += 1
-            if meta.get("tool_name"):
-                dims["tools"][str(meta.get("tool_name"))] += 1
-            if meta.get("state"):
-                dims["payload_states"][str(meta.get("state"))] += 1
-            if meta.get("file_ext"):
-                dims["file_exts"][str(meta.get("file_ext"))] += 1
+            meta = row.get("payload_meta")
+            if isinstance(meta, dict):
+                if meta.get("event"):
+                    dims["payload_events"][str(meta.get("event"))] += 1
+                if meta.get("tool_name"):
+                    dims["tools"][str(meta.get("tool_name"))] += 1
+                if meta.get("state"):
+                    dims["payload_states"][str(meta.get("state"))] += 1
+                if meta.get("file_ext"):
+                    dims["file_exts"][str(meta.get("file_ext"))] += 1
 
         row_context = 0
         row_tokens = 0
@@ -312,7 +314,7 @@ def _accumulate(rows):
             or isinstance(row.get("script_stats"), dict))
         if isinstance(row.get("entry_quick_exit"), bool):
             row_quick = row.get("entry_quick_exit")
-        if entry_instrumented:
+        if not is_nested and entry_instrumented:
             eacc["contexts"].append(row_context)
             eacc["tokens"].append(row_tokens)
             eacc["context_samples"] += 1
@@ -424,6 +426,7 @@ def build_report(rows, budgets, meta):
     scripts = {
         name: _finish_acc(acc) for name, acc in sorted(scripts_acc.items())}
     data_status = "populated" if rows else "empty"
+    nested_rows = sum(1 for row in rows if row.get("nested") is True)
     report = {
         "ok": True,
         "status": "ok",
@@ -436,6 +439,8 @@ def build_report(rows, budgets, meta):
         "hookrun_rows": meta.get("hookrun_rows", 0),
         "test_rows_excluded": meta.get("test_rows_excluded", 0),
         "rows_used": len(rows),
+        "entry_rows": len(rows) - nested_rows,
+        "nested_rows": nested_rows,
         "boot_timing_included": False,
         "timing_scope": "inner hook runner and per-script wall time only",
         "quick_exit_definition": (
@@ -463,7 +468,8 @@ def _text_report(report):
     if report["data_status"] == "empty":
         return "hook-cost-report: empty ({})\n".format(report["empty_reason"])
     lines = [
-        "hook-cost-report: {} rows, boot timing excluded".format(report["rows_used"]),
+        "hook-cost-report: {} rows ({} entry, {} nested), boot timing excluded".format(
+            report["rows_used"], report["entry_rows"], report["nested_rows"]),
         "",
         "entry points:",
     ]

@@ -4,7 +4,6 @@ import importlib.util
 import json
 import subprocess
 import sys
-import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,13 +22,38 @@ def test_error_indicator_hint_table_is_aligned():
     assert len(module.ERROR_INDICATORS) == len(module._ERROR_INDICATOR_HINTS)
 
 
+def _count_error_indicator_searches(module, output):
+    counts = {}
+    for pattern in module.ERROR_INDICATORS:
+        original = pattern.search
+        key = pattern.pattern
+        counts[key] = 0
+
+        def counting_search(text, original=original, key=key):
+            counts[key] += 1
+            return original(text)
+
+        pattern.search = counting_search
+    result = module.error_signal(output)
+    return result, sum(counts.values())
+
+
 def test_benign_error_keyword_large_output_scan_is_bounded():
     """A benign keyword must not cause regex fanout over every clean line."""
     line = (
         "2026-12-16T14:00:00 INFO worker completed step "
         "abcdefghijklmnopqrstuvwxyz 0123456789\n"
     )
-    output = "error handling policy documented here\n" + (line * 15000)[:1048576]
+    output = "error handling policy documented here\n" + (line * 15000)[:262144]
+    module = _load_review_module()
+    result, searches = _count_error_indicator_searches(module, output)
+    assert result == ""
+    line_count = len(output.splitlines())
+    naive_fanout = line_count * len(module.ERROR_INDICATORS)
+    assert searches * 10 < naive_fanout, (
+        f"benign scan used {searches} indicator searches; naive fanout "
+        f"would use {naive_fanout}")
+
     payload = {
         "hook_event_name": "PostToolUse",
         "tool_name": "exec",
@@ -37,7 +61,6 @@ def test_benign_error_keyword_large_output_scan_is_bounded():
         "tool_response": {"success": True, "output": output, "error": None},
         "session_id": "perf",
     }
-    start = time.perf_counter()
     proc = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "silent-error-review.py")],
         input=json.dumps(payload),
@@ -46,7 +69,5 @@ def test_benign_error_keyword_large_output_scan_is_bounded():
         errors="replace",
         capture_output=True,
     )
-    elapsed = time.perf_counter() - start
     assert proc.returncode == 0
     assert proc.stdout.strip() == ""
-    assert elapsed < 1.0, f"benign-keyword scan took {elapsed:.3f}s"

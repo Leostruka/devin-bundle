@@ -221,6 +221,32 @@ def test_hookrun_main_malformed_json_marks_payload_state(
     capsys.readouterr()
 
 
+def test_nested_hookrun_metric_is_marked(tmp_path, monkeypatch, capsys):
+    _install_fast_probe(tmp_path, monkeypatch)
+    (tmp_path / "post-exec.py").write_text(
+        "import _hookrun\n"
+        "def main():\n"
+        "    _hookrun.main(['fast-probe.py'], event='PostToolUse')\n",
+        encoding="utf-8")
+    captured = []
+    monkeypatch.setattr(
+        _hookrun, "emit_metric",
+        lambda *args, **kwargs: captured.append(kwargs))
+    monkeypatch.setattr(sys, "argv", ["post-exec-guard.py"])
+    payload = {
+        "hook_event_name": "PostToolUse", "tool_name": "exec",
+        "tool_input": {"command": "true"},
+    }
+    rc = _hookrun.run(["post-exec.py"], payload, event="PostToolUse")
+    assert rc == 0
+    assert len(captured) == 2
+    assert captured[0]["entry_point"] == "post-exec.py"
+    assert captured[0]["nested"] is True
+    assert captured[1]["entry_point"] == "post-exec-guard.py"
+    assert captured[1]["nested"] is False
+    capsys.readouterr()
+
+
 def test_synthetic_probe_matching_input_is_real_work(
         tmp_path, monkeypatch, capsys):
     _install_fast_probe(tmp_path, monkeypatch)
@@ -342,6 +368,30 @@ def test_report_aggregates_entry_and_inner_script_metrics(tmp_path):
     assert legacy["latency_ms"]["max"] == 12
     assert legacy["context_bytes"]["samples"] == 0
     assert legacy["quick_exit_rate"] is None
+
+
+def test_report_nested_rows_inform_scripts_not_entrypoints(tmp_path):
+    metrics = tmp_path / "metrics.jsonl"
+    outer = _row(40, {"post-exec.py": _script_stat(35)},
+                 entry="post-exec-guard.py")
+    nested = _row(35, {"silent-error-review.py": _script_stat(5)},
+                  entry="post-exec.py")
+    nested["nested"] = True
+    for row in (outer, nested):
+        row["hook_event"] = "PostToolUse"
+        row["payload_meta"]["event"] = "PostToolUse"
+    _write_rows(metrics, [outer, nested])
+
+    proc = _run_report(metrics)
+    assert proc.returncode == 0, proc.stderr
+    obj = json.loads(proc.stdout)
+    assert obj["rows_used"] == 2
+    assert obj["entry_rows"] == 1
+    assert obj["nested_rows"] == 1
+    assert list(obj["entry_points"]) == ["post-exec-guard.py"]
+    assert obj["dimensions"]["entry_points"] == {"post-exec-guard.py": 1}
+    assert obj["scripts"]["post-exec.py"]["count"] == 1
+    assert obj["scripts"]["silent-error-review.py"]["count"] == 1
 
 
 def test_report_excludes_pytest_rows_by_default(tmp_path):

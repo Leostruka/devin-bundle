@@ -1846,7 +1846,7 @@
     {
       "name": "_hookrun.py",
       "purpose": "Shared in-process hook runner \u2014 merges N hook checks into one spawn",
-      "export_hash": "796b3d61633f328bf2fe1bdfdc45104a0502eb8bbe4d55187c2ad6a9ae5682e0",
+      "export_hash": "fce06e7adfff1423a145b3f75b6b004a5ef828f42186845ffe15da2652a91be8",
       "exported_at": "2026-11-17"
     },
     {
@@ -2039,7 +2039,7 @@
     {
       "name": "hook-cost-report.py",
       "purpose": "Hook cost report - latency/context/block-rate percentiles per entry point and inner script against budgets",
-      "export_hash": "8d22437ab00f1e423f636c8a7159cabfad8b055c9881fe7e43496b96bc354966",
+      "export_hash": "28b91bc92a74ae536ee86e1d3056c250909dfbeaba5474c38614683e656f2666",
       "exported_at": "2026-12-01"
     },
     {
@@ -2258,7 +2258,7 @@
     {
       "name": "silent-error-review.py",
       "purpose": "PostToolUse hook \u2014 detects silent errors in tool output",
-      "export_hash": "832fec974fe4cc80a87637a27acdc9129766dbd66aef7db14e37a7c5258a3e17",
+      "export_hash": "f9d1a7e675b11e9e8aa8141ed90ca87c2bb01112234bdb7e31e9e053e973577f",
       "exported_at": "2026-11-17"
     },
     {

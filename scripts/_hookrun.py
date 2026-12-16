@@ -34,6 +34,7 @@ SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 # after only ~200 rows, while remaining a small local diagnostic file.
 METRICS_MAX_BYTES = 2 * 1024 * 1024
 SLOW_SCRIPT_MS = 5000
+_RUN_DEPTH = 0
 
 
 def write_json_line(obj, ensure_ascii=True):
@@ -518,6 +519,8 @@ def _run_one(script_name, payload, payload_text=None):
     sys.stdin, sys.stdout, sys.stderr = stdin_buf, stdout_buf, stderr_buf
     sys.argv = [script_name]
     code = 0
+    global _RUN_DEPTH
+    _RUN_DEPTH += 1
     try:
         spec.loader.exec_module(mod)
         if hasattr(mod, 'main'):
@@ -529,6 +532,7 @@ def _run_one(script_name, payload, payload_text=None):
         traceback.print_exc(file=sys.stderr)
         code = 0  # fail-open, same policy as the scripts themselves
     finally:
+        _RUN_DEPTH -= 1
         sys.stdin, sys.stdout, sys.stderr, sys.argv = saved
     return code, stdout_buf.getvalue(), stderr_buf.getvalue()
 
@@ -657,6 +661,7 @@ def run(script_names, payload, event=None, payload_state=None):
         'hookrun',
         cost_schema=1,
         entry_point=entry_point,
+        nested=_RUN_DEPTH > 0,
         runner_event=event or '',
         hook_event=payload.get('hook_event_name') or event or '',
         scripts=','.join(script_names),
