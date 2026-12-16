@@ -636,22 +636,37 @@ def test_fd_lifecycle_soak(store):
 # -- benchmarks (recorded; asserted with CI margin) ----------------------------
 
 def test_benchmark_capture_and_query(store):
-    """Budgets from the dossier: capture p95 <= 100ms at <=64KiB, query
-    p95 <= 250ms at scale. Hard assert at 5x margin for CI variance;
-    exact numbers are printed for ledger recording."""
-    payload = ("log line with realistic content %d\n" % 1) * 1600  # ~48KiB
+    """Capture budget applies to unique library writes at <=64KiB. Query
+    remains measured through the CLI because process startup is part of the
+    agent-visible recall path. Hard asserts keep 5x CI margin; exact numbers
+    are printed for ledger recording."""
+    spec = importlib.util.spec_from_file_location(
+        "output_evidence_store_bench", CLI)
+    store_mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(store_mod)
+    template = ("log line with realistic content and fixed-width nonce "
+                "%08d" + chr(10))
+    payloads = [(template % i) * 1000 for i in range(15)]  # ~63KiB each
+    assert max(len(p.encode("utf-8")) for p in payloads) <= 66 * 1024
     samples = []
-    for _ in range(15):
+    for payload in payloads:
         t0 = time.perf_counter()
-        put_text(store, payload)
+        result, error = store_mod.put_bytes(
+            payload.encode("utf-8"), store, tool="bench", session="bench")
+        assert error is None
+        assert result["sha256"]
         samples.append((time.perf_counter() - t0) * 1000)
     samples.sort()
     capture_p95 = samples[int(len(samples) * 0.95) - 1]
 
-    # scale fixture: 500 entries (kept moderate for CI time)
+    # scale fixture: 500 entries (kept moderate for CI time); direct writes
+    # avoid spending the benchmark on 500 unrelated Python process launches.
     for i in range(500):
-        put_text(store, "scale entry %d python docker git sql json "
-                        "kubernetes react sqlite testing %d" % (i, i * 7))
+        result, error = store_mod.put_bytes(
+            ("scale entry %d python docker git sql json "
+             "kubernetes react sqlite testing %d" % (i, i * 7)).encode("utf-8"),
+            store, tool="scale", session="bench")
+        assert error is None
     qsamples = []
     for _ in range(15):
         t0 = time.perf_counter()
@@ -660,12 +675,13 @@ def test_benchmark_capture_and_query(store):
     qsamples.sort()
     query_p95 = qsamples[int(len(qsamples) * 0.95) - 1]
 
-    print("\nBENCHMARK capture_p95=%.1fms query_p95=%.1fms (500 entries)"
+    print(chr(10) + "BENCHMARK library_capture_p95=%.1fms "
+          "cli_query_p95=%.1fms (500 entries)"
           % (capture_p95, query_p95))
-    # process-spawn overhead dominates on Windows; budgets apply to the
-    # library path, CLI asserted at 5x margin
-    assert capture_p95 <= 100 * 5, "capture p95 %.1fms over 5x budget" % capture_p95
-    assert query_p95 <= 250 * 5, "query p95 %.1fms over 5x budget" % query_p95
+    assert capture_p95 <= 100 * 5, (
+        "library capture p95 %.1fms over 5x budget" % capture_p95)
+    assert query_p95 <= 250 * 5, (
+        "CLI query p95 %.1fms over 5x budget" % query_p95)
 
 
 # -- recall precision gold suite ------------------------------------------------
