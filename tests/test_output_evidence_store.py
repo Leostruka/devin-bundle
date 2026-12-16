@@ -79,6 +79,33 @@ def test_put_query_recall_roundtrip(store):
     assert env["result"]["encoding"] == "utf-8"
 
 
+def test_query_hit_carries_citation_provenance(store):
+    res = put_text(store, "pytest citation provenance fixture", tool="exec", session="sess-cite")
+    proc = run_cli(store, ["query", "citation"], expect_rc=0)
+    hit = [h for h in parse_envelope(proc)["result"]["hits"]
+           if h["sha256"] == res["sha256"]][0]
+    assert hit["tool"] == "exec"
+    assert hit["session"] == "sess-cite"
+    assert hit["trust"] == "untrusted-tool-output"
+    assert hit["rank"] is not None
+
+
+def test_recall_carries_citation_provenance_and_byte_range(store):
+    text = "0123456789abcdef" + chr(10)
+    text = text * 1024
+    res = put_text(store, text, tool="exec", session="sess-recall")
+    proc = run_cli(store, ["recall", res["sha256"]], expect_rc=0)
+    result = parse_envelope(proc)["result"]
+    assert result["tool"] == "exec"
+    assert result["session"] == "sess-recall"
+    assert result["trust"] == "untrusted-tool-output"
+    assert result["metadata_complete"] is True
+    assert isinstance(result["ts"], float)
+    assert result["redactions"] == 0
+    assert result["byte_range"] == {
+        "start": 0, "end_exclusive": 8192, "total": len(text.encode("utf-8"))}
+
+
 def test_stats_reports_counters(store):
     put_text(store, "alpha content")
     put_text(store, "beta content")
@@ -303,13 +330,59 @@ def test_short_generic_assignment_is_not_over_redacted(store):
     assert res["redactions"] == 0
 
 
+@pytest.mark.parametrize("argv", [
+    ["query", "anything"], ["stats"], ["gc"]])
+def test_corrupt_index_returns_json_error_not_traceback(store, argv):
+    put_text(store, "anything")
+    (store / "index.sqlite3").write_bytes(b"not sqlite")
+    proc = run_cli(store, argv)
+    assert proc.returncode != 0
+    assert b"Traceback" not in proc.stderr
+    env = parse_envelope(proc)
+    assert env["ok"] is False
+    assert "sqlite error" in env["result"]["error"]
+
+
 # -- contract: exit codes, overwrite refusal, validation ---------------------
+
+@pytest.mark.parametrize("limit", ["0", "-1"])
+def test_query_rejects_nonpositive_limit(store, limit):
+    put_text(store, "limit validation fixture")
+    proc = run_cli(store, ["query", "limit", "--limit", limit])
+    assert proc.returncode != 0
+    env = parse_envelope(proc)
+    assert env["ok"] is False
+    assert "--limit must be positive" in env["result"]["error"]
+
 
 def test_recall_invalid_hash_format(store):
     proc = run_cli(store, ["recall", "not-a-hash"])
     assert proc.returncode != 0
     env = parse_envelope(proc)
     assert env["ok"] is False
+
+
+def test_recall_with_corrupt_index_keeps_blob_and_marks_metadata_incomplete(store):
+    res = put_text(store, "blob remains retrievable without index metadata")
+    (store / "index.sqlite3").write_bytes(b"not sqlite")
+    proc = run_cli(store, ["recall", res["sha256"]], expect_rc=0)
+    result = parse_envelope(proc)["result"]
+    assert result["content"] == "blob remains retrievable without index metadata"
+    assert result["metadata_complete"] is False
+    assert result["trust"] == "untrusted-tool-output"
+
+
+def test_recall_rejects_corrupted_blob(store):
+    res = put_text(store, "integrity evidence must match its sha256")
+    digest = res["sha256"]
+    blob = store / "blobs" / digest[:2] / digest
+    blob.chmod(0o600)
+    blob.write_bytes(b"tampered evidence")
+    proc = run_cli(store, ["recall", digest])
+    assert proc.returncode != 0
+    env = parse_envelope(proc)
+    assert env["ok"] is False
+    assert "digest mismatch" in env["result"]["error"]
 
 
 def test_recall_missing_blob(store):

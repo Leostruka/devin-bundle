@@ -58,6 +58,7 @@ SQLITE_LOCK_RETRY_BASE_S = 0.02
 BINARY_SNIFF_BYTES = 8192
 SNIPPET_TOKENS = 32
 DEFAULT_RECALL_MAX_BYTES = 8192
+TRUST_LABEL = "untrusted-tool-output"
 
 
 def _bundle_version():
@@ -331,12 +332,17 @@ def cmd_put(args):
 
 def cmd_query(args):
     root = args.root
+    if args.limit <= 0:
+        return _fail("--limit must be positive")
     if not (root / "index.sqlite3").is_file():
         return _fail("store not initialized - no index at %s" % root)
-    conn = _connect(root)
+    try:
+        conn = _connect(root)
+    except sqlite3.Error as exc:
+        return _fail("sqlite error: %s" % exc)
     try:
         rows = conn.execute(
-            "SELECT f.sha256, e.ts, e.tool, e.bytes,"
+            "SELECT f.sha256, e.ts, e.tool, e.session, e.bytes,"
             " snippet(entries_fts, 1, '[', ']', '...', ?) AS snip,"
             " bm25(entries_fts) AS rank"
             " FROM entries_fts f JOIN entries e ON e.sha256 = f.sha256"
@@ -349,10 +355,31 @@ def cmd_query(args):
         conn.close()
     _emit({"ok": True, "status": "ok", "result": {
         "query": args.query,
-        "hits": [{"sha256": r[0], "ts": r[1], "tool": r[2], "bytes": r[3],
-                  "snippet": r[4], "rank": r[5]} for r in rows],
+        "hits": [{"sha256": r[0], "ts": r[1], "tool": r[2],
+                  "session": r[3], "bytes": r[4], "snippet": r[5],
+                  "rank": r[6], "trust": TRUST_LABEL} for r in rows],
         "count": len(rows)}})
     return 0
+
+
+def _entry_metadata(root, digest):
+    if not (root / "index.sqlite3").is_file():
+        return {}
+    conn = None
+    try:
+        conn = _connect(root)
+        row = conn.execute(
+            "SELECT ts, tool, session, redactions FROM entries WHERE sha256 = ?",
+            (digest,)).fetchone()
+    except sqlite3.Error:
+        return {}
+    finally:
+        if conn is not None:
+            conn.close()
+    if not row:
+        return {}
+    return {"ts": row[0], "tool": row[1], "session": row[2],
+            "redactions": row[3]}
 
 
 def cmd_recall(args):
@@ -367,6 +394,14 @@ def cmd_recall(args):
         raw = blob.read_bytes()
     except OSError as exc:
         return _fail("cannot read blob: %s" % exc)
+    actual = hashlib.sha256(raw).hexdigest()
+    if actual != digest:
+        return _fail("blob digest mismatch: expected %s, got %s"
+                     % (digest, actual))
+    metadata = _entry_metadata(root, digest)
+    citation = {"trust": TRUST_LABEL,
+                "metadata_complete": bool(metadata)}
+    citation.update(metadata)
     if args.out:
         out_path = Path(args.out)
         if out_path.exists():
@@ -382,8 +417,11 @@ def cmd_recall(args):
                 os.close(fd)
         except OSError as exc:
             return _fail("cannot write output: %s" % exc)
-        _emit({"ok": True, "status": "ok", "result": {
-            "sha256": digest, "bytes": len(raw), "out": str(out_path)}})
+        result = {"sha256": digest, "bytes": len(raw), "out": str(out_path),
+                  "byte_range": {"start": 0, "end_exclusive": len(raw),
+                                 "total": len(raw)}}
+        result.update(citation)
+        _emit({"ok": True, "status": "ok", "result": result})
         return 0
     max_bytes = (DEFAULT_RECALL_MAX_BYTES if args.max_bytes is None
                  else args.max_bytes)
@@ -404,7 +442,10 @@ def cmd_recall(args):
     result = {
         "sha256": digest, "bytes": len(raw), "encoding": encoding,
         "returned_bytes": len(view), "truncated": truncated,
+        "byte_range": {"start": 0, "end_exclusive": len(view),
+                       "total": len(raw)},
         "content": content}
+    result.update(citation)
     if truncated:
         result["truncation"] = {
             "max_bytes": max_bytes,
@@ -420,7 +461,10 @@ def cmd_stats(args):
     root = args.root
     if not (root / "index.sqlite3").is_file():
         return _fail("store not initialized - no index at %s" % root)
-    conn = _connect(root)
+    try:
+        conn = _connect(root)
+    except sqlite3.Error as exc:
+        return _fail("sqlite error: %s" % exc)
     try:
         row = conn.execute(
             "SELECT COUNT(*), COALESCE(SUM(bytes),0),"
@@ -452,7 +496,10 @@ def cmd_gc(args):
     root = args.root
     if not (root / "index.sqlite3").is_file():
         return _fail("store not initialized - no index at %s" % root)
-    conn = _connect(root)
+    try:
+        conn = _connect(root)
+    except sqlite3.Error as exc:
+        return _fail("sqlite error: %s" % exc)
     removed_rows = 0
     removed_blobs = []
     try:
