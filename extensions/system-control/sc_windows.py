@@ -403,21 +403,33 @@ def spawn_owned(argv, *, cwd=None):
 
 def close_owned(s):
     """TerminateJobObject + close handles; KILL_ON_JOB_CLOSE reaps
-    the whole tree."""
+    the whole tree. TerminateProcess-style job termination is
+    asynchronous, so wait briefly for the owned root before releasing
+    its handle. The wait stays bounded because Windows does not document
+    a finite teardown bound for pending I/O cancellation."""
     _require_nt()
     import sc_process
     k32 = sc_process._kernel32()
     job = s.get("job")
+    terminate_started = False
     if job:
         try:
-            k32.TerminateJobObject(wintypes.HANDLE(job), 1)
+            terminate_started = bool(
+                k32.TerminateJobObject(wintypes.HANDLE(job), 1))
         except Exception:
             pass  # fail-soft: cleanup; preserve primary error
+    proc_h = s.get("process")
+    if proc_h and terminate_started:
+        try:
+            _kernel32().WaitForSingleObject(
+                wintypes.HANDLE(proc_h), 5000)
+        except Exception:
+            pass  # fail-soft: cleanup; preserve primary error
+    if job:
         try:
             k32.CloseHandle(wintypes.HANDLE(job))
         except Exception:
             pass  # fail-soft: cleanup; preserve primary error
-    proc_h = s.get("process")
     if proc_h:
         try:
             _kernel32().CloseHandle(wintypes.HANDLE(proc_h))

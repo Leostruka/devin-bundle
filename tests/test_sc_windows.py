@@ -123,21 +123,30 @@ def test_spawn_owned_close_kills_child_via_job():
     assert _dead(s["pid"])
 
 
-def test_spawn_owned_job_kills_grandchildren():
+def test_spawn_owned_job_kills_grandchildren(tmp_path):
+    pid_file = tmp_path / "grandchild.pid"
     code = ("import subprocess,sys,time;"
             "p=subprocess.Popen([sys.executable,'-c',"
             "'import time;time.sleep(60)']);"
-            "print(p.pid,flush=True);time.sleep(60)")
-    s = sc_windows.spawn_owned([PY, "-c", code])
+            "__import__('pathlib').Path(sys.argv[1]).write_text("
+            "str(p.pid),encoding='utf-8');"
+            "time.sleep(60)")
+    s = sc_windows.spawn_owned([PY, "-c", code, str(pid_file)])
     try:
-        # grandchild needs a moment to spawn; read its pid would need a
-        # pipe, so instead just verify close_owned returns ok and the
-        # root dies — KILL_ON_JOB_CLOSE covers the tree.
-        time.sleep(1.0)
+        deadline = time.time() + 5
+        pid_text = ""
+        while time.time() < deadline and not pid_text:
+            if pid_file.exists():
+                pid_text = pid_file.read_text(encoding="utf-8").strip()
+            if not pid_text:
+                time.sleep(0.05)
+        assert pid_text
+        grandchild_pid = int(pid_text)
     finally:
         r = sc_windows.close_owned(s)
     assert r["ok"] is True
     assert _dead(s["pid"])
+    assert _dead(grandchild_pid)
 
 
 def test_suspended_spawn_no_output_before_resume(tmp_path):
