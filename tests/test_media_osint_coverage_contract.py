@@ -6,9 +6,41 @@ from media_osint_helpers import (
 )
 
 
-def test_coverage_accepts_exact_trailing_underscore_sheet(tmp_path):
+def test_coverage_default_brief_omits_rows(tmp_path):
     out, _ = _coverage_batch(tmp_path)
     proc = _run(["coverage", "--out", str(out)])
+    assert proc.returncode == 0, proc.stdout
+    result = json.loads(proc.stdout)["result"]
+    assert result["detail"] == "brief"
+    assert result["row_count"] == 1
+    assert "rows" not in result
+    assert result["full_report"].endswith("coverage-report.json")
+
+
+def test_coverage_compact_replaces_sheet_paths_with_counts(tmp_path):
+    out, _ = _coverage_batch(tmp_path)
+    proc = _run(["coverage", "--out", str(out), "--detail", "compact"])
+    assert proc.returncode == 0, proc.stdout
+    result = json.loads(proc.stdout)["result"]
+    assert result["detail"] == "compact"
+    row = result["rows"][0]
+    assert row["sheet_count"] == 1
+    assert "sheets" not in row
+    assert row["transcript"] == "transcripts/DgweM0sib8_.json"
+
+
+def test_coverage_full_preserves_exact_row_schema(tmp_path):
+    out, _ = _coverage_batch(tmp_path)
+    proc = _run(["coverage", "--out", str(out), "--detail", "full"])
+    assert proc.returncode == 0, proc.stdout
+    result = json.loads(proc.stdout)["result"]
+    assert result["detail"] == "full"
+    assert result["rows"][0]["sheets"] == ["frames/DgweM0sib8__01.jpg"]
+
+
+def test_coverage_accepts_exact_trailing_underscore_sheet(tmp_path):
+    out, _ = _coverage_batch(tmp_path)
+    proc = _run(["coverage", "--out", str(out), "--detail", "full"])
     assert proc.returncode == 0, proc.stdout
     payload = json.loads(proc.stdout)
     assert payload["result"]["sheet_count"] == 1
@@ -57,7 +89,7 @@ def test_coverage_rejects_sheet_paths_outside_batch(tmp_path):
     report = _json(out / "frames-report.json")
     report["results"][0]["sheets"] = [str(outside)]
     _write_json(out / "frames-report.json", report)
-    proc = _run(["coverage", "--out", str(out)])
+    proc = _run(["coverage", "--out", str(out), "--detail", "full"])
     assert proc.returncode != 0
     payload = json.loads(proc.stdout)
     assert any("sheet path escapes batch" in p
@@ -104,7 +136,7 @@ def test_coverage_explicit_asr_failure_is_accounted(tmp_path):
         "ok": False, "rows": [{
             "id": "Normal123", "status": "no-transcript"}],
     })
-    proc = _run(["coverage", "--out", str(out)])
+    proc = _run(["coverage", "--out", str(out), "--detail", "compact"])
     assert proc.returncode == 0, proc.stdout
     payload = json.loads(proc.stdout)
     row = payload["result"]["rows"][0]
@@ -125,7 +157,7 @@ def test_coverage_explicit_acquisition_failure_is_accounted(tmp_path):
         "ok": False, "records": [
             {"id": "Good123", "status": "downloaded"},
             {"id": "Fail123", "status": "failed"}]})
-    proc = _run(["coverage", "--out", str(out)])
+    proc = _run(["coverage", "--out", str(out), "--detail", "compact"])
     assert proc.returncode == 0, proc.stdout
     payload = json.loads(proc.stdout)
     assert payload["result"]["acquisition_failure_count"] == 1
@@ -141,7 +173,7 @@ def test_coverage_prior_card_reuse_is_accounted(tmp_path):
                          "prior_cards": ["old/cards/Prior123.md"]})
     data["input_count"] = 2
     _write_json(out / "source_map.json", data)
-    proc = _run(["coverage", "--out", str(out)])
+    proc = _run(["coverage", "--out", str(out), "--detail", "compact"])
     assert proc.returncode == 0, proc.stdout
     payload = json.loads(proc.stdout)
     row = [r for r in payload["result"]["rows"] if r["id"] == "Prior123"][0]
@@ -163,7 +195,7 @@ def test_coverage_dl_error_matching_uses_exact_media_ids(tmp_path):
         "records": [{"id": "Fail123X", "status": "failed", "returncode": 1}]})
     (out / "dl_errors.log").write_text(
         "Fail123X | download | yt-dlp rc=1 | u-bad\n", encoding="utf-8")
-    proc = _run(["coverage", "--out", str(out)])
+    proc = _run(["coverage", "--out", str(out), "--detail", "compact"])
     assert proc.returncode != 0
     payload = json.loads(proc.stdout)
     row = [r for r in payload["result"]["rows"] if r["id"] == "Fail"][0]
@@ -305,7 +337,7 @@ def test_coverage_require_notes_marks_no_media_rows_not_possible(tmp_path):
            if (out / "acquisition-report.json").exists() else {"records": []})
     acq["records"] = [{"id": "Fail123", "status": "failed"}]
     _write_json(out / "acquisition-report.json", acq)
-    proc = _run(["coverage", "--out", str(out), "--require-notes"])
+    proc = _run(["coverage", "--out", str(out), "--require-notes", "--detail", "compact"])
     assert proc.returncode == 0, proc.stdout
     row = [r for r in json.loads(proc.stdout)["result"]["rows"]
            if r["id"] == "Fail123"][0]
@@ -372,7 +404,7 @@ def test_coverage_accepts_documented_no_download_noop_artifacts(tmp_path):
     audit_args = _ns(out=str(out), lang_map=None, write_plan=True)
     payload, rc = mod.cmd_language_audit(audit_args)
     assert rc == 0
-    proc = _run(["coverage", "--out", str(out)])
+    proc = _run(["coverage", "--out", str(out), "--detail", "compact"])
     assert proc.returncode == 0, proc.stdout
     payload = json.loads(proc.stdout)
     assert payload["result"]["problem_count"] == 0
@@ -382,7 +414,7 @@ def test_coverage_accepts_documented_no_download_noop_artifacts(tmp_path):
 def test_coverage_valid_transcript_without_language_audit_row_is_not_canonical(tmp_path):
     out, _ = _coverage_batch(tmp_path, sid="Normal123")
     _write_json(out / "asr-language-audit.json", {"ok": True, "rows": []})
-    proc = _run(["coverage", "--out", str(out)])
+    proc = _run(["coverage", "--out", str(out), "--detail", "compact"])
     assert proc.returncode != 0
     payload = json.loads(proc.stdout)
     assert any("language audit row missing" in p

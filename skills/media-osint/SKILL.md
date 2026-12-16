@@ -96,6 +96,10 @@ Notes:
   HTTP, lookalike hosts, unrecognized sources, and empty inputs are
   explicit failures. It refuses a non-empty `--out` unless `--force` is
   explicit. Later stages are idempotent inside that approved directory.
+- `coverage` stdout defaults to a brief envelope: counts, problem details,
+  row count, and the canonical report path. The complete row matrix is always
+  written to `coverage-report.json`; use `--detail compact` for row status or
+  `--detail full` for exact sheet paths when inspection is needed.
 - `download` records explicit acquisition failures in
   `acquisition-report.json` and `dl_errors.log`; a failure is accounted
   evidence, not a silent skip. When every input is already covered by a

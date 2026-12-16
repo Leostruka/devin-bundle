@@ -610,4 +610,19 @@ def cmd_coverage(args):
         "rows": rows,
     }
     write_json(out / "coverage-report.json", payload)
-    return envelope(dict(payload), ok=not problems), 0 if not problems else 1
+    detail = getattr(args, "detail", "brief")
+    view = dict(payload)
+    view["detail"] = detail
+    view["row_count"] = len(rows)
+    view["full_report"] = str(out / "coverage-report.json")
+    if detail == "compact":
+        compact_rows = []
+        for row in rows:
+            compact = {k: v for k, v in row.items() if k != "sheets"}
+            sheets = row.get("sheets")
+            compact["sheet_count"] = len(sheets) if isinstance(sheets, list) else 0
+            compact_rows.append(compact)
+        view["rows"] = compact_rows
+    elif detail == "brief":
+        view.pop("rows", None)
+    return envelope(view, ok=not problems), 0 if not problems else 1

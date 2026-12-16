@@ -91,6 +91,9 @@ def build_parser():
     p.add_argument("--out", required=True)
     p.add_argument("--require-notes", action="store_true")
     p.add_argument("--require-cards", action="store_true")
+    p.add_argument("--detail", choices=("brief", "compact", "full"),
+                   default="brief",
+                   help="stdout row detail; coverage-report.json always stays full")
     p.set_defaults(func=cmd_coverage)
     return parser
 

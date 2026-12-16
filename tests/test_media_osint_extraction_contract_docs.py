@@ -47,6 +47,16 @@ def test_skill_documents_captions_no_network_and_original_track_contract():
     assert "manual track matching the" in skill
 
 
+def test_skill_documents_progressive_coverage_detail():
+    skill = SKILL.read_text(encoding="utf-8")
+    cli = CLI.read_text(encoding="utf-8")
+    assert "coverage` stdout defaults to a brief envelope" in skill
+    assert "coverage-report.json" in skill
+    assert "--detail compact" in skill and "--detail full" in skill
+    assert '"--detail"' in cli
+    assert 'choices=("brief", "compact", "full")' in cli
+
+
 def test_skill_documents_raw_id_namespace_residual_gap():
     skill = SKILL.read_text(encoding="utf-8")
     assert "Raw-ID namespace boundary" in skill
