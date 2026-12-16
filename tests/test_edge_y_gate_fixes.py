@@ -324,6 +324,24 @@ def test_silent_error_traceback_labels_and_references_not_flagged(tmp_path):
     assert r.stdout.strip() == ""
 
 
+def test_silent_error_traceback_prose_not_flagged(tmp_path):
+    output = ("metric: malformed input moved from traceback to explicit "
+              "JSON error; 0 failed, 9 passed\n"
+              "change: tightened traceback token boundaries for displayed "
+              "source precision\n"
+              "metric: traceback labels failed red before precision routing; "
+              "final suite passed\n")
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "tail ledger.md"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert r.stdout.strip() == ""
+
+
 def test_silent_error_grep_path_prefixed_python_source_not_flagged(tmp_path):
     output = ("scripts/x.py:8:import traceback\n"
               "scripts/x.py:20:def render():\n"

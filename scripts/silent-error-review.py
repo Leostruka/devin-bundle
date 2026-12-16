@@ -154,7 +154,7 @@ except Exception:
 # - "error" requires a colon (avoids "error handling", "error recovery")
 # - test-failure pattern requires a non-zero count (0 failures is noise)
 ERROR_INDICATORS = (
-    _lazy_compile(r"(?<![\w./-])traceback(?![\w./-])", re.IGNORECASE),
+    _lazy_compile(r"(?<![\w./-])traceback(?=\s+\(most recent call last\):)(?![\w./-])", re.IGNORECASE),
     _lazy_compile(r"\bfatal(?:\s+error)?\b", re.IGNORECASE),
     _lazy_compile(r"\bunhandled exception\b", re.IGNORECASE),
     _lazy_compile(r"\bsegmentation fault\b", re.IGNORECASE),
@@ -377,7 +377,7 @@ def signal_lines(text, source_inspection=False):
     a real error (e.g. "Warning: EACCES permission denied", "npm warn: npm ERR!").
     """
     kept = []
-    strong_errors = {_lazy_compile(r"(?<![\w./-])traceback(?![\w./-])", re.IGNORECASE),
+    strong_errors = {_lazy_compile(r"(?<![\w./-])traceback(?=\s+\(most recent call last\):)(?![\w./-])", re.IGNORECASE),
                      _lazy_compile(r"\bfatal(?:\s+error)?\b", re.IGNORECASE),
                      _lazy_compile(r"\bunhandled exception\b", re.IGNORECASE),
                      _lazy_compile(r"\bsegmentation fault\b", re.IGNORECASE),
