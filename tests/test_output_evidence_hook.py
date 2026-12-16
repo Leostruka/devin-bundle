@@ -67,6 +67,17 @@ def test_overflow_archived_redacted_and_hash_returned(tmp_path):
     assert row == ("exec", "s-test", 1)
 
 
+def test_four_mib_overflow_is_archived(tmp_path):
+    overflow = tmp_path / "overflow.txt"
+    overflow.write_bytes(b"x" * (4 * 1024 * 1024))
+    root = tmp_path / "store"
+    proc = run_hook(payload_for(overflow), root)
+    assert proc.returncode == 0, proc.stderr
+    ctx = json.loads(proc.stdout)["hookSpecificOutput"]["additionalContext"]
+    assert "archived complete overflow output" in ctx
+    assert "bytes=4194304" in ctx
+
+
 def test_no_overflow_is_silent_fast_path(tmp_path):
     payload = payload_for(tmp_path / "missing")
     payload["tool_response"].pop("overflow_path")
@@ -85,15 +96,15 @@ def test_missing_overflow_file_fails_open_silently(tmp_path):
 
 def test_oversize_overflow_reports_bounded_skip(tmp_path):
     overflow = tmp_path / "overflow.bin"
-    overflow.write_bytes(b"x" * (2 * 1024 * 1024 + 1))
+    overflow.write_bytes(b"x" * (4 * 1024 * 1024 + 1))
     root = tmp_path / "store"
     proc = run_hook(payload_for(overflow), root)
     assert proc.returncode == 0
     out = json.loads(proc.stdout)
     ctx = out["hookSpecificOutput"]["additionalContext"]
     assert "overflow not archived" in ctx
-    assert "bytes=2097153" in ctx
-    assert "cap=2097152" in ctx
+    assert "bytes=4194305" in ctx
+    assert "cap=4194304" in ctx
     assert "OUTPUT_EVIDENCE_MAX_BYTES" in ctx
     assert str(overflow) not in ctx
     assert len(ctx) < 240
@@ -122,7 +133,7 @@ def test_real_post_exec_runner_merges_archive_context(tmp_path):
 
 def test_real_post_exec_runner_merges_oversize_skip_context(tmp_path):
     overflow = tmp_path / "overflow.bin"
-    overflow.write_bytes(b"x" * (2 * 1024 * 1024 + 1))
+    overflow.write_bytes(b"x" * (4 * 1024 * 1024 + 1))
     env = dict(os.environ)
     env["OUTPUT_EVIDENCE_ROOT"] = str(tmp_path / "store")
     env["PYTHONUTF8"] = "1"

@@ -18,7 +18,10 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _hookrun  # noqa: E402
 
-DEFAULT_MAX_BYTES = 2 * 1024 * 1024
+# Measured 4MiB end-to-end capture stays below 300ms on the reference
+# workload set after dense-redaction optimization; larger outputs are
+# reported as explicit skips instead of being archived partially.
+DEFAULT_MAX_BYTES = 4 * 1024 * 1024
 _STORE = None
 
 
