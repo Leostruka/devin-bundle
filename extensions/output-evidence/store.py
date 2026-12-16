@@ -50,6 +50,7 @@ import re
 import sqlite3
 import sys
 import time
+from itertools import islice
 
 _BUNDLE_VERSION = None
 WRAPPER = "output-evidence-store"
@@ -156,6 +157,8 @@ _GENERIC_SECRET_KEYWORDS = (
     "secret", "token", "password", "passwd")
 _GENERIC_KEY_CANDIDATE = re.compile(r"(?i)[ytnd][\"']?\s*[:=]")
 _ASCII_FAST_PATH_MIN_CHARS = 256
+_DENSE_GENERIC_CANDIDATE_DIVISOR = 64
+_DENSE_GENERIC_CANDIDATE_MIN = 1024
 
 
 def _shape_marker_present(kind, text, lower):
@@ -197,12 +200,21 @@ def _generic_replacement(match):
 
 
 def _redact_generic_ascii(text):
+    threshold = max(_DENSE_GENERIC_CANDIDATE_MIN,
+                    len(text) // _DENSE_GENERIC_CANDIDATE_DIVISOR)
+    candidates = list(islice(
+        _GENERIC_KEY_CANDIDATE.finditer(text), threshold + 1))
+    if len(candidates) > threshold:
+        # Dense secret tables invert the cost model: the scanner would do
+        # Python-level work for almost every byte, while the original regex
+        # substitution stays in C. subn is exactly the legacy replacement.
+        return _GENERIC_SECRET_PATTERN.subn(_generic_replacement, text)
     lower = text.lower()
     out = []
     cursor = 0
     search_from = 0
     count = 0
-    for candidate in _GENERIC_KEY_CANDIDATE.finditer(text):
+    for candidate in candidates:
         key_end = candidate.start() + 1
         start = _generic_key_start(lower, key_end)
         if start is None or start < search_from:

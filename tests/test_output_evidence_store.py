@@ -456,6 +456,24 @@ def test_generic_secret_redaction_characterization():
         assert module.redact(source) == (expected, count), source
 
 
+def test_dense_generic_secret_redaction_remains_exact(store):
+    line = "token=abcdefghijklmnop\n"
+    payload = line * 1100
+    res = put_text(store, payload)
+    assert res["redactions"] == 1100
+    proc = run_cli(store, ["recall", res["sha256"], "--full"], expect_rc=0)
+    expected = "token=[REDACTED:generic-secret]\n" * 1100
+    assert parse_envelope(proc)["result"]["content"] == expected
+
+
+def test_dense_false_generic_candidates_do_not_redact(store):
+    payload = "token=x\n" * 2000
+    res = put_text(store, payload)
+    assert res["redactions"] == 0
+    proc = run_cli(store, ["recall", res["sha256"], "--full"], expect_rc=0)
+    assert parse_envelope(proc)["result"]["content"] == payload
+
+
 def test_generic_redaction_after_length_changing_secret_redaction():
     spec = importlib.util.spec_from_file_location(
         "output_evidence_store_length_shift", CLI)
