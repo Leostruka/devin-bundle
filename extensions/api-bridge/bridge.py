@@ -250,7 +250,7 @@ class AcpBackend:
         """Mint a fresh ACP session. Caller must hold the lock."""
         sid_r = self._rpc("session/new", {
             "cwd": self.workdir, "mcpServers": []})
-        for m in self._read(30):
+        for m in self._read(self.timeout):
             if m.get("id") == sid_r:
                 return ((m.get("result") or {}).get("sessionId"))
         return None

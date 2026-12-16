@@ -337,14 +337,20 @@ def test_acp_prompt_collects_chunks_and_real_usage():
 def test_acp_prompt_session_timeout_is_typed_error():
     import queue
     import tempfile
+    import time
     b = mod.AcpBackend("devin", tempfile.gettempdir(), 2)
     b._proc = type("P", (), {"poll": lambda s: None,
         "stdin": type("S", (), {"write": lambda s, x: None,
                                 "flush": lambda s: None})()})()
     b._q, b._seq = queue.Queue(), 0
+    started = time.monotonic()
     text, usage, err = b.prompt("hi")
+    elapsed = time.monotonic() - started
     assert text == "" and usage is None
     assert err[0] == "timeout"
+    assert elapsed < 5, (
+        "configured backend timeout must bound session/new; "
+        f"elapsed={elapsed:.2f}s")
 
 
 def _frame(payload: bytes) -> bytes:
