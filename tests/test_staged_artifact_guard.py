@@ -141,6 +141,42 @@ def test_exact_path_allowance_is_honored(tmp_path):
     assert r.stdout == ""
 
 
+def test_inline_allowance_assignment_is_honored(tmp_path):
+    repo = init_repo(tmp_path)
+    stage_bytes(repo, "artifacts/reel.mp4", large_bytes())
+    cmd = "BUNDLE_STAGED_ARTIFACT_ALLOW=artifacts/reel.mp4 git commit -m x"
+    r = run_hook(payload(cmd, repo), cwd=repo)
+    assert r.returncode == 0
+    assert r.stdout == ""
+
+
+def test_env_command_allowance_assignment_is_honored(tmp_path):
+    repo = init_repo(tmp_path)
+    stage_bytes(repo, "artifacts/reel.mp4", large_bytes())
+    cmd = "env BUNDLE_STAGED_ARTIFACT_ALLOW=artifacts/reel.mp4 git commit -m x"
+    r = run_hook(payload(cmd, repo), cwd=repo)
+    assert r.returncode == 0
+    assert r.stdout == ""
+
+
+def test_exported_allowance_in_same_command_is_honored(tmp_path):
+    repo = init_repo(tmp_path)
+    stage_bytes(repo, "artifacts/reel.mp4", large_bytes())
+    cmd = "export BUNDLE_STAGED_ARTIFACT_ALLOW=artifacts/reel.mp4 && git commit -m x"
+    r = run_hook(payload(cmd, repo), cwd=repo)
+    assert r.returncode == 0
+    assert r.stdout == ""
+
+
+def test_allowance_inside_commit_message_does_not_bypass(tmp_path):
+    repo = init_repo(tmp_path)
+    stage_bytes(repo, "artifacts/reel.mp4", large_bytes())
+    cmd = 'git commit -m "BUNDLE_STAGED_ARTIFACT_ALLOW=artifacts/reel.mp4"'
+    r = run_hook(payload(cmd, repo), cwd=repo)
+    assert r.returncode == 2
+    assert "artifacts/reel.mp4" in json.loads(r.stdout)["reason"]
+
+
 def load_guard():
     import importlib.util
     spec = importlib.util.spec_from_file_location("staged_artifact_guard", SCRIPT)

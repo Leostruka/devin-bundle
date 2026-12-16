@@ -318,6 +318,21 @@ def _parse_git_segment(segment, start, cwd):
         return None
     return None
 
+def _assignment_pair(token):
+    if not _ENV_ASSIGN_RE.match(token) or "=" not in token:
+        return None
+    return token.split("=", 1)
+
+
+def _segment_prefix_assignments(segment, start):
+    out = {}
+    for token in segment[:start]:
+        pair = _assignment_pair(token)
+        if pair:
+            out[pair[0]] = pair[1]
+    return out
+
+
 def _scanworthy_commit(args):
     skipped = {"--dry-run", "--help", "-h"}
     value_options = {
@@ -364,9 +379,22 @@ def find_commit_invocations(command, workdir):
         return []
     cwd = os.path.abspath(workdir or os.getcwd())
     found = []
+    shell_assignments = {}
     for segment in _segments(tokens):
+        if segment and segment[0] == "export":
+            exported = {}
+            for token in segment[1:]:
+                pair = _assignment_pair(token)
+                if not pair:
+                    break
+                exported[pair[0]] = pair[1]
+            shell_assignments.update(exported)
+            continue
         start = _command_start(segment)
         if start >= len(segment):
+            if segment and all(_assignment_pair(token) for token in segment):
+                shell_assignments.update(
+                    dict(_assignment_pair(token) for token in segment))
             continue
         if segment[start] == "cd":
             if len(segment) > start + 1:
@@ -374,6 +402,10 @@ def find_commit_invocations(command, workdir):
             continue
         hit = _parse_git_segment(segment, start, cwd)
         if hit and _scanworthy_commit(hit["args"]):
+            assignments = dict(shell_assignments)
+            assignments.update(_segment_prefix_assignments(segment, start))
+            hit["allowance"] = assignments.get(
+                "BUNDLE_STAGED_ARTIFACT_ALLOW", "")
             found.append(hit)
     return found
 
@@ -648,8 +680,9 @@ def _allowance_forms(path):
     return {_normalize_allowance_path(path), path.replace("\\", "/")}
 
 
-def _allowances(repo):
-    raw = os.environ.get("BUNDLE_STAGED_ARTIFACT_ALLOW", "")
+def _allowances(repo, raw=None):
+    if raw is None:
+        raw = os.environ.get("BUNDLE_STAGED_ARTIFACT_ALLOW", "")
     out = set()
     for item in raw.split(",")[:MAX_ALLOWANCES]:
         item = item.strip()
@@ -664,9 +697,12 @@ def _allowances(repo):
     return out
 
 
-def _violations(sizes, repo):
+def _violations(sizes, repo, command_allowance=""):
     out = []
-    allowed = _allowances(repo)
+    raw = os.environ.get("BUNDLE_STAGED_ARTIFACT_ALLOW", "")
+    if command_allowance:
+        raw = raw + "," + command_allowance if raw else command_allowance
+    allowed = _allowances(repo, raw)
     for path, size in sorted(sizes.items()):
         norm = path
         if norm in allowed:
@@ -716,7 +752,8 @@ def main():
             sizes = _sizes(repo, entries, invocation)
             if sizes is None:
                 continue
-            for path, size, limit, kind in _violations(sizes, repo):
+            for path, size, limit, kind in _violations(
+                    sizes, repo, invocation.get("allowance", "")):
                 hits.append((repo, path, size, limit, kind))
     except (OSError, subprocess.SubprocessError, ValueError):
         return
@@ -735,8 +772,9 @@ def main():
         lines.append(f"- ... {len(hits) - 10} more")
     lines.append(
         "Fix with `git restore --staged <path>` and move generated output "
-        "outside the repo. For a deliberate exception, set "
-        "BUNDLE_STAGED_ARTIFACT_ALLOW to the exact comma-separated repo path."
+        "outside the repo. For a deliberate exception, put "
+        "BUNDLE_STAGED_ARTIFACT_ALLOW=<exact comma-separated repo path> "
+        "before git commit, or export it in the same command."
     )
     block("\n".join(lines))
 
