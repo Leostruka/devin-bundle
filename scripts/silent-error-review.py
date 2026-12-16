@@ -79,6 +79,72 @@ _ERROR_HINTS = (
 def _possibly_has_error(text):
     lower = text.lower()
     return any(hint in lower for hint in _ERROR_HINTS)
+
+
+_NON_ERROR_HINTS = tuple(hint for hint in _ERROR_HINTS if hint != "error")
+_POWERSHELL_ERROR_HINTS = ("convertfrom-json", "invoke-webrequest", "get-childitem")
+
+
+def _line_may_contain_error(line):
+    """Cheap necessary-condition scan for ERROR_INDICATORS.
+
+    Every indicator except the plain-error family carries a more specific
+    literal hint. Plain-error indicators require a colon, a raise/traceback
+    context, or a PowerShell cmdlet name, so prose such as "error handling"
+    cannot match and need not fan out into dozens of regex searches.
+    """
+    lower = line.lower()
+    has_error = "error" in lower
+    has_other = any(hint in lower for hint in _NON_ERROR_HINTS)
+    if not has_error and not has_other:
+        return False
+    if has_other:
+        return True
+    return (":" in lower or "raise" in lower or "traceback" in lower
+            or any(hint in lower for hint in _POWERSHELL_ERROR_HINTS))
+
+
+def _line_may_contain_noise(line):
+    """Cheap necessary-condition scan for NOISE_PATTERNS."""
+    lower = line.lower()
+    return ("deprecat" in lower or "npm warn" in lower
+            or "pip warn" in lower or "warning" in lower
+            or "notice" in lower or "hint:" in lower
+            or "advice" in lower or ("0" in lower and "fail" in lower))
+
+
+_SOURCE_STATEMENT_HINTS = ("import", "from", "except", "raise", "elif", "try", "finally")
+_SOURCE_CONTEXT_HINTS = _SOURCE_STATEMENT_HINTS + (
+    "def", "class", "assert", "re.compile", "#", "@pytest", "if")
+_SOURCE_PATH_HINTS = (".py:", ".js:", ".jsx:", ".ts:", ".tsx:", ".java:",
+                      ".rs:", ".go:", ".rb:", ".sh:", ".ps1:")
+
+
+def _line_may_be_source_statement(line):
+    lower = line.lower()
+    return any(hint in lower for hint in _SOURCE_STATEMENT_HINTS)
+
+
+def _line_may_be_source_context(line):
+    lower = line.lower()
+    return any(hint in lower for hint in _SOURCE_CONTEXT_HINTS)
+
+
+def _line_may_be_meta_finding(line):
+    lower = line.lower()
+    return ("silent-error review" in lower
+            or "exec reported success" in lower)
+
+
+def _line_may_have_markdown_path(line):
+    return ".md:" in line.lower()
+
+
+def _line_may_have_source_path(line):
+    lower = line.lower()
+    return any(hint in lower for hint in _SOURCE_PATH_HINTS)
+
+
 try:
     from _hookrun import emit_metric
 except Exception:
@@ -143,6 +209,57 @@ ERROR_INDICATORS = (
     _lazy_compile(r"\bsignal:\s*killed\b", re.IGNORECASE),
 )
 
+# Necessary lowercase literals for each indicator, in ERROR_INDICATORS order.
+# A regex is scanned only when its required literal exists in the input.
+_ERROR_INDICATOR_HINTS = (
+    "traceback",
+    "fatal",
+    "unhandled exception",
+    "segmentation fault",
+    "core dumped",
+    "panic:",
+    "error",
+    ("command not found", "no such file or directory"),
+    "permission denied",
+    "fail",
+    "exit",
+    "exit",
+    "errorlevel",
+    "return code",
+    "rc",
+    ("eacces", "econnrefused", "econnreset", "etimedout", "enoent"),
+    "error",
+    "error",
+    "error",
+    "error",
+    "npm err",
+    "cargo",
+    "fail",
+    "fail",
+    "not recognized",
+    "access is denied",
+    ("cannot find the file", "cannot find the path"),
+    "commandnotfoundexception",
+    "running scripts is disabled",
+    "error response from daemon",
+    "authentication failed",
+    "403 forbidden",
+    "context deadline exceeded",
+    "signal:",
+)
+
+
+def _matching_error_indicators(text):
+    lower = text.lower()
+    matched = []
+    for pattern, hints in zip(ERROR_INDICATORS, _ERROR_INDICATOR_HINTS):
+        if isinstance(hints, str):
+            hints = (hints,)
+        if any(hint in lower for hint in hints):
+            matched.append(pattern)
+    return matched
+
+
 # Python source-statement lines (from read/grep/sed of .py files) are not
 # runtime errors: `import traceback`, `except OSError:`, `raise ValueError`
 # all shape-match error indicators when they are just code on screen.
@@ -189,7 +306,8 @@ META_FINDING_RE = _lazy_compile(
 
 def looks_like_source(text):
     lines = [ln for ln in text.split("\n") if ln.strip()]
-    return sum(1 for ln in lines if SOURCE_CONTEXT_RE.match(ln)) >= 2
+    return sum(1 for ln in lines
+               if _line_may_be_source_context(ln) and SOURCE_CONTEXT_RE.match(ln)) >= 2
 
 
 def mask_document_literals(line):
@@ -201,8 +319,9 @@ def mask_document_literals(line):
     """
     if "`" in line:
         line = INLINE_CODE_RE.sub(" ", line)
-    if (line.lstrip().startswith("|") or MARKDOWN_PATH_RE.search(line)
-            or SOURCE_PATH_RE.search(line)):
+    if (line.lstrip().startswith("|")
+            or (_line_may_have_markdown_path(line) and MARKDOWN_PATH_RE.search(line))
+            or (_line_may_have_source_path(line) and SOURCE_PATH_RE.search(line))):
         line = DOUBLE_QUOTED_RE.sub(" ", line)
         line = SINGLE_QUOTED_RE.sub(" ", line)
     return line
@@ -271,22 +390,27 @@ def signal_lines(text):
                                 re.IGNORECASE)}
     sourceish = looks_like_source(text)
     for ln in text.split("\n"):
-        if META_FINDING_RE.search(ln):
+        if _line_may_be_meta_finding(ln) and META_FINDING_RE.search(ln):
             continue  # quoted review findings are telemetry, not a new failure
         ln = mask_document_literals(ln)
-        if MARKDOWN_PATH_RE.search(ln) and RESOLVED_HISTORY_RE.search(ln):
+        if (_line_may_have_markdown_path(ln) and MARKDOWN_PATH_RE.search(ln)
+                and RESOLVED_HISTORY_RE.search(ln)):
             without_counts = FAILURE_COUNT_RE.sub(" ", ln)
             if not any(p.search(without_counts) for p in ERROR_INDICATORS):
                 continue  # resolved ledger history, not a current failure
         if sourceish:
             ln = DOUBLE_QUOTED_RE.sub(" ", ln)
             ln = SINGLE_QUOTED_RE.sub(" ", ln)
-        if SOURCE_LINE_RE.match(ln):
+        if _line_may_be_source_statement(ln) and SOURCE_LINE_RE.match(ln):
             continue  # source code on screen, not a runtime error
         if sourceish and SOURCE_LITERAL_LINE_RE.match(ln):
             continue  # source literal/comment/docstring text, not a runtime error
-        is_noise = any(n.search(ln) for n in NOISE_PATTERNS)
-        has_error = any(p.search(ln) for p in ERROR_INDICATORS)
+        may_have_noise = _line_may_contain_noise(ln)
+        may_have_error = _line_may_contain_error(ln)
+        is_noise = (may_have_noise
+                    and any(n.search(ln) for n in NOISE_PATTERNS))
+        has_error = (may_have_error
+                     and any(p.search(ln) for p in _matching_error_indicators(ln)))
         # If a line is mostly a warning, 'error:' alone is too weak; require a
         # strong error indicator to avoid false positives from 'warning: error'.
         if is_noise and has_error and not any(p.search(ln) for p in strong_errors):
@@ -297,14 +421,21 @@ def signal_lines(text):
     return "\n".join(kept).strip()
 
 
-def has_real_error(text):
-    """True when text contains a genuine error indicator after noise removal."""
+def error_signal(text):
+    """Return filtered signal only when it contains a genuine error."""
     if not text or not text.strip() or not _possibly_has_error(text):
-        return False
+        return ""
     signal = signal_lines(text)
     if not signal:
-        return False
-    return any(p.search(signal) for p in ERROR_INDICATORS)
+        return ""
+    if not any(p.search(signal) for p in _matching_error_indicators(signal)):
+        return ""
+    return signal
+
+
+def has_real_error(text):
+    """True when text contains a genuine error indicator after noise removal."""
+    return bool(error_signal(text))
 
 
 def emit(findings):
@@ -369,15 +500,16 @@ def main():
                 f"{tool_name} reported success but populated the error field: "
                 f"{error.strip()[:200]}"
             )
-        elif has_real_error(output):
-            signal = signal_lines(output)
-            err_lines = [ln for ln in signal.split("\n")
-                         if any(p.search(ln) for p in ERROR_INDICATORS)]
-            snippet = ("\n".join(err_lines) or signal)[:200]
-            findings.append(
-                f"{tool_name} reported success but the output contains error "
-                f"indicators: {snippet}"
-            )
+        else:
+            signal = error_signal(output)
+            if signal:
+                err_lines = [ln for ln in signal.split("\n")
+                             if any(p.search(ln) for p in _matching_error_indicators(ln))]
+                snippet = ("\n".join(err_lines) or signal)[:200]
+                findings.append(
+                    f"{tool_name} reported success but the output contains error "
+                    f"indicators: {snippet}"
+                )
 
     emit(findings)
 
