@@ -1021,7 +1021,7 @@
       "name": "media-osint",
       "source": "devin-bundle",
       "purpose": "Use when running OSINT or multimodal evidence extraction over supported public media URLs - YouTube videos, Instagram reels/posts, or mixed URL lists using those sources - needing a captions digest, bounded ffmpeg contact sheets, local ASR transcripts, per-source evidence cards, and a final verification table; also for deep media research feeding idea refinement, competitor teardown, or devin-bundle analysis.",
-      "export_hash": "2d043deaad130e041753034525766b924017647ec8de25efed3a3ae90064d748",
+      "export_hash": "12cb4de099adbdad9daad2045567968b6140efd6b9967c499409425a2d207302",
       "maturity": "standard",
       "trigger_phrases": [
         "media osint",
@@ -2112,13 +2112,13 @@
     {
       "name": "no-em-dash.py",
       "purpose": "PreToolUse/Stop hook - blocks U+2014 in prose position within prose deliverables (md/txt/rst/ipynb writes, git/gh message files and text commands, prose diffs and untracked prose files); structural markdown uses allowed (table rows, dash bullets, quote attribution, fenced code); code, vendored extension data and binary files exempt",
-      "export_hash": "213dc03a32fae6be71c097f53cd6e3df69386ae12a0d114d4879c0e0a498acba",
+      "export_hash": "7d9df654ddce3d8e753493a80c713f70b81d124bdb466ce10555b3b1d9e44a7a",
       "exported_at": "2026-11-17"
     },
     {
       "name": "output-evidence-hook.py",
       "purpose": "PostToolUse hook - archives CLI overflow output into the redacting output-evidence store, quick-exit when no overflow",
-      "export_hash": "86e4b0232c3c9a7acbea487a075b70b6f495a7d872e566d99612047c93842685",
+      "export_hash": "b041366b4777038f0f5b9e6bc7f4acac7e6a05704709faa26fbfba81b3002325",
       "exported_at": "2026-12-15"
     },
     {
@@ -2277,7 +2277,7 @@
     {
       "name": "staged-artifact-guard.py",
       "purpose": "PreToolUse exec/write_to_process guard - blocks accidental git commits containing oversized or generated binary artifacts already staged in the index",
-      "export_hash": "f46c7f888f07c3d7eafc3903b139b9808f5b4cf2491033def17a613a01d46162",
+      "export_hash": "286e194bb0258237627f59c1c189c4699b2e1055c139f22f3a93383da816a6c1",
       "exported_at": "2026-12-10"
     },
     {
