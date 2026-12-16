@@ -1021,7 +1021,7 @@
       "name": "media-osint",
       "source": "devin-bundle",
       "purpose": "Use when running OSINT or multimodal evidence extraction over supported public media URLs - YouTube videos, Instagram reels/posts, or mixed URL lists using those sources - needing a captions digest, bounded ffmpeg contact sheets, local ASR transcripts, per-source evidence cards, and a final verification table; also for deep media research feeding idea refinement, competitor teardown, or devin-bundle analysis.",
-      "export_hash": "53119872f636b9d1ebf0e05b3cab044cb0516f799094483fa3b438b932b1312a",
+      "export_hash": "4241bd22ecbe0dcc5be1fc9a1469819cd90d2997ea6874dd0a0064b291128921",
       "maturity": "standard",
       "trigger_phrases": [
         "media osint",

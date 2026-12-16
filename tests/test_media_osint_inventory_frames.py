@@ -25,6 +25,95 @@ def test_inventory_scans_media_and_writes_utf8(tmp_path):
     assert inv["rows"][0]["size_bytes"] == 5
 
 
+def test_inventory_classifies_image_only_media_as_visual_evidence(tmp_path):
+    mod = _load()
+    out, cache = _inventory_batch(
+        tmp_path, media_suffix=".jpg", media_bytes=b"jpeg", duration=None)
+    args = _ns(out=str(out), media_cache=str(cache), expect_count=None)
+    payload, rc = mod.cmd_inventory(args)
+    assert rc == 0, payload
+    inv = _json(out / "inventory.json")
+    row = inv["rows"][0]
+    assert row["video_exists"] is False
+    assert row["media_exists"] is True
+    assert row["media_kind"] == "image"
+    assert row["size_bytes"] == 4
+    assert row["media_path"].endswith("Abc123.jpg")
+    assert inv["video_count"] == 0
+    assert inv["image_count"] == 1
+    assert inv["media_count"] == 1
+
+
+def test_frames_image_media_uses_single_still_sheet(tmp_path, monkeypatch):
+    mod = _load()
+    out, cache = _inventory_batch(
+        tmp_path, media_suffix=".jpg", media_bytes=b"jpeg", duration=None)
+    payload, rc = mod.cmd_inventory(_ns(
+        out=str(out), media_cache=str(cache), expect_count=None))
+    assert rc == 0, payload
+    commands = []
+
+    def fake_run(cmd, **kw):
+        commands.append(list(cmd))
+        Path(cmd[-1]).write_bytes(b"sheet")
+        return types.SimpleNamespace(returncode=0, stdout="", stderr="")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    payload, rc = mod.cmd_frames(_ns(
+        out=str(out), media_cache=str(cache), timeout=5, max_pages=40))
+    assert rc == 0, payload
+    row = payload["result"]["results"][0]
+    assert row["media_kind"] == "image"
+    assert row["duration_not_applicable"] is True
+    assert row["duration_unknown"] is False
+    assert row["visual_empty"] is False
+    assert row["pages"] == 1
+    assert row["sheets"] == ["frames/Abc123_01.jpg"]
+    assert len(commands) == 1
+    command = commands[0]
+    assert "-ss" not in command
+    assert "fps=1/3,scale=360:-1,tile=4x4" not in command
+    assert "scale=360:-1" in command
+
+
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg unavailable")
+def test_frames_image_media_integration_writes_nonempty_sheet(tmp_path):
+    mod = _load()
+    out, cache = _inventory_batch(
+        tmp_path, media_suffix=".jpg", media_bytes=b"placeholder",
+        duration=None)
+    image = cache / "Abc123.jpg"
+    proc = subprocess.run([
+        shutil.which("ffmpeg"), "-hide_banner", "-v", "error",
+        "-f", "lavfi", "-i", "color=c=red:s=32x32",
+        "-frames:v", "1", "-update", "1", "-y", str(image),
+    ], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    assert proc.returncode == 0, proc.stderr
+    payload, rc = mod.cmd_inventory(_ns(
+        out=str(out), media_cache=str(cache), expect_count=None))
+    assert rc == 0, payload
+    payload, rc = mod.cmd_frames(_ns(
+        out=str(out), media_cache=str(cache), timeout=5, max_pages=40))
+    assert rc == 0, payload
+    row = payload["result"]["results"][0]
+    assert row["sheets"] == ["frames/Abc123_01.jpg"]
+    assert row["errors"] == []
+    sheet = out / "frames" / "Abc123_01.jpg"
+    assert sheet.is_file() and sheet.stat().st_size > 0
+
+
+def test_inventory_prefers_video_when_image_thumbnail_also_exists(tmp_path):
+    mod = _load()
+    out, cache = _inventory_batch(tmp_path)
+    (cache / "Abc123.jpg").write_bytes(b"thumbnail")
+    args = _ns(out=str(out), media_cache=str(cache), expect_count=None)
+    payload, rc = mod.cmd_inventory(args)
+    assert rc == 0, payload
+    row = payload["result"]["rows"][0]
+    assert row["media_kind"] == "video"
+    assert row["media_path"].endswith("Abc123.mp4")
+
+
 def test_inventory_missing_media_fails_loud(tmp_path):
     mod = _load()
     out, cache = _inventory_batch(tmp_path)

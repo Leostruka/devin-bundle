@@ -302,6 +302,113 @@ def test_caption_rate_limit_degrades_but_preserves_downloaded_media(tmp_path, mo
     assert "abcdefghijk | captions |" in errors
 
 
+def test_download_image_only_post_uses_thumbnail_visual_evidence(tmp_path, monkeypatch):
+    mod, _, _, out = _prepare_batch(
+        tmp_path, ["https://www.instagram.com/deemostech/p/Abc123/"])
+    cache = tmp_path / "cache"
+    commands = []
+
+    def fake_run(cmd, **kw):
+        commands.append(list(cmd))
+        if "--write-thumbnail" in cmd:
+            info = {
+                "id": "Abc123", "extractor_key": "Instagram",
+                "webpage_url": "https://www.instagram.com/deemostech/p/Abc123/",
+                "formats": [], "thumbnail": "https://cdn.invalid/image.jpg",
+            }
+            (cache / "Abc123.info.json").write_text(
+                json.dumps(info), encoding="utf-8")
+            (cache / "Abc123.jpg").write_bytes(b"jpeg")
+            return types.SimpleNamespace(returncode=0, stdout="image", stderr="")
+        return types.SimpleNamespace(
+            returncode=1, stdout="",
+            stderr="ERROR: [Instagram] Abc123: There is no video in this post")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    payload, rc = mod.cmd_download(_ns(
+        out=str(out), media_cache=str(cache), timeout=5, socket_timeout=1,
+        format="worst", dry_run=False))
+    assert rc == 0, payload
+    assert len(commands) == 2
+    media_cmd, image_cmd = commands
+    assert "--write-thumbnail" not in media_cmd
+    assert "--skip-download" in image_cmd
+    assert "--write-info-json" in image_cmd
+    assert "--ignore-no-formats-error" in image_cmd
+    row = payload["result"]["records"][0]
+    assert row["status"] == "downloaded"
+    assert row["returncode"] == 0
+    assert row["video_returncode"] == 1
+    assert row["media_kind"] == "image"
+    assert row["image_fallback_status"] == "downloaded"
+    assert row["caption_status"] == "none"
+    assert row["media_path"].endswith("Abc123.jpg")
+    assert row["image_log_path"]
+    assert (out / "dl_errors.log").read_text(encoding="utf-8") == ""
+
+
+def test_download_generic_format_failure_does_not_fallback_to_thumbnail(
+        tmp_path, monkeypatch):
+    mod, _, _, out = _prepare_batch(
+        tmp_path, ["https://www.youtube.com/watch?v=abcdefghijk"])
+    cache = tmp_path / "cache"
+    commands = []
+
+    def fake_run(cmd, **kw):
+        commands.append(list(cmd))
+        return types.SimpleNamespace(
+            returncode=1, stdout="",
+            stderr="ERROR: [youtube] abcdefghijk: No video formats found")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    payload, rc = mod.cmd_download(_ns(
+        out=str(out), media_cache=str(cache), timeout=5, socket_timeout=1,
+        format="worst", dry_run=False))
+    assert rc != 0
+    assert len(commands) == 1
+    row = payload["result"]["records"][0]
+    assert row["status"] == "failed"
+    assert row["media_kind"] is None
+    assert row["image_fallback_status"] == "not-run"
+    assert "No video formats found" in row["error"]
+
+
+def test_download_existing_image_backfills_missing_metadata(tmp_path, monkeypatch):
+    mod, _, _, out = _prepare_batch(
+        tmp_path, ["https://www.instagram.com/deemostech/p/Abc123/"])
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    (cache / "Abc123.jpg").write_bytes(b"jpeg")
+    commands = []
+
+    def fake_run(cmd, **kw):
+        commands.append(list(cmd))
+        if "--write-thumbnail" in cmd:
+            info = {
+                "id": "Abc123", "extractor_key": "Instagram",
+                "webpage_url": "https://www.instagram.com/deemostech/p/Abc123/",
+                "formats": [], "thumbnail": "https://cdn.invalid/image.jpg",
+            }
+            (cache / "Abc123.info.json").write_text(
+                json.dumps(info), encoding="utf-8")
+            return types.SimpleNamespace(returncode=0, stdout="metadata", stderr="")
+        return types.SimpleNamespace(
+            returncode=1, stdout="",
+            stderr="ERROR: [Instagram] Abc123: There is no video in this post")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    payload, rc = mod.cmd_download(_ns(
+        out=str(out), media_cache=str(cache), timeout=5, socket_timeout=1,
+        format="worst", dry_run=False))
+    assert rc == 0, payload
+    assert len(commands) == 2
+    row = payload["result"]["records"][0]
+    assert row["status"] == "downloaded"
+    assert row["media_kind"] == "image"
+    assert row["image_fallback_status"] == "downloaded"
+    assert row["meta_path"]
+
+
 def test_download_metadata_copy_failure_is_explicit_row_failure(tmp_path, monkeypatch):
     mod, _, rc, out = _prepare_batch(
         tmp_path, ["https://www.instagram.com/reel/Abc123/"])

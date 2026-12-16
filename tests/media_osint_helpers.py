@@ -60,15 +60,18 @@ def _prepare_batch(tmp_path, urls=None):
     return mod, payload, rc, out
 
 
-def _inventory_batch(tmp_path, sid="Abc123", desc="English video about the harness"):
+def _inventory_batch(tmp_path, sid="Abc123", desc="English video about the harness",
+                     media_suffix=".mp4", media_bytes=b"video", duration=10):
     out = tmp_path / "out"
     cache = tmp_path / "cache"
     for d in (out / "meta", cache, out / "transcripts", out / "frames"):
         d.mkdir(parents=True, exist_ok=True)
-    _write_json(cache / f"{sid}.info.json", {
-        "id": sid, "title": "t", "description": desc, "duration": 10,
-        "webpage_url": "https://example.test"})
-    (cache / f"{sid}.mp4").write_bytes(b"video")
+    info = {"id": sid, "title": "t", "description": desc,
+            "webpage_url": "https://example.test"}
+    if duration is not None:
+        info["duration"] = duration
+    _write_json(cache / f"{sid}.info.json", info)
+    (cache / f"{sid}{media_suffix}").write_bytes(media_bytes)
     _write_json(out / "source_map.json", {
         "ok": True, "input_count": 1, "rows": [{
             "url": "https://example.test/reel/x/", "id": sid,
@@ -83,6 +86,7 @@ def _language_batch(tmp_path, sid="Pt12345", desc="Como usar uma máquina gráti
     _write_json(out / "inventory.json", {
         "ok": True, "count": 1, "rows": [{
             "id": sid, "description": desc, "video_exists": True,
+            "media_exists": True, "media_kind": "video",
             "media_path": str(cache / f"{sid}.mp4"), "duration_seconds": 10}]})
     _write_json(out / "transcripts" / f"{sid}.json", {
         "ok": True, "text": "This is an English-looking translation",
@@ -111,5 +115,37 @@ def _coverage_batch(tmp_path, sid="DgweM0sib8_"):
         "ok": True, "rows": [{
             "id": sid, "status": "auto-ok",
             "canonical_transcript": f"transcripts/{sid}.json"}]})
+    (out / "dl_errors.log").write_text("", encoding="utf-8")
+    return out, cache
+
+
+def _image_coverage_batch(tmp_path, sid="DgZgaiIg2iI"):
+    out, cache = _inventory_batch(
+        tmp_path, sid=sid, media_suffix=".jpg", media_bytes=b"jpeg",
+        duration=None)
+    media_path = cache / f"{sid}.jpg"
+    _write_json(out / "inventory.json", {
+        "ok": True, "count": 1, "rows": [{
+            "id": sid, "description": "image post", "video_exists": False,
+            "media_exists": True, "media_kind": "image",
+            "media_path": str(media_path), "size_bytes": 4}]})
+    _write_json(out / "source_map.json", {
+        "ok": True, "input_count": 1, "rows": [{
+            "url": "https://www.instagram.com/p/x/", "id": sid,
+            "platform": "instagram", "download": True,
+            "duplicate_input": False, "prior_cards": []}],
+        "errors": []})
+    sheet = out / "frames" / f"{sid}_01.jpg"
+    sheet.write_bytes(b"jpg")
+    _write_json(out / "frames-report.json", {
+        "ok": True, "results": [{
+            "id": sid, "media_kind": "image",
+            "sheets": [f"frames/{sid}_01.jpg"], "errors": []}]})
+    _write_json(out / "acquisition-report.json", {
+        "ok": True, "records": [{
+            "id": sid, "status": "downloaded", "media_kind": "image"}]})
+    _write_json(out / "asr-batch-report.json", {
+        "ok": True, "noop_reason": "no-audio-media", "results": []})
+    _write_json(out / "asr-language-audit.json", {"ok": True, "rows": []})
     (out / "dl_errors.log").write_text("", encoding="utf-8")
     return out, cache

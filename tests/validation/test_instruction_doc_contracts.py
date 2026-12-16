@@ -66,6 +66,9 @@ def test_media_osint_documents_disk_preflight_and_429():
                  encoding="utf-8").read()
     assert "preflight" in skill.lower()
     assert "429" in skill
+    assert "--write-thumbnail" in skill
+    assert "media_kind: image" in skill
+    assert "no-audio-media" in skill
 
 
 def test_inference_optimisation_carries_mit_attribution():

@@ -9,8 +9,8 @@ import time
 from pathlib import Path
 
 from media_osint_common import (
-    envelope, failure, find_media, read_json, sheet_name, source_id,
-    posix_rel, valid_media_id, write_json,
+    envelope, failure, find_visual_media, media_kind_for_path,
+    read_json, sheet_name, source_id, posix_rel, valid_media_id, write_json,
 )
 
 DEFAULT_MAX_PAGES = 40
@@ -230,6 +230,10 @@ def _error_excerpt(output, fallback):
     return fallback
 
 
+def _image_fallback_candidate(output):
+    return "no video in this post" in (output or "").lower()
+
+
 def download_record(url, index, out, cache, args):
     platform, sid = source_id(url)
     if not sid:
@@ -238,7 +242,7 @@ def download_record(url, index, out, cache, args):
             "error": "unrecognized source id",
         }
     meta_dst = Path(out) / "meta" / f"{sid}.info.json"
-    media_path = find_media(cache, sid)
+    media_path = find_visual_media(cache, sid)
     cache_info = Path(cache) / f"{sid}.info.json"
     if cache_info.exists():
         cache_data, _ = read_json(cache_info)
@@ -271,7 +275,8 @@ def download_record(url, index, out, cache, args):
         if media_path is not None and caption_payload_available(cache, sid, meta_data):
             return {
                 "index": index, "url": url, "id": sid, "status": "skipped-existing",
-                "media_path": str(media_path), "meta_path": str(meta_dst), "returncode": 0,
+                "media_path": str(media_path), "meta_path": str(meta_dst),
+                "media_kind": media_kind_for_path(media_path), "returncode": 0,
             }
     if args.dry_run:
         return {
@@ -295,6 +300,7 @@ def download_record(url, index, out, cache, args):
     # media plus metadata first, then exactly one selected caption track.
     media_complete = meta_dst.exists() and media_path is not None
     rc = 0
+    video_returncode = 0
     output = "existing media and metadata; media download skipped"
     elapsed = 0.0
     if not media_complete:
@@ -305,9 +311,42 @@ def download_record(url, index, out, cache, args):
             "-o", str(cache / "%(id)s.%(ext)s"),
         ]
         rc, output, elapsed = _run_ytdlp(cmd, args.timeout)
+        video_returncode = rc
 
     log_path = Path(out) / "logs" / f"{sid}.ytdlp.log"
     log_path.write_text(output, encoding="utf-8", errors="replace")
+
+    media_path = find_visual_media(cache, sid)
+    image_fallback_status = "not-run"
+    image_returncode = None
+    image_output = ""
+    image_seconds = 0.0
+    image_log_path = None
+    if (not media_complete and rc != 0
+            and media_kind_for_path(media_path) != "video"
+            and _image_fallback_candidate(output)):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0.05:
+            image_fallback_status = "skipped-timeout"
+        else:
+            image_cmd = [
+                ytdlp, url, "--ignore-config", "--skip-download",
+                "--write-info-json", "--write-thumbnail", "--no-playlist",
+                "--ignore-no-formats-error",
+                "--socket-timeout", str(args.socket_timeout),
+                "--retries", "1",
+                "-o", str(cache / "%(id)s.%(ext)s"),
+            ]
+            (image_returncode, image_output,
+             image_seconds) = _run_ytdlp(image_cmd, remaining)
+            image_log_path = Path(out) / "logs" / f"{sid}.image.ytdlp.log"
+            image_log_path.write_text(
+                image_output, encoding="utf-8", errors="replace")
+            media_path = find_visual_media(cache, sid)
+            image_fallback_status = (
+                "downloaded" if image_returncode == 0 and media_path is not None
+                else "failed")
+
     info_src = cache / f"{sid}.info.json"
     metadata_copy_error = None
     if not media_complete and info_src.exists():
@@ -315,10 +354,24 @@ def download_record(url, index, out, cache, args):
             shutil.copy2(info_src, meta_dst)
         except OSError as exc:
             metadata_copy_error = str(exc)
-    media_path = find_media(cache, sid)
-    media_ok = (rc == 0 and meta_dst.exists() and media_path is not None
-                and metadata_copy_error is None)
+    media_path = find_visual_media(cache, sid)
+    media_kind = media_kind_for_path(media_path)
+    media_ok = (
+        meta_dst.exists() and media_path is not None
+        and metadata_copy_error is None
+        and (media_complete
+             or (media_kind == "video" and video_returncode == 0)
+             or (media_kind == "image" and image_returncode == 0)))
     status = "downloaded" if media_ok else "failed"
+    effective_returncode = 0 if media_ok else rc
+    failure_output = (image_output
+                      if image_fallback_status == "failed" and image_output
+                      else output)
+    error = None
+    if not media_ok:
+        error = _error_excerpt(failure_output, "no media evidence downloaded")
+        if metadata_copy_error:
+            error = f"metadata copy failed: {metadata_copy_error}"
 
     caption_status = "not-run"
     caption_error = None
@@ -371,8 +424,14 @@ def download_record(url, index, out, cache, args):
     total_seconds = round(time.monotonic() - started_total, 3)
     return {
         "index": index, "url": url, "id": sid, "status": status,
-        "returncode": rc, "seconds": total_seconds,
+        "returncode": effective_returncode, "seconds": total_seconds,
+        "error": error,
+        "video_returncode": video_returncode,
         "media_seconds": elapsed,
+        "media_kind": media_kind,
+        "image_fallback_status": image_fallback_status,
+        "image_returncode": image_returncode,
+        "image_seconds": image_seconds,
         "metadata_copy_error": metadata_copy_error,
         "caption_backfill": caption_backfill,
         "caption_status": caption_status,
@@ -384,6 +443,8 @@ def download_record(url, index, out, cache, args):
         "media_path": str(media_path) if media_path else None,
         "meta_path": str(meta_dst) if meta_dst.exists() else None,
         "log_path": posix_rel(log_path, Path(out)),
+        "image_log_path": (posix_rel(image_log_path, Path(out))
+                           if image_log_path else None),
         "caption_log_path": (posix_rel(caption_log_path, Path(out))
                              if caption_log_path else None),
     }
@@ -520,7 +581,9 @@ def cmd_inventory(args):
                 shutil.copy2(info, dest)
             except OSError as exc:
                 metadata_copy_error = str(exc)
-        video = find_media(cache, sid)
+        media = find_visual_media(cache, sid)
+        media_kind = media_kind_for_path(media)
+        video_exists = media_kind == "video"
         row = {
             "id": sid,
             "platform": expected_platform,
@@ -532,10 +595,12 @@ def cmd_inventory(args):
             "description": data.get("description") or "",
             "upload_date": data.get("upload_date") or "",
             "metadata_duration": data.get("duration"),
-            "video_exists": video is not None,
-            "media_path": str(video) if video else None,
-            "size_bytes": video.stat().st_size if video else 0,
-            "duration_seconds": ffprobe_duration(video) if video else None,
+            "video_exists": video_exists,
+            "media_exists": media is not None,
+            "media_kind": media_kind,
+            "media_path": str(media) if media else None,
+            "size_bytes": media.stat().st_size if media else 0,
+            "duration_seconds": ffprobe_duration(media) if video_exists else None,
             "metadata_error": metadata_error,
             "metadata_copy_error": metadata_copy_error,
         }
@@ -547,7 +612,7 @@ def cmd_inventory(args):
     platform_mismatch_count = sum(
         1 for row in rows if row["platform_mismatch"])
     ok = (no_download_needed
-          or (bool(rows) and all(row["video_exists"] for row in rows)
+          or (bool(rows) and all(row["media_exists"] for row in rows)
               and expected_ok and metadata_error_count == 0
               and metadata_copy_error_count == 0
               and platform_mismatch_count == 0))
@@ -556,6 +621,8 @@ def cmd_inventory(args):
         "count": len(rows),
         "noop_reason": "no-download-needed" if no_download_needed else None,
         "video_count": sum(1 for row in rows if row["video_exists"]),
+        "image_count": sum(1 for row in rows if row["media_kind"] == "image"),
+        "media_count": sum(1 for row in rows if row["media_exists"]),
         "metadata_error_count": metadata_error_count,
         "metadata_copy_error_count": metadata_copy_error_count,
         "platform_mismatch_count": platform_mismatch_count,
@@ -813,13 +880,16 @@ def cmd_captions(args):
 def frame_one(row, out, cache, timeout, max_pages=DEFAULT_MAX_PAGES):
     sid = row["id"]
     media_value = row.get("media_path")
-    media = Path(media_value) if media_value else find_media(cache, sid)
-    result = {"id": sid, "sheets": [], "errors": []}
+    media = Path(media_value) if media_value else find_visual_media(cache, sid)
+    media_kind = row.get("media_kind") or media_kind_for_path(media)
+    result = {"id": sid, "media_kind": media_kind, "sheets": [], "errors": []}
     if not media or not Path(media).is_file():
         result["errors"].append({"page": 1, "error": "missing media"})
         return result
-    duration = numeric_duration(row.get("duration_seconds"))
-    if duration is None:
+    image_media = media_kind == "image"
+    duration = (None if image_media
+                else numeric_duration(row.get("duration_seconds")))
+    if duration is None and not image_media:
         duration = numeric_duration(row.get("metadata_duration"))
     invalid_duration = bool(
         duration is not None and (not math.isfinite(duration) or duration < 0))
@@ -828,9 +898,11 @@ def frame_one(row, out, cache, timeout, max_pages=DEFAULT_MAX_PAGES):
         result["errors"].append({"error": "invalid duration"})
         result["pages"] = 0
         return result
-    duration_unknown = duration is None
-    visual_empty = duration == 0
-    if duration_unknown:
+    duration_unknown = duration is None and not image_media
+    visual_empty = duration == 0 and not image_media
+    if image_media:
+        pages_uncapped = 1
+    elif duration_unknown:
         pages_uncapped = 1
     elif visual_empty:
         pages_uncapped = 0
@@ -840,6 +912,7 @@ def frame_one(row, out, cache, timeout, max_pages=DEFAULT_MAX_PAGES):
         pages_uncapped = max(1, full_pages + (1 if remainder >= 3.0 else 0))
     pages = min(pages_uncapped, max_pages)
     result["duration_seconds"] = duration
+    result["duration_not_applicable"] = image_media
     result["duration_unknown"] = duration_unknown
     result["visual_empty"] = visual_empty
     result["pages_uncapped"] = pages_uncapped
@@ -859,12 +932,19 @@ def frame_one(row, out, cache, timeout, max_pages=DEFAULT_MAX_PAGES):
         if target.exists() and target.stat().st_size > 0:
             result["sheets"].append(rel)
             continue
-        cmd = [
-            ffmpeg, "-hide_banner", "-v", "error",
-            "-ss", str((page - 1) * 48), "-i", str(media),
-            "-vf", "fps=1/3,scale=360:-1,tile=4x4",
-            "-frames:v", "1", "-y", str(target),
-        ]
+        if image_media:
+            cmd = [
+                ffmpeg, "-hide_banner", "-v", "error",
+                "-i", str(media), "-vf", "scale=360:-1",
+                "-frames:v", "1", "-update", "1", "-y", str(target),
+            ]
+        else:
+            cmd = [
+                ffmpeg, "-hide_banner", "-v", "error",
+                "-ss", str((page - 1) * 48), "-i", str(media),
+                "-vf", "fps=1/3,scale=360:-1,tile=4x4",
+                "-frames:v", "1", "-y", str(target),
+            ]
         try:
             proc = subprocess.run(
                 cmd, capture_output=True, text=True, encoding="utf-8",

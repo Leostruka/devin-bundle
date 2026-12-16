@@ -6,6 +6,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 MEDIA_SUFFIXES = {".mp4", ".webm", ".mkv", ".mov", ".m4v"}
+IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
 
 PT_MARKERS = {
     "que", "para", "você", "uma", "não", "mais", "isso", "esse",
@@ -106,6 +107,31 @@ def find_media(cache, sid):
         if (path.suffix.lower() in MEDIA_SUFFIXES and size > 0
                 and not path.name.endswith(".part")):
             return path
+    return None
+
+
+def media_kind_for_path(path):
+    if path is None:
+        return None
+    suffix = Path(path).suffix.lower()
+    if suffix in MEDIA_SUFFIXES:
+        return "video"
+    if suffix in IMAGE_SUFFIXES:
+        return "image"
+    return None
+
+
+def find_visual_media(cache, sid):
+    """Find video first, then a still image for image-only posts."""
+    for suffixes in (MEDIA_SUFFIXES, IMAGE_SUFFIXES):
+        for path in sorted(Path(cache).glob(f"{sid}.*")):
+            try:
+                size = path.stat().st_size
+            except OSError:
+                continue
+            if (path.suffix.lower() in suffixes and size > 0
+                    and not path.name.endswith(".part")):
+                return path
     return None
 
 

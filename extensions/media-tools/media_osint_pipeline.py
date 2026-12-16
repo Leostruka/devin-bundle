@@ -98,9 +98,17 @@ def cmd_asr(args):
     if args.workers < 1 or args.workers > 8:
         return failure("workers must be between 1 and 8", status="rejected")
     inventory_data, _ = read_json(out / "inventory.json")
+    inventory_rows = ((inventory_data or {}).get("rows", [])
+                      if isinstance(inventory_data, dict) else [])
     no_download_needed = (
         not rows and isinstance(inventory_data, dict)
         and inventory_data.get("noop_reason") == "no-download-needed")
+    image_only = bool(
+        not rows and inventory_rows and all(
+            row.get("media_exists") and row.get("media_kind") == "image"
+            for row in inventory_rows))
+    noop_reason = ("no-download-needed" if no_download_needed
+                   else "no-audio-media" if image_only else None)
     transcriber = Path(args.transcriber) if args.transcriber else default_transcriber()
     jobs = []
     results = []
@@ -132,11 +140,12 @@ def cmd_asr(args):
         for future in concurrent.futures.as_completed(futures):
             results.append(future.result())
     results.sort(key=lambda row: row["id"])
-    ok = no_download_needed or (bool(results) and all(row["rc"] == 0 for row in results))
+    ok = (no_download_needed or image_only
+          or (bool(results) and all(row["rc"] == 0 for row in results)))
     payload = {
         "ok": ok,
         "count": len(results),
-        "noop_reason": "no-download-needed" if no_download_needed else None,
+        "noop_reason": noop_reason,
         "ok_count": sum(1 for row in results if row["rc"] == 0),
         "skipped_count": sum(1 for row in results if row["status"] == "skipped-existing"),
         "timeout_count": sum(1 for row in results if row["status"] == "timeout"),
@@ -492,6 +501,7 @@ def cmd_coverage(args):
         row = {
             "id": sid,
             "acquisition": "unknown",
+            "media_kind": None,
             "sheets": [],
             "transcript": "none",
             "card": "not-required",
@@ -510,7 +520,13 @@ def cmd_coverage(args):
         else:
             inv = inv_by_id.get(sid)
             acq = acq_by_id.get(sid, {})
-            if inv and inv.get("video_exists"):
+            media_acquired = bool(
+                inv and (inv.get("media_exists") or inv.get("video_exists")))
+            if media_acquired:
+                row["media_kind"] = (
+                    inv.get("media_kind")
+                    or ("video" if inv.get("video_exists") else None))
+                image_media = row["media_kind"] == "image"
                 row["acquisition"] = "acquired"
                 frame = frame_by_id.get(sid)
                 if frame and frame.get("errors"):
@@ -544,7 +560,9 @@ def cmd_coverage(args):
                     "needs-review", "invalid-transcript",
                     "invalid-forced-transcript", "no-transcript",
                     "untrusted-auto-language"}
-                if lang and lang.get("canonical_transcript"):
+                if image_media:
+                    row["transcript"] = "not-applicable"
+                elif lang and lang.get("canonical_transcript"):
                     audit_status = lang.get("status")
                     if audit_status in bad_audit_statuses:
                         problems.append(f"{sid}: language audit status {audit_status}")
@@ -588,22 +606,32 @@ def cmd_coverage(args):
                 problems.append(f"{sid}: card missing")
         rows.append(row)
 
-    acquired = sum(1 for row in rows if row["acquisition"] == "acquired")
+    acquired_rows = [row for row in rows if row["acquisition"] == "acquired"]
+    acquired = len(acquired_rows)
+    acquired_videos = sum(
+        1 for row in acquired_rows if row["media_kind"] == "video")
+    acquired_images = sum(
+        1 for row in acquired_rows if row["media_kind"] == "image")
     failure_count = sum(1 for row in rows if row["acquisition"] == "failed-explicit")
     sheet_count = sum(len(row["sheets"]) for row in rows)
     transcript_count = sum(
         1 for row in rows
-        if row["transcript"] not in {"none", "failed-explicit"})
+        if row["transcript"] not in {"none", "failed-explicit", "not-applicable"})
     transcript_failure_count = sum(
         1 for row in rows if row["transcript"] == "failed-explicit")
+    transcript_not_applicable_count = sum(
+        1 for row in rows if row["transcript"] == "not-applicable")
     payload = {
         "ok": not problems,
         "input_count": len(rows),
-        "acquired_video_count": acquired,
+        "acquired_media_count": acquired,
+        "acquired_video_count": acquired_videos,
+        "acquired_image_count": acquired_images,
         "acquisition_failure_count": failure_count,
         "sheet_count": sheet_count,
         "transcript_count": transcript_count,
         "transcript_failure_count": transcript_failure_count,
+        "transcript_not_applicable_count": transcript_not_applicable_count,
         "artifact_error_count": len(artifact_errors),
         "problem_count": len(problems),
         "problems": problems,

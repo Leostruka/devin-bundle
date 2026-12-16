@@ -46,6 +46,25 @@ def test_asr_all_existing_transcripts_noop_does_not_require_transcriber(tmp_path
     assert payload["result"]["skipped_count"] == 1
 
 
+def test_asr_image_only_batch_is_explicit_no_audio_noop(tmp_path):
+    mod = _load()
+    out, cache = _inventory_batch(
+        tmp_path, media_suffix=".jpg", media_bytes=b"jpeg", duration=None)
+    payload, rc = mod.cmd_inventory(_ns(
+        out=str(out), media_cache=str(cache), expect_count=None))
+    assert rc == 0, payload
+    args = _ns(out=str(out), media_cache=str(cache), model="small",
+               workers=1, timeout=5, transcriber=None)
+    payload, rc = mod.cmd_asr(args)
+    assert rc == 0, payload
+    result = payload["result"]
+    assert result["count"] == 0
+    assert result["noop_reason"] == "no-audio-media"
+    assert result["results"] == []
+    report = _json(out / "asr-batch-report.json")
+    assert report["noop_reason"] == "no-audio-media"
+
+
 def test_asr_batch_captures_json_and_stderr(tmp_path, monkeypatch):
     mod = _load()
     out, cache = _inventory_batch(tmp_path)

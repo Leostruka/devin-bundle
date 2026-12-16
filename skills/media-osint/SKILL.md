@@ -120,7 +120,11 @@ Notes:
   bound is 40 contact-sheet pages per source (about 32 minutes at 48
   seconds/page); `--max-pages <n>` is the explicit operator override. Reports
   carry `pages_uncapped`, `pages`, `pages_capped`, and `max_pages`. A capped
-  visual pass is partial evidence and cards/notes must say so.
+  visual pass is partial evidence and cards/notes must say so. Image-only
+  posts produce exactly one still sheet from the downloaded image.
+- Image-only posts have no audio stream: ASR is a successful explicit
+  `no-audio-media` no-op and coverage records `transcript: not-applicable`.
+  Cards must describe the image evidence and must never invent spoken words.
 - `language-audit` compares metadata language evidence with auto-ASR
   language. Since 2026-12-11 the transcriber passes `-l auto` explicitly
   to whisper-cli, so auto-detection really runs: new transcripts carry a
@@ -177,7 +181,10 @@ first media plus `--write-info-json` metadata without subtitle options, then
 `--sub-langs all`: YouTube exposes dozens of translated tracks, and fetching
 them serially caused the 2026-12-15 batch to hit HTTP 429 before the video
 was written. Caption acquisition is evidence degradation, never a reason to
-lose already available media evidence.
+lose already available media evidence. When yt-dlp proves an Instagram post
+has no video, one additional bounded same-budget pass uses `--skip-download`,
+`--write-thumbnail`, and `--ignore-no-formats-error` to preserve the post's
+static visual evidence and metadata; inventory labels it `media_kind: image`.
 
 `--write-info-json` writes `<id>.info.json` next to each download (same
 `-o` template, `.info.json` suffix); copy them into `meta/` after the batch.

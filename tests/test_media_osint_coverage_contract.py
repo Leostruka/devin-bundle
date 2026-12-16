@@ -2,7 +2,8 @@
 import json
 
 from media_osint_helpers import (
-    _coverage_batch, _json, _language_batch, _load, _ns, _run, _write_json,
+    _coverage_batch, _image_coverage_batch, _json, _language_batch, _load,
+    _ns, _run, _write_json,
 )
 
 
@@ -13,6 +14,9 @@ def test_coverage_default_brief_omits_rows(tmp_path):
     result = json.loads(proc.stdout)["result"]
     assert result["detail"] == "brief"
     assert result["row_count"] == 1
+    assert result["acquired_media_count"] == 1
+    assert result["acquired_video_count"] == 1
+    assert result["acquired_image_count"] == 0
     assert "rows" not in result
     assert result["full_report"].endswith("coverage-report.json")
 
@@ -27,6 +31,23 @@ def test_coverage_compact_replaces_sheet_paths_with_counts(tmp_path):
     assert row["sheet_count"] == 1
     assert "sheets" not in row
     assert row["transcript"] == "transcripts/DgweM0sib8_.json"
+
+
+def test_coverage_image_only_media_needs_sheet_but_not_transcript(tmp_path):
+    out, _ = _image_coverage_batch(tmp_path)
+    proc = _run(["coverage", "--out", str(out), "--detail", "compact"])
+    assert proc.returncode == 0, proc.stdout
+    result = json.loads(proc.stdout)["result"]
+    row = result["rows"][0]
+    assert row["acquisition"] == "acquired"
+    assert row["sheet_count"] == 1
+    assert row["transcript"] == "not-applicable"
+    assert result["transcript_count"] == 0
+    assert result["transcript_not_applicable_count"] == 1
+    assert result["acquired_media_count"] == 1
+    assert result["acquired_video_count"] == 0
+    assert result["acquired_image_count"] == 1
+    assert result["problem_count"] == 0
 
 
 def test_coverage_full_preserves_exact_row_schema(tmp_path):
