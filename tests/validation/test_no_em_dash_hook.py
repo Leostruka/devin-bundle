@@ -207,6 +207,28 @@ def test_stop_clean_allowed(tmp_path):
     assert p.returncode == 0
 
 
+def test_stop_staged_media_metadata_evidence_allowed(tmp_path):
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path)
+    evidence = (tmp_path / ".devin" / "research" / "media-osint-test" /
+                "metadata-summary.md")
+    evidence.parent.mkdir(parents=True)
+    evidence.write_text(f"source description {EM} verbatim\n", encoding="utf-8")
+    subprocess.run(["git", "add", ".devin/research/media-osint-test/metadata-summary.md"], cwd=tmp_path)
+    p = run("no-em-dash.py", {"hook_event_name": "Stop"}, cwd=tmp_path)
+    assert p.returncode == 0
+
+
+def test_stop_staged_media_card_dash_still_blocked(tmp_path):
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path)
+    card = (tmp_path / ".devin" / "research" / "media-osint-test" /
+            "cards" / "abc.md")
+    card.parent.mkdir(parents=True)
+    card.write_text(f"authored analysis {EM} blocked\n", encoding="utf-8")
+    subprocess.run(["git", "add", ".devin/research/media-osint-test/cards/abc.md"], cwd=tmp_path)
+    p = run("no-em-dash.py", {"hook_event_name": "Stop"}, cwd=tmp_path)
+    assert p.returncode == 2
+
+
 def test_write_code_file_allowed():
     """Code files are exempt: the dash rule covers prose only."""
     p = run("no-em-dash.py", _pre("write",

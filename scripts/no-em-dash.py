@@ -137,11 +137,22 @@ DIFF_FILE_RE = re.compile(r"^\+\+\+ b/(.*)$")
 VENDORED_PREFIX_RE = re.compile(
     r"^(?:extensions/[^/]+/data/|.*/node_modules/|node_modules/)")
 
+MEDIA_EVIDENCE_RE = re.compile(
+    r"^\.devin/research/[^/]+/"
+    r"(?:captions\.md|metadata-summary\.md|metadata-quick-scan\.txt)$")
+
 
 def _is_vendored(path):
     """Vendored upstream datasets under extensions/<name>/data/ are not
     authored prose; their text is out of scope for this rule."""
     return bool(VENDORED_PREFIX_RE.match(path or ""))
+
+
+def _is_media_evidence(path):
+    """Machine-generated media evidence digests can contain verbatim source
+    punctuation. Cards, notes, verify tables, and synthesis remain covered."""
+    normalized = (path or "").replace("\\", "/")
+    return bool(MEDIA_EVIDENCE_RE.match(normalized))
 
 
 def added_text_lines(diff_output):
@@ -159,7 +170,8 @@ def added_text_lines(diff_output):
         if m:
             path = m.group(1)
             current_is_text = (SELF_FILE not in path) \
-                and is_text_path(path) and not _is_vendored(path)
+                and is_text_path(path) and not _is_vendored(path) \
+                and not _is_media_evidence(path)
             continue
         if current_is_text and line.startswith("+") \
                 and not line.startswith("+++"):
@@ -210,7 +222,7 @@ def scan_untracked(cwd):
         return
     for rel in result.stdout.splitlines():
         if not rel or SELF_FILE in rel or not is_text_path(rel) \
-                or _is_vendored(rel):
+                or _is_vendored(rel) or _is_media_evidence(rel):
             continue
         path = os.path.join(cwd, rel)
         try:
