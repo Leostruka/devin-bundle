@@ -154,7 +154,7 @@ except Exception:
 # - "error" requires a colon (avoids "error handling", "error recovery")
 # - test-failure pattern requires a non-zero count (0 failures is noise)
 ERROR_INDICATORS = (
-    _lazy_compile(r"\btraceback\b", re.IGNORECASE),
+    _lazy_compile(r"(?<![\w./-])traceback(?![\w./-])", re.IGNORECASE),
     _lazy_compile(r"\bfatal(?:\s+error)?\b", re.IGNORECASE),
     _lazy_compile(r"\bunhandled exception\b", re.IGNORECASE),
     _lazy_compile(r"\bsegmentation fault\b", re.IGNORECASE),
@@ -271,7 +271,8 @@ SOURCE_LINE_RE = _lazy_compile(
 # Displayed source also carries error vocabulary inside comments, regex
 # literals, docstring bullets, and string fixtures. Those lines are data, not
 # process failures. Apply this wider filter only when several lines make the
-# output look source-shaped, so JSON/runtime output keeps full sensitivity.
+# output look source-shaped or a source-path prefix explicitly marks displayed
+# source, so JSON/runtime output keeps full sensitivity.
 SOURCE_CONTEXT_RE = _lazy_compile(
     r"^\s*(?:\d+[-:]\s*)?[+-]*\s*(?:import\s+\w+|from\s+\w+\s+import|def\s+\w+"
     r"|class\s+\w+|assert\b|re\.compile\(|#|@pytest\b|if\s+__name__)",
@@ -285,6 +286,12 @@ SOURCE_LITERAL_LINE_RE = _lazy_compile(
     r"|^\s*(?:\d+[-:]\s*)?[+-]*\s*\w+\s*=\s*[^=].*$"
     r"|^\s*(?:\d+[-:]\s*)?[+-]*\s*[\"'].*[\"']\s*[,)]?\s*$",
     re.IGNORECASE)
+ANNOTATED_ASSIGNMENT_RE = _lazy_compile(
+    r"^\s*(?:\d+[-:]\s*)?[+-]*\s*\w+\s*:\s*[\w.\[\], |]+\s*=\s*.*$",
+    re.IGNORECASE)
+SOURCE_INSPECTION_COMMAND_RE = _lazy_compile(
+    r"^\s*(?:rg|grep|sed|cat|head|tail|type|get-content)\b",
+    re.IGNORECASE)
 
 INLINE_CODE_RE = _lazy_compile(r"`[^`\n]*`")
 DOUBLE_QUOTED_RE = _lazy_compile(r'"(?:\\.|[^"\\\n])*"')
@@ -292,6 +299,9 @@ SINGLE_QUOTED_RE = _lazy_compile(r"'(?:\\.|[^'\\\n])*'")
 MARKDOWN_PATH_RE = _lazy_compile(r"(?:^|\s)\S+\.md:\d+:", re.IGNORECASE)
 SOURCE_PATH_RE = _lazy_compile(
     r"(?:^|\s)\S+\.(?:py|js|jsx|ts|tsx|java|rs|go|rb|sh|ps1):\d+:",
+    re.IGNORECASE)
+SOURCE_PATH_PREFIX_RE = _lazy_compile(
+    r"^\s*\S+\.(?:py|js|jsx|ts|tsx|java|rs|go|rb|sh|ps1):\d+:\s*",
     re.IGNORECASE)
 RESOLVED_HISTORY_RE = _lazy_compile(
     r"\b(?:fixed|resolved|corrected|restored|passed|green|complete|closed"
@@ -307,10 +317,26 @@ RESOLVED_TEST_HISTORY_RE = _lazy_compile(
     re.IGNORECASE)
 
 
+def strip_source_path_prefix(line):
+    if not _line_may_have_source_path(line):
+        return line
+    return SOURCE_PATH_PREFIX_RE.sub("", line, count=1)
+
+
+def is_source_inspection_command(command):
+    if not isinstance(command, str):
+        return False
+    return bool(SOURCE_INSPECTION_COMMAND_RE.match(command))
+
+
 def looks_like_source(text):
     lines = [ln for ln in text.split("\n") if ln.strip()]
-    return sum(1 for ln in lines
-               if _line_may_be_source_context(ln) and SOURCE_CONTEXT_RE.match(ln)) >= 2
+    context_lines = sum(
+        1 for ln in lines
+        if _line_may_be_source_context(strip_source_path_prefix(ln))
+        and SOURCE_CONTEXT_RE.match(strip_source_path_prefix(ln)))
+    path_prefixed = sum(1 for ln in lines if SOURCE_PATH_PREFIX_RE.match(ln))
+    return context_lines >= 2 or path_prefixed >= 2
 
 
 def mask_document_literals(line):
@@ -343,7 +369,7 @@ NOISE_PATTERNS = (
 )
 
 
-def signal_lines(text):
+def signal_lines(text, source_inspection=False):
     """Strip routine-noise lines, returning the remaining signal.
 
     A line is only stripped as noise if it does NOT also contain a real error
@@ -351,7 +377,7 @@ def signal_lines(text):
     a real error (e.g. "Warning: EACCES permission denied", "npm warn: npm ERR!").
     """
     kept = []
-    strong_errors = {_lazy_compile(r"\btraceback\b", re.IGNORECASE),
+    strong_errors = {_lazy_compile(r"(?<![\w./-])traceback(?![\w./-])", re.IGNORECASE),
                      _lazy_compile(r"\bfatal(?:\s+error)?\b", re.IGNORECASE),
                      _lazy_compile(r"\bunhandled exception\b", re.IGNORECASE),
                      _lazy_compile(r"\bsegmentation fault\b", re.IGNORECASE),
@@ -396,32 +422,43 @@ def signal_lines(text):
         if _line_may_be_meta_finding(ln) and META_FINDING_RE.search(ln):
             continue  # quoted review findings are telemetry, not a new failure
         ln = mask_document_literals(ln)
+        scan_ln = strip_source_path_prefix(ln)
+        path_prefixed = scan_ln != ln
         if (_line_may_have_markdown_path(ln) and MARKDOWN_PATH_RE.search(ln)
                 and RESOLVED_HISTORY_RE.search(ln)):
             without_counts = FAILURE_COUNT_RE.sub(" ", ln)
             if not any(p.search(without_counts) for p in ERROR_INDICATORS):
                 continue  # resolved ledger history, not a current failure
-        if RESOLVED_TEST_HISTORY_RE.search(ln):
-            without_counts = FAILURE_COUNT_RE.sub(" ", ln)
+        if RESOLVED_TEST_HISTORY_RE.search(scan_ln):
+            without_counts = FAILURE_COUNT_RE.sub(" ", scan_ln)
             if not any(p.search(without_counts)
                        for p in _matching_error_indicators(without_counts)):
                 continue
         if sourceish:
             ln = DOUBLE_QUOTED_RE.sub(" ", ln)
             ln = SINGLE_QUOTED_RE.sub(" ", ln)
-        if _line_may_be_source_statement(ln) and SOURCE_LINE_RE.match(ln):
+            scan_ln = DOUBLE_QUOTED_RE.sub(" ", scan_ln)
+            scan_ln = SINGLE_QUOTED_RE.sub(" ", scan_ln)
+        if (_line_may_be_source_statement(scan_ln)
+                and SOURCE_LINE_RE.match(scan_ln)):
             continue  # source code on screen, not a runtime error
-        if sourceish and SOURCE_LITERAL_LINE_RE.match(ln):
+        if ((sourceish or path_prefixed)
+                and SOURCE_LITERAL_LINE_RE.match(scan_ln)):
             continue  # source literal/comment/docstring text, not a runtime error
-        may_have_noise = _line_may_contain_noise(ln)
-        may_have_error = _line_may_contain_error(ln)
+        if (source_inspection and path_prefixed
+                and ANNOTATED_ASSIGNMENT_RE.match(scan_ln)):
+            continue
+        may_have_noise = _line_may_contain_noise(scan_ln)
+        may_have_error = _line_may_contain_error(scan_ln)
         is_noise = (may_have_noise
-                    and any(n.search(ln) for n in NOISE_PATTERNS))
+                    and any(n.search(scan_ln) for n in NOISE_PATTERNS))
         has_error = (may_have_error
-                     and any(p.search(ln) for p in _matching_error_indicators(ln)))
+                     and any(p.search(scan_ln)
+                             for p in _matching_error_indicators(scan_ln)))
         # If a line is mostly a warning, 'error:' alone is too weak; require a
         # strong error indicator to avoid false positives from 'warning: error'.
-        if is_noise and has_error and not any(p.search(ln) for p in strong_errors):
+        if (is_noise and has_error
+                and not any(p.search(scan_ln) for p in strong_errors)):
             continue
         if is_noise and not has_error:
             continue  # pure noise line, strip it
@@ -429,16 +466,19 @@ def signal_lines(text):
     return "\n".join(kept).strip()
 
 
-def error_signal(text):
+def error_signal(text, source_inspection=False):
     """Return filtered signal only when it contains a genuine error."""
     if not text or not text.strip() or not _possibly_has_error(text):
         return ""
-    signal = signal_lines(text)
+    signal = signal_lines(text, source_inspection=source_inspection)
     if not signal:
         return ""
-    if not any(p.search(signal) for p in _matching_error_indicators(signal)):
-        return ""
-    return signal
+    for line in signal.split("\n"):
+        scan_line = strip_source_path_prefix(line)
+        if any(p.search(scan_line)
+               for p in _matching_error_indicators(scan_line)):
+            return signal
+    return ""
 
 
 def has_real_error(text):
@@ -509,7 +549,11 @@ def main():
                 f"{error.strip()[:200]}"
             )
         else:
-            signal = error_signal(output)
+            command = (tool_input.get("command", "")
+                       if isinstance(tool_input, dict) else "")
+            signal = error_signal(
+                output,
+                source_inspection=is_source_inspection_command(command))
             if signal:
                 err_lines = [ln for ln in signal.split("\n")
                              if any(p.search(ln) for p in _matching_error_indicators(ln))]

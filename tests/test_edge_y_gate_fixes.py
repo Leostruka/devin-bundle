@@ -307,6 +307,81 @@ def test_silent_error_tdd_red_proof_history_not_flagged(tmp_path):
     assert r.stdout.strip() == ""
 
 
+def test_silent_error_traceback_labels_and_references_not_flagged(tmp_path):
+    output = ("metric: benign-dense 1301.82ms and traceback-tail 852.18ms; "
+              "0 failed, 69 passed\n"
+              "scripts/silent-error-review.py:92:    literal hint. "
+              "Plain-error indicators require a colon, a raise/traceback\n"
+              "+        traceback.print_exc(file=sys.stderr)\n")
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "rg traceback scripts tests"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert r.stdout.strip() == ""
+
+
+def test_silent_error_grep_path_prefixed_python_source_not_flagged(tmp_path):
+    output = ("scripts/x.py:8:import traceback\n"
+              "scripts/x.py:20:def render():\n"
+              "scripts/x.py:42:    traceback.print_exc(file=sys.stderr)\n"
+              "scripts/x.py:92:    literal hint. Plain-error indicators "
+              "require a colon, a raise/traceback\n")
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "rg traceback scripts"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert r.stdout.strip() == ""
+
+
+def test_silent_error_single_grep_annotated_error_variable_not_flagged(tmp_path):
+    output = "scripts/x.py:42:    error: str = \"x\"\n"
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "rg 'error:' scripts/x.py"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert r.stdout.strip() == ""
+
+
+def test_silent_error_annotated_shape_from_build_still_flagged(tmp_path):
+    output = "scripts/x.py:42: error: str = \"x\" is not assignable\n"
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "python build.py"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert "additionalContext" in r.stdout
+
+
+def test_silent_error_path_prefixed_compiler_error_still_flagged(tmp_path):
+    output = ("scripts/x.py:8:import traceback\n"
+              "scripts/x.py:20:def render():\n"
+              "scripts/x.py:42: error: type mismatch in render\n")
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "python build.py"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert "additionalContext" in r.stdout
+
+
 def test_silent_error_grep_source_literals_not_flagged(tmp_path):
     # ripgrep output prefixes displayed source with path:line:. Quoted error
     # vocabulary in that source remains evidence/data, not runtime output.
