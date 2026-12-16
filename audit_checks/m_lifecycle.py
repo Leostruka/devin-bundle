@@ -1,5 +1,5 @@
 import os, re, json, hashlib, sys, py_compile, subprocess, glob
-from ._ctx import Ctx, text_hash_matches, _scan_py_files, _py_source, _py_ast
+from ._ctx import Ctx, text_hash_matches, _scan_py_files, _py_source, _py_ast, _py_nodes
 
 
 def c29(ctx):
@@ -413,7 +413,7 @@ def c36(ctx):
                 continue
             if '"ok": False' not in _src and "'ok': False" not in _src:
                 continue
-            for _node in _ast.walk(_tree):
+            for _node in _py_nodes(ctx, _fp):
                 if not (isinstance(_node, _ast.FunctionDef)
                         and _node.name == 'main'):
                     continue

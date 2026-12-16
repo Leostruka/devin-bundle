@@ -18,6 +18,7 @@ class Ctx:
         self._py_files = None
         self._py_sources = {}
         self._py_asts = {}
+        self._py_nodes = {}
 
 
 def _iter_py_files():
@@ -63,3 +64,12 @@ def _py_ast(ctx, path, feature_version=None):
             ctx._py_asts[key] = ast.parse(
                 src, feature_version=feature_version)
     return ctx._py_asts[key]
+
+
+def _py_nodes(ctx, path, feature_version=None):
+    """Materialize ast.walk once per ctx/feature_version."""
+    key = (_py_file_key(path), feature_version)
+    if key not in ctx._py_nodes:
+        ctx._py_nodes[key] = tuple(
+            ast.walk(_py_ast(ctx, path, feature_version=feature_version)))
+    return ctx._py_nodes[key]

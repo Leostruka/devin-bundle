@@ -1,7 +1,7 @@
 import os, re, json, hashlib, sys, py_compile, subprocess, glob
 import ast as _ast
 import ast as _ast37
-from ._ctx import Ctx, text_hash_matches, _scan_py_files, _py_source, _py_ast
+from ._ctx import Ctx, text_hash_matches, _scan_py_files, _py_source, _py_ast, _py_nodes
 
 
 def c37(ctx):
@@ -20,13 +20,14 @@ def c37(ctx):
             # attribute-only matching. Collected per file; aliased names
             # map to their real subprocess callable.
             _direct = {}
-            for _imp in _ast37.walk(_tree):
+            _nodes = _py_nodes(ctx, _fp)
+            for _imp in _nodes:
                 if (isinstance(_imp, _ast37.ImportFrom)
                         and _imp.module == 'subprocess'):
                     for _al in _imp.names:
                         if _al.name in _SUB:
                             _direct[_al.asname or _al.name] = _al.name
-            for _node in _ast37.walk(_tree):
+            for _node in _nodes:
                 if not isinstance(_node, _ast37.Call):
                     continue
                 _f = _node.func
@@ -77,7 +78,7 @@ def c38(ctx):
                 _tree = _py_ast(ctx, _fp)
             except (OSError, UnicodeDecodeError, SyntaxError):
                 continue
-            for _node in _ast37.walk(_tree):
+            for _node in _py_nodes(ctx, _fp):
                 if not isinstance(_node, _ast37.Call):
                     continue
                 _f = _node.func
@@ -272,14 +273,15 @@ def c42(ctx):
                             and k.value.value is False
                             for k in _call.keywords)
                     _dumped = set()
-                    for _n in _ast.walk(_t42e):
+                    _nodes42e = _py_nodes(ctx, _fp)
+                    for _n in _nodes42e:
                         if isinstance(_n, _ast.Assign) \
                                 and isinstance(_n.value, _ast.Call) \
                                 and _is_ascii_dumps(_n.value):
                             for _tg in _n.targets:
                                 if isinstance(_tg, _ast.Name):
                                     _dumped.add(_tg.id)
-                    for _cn in _ast.walk(_t42e):
+                    for _cn in _nodes42e:
                         if not isinstance(_cn, _ast.Call):
                             continue
                         _fn = _cn.func
@@ -316,7 +318,7 @@ def c42(ctx):
             except SyntaxError:
                 continue
             _na = False
-            for _cn in _ast.walk(_t42):
+            for _cn in _py_nodes(ctx, _fp):
                 if not isinstance(_cn, _ast.Call):
                     continue
                 _fn = _cn.func
@@ -365,7 +367,7 @@ def c43(ctx):
                 continue
             _imported = set()
             _used = set()
-            for _n in _ast43.walk(_tree43):
+            for _n in _py_nodes(ctx, _fp):
                 if isinstance(_n, _ast43.Import):
                     _imported.update(
                         a.name.split('.')[0] for a in _n.names)
@@ -420,7 +422,7 @@ def c44(ctx):
             _hit = None
             _pathvars = set()
             _varwalks = set()
-            for _n in _ast44.walk(_t44):
+            for _n in _py_nodes(ctx, _fp, feature_version=(3, 11)):
                 if isinstance(_n, _ast44.ImportFrom)                         and _n.module == 'itertools'                         and any(a.name == 'batched' for a in _n.names):
                     if _hit is None:
                         _hit = 'itertools.batched is 3.12+'
@@ -493,10 +495,10 @@ def c45(ctx):
                 return False
             return any(s in _OUTSEGS for s in f[2:].split('-'))
 
-        def _dests45(t):
+        def _dests45(nodes):
             """dest names declared via output flags on add_argument calls."""
             ds = set()
-            for n in _ast45.walk(t):
+            for n in nodes:
                 if not (isinstance(n, _ast45.Call)
                         and getattr(n.func, 'attr', '') == 'add_argument'):
                     continue
@@ -526,10 +528,10 @@ def c45(ctx):
                     ds.add(dest)
             return ds
 
-        def _argsvars45(t):
+        def _argsvars45(nodes):
             """Names bound from parse_args()/parse_known_args()."""
             vs = {'args'}
-            for n in _ast45.walk(t):
+            for n in nodes:
                 if isinstance(n, _ast45.Assign) and isinstance(
                         n.value, _ast45.Call) and getattr(
                         n.value.func, 'attr', '') in (
@@ -545,7 +547,7 @@ def c45(ctx):
                     and isinstance(x.value, _ast45.Name)
                     and x.value.id in avars)
 
-        def _derived45(t, dests, avars):
+        def _derived45(nodes, dests, avars):
             """Names whose value flows from <ns>.<dest> (to fixpoint)."""
             def _hits(node):
                 for x in _ast45.walk(node):
@@ -553,14 +555,14 @@ def c45(ctx):
                         return True
                 return False
             params = {}   # func_name -> positional param names
-            for n in _ast45.walk(t):
+            for n in nodes:
                 if isinstance(n, _ast45.FunctionDef):
                     params[n.name] = [a.arg for a in n.args.args]
             names = set()
             grew = True
             while grew:
                 grew = False
-                for n in _ast45.walk(t):
+                for n in nodes:
                     tgts, expr = [], None
                     if isinstance(n, _ast45.Assign):
                         tgts = n.targets
@@ -599,9 +601,9 @@ def c45(ctx):
                                     grew = True
             return names
 
-        def _guards45(t, dests, avars, names):
+        def _guards45(nodes, dests, avars, names):
             """True if some exists()-style call touches the out path."""
-            for n in _ast45.walk(t):
+            for n in nodes:
                 if not isinstance(n, _ast45.Call):
                     continue
                 m = getattr(n.func, 'attr', None)
@@ -645,12 +647,13 @@ def c45(ctx):
                 _t45 = _py_ast(ctx, _fp)
             except SyntaxError:
                 continue
-            _d45 = _dests45(_t45)
+            _nodes45 = _py_nodes(ctx, _fp)
+            _d45 = _dests45(_nodes45)
             if not _d45:
                 continue
-            _av45 = _argsvars45(_t45)
-            if _guards45(_t45, _d45, _av45,
-                         _derived45(_t45, _d45, _av45)):
+            _av45 = _argsvars45(_nodes45)
+            if _guards45(_nodes45, _d45, _av45,
+                         _derived45(_nodes45, _d45, _av45)):
                 continue
             _bad45.append(_fp)
         if _bad45:
