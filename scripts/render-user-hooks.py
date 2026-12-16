@@ -2,7 +2,7 @@
 """Render hooks.v1.json into a user-level config.json hooks object.
 
 `hooks.v1.json` is the single authored source of hook bindings. Its commands
-are project-relative (`python scripts/...`) so the file can drop into any
+are project-relative (`python -S scripts/...`) so the file can drop into any
 project's `.devin/` unchanged. User-level hooks live only inside
 `config.json.hooks` and need absolute paths into the installed devin home —
 this renderer produces that expansion so the two surfaces cannot drift.
@@ -16,7 +16,7 @@ import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PREFIX = 'python scripts/'
+PREFIX = 'python -S scripts/'
 
 
 def hook_python():
@@ -51,7 +51,8 @@ def render(devin_home):
             for h in entry.get('hooks', []):
                 cmd = h.get('command', '')
                 if cmd.startswith(PREFIX):
-                    h['command'] = '"{}" "{}/scripts/{}"'.format(hook_python(), home, cmd[len(PREFIX):])
+                    h['command'] = '"{}" -S "{}/scripts/{}"'.format(
+                        hook_python(), home, cmd[len(PREFIX):])
     return hooks
 
 

@@ -5,7 +5,7 @@
    "hooks": [
     {
      "type": "command",
-     "command": "python scripts/pre-exec-guard.py",
+     "command": "python -S scripts/pre-exec-guard.py",
      "timeout": 300,
      "fail_closed": true
     }
@@ -16,7 +16,7 @@
    "hooks": [
     {
      "type": "command",
-     "command": "python scripts/pre-write-guard.py",
+     "command": "python -S scripts/pre-write-guard.py",
      "timeout": 90,
      "fail_closed": true
     }
@@ -27,7 +27,7 @@
    "hooks": [
     {
      "type": "command",
-     "command": "python scripts/validate-tool-args.py",
+     "command": "python -S scripts/validate-tool-args.py",
      "timeout": 30,
      "fail_closed": true
     }
@@ -40,7 +40,7 @@
    "hooks": [
     {
      "type": "command",
-     "command": "python scripts/post-exec-guard.py",
+     "command": "python -S scripts/post-exec-guard.py",
      "timeout": 40
     }
    ]
@@ -50,7 +50,7 @@
    "hooks": [
     {
      "type": "command",
-     "command": "python scripts/post-write-guard.py",
+     "command": "python -S scripts/post-write-guard.py",
      "timeout": 30
     }
    ]
@@ -60,7 +60,7 @@
    "hooks": [
     {
      "type": "command",
-     "command": "python scripts/untrusted-content-gate.py",
+     "command": "python -S scripts/untrusted-content-gate.py",
      "timeout": 15
     }
    ]
@@ -72,17 +72,17 @@
    "hooks": [
     {
      "type": "command",
-     "command": "python scripts/constraint-pinning.py",
+     "command": "python -S scripts/constraint-pinning.py",
      "timeout": 5
     },
     {
      "type": "command",
-     "command": "python scripts/context-pressure.py",
+     "command": "python -S scripts/context-pressure.py",
      "timeout": 5
     },
     {
      "type": "command",
-     "command": "python scripts/compact-gate.py",
+     "command": "python -S scripts/compact-gate.py",
      "timeout": 5
     }
    ]
@@ -94,7 +94,7 @@
    "hooks": [
     {
      "type": "command",
-     "command": "python scripts/user-prompt.py",
+     "command": "python -S scripts/user-prompt.py",
      "timeout": 20
     }
    ]
@@ -106,7 +106,7 @@
    "hooks": [
     {
      "type": "command",
-     "command": "python scripts/session-start.py",
+     "command": "python -S scripts/session-start.py",
      "timeout": 10
     }
    ]
@@ -118,7 +118,7 @@
    "hooks": [
     {
      "type": "command",
-     "command": "python scripts/stop-guard.py",
+     "command": "python -S scripts/stop-guard.py",
      "timeout": 25
     }
    ]
@@ -130,7 +130,7 @@
    "hooks": [
     {
      "type": "command",
-     "command": "python scripts/memory-stop.py",
+     "command": "python -S scripts/memory-stop.py",
      "timeout": 5
     }
    ]
@@ -142,7 +142,7 @@
    "hooks": [
     {
      "type": "command",
-     "command": "python scripts/permission-gate.py",
+     "command": "python -S scripts/permission-gate.py",
      "timeout": 15,
      "fail_closed": false
     }

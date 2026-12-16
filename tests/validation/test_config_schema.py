@@ -65,7 +65,36 @@ def test_render_user_hooks_expands_paths():
                 cmd = h.get('command', '')
                 assert 'python scripts/' not in cmd
                 if cmd:
+                    assert '" -S "' in cmd
                     assert 'HOME_TOKEN/scripts/' in cmd
+
+
+def test_hooks_v1_commands_use_no_site_python():
+    hooks = load_json('hooks.v1.json')
+    commands = [h.get('command', '') for entries in hooks.values()
+                for entry in entries for h in entry.get('hooks', [])]
+    assert commands
+    assert all(cmd.startswith('python -S scripts/') for cmd in commands)
+
+
+def test_hooks_v1_entrypoints_boot_without_site():
+    import subprocess
+    import sys
+    hooks = load_json('hooks.v1.json')
+    scripts = []
+    for entries in hooks.values():
+        for entry in entries:
+            for h in entry.get('hooks', []):
+                script = h.get('command', '').split('scripts/', 1)[-1]
+                if script and script not in scripts:
+                    scripts.append(script)
+    assert len(scripts) == 14
+    for script in scripts:
+        proc = subprocess.run(
+            [sys.executable, '-S', os.path.join(REPO_ROOT, 'scripts', script)],
+            input='{}', capture_output=True, text=True,
+            encoding='utf-8', errors='replace', timeout=15)
+        assert proc.returncode == 0, script + ': ' + proc.stderr[-300:]
 
 
 def test_mcp_config_schema():

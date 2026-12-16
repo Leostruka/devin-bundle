@@ -2202,7 +2202,7 @@
     {
       "name": "render-user-hooks.py",
       "purpose": "Install-time renderer — expands hooks.v1.json into user-level config.json hooks",
-      "export_hash": "790286479738f926ae82161884280ba63a24fd99730d4cb9d162ef1e50cbe6c3",
+      "export_hash": "ef8ea66ef264e05a8dc588a4adb6da9dffc67739b87b592074368ffdb6885d08",
       "exported_at": "2026-11-17"
     },
     {
