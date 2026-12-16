@@ -1,6 +1,6 @@
 ---
 name: adaptive-agenda-calendar-routine-engine
-description: Use when planning or executing work across hours, days, weeks, or sprints. Turns the calendar into a strict time-blocked agenda (HH:MM-HH:MM blocks carrying a routine profile, expected inputs, and a handoff output artifact), runs the 5-stage cognitive flow (Radar and Hunt -> Triage plus Steve Jobs conception -> workbench manifest -> >=32-cycle loop -> Close plus Open-Minded Scrum), and unfolds macro calendar milestones into micro agenda blocks through extensions/gcal/wrapper.py.
+description: Use when planning or executing work across hours, days, weeks, or sprints with strict time-blocked agendas, routine profiles, workbench manifests, cycle loops, and close/Open-Minded Scrum handoffs.
 triggers: [user, model]
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: devin-integrate
-description: Use when embedding the Devin agent into an external surface — a device (Busy Bar), an LLM harness (opencode/hermes), a service, an IDE, or a cron. Covers direction (devin-as-callee vs caller vs bidirectional), the transport ladder, the verified surface inventory, and the integration contract checklist. Complements cli-adapter (outbound agent->app); this skill is inbound/integration.
+description: Use when embedding Devin into an external device, LLM harness, service, IDE, cron, or bidirectional integration. Covers direction, transports, verified surfaces, and the integration contract checklist.
 triggers: [user, model]
 allowed-tools: [read, grep, find_file_by_name, write, edit, exec, webfetch]
 ---

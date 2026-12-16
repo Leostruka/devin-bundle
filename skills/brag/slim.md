@@ -1,6 +1,6 @@
 ---
 name: brag-slim
-description: Use when someone says /brag-slim, let's /brag about this, brag about a website, make a launch video, or wants to show off what they built. Turns a project directory or a website URL into a short, shareable launch video with music, motion, and share copy; one file, no bundled assets, built entirely by the model with the tools already on the machine. If the /brag skill is also installed, let /brag handle those phrases; it hands off here on Opus 5.5.
+description: Use when someone says /brag-slim or wants a short, shareable launch video bragging about a project or website, with music, motion, and share copy. If /brag is installed, let it handle generic brag requests first.
 
 triggers: [user]
 ---

@@ -1,0 +1,46 @@
+"""Always-loaded skill description budget.
+
+Descriptions are discovery pointers, not operational manuals. The batch
+budget pins the measured compression of the historical high-cost outliers;
+the per-skill ceiling keeps new manuals from creeping back into every prompt.
+"""
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+MAX_DESCRIPTION_CHARS = 500
+HIGH_COST_BATCH = {
+    "phi-browser", "obsidian-workflow", "primeagent-reference",
+    "adaptive-agenda-calendar-routine-engine", "inference-optimisation",
+    "dma", "learn-mode", "brag-slim", "effort-calibration",
+    "media-osint", "self-improvement", "gates", "issue-factory",
+    "devin-integrate", "context-hygiene",
+}
+HIGH_COST_BATCH_MAX_CHARS = 3600
+
+
+def _descriptions():
+    rows = {}
+    for path in sorted((ROOT / "skills").glob("*/SKILL.md")):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        match = re.search(
+            r"^description:\s*(.+?)(?:\n[a-z]|\n---)", text,
+            re.MULTILINE | re.DOTALL)
+        if match:
+            rows[path.parent.name] = " ".join(match.group(1).split())
+    return rows
+
+
+def test_each_skill_description_fits_discovery_budget():
+    oversized = {
+        name: len(desc) for name, desc in _descriptions().items()
+        if len(desc) > MAX_DESCRIPTION_CHARS}
+    assert oversized == {}
+
+
+def test_high_cost_description_batch_stays_compact():
+    descriptions = _descriptions()
+    missing = sorted(HIGH_COST_BATCH - set(descriptions))
+    assert missing == []
+    total = sum(len(descriptions[name]) for name in HIGH_COST_BATCH)
+    assert total <= HIGH_COST_BATCH_MAX_CHARS

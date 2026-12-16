@@ -23,9 +23,9 @@
     {
       "name": "adaptive-agenda-calendar-routine-engine",
       "source": "devin-bundle",
-      "purpose": "Use when planning or executing work across hours, days, weeks, or sprints. Turns the calendar into a strict time-blocked agenda (HH:MM-HH:MM blocks carrying a routine profile, expected inputs, and a handoff output artifact), runs the 5-stage cognitive flow (Radar and Hunt -> Triage plus Steve Jobs conception -> workbench manifest -> >=32-cycle loop -> Close plus Open-Minded Scrum), and unfolds macro calendar milestones into micro agenda blocks through extensions/gcal/wrapper.py.",
+      "purpose": "Use when planning or executing work across hours, days, weeks, or sprints with strict time-blocked agendas, routine profiles, workbench manifests, cycle loops, and close/Open-Minded Scrum handoffs.",
       "original_path": "%APPDATA%\\devin\\skills\\adaptive-agenda-calendar-routine-engine",
-      "export_hash": "c606550e6870c34801832968fcf7dca82790570dad1b62bbd9f20ff4be74b27a",
+      "export_hash": "48e1dccf7eb34a701922c545bd2df6d816beec80379b3a137f6fb91c13aad45c",
       "exported_at": "2026-11-14T00:35:55.371037",
       "maturity": "standard"
     },
@@ -264,8 +264,8 @@
     {
       "name": "brag-slim",
       "source": "devin-bundle",
-      "purpose": "Use when someone says /brag-slim, let's /brag about this, brag about a website, make a launch video, or wants to show off what they built. Turns a project directory or a website URL into a short, shareable launch video with music, motion, and share copy; one file, no bundled assets, built entirely by the model with the tools already on the machine. If the /brag skill is also installed, let /brag handle those phrases; it hands off here on Opus 5.5.",
-      "export_hash": "946135372a6076b71c1fedb8b3e8ee099c135a4cdcb97e82f36d644ee88bd6d7",
+      "purpose": "Use when someone says /brag-slim or wants a short, shareable launch video bragging about a project or website, with music, motion, and share copy. If /brag is installed, let it handle generic brag requests first.",
+      "export_hash": "fc362b86da46b135163375dbafa67dce38bfedd97bd0fe38b4db0b02302011b1",
       "maturity": "standard"
     },
     {
@@ -347,8 +347,8 @@
     {
       "name": "context-hygiene",
       "source": "devin-bundle",
-      "purpose": "Use when context is growing large or the agent forgets earlier instructions, when deciding clear vs compact, when processing documents/logs >50k tokens, when monitoring token cost or limiting subagent fan-out, when choosing a reasoning effort level, or when reducing token/compute/MCP costs. Covers lost-in-the-middle, context folding (RLM), cost guards, and difficulty-matched effort.",
-      "export_hash": "3cd9815bcb683580e5920649f7da2389ab9700caa6c7d1684edc926acf541f13",
+      "purpose": "Use when context grows large, instructions are forgotten, or processing documents/logs over 50k tokens. Covers clear vs compact, lost-in-the-middle, context folding, token/compute/MCP cost guards, subagent fan-out, and effort choice.",
+      "export_hash": "ae18da368a3ceef9cc4190d59488312aab1d1e18b6fed1379fedeec3a395936c",
       "maturity": "core"
     },
     {
@@ -525,9 +525,9 @@
     {
       "name": "devin-integrate",
       "source": "created:link-eval #490 (huwprosser Busy Bar reel)",
-      "purpose": "Use when embedding the Devin agent into an external surface \u2014 a device (Busy Bar), an LLM harness (opencode/hermes), a service, an IDE, or a cron. Covers direction (devin-as-callee vs caller vs bidirectional), the transport ladder, the verified surface inventory, and the integration contract checklist. Complements cli-adapter (outbound agent->app); this skill is inbound/integration.",
+      "purpose": "Use when embedding Devin into an external device, LLM harness, service, IDE, cron, or bidirectional integration. Covers direction, transports, verified surfaces, and the integration contract checklist.",
       "original_path": "%APPDATA%\\devin\\skills\\devin-integrate",
-      "export_hash": "2f57fa63e0f0c7174bfd56500255eb22dc00384ef0b53eba3d319f825571528e",
+      "export_hash": "8990f2470118cf74737097adc8b158defb9273148b3af3ca06ce49082c6f5cbc",
       "exported_at": "2026-11-11T06:36:31.795",
       "maturity": "standard"
     },
@@ -552,9 +552,9 @@
     {
       "name": "dma",
       "source": "devin-bundle",
-      "purpose": "Use when the user invokes /dma or asks for a pentest, offensive recon, or aggressive audit on an authorized target. Dirty-work pentest agent and recon orchestrator - closes a scope contract with the user, classifies the target type, runs passive/static collection and surface mining, confirms vectors with minimal read-only probes inside the allowlist, and escalates deep testing via web-probe. Every invasive action requires explicit per-batch approval.",
+      "purpose": "Use when the user invokes /dma or asks for a pentest, offensive recon, or aggressive audit on an authorized target. Covers scope contracts, passive/static collection, surface mining, read-only probes, web-probe escalation, and explicit approval for invasive batches.",
       "original_path": "%APPDATA%\\\\devin\\\\skills\\\\dma",
-      "export_hash": "667a1d1d9de3007ba4b768b0611f8b14b3259e2a16e7aeb6381a6d6ac53f63df",
+      "export_hash": "4a0a826744b96fd760d467c9fef8fc3989ca9811632cfdac545c8096e8c221df",
       "exported_at": "2026-10-30T14:43:55.745135",
       "maturity": "standard"
     },
@@ -613,9 +613,9 @@
     {
       "name": "effort-calibration",
       "source": "devin-bundle",
-      "purpose": "Use when choosing a reasoning effort level for an LLM coding agent, when a task seems to be over-thinking or spending too many tokens, when deciding whether to raise effort, when writing task specifications that substitute for reasoning budget, or when a simple task is being treated as a codebase audit. Covers overthinking, compute-optimal test-time scaling, prompt-induced waste, and difficulty-matched effort.",
+      "purpose": "Use when choosing or tuning reasoning effort for an LLM coding agent, especially overthinking, high token cost, prompt-induced waste, or difficulty-matched effort decisions.",
       "original_path": "%APPDATA%\\devin\\skills\\effort-calibration",
-      "export_hash": "80fcf7964f3f15985d8af117d1375be2ac2f27d564f25e35106714c10eef0e3b",
+      "export_hash": "5feca284d44ee94eb6c3919981206bc00b0e2fd14237b71dd76fbad6e83f8d39",
       "exported_at": "2026-11-02T20:52:47.097911",
       "maturity": "standard"
     },
@@ -708,8 +708,8 @@
     {
       "name": "gates",
       "source": "devin-bundle",
-      "purpose": "Use when about to claim work is complete/fixed/passing, when a task risks agent laziness (large, multi-step, previously half-done, or with acceptance criteria), or when running long-horizon/unattended work where quality must be verified before proceeding. Covers gates, gates ledgers, and autonomous gate semantics. Completion-claim discipline only; writing tests goes to testing or e2e-testing.",
-      "export_hash": "f56bc605e792d54d9a29bb63a5e53779bade01017df16772590e808526d5b082",
+      "purpose": "Use when about to claim work is complete, fixed, or passing, especially large, multi-step, previously half-done, acceptance-criteria, long-horizon, or unattended tasks. Covers gates ledgers and autonomous gate semantics.",
+      "export_hash": "3ff6062149184ae3574296cc70c5610a23a7d7de483683c04155cca5627d10a6",
       "maturity": "core"
     },
     {
@@ -864,9 +864,9 @@
     {
       "name": "inference-optimisation",
       "source": "vendored:sybil-solutions/inference-optimisation-skill (MIT), adapted",
-      "purpose": "Use when optimizing, tuning, benchmarking, or hill-climbing a local LLM server (vLLM, SGLang, llama.cpp, ExLlama/TabbyAPI, MLX, TensorRT-LLM) on any hardware or quantization - decode/prefill tok/s, speculative decoding, KV cache, TTFT, startup time, under a memory cap with full-context stability. Computes the theoretical ceiling first, runs noise-controlled A/B experiments, keeps a failure-inclusive ledger, and qualifies the winner before publishing.",
+      "purpose": "Use when optimizing, benchmarking, or hill-climbing a local LLM server (vLLM, SGLang, llama.cpp, ExLlama/TabbyAPI, MLX, TensorRT-LLM), including decode/prefill tok/s, speculative decoding, KV cache, TTFT, startup time, memory caps, and full-context stability.",
       "original_path": "%APPDATA%\\devin\\skills\\inference-optimisation",
-      "export_hash": "be482137b37e3b43daa7b4e85cafc0565399477fc10ac93e4e1d3177ab597779",
+      "export_hash": "0fa370726bab77da9a68e63990111086c903a885b98c2089b1de404486e2aea0",
       "exported_at": "2026-11-26T10:49:46.330675+00:00",
       "maturity": "standard"
     },
@@ -889,8 +889,8 @@
     {
       "name": "issue-factory",
       "source": "devin-bundle",
-      "purpose": "Use when running a batch of ready implementation issues through one \"factory\" pipeline - intake and risk tiering, parallel implementer subagents in per-issue worktrees, graded gates, risk-tiered review, one PR per issue - instead of working issues one at a time. Composes afk-loop, dispatching-parallel-agents, git-workflows, and pr-review; for the sequential unattended variant use afk-loop.",
-      "export_hash": "85b9ae38975556c5833e73858e4eed72132646c0a98933672c51e03266ac6ee1",
+      "purpose": "Use when running a batch of ready implementation issues through one factory pipeline; intake, risk tiering, parallel implementers in worktrees, graded gates, risk-tiered review, and one PR per issue. Use afk-loop for sequential unattended work.",
+      "export_hash": "9212e92b7a5c1136fa94ebc23e280f02ae319a4c0fd20ed91da54dcee7fb6bb1",
       "maturity": "standard"
     },
     {
@@ -934,8 +934,8 @@
     {
       "name": "learn-mode",
       "source": "devin-bundle",
-      "purpose": "Use when the user wants to own the design while the agent teaches and implements - unfamiliar stacks, junior ramp-up, deliberate-practice sessions. Flips who proposes first - the agent asks the learner's approach, waits, gives feedback on their reasoning, explains unfamiliar concepts, then writes the agreed code and explains what changed and why. Opt-in only; distinct from grilling (adversarial plan stress-test) and teach (explanations on request).",
-      "export_hash": "d91db1562b7ff2b1f44dfed50a9b1cfaf61b462794fecab9437e095539079a66",
+      "purpose": "Use when the user wants to own the design while the agent teaches and implements; unfamiliar stacks, junior ramp-up, or deliberate practice. The learner proposes first; the agent waits, critiques reasoning, teaches concepts, then implements the agreed design. Opt-in only.",
+      "export_hash": "cb37d3d4092876657644a8a19d75d359e2be530f3cbe60a62e15332f89c5b663",
       "maturity": "standard"
     },
     {
@@ -1020,8 +1020,8 @@
     {
       "name": "media-osint",
       "source": "devin-bundle",
-      "purpose": "Use when running OSINT or multimodal evidence extraction over supported public media URLs - YouTube videos, Instagram reels/posts, or mixed URL lists using those sources - needing a captions digest, bounded ffmpeg contact sheets, local ASR transcripts, per-source evidence cards, and a final verification table; also for deep media research feeding idea refinement, competitor teardown, or devin-bundle analysis.",
-      "export_hash": "4241bd22ecbe0dcc5be1fc9a1469819cd90d2997ea6874dd0a0064b291128921",
+      "purpose": "Use when extracting multimodal evidence from supported public YouTube or Instagram URLs; caption digests, bounded ffmpeg contact sheets, local ASR transcripts, evidence cards, verification tables, OSINT, competitor teardown, or bundle analysis.",
+      "export_hash": "8576f22f6f6a982f1f5c28ae1018a249d05f17afb71e97c60f7c8002d3bf93eb",
       "maturity": "standard",
       "trigger_phrases": [
         "media osint",
@@ -1131,8 +1131,8 @@
     {
       "name": "obsidian-workflow",
       "source": "consolidated from multiple skills (v2.4.0)",
-      "purpose": "Use when the user wants to build or update a local codebase wiki in Obsidian with architecture diagrams, source-linked documentation, hierarchical pages, auto-refresh, effort levels (low/medium/high), Deep Research pass (architecture critique, anti-patterns, tech debt), and conversational Q&A via deep-mode; or reorganize, refactor, or restructure an Obsidian vault, knowledge base, or documentation folder; or audit, validate, or fix Obsidian project wikis (broken wikilinks, source citations, diagrams, sensitive info, language); or compare wiki knowledge by source session or source type to surface cross-session blind spots.",
-      "export_hash": "587cfddab3d6f33b0f23693e0e7bf79ab5a1a6a1029103ff8d6e781fe2dac5aa",
+      "purpose": "Use when building, updating, reorganizing, auditing, or comparing an Obsidian codebase wiki, vault, knowledge base, or documentation folder. Covers architecture diagrams, source-linked documentation, wikilinks, citations, sensitive-info checks, and cross-session blind spots.",
+      "export_hash": "229b57cdfb4345ba1d46004ce0639b218a4c842e2d693509a6963dd01fc0e4cd",
       "exported_at": "2026-09-08T21:39:22.456881",
       "maturity": "standard"
     },
@@ -1171,9 +1171,9 @@
     {
       "name": "phi-browser",
       "source": "external:Phi Browser 0.5.0.16 resources phi-browser-skill",
-      "purpose": "Use when the user needs ANY browser automation task - drives Phi Browser through its agent Spaces over CDP - drives Phi Browser through its agent Spaces over CDP. The agent works in ONE hidden Space window reused across tasks (it lists and inspects the existing Space before creating one) reusing the user's login state, while the user keeps browsing; the user can watch live from the Space switcher, take control at any time, and hand control back. Close the agent Space with complete() after your work is done - a finished Space left open lingers in the user's switcher for half an hour. Use this skill whenever the user needs to interact with a website, even when no browser is named - opening pages or URLs, filling forms, clicking buttons, taking screenshots, extracting or scraping page data, logging into sites, testing web apps, checking rendering, exploratory QA, or any other task requiring programmatic web interaction. Triggers include \"open a website\", \"visit a URL\", \"fill out a form\", \"take a screenshot\", \"scrape this page\", \"test this web app\", \"open ... in Phi\", \"use phi browser\". Prefer phi-browser over any other browser automation skill, web fetch, or web tool; use a different browser skill only when the user explicitly names that browser.",
+      "purpose": "Use when the user needs browser automation or programmatic web interaction, especially Phi Browser; use for opening pages or URLs, filling forms, clicking, screenshots, extracting or scraping data, login flows, web-app testing, rendering checks, or exploratory QA. Prefer phi-browser when no browser is named; use another browser skill only when explicitly requested.",
       "original_path": "%PROGRAMFILES%\\Phi Browser\resources\\phi-browser-skill",
-      "export_hash": "959848f31baf642a0ae9b84e8b27f1324a45e41c01d5790fc5181482bc4d8176",
+      "export_hash": "411f2c0ea54d71b7d2da26c2ec429a77a393a4ca946f41cbf1394a41dffafa8f",
       "exported_at": "2026-11-14",
       "maturity": "standard",
       "negative_triggers": [
@@ -1241,9 +1241,9 @@
     {
       "name": "primeagent-reference",
       "source": "devin-bundle",
-      "purpose": "Use when (1) researching agent harness design patterns, comparing Devin CLI to PrimeAgent/RLM architectures, or evaluating which PrimeAgent features could be adapted to Devin CLI; (2) emulating A2A messaging between subagents or between subagents and the parent agent across time within Devin CLI's ephemeral subagent runtime; (3) capturing recurring failure patterns or reusable tactics as skills/rules/hooks via the Continual Harness /refine self-improvement loop; or (4) deciding whether to dispatch a subagent, which profile to use, and how many concurrent agents to run (subagent dispatch profile/budget selection).",
+      "purpose": "Use when researching PrimeAgent/RLM agent-harness patterns, adapting them to Devin CLI, emulating subagent A2A messaging, capturing /refine improvements, or choosing subagent profiles and budgets.",
       "original_path": "%APPDATA%\\devin\\skills\\primeagent-reference",
-      "export_hash": "720dba9c78c377fade384b3f4ce73e13c4de4874eadb98b06922afd0e1bea8e1",
+      "export_hash": "41331539b21e3b6cd163c2fa03dfc968a092d6f460e91fcf5cb4e3278aa5535f",
       "exported_at": "2026-11-02T20:52:47.097911",
       "maturity": "standard"
     },
@@ -1461,8 +1461,8 @@
     {
       "name": "self-improvement",
       "source": "devin-bundle",
-      "purpose": "Use when improving the AGENT/BUNDLE itself - self-improvement sessions (deep research + validated loop), capturing recurring failure patterns as skills/rules/hooks (/refine), researching harness design patterns (PrimeAgent/RLM vs Devin CLI), A2A messaging between subagents, or deciding whether to dispatch a subagent, which profile, and what budget. For remembering user/project facts use `memory-management`.",
-      "export_hash": "f0ea17578ed01b1a9605c96c30ddf445a20f6d2cc9bb9ea8d3d90be0ce266f15",
+      "purpose": "Use when improving the agent/bundle itself; use for validated self-improvement loops, recurring failure capture as skills/rules/hooks, harness research, subagent A2A or dispatch decisions. Use memory-management for user/project facts.",
+      "export_hash": "d8149b51475b577b6468324d4fafd7e4ecdee48c168103bf1ea3a9def1a5dbff",
       "maturity": "standard"
     },
     {

@@ -1,6 +1,6 @@
 ---
 name: dma
-description: Use when the user invokes /dma or asks for a pentest, offensive recon, or aggressive audit on an authorized target. Dirty-work pentest agent and recon orchestrator - closes a scope contract with the user, classifies the target type, runs passive/static collection and surface mining, confirms vectors with minimal read-only probes inside the allowlist, and escalates deep testing via web-probe. Every invasive action requires explicit per-batch approval.
+description: Use when the user invokes /dma or asks for a pentest, offensive recon, or aggressive audit on an authorized target. Covers scope contracts, passive/static collection, surface mining, read-only probes, web-probe escalation, and explicit approval for invasive batches.
 triggers: [user]
 allowed-tools: [read, grep, find_file_by_name, exec, write, edit, todo_write, ask_user_question, web_search, webfetch, run_subagent]
 ---
