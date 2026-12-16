@@ -164,14 +164,15 @@ class TestRender:
 
     def test_rejects_oversized_input(self, tmp_path):
         project, _ = _setup_project(tmp_path)
-        huge = {"video_id": "dQw4w9WgXcQ", "captions": []}
-        # Fill with a large caption array, then pad the file to exceed 50 MiB.
-        huge["captions"] = [{"text": "x", "start": float(i)} for i in range(1000)]
+        huge = {
+            "video_id": "dQw4w9WgXcQ",
+            "captions": [{"text": "x", "start": 0.0}],
+        }
+        # Extend a small JSON fixture to exactly exceed 50 MiB.
         src = project / "huge.json"
-        src.write_text(json.dumps(huge), encoding="utf-8")
-        while src.stat().st_size <= 50 * 1024 * 1024:
-            huge["captions"].extend([{"text": "x" * 500, "start": float(len(huge["captions"]))} for _ in range(1000)])
-            src.write_text(json.dumps(huge), encoding="utf-8")
+        with src.open("w", encoding="utf-8") as handle:
+            handle.write(json.dumps(huge))
+            handle.truncate(50 * 1024 * 1024 + 1)
         result = run(["render", str(src), str(project)])
         assert result.returncode != 0
         assert "exceeds" in result.stderr
