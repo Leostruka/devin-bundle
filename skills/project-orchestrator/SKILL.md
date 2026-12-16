@@ -107,11 +107,14 @@ verification come from `executing-plans` / `gates`.
 When delegations run in parallel, consume
 `python scripts/subagent-trace.py --summary --json` at every polling or gate
 checkpoint instead of treating `--pending` or raw trace reads as triage. The
-summary is attention-ordered: reconcile `needs-human`, `blocked`,
-`stale-running`, `needs-review`, and `unknown` before fresh `running` rows.
-Respect row `confidence` and `provenance`: manual trace completion is
-self-reported, while dispatch-ledger rows prove only hook-observed dispatch
-admission. Fresh dispatch-only silence is `unknown`; old dispatch-only
+summary is attention-ordered and compact by default: reconcile `needs-human`,
+`blocked`, `stale-running`, `needs-review`, and `unknown` before fresh
+`running` rows. Respect row `confidence`; when provenance or correlation
+internals are needed for a control action or ledger note, inspect with
+`--detail full` rather than treating compact rows as complete evidence.
+Manual trace completion is self-reported, while dispatch-ledger rows prove
+only hook-observed dispatch admission. Fresh dispatch-only silence is
+`unknown`; old dispatch-only
 silence is low-confidence `stale-running`, never proof of completion or
 failure. Keep the manual trace `profile` separate from the dispatch ledger
 subagent `profile` in ledger notes. Record structured attention evidence

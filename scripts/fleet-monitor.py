@@ -156,7 +156,8 @@ def _load_summary(args, root):
         env["DEVIN_PROJECT_DIR"] = str(root)
         try:
             proc = subprocess.run(
-                [sys.executable, str(script), "--summary",
+                [sys.executable, str(script), "--summary", "--detail", "full",
+                 "--max-records", "0",
                  "--stale-minutes", str(args.stale_minutes)],
                 capture_output=True, text=True, encoding="utf-8",
                 errors="replace", timeout=30, env=env)

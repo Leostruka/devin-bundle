@@ -69,7 +69,7 @@ def test_summary_sorts_attention_states_and_preserves_source_semantics(tmp_path)
     write_jsonl(trace_path(proj), manual)
     write_jsonl(dispatch_path(state), dispatch)
 
-    r = run_summary(proj, state)
+    r = run_summary(proj, state, extra=["--detail", "full"])
     out = json.loads(r.stdout)
     assert r.returncode == 0 and out["ok"] is True
     assert [row["state"] for row in out["records"]] == [
@@ -110,7 +110,7 @@ def test_dispatch_only_fresh_is_unknown_and_old_is_stale_running(tmp_path):
          "title": "bad timestamp dispatch"},
     ])
 
-    r = run_summary(proj, state)
+    r = run_summary(proj, state, extra=["--detail", "full"])
     out = json.loads(r.stdout)
     assert r.returncode == 0 and out["ok"] is True
     rows = by_title(out)
@@ -126,6 +126,28 @@ def test_dispatch_only_fresh_is_unknown_and_old_is_stale_running(tmp_path):
     bad_ts = rows["bad timestamp dispatch"]
     assert bad_ts["state"] == "unknown"
     assert bad_ts["age_seconds"] is None
+
+
+def test_unattributed_dispatch_rows_are_invalid_evidence_not_lanes(tmp_path):
+    proj = tmp_path / "proj"
+    state = tmp_path / "state"
+    now = int(time.time())
+    write_jsonl(dispatch_path(state), [
+        {"ts": now - 20, "session_id": "", "profile": "domain",
+         "title": "legacy empty-session test noise"},
+        {"ts": now - 20, "profile": "issue-tracker",
+         "title": "legacy missing-session test noise"},
+        {"ts": now - 20, "session_id": "sess", "profile": "implementer",
+         "title": "attributed dispatch"},
+    ])
+
+    r = run_summary(proj, state)
+    out = json.loads(r.stdout)
+    assert [row["title"] for row in out["records"]] == ["attributed dispatch"]
+    assert out["sources"]["dispatch_ledger"]["rows_seen"] == 3
+    assert out["sources"]["dispatch_ledger"]["invalid_records"] == 2
+    assert out["records_total"] == 1
+    assert out["status"] == "degraded"
 
 
 def test_running_row_without_lane_identity_has_low_confidence(tmp_path):
@@ -204,7 +226,7 @@ def test_truncated_dispatch_title_correlates_without_profile_merge(tmp_path):
          "title": title[:80]},
     ])
 
-    r = run_summary(proj, state)
+    r = run_summary(proj, state, extra=["--detail", "full"])
     out = json.loads(r.stdout)
     assert len(out["records"]) == 1
     row = out["records"][0]
@@ -359,6 +381,35 @@ def test_summary_records_cap_is_explicit_and_counted(tmp_path):
     assert out["omitted_by_state"]["blocked"] == 1
 
 
+def test_compact_default_omits_verbose_evidence_and_full_preserves_it(tmp_path):
+    proj = tmp_path / "proj"
+    state = tmp_path / "state"
+    now = int(time.time())
+    write_jsonl(trace_path(proj), [
+        {"id": "compact", "agent": "implementer", "title": "compact lane",
+         "status": "running", "blocked": True, "ts": now - 10},
+    ])
+
+    compact = json.loads(run_summary(proj, state).stdout)
+    row = compact["records"][0]
+    assert compact["detail"] == "compact"
+    assert "correlation" not in row
+    assert "provenance" not in row
+    assert "attention_rank" not in row
+    assert "path" not in compact["sources"]["manual_trace"]
+    assert compact["full_detail_hint"]
+    assert row["state"] == "blocked"
+    assert row["reasons"]
+
+    full = json.loads(run_summary(
+        proj, state, extra=["--detail", "full"]).stdout)
+    full_row = full["records"][0]
+    assert full["detail"] == "full"
+    assert "correlation" in full_row
+    assert "provenance" in full_row
+    assert "path" in full["sources"]["manual_trace"]
+
+
 def test_invalid_attention_horizon_is_nonzero_error(tmp_path):
     r = run_summary(tmp_path / "proj", tmp_path / "state",
                     extra=["--attention-hours", "0"])
@@ -375,7 +426,7 @@ def test_summary_ignores_schema_invalid_manual_rows_but_reports_them(tmp_path):
          "status": "running", "ts": now - 10},
     ])
 
-    r = run_summary(proj, state)
+    r = run_summary(proj, state, extra=["--detail", "full"])
     out = json.loads(r.stdout)
     assert [row["title"] for row in out["records"]] == ["valid lane"]
     assert out["records_total"] == 1
@@ -396,8 +447,8 @@ def test_default_summary_cap_is_context_safe(tmp_path):
 
     r = run_summary(proj, state)
     out = json.loads(r.stdout)
-    assert len(out["records"]) == 20
+    assert len(out["records"]) == 5
     assert out["counts"]["blocked"] == 25
-    assert out["records_returned"] == 20
-    assert out["omitted_records"] == 5
+    assert out["records_returned"] == 5
+    assert out["omitted_records"] == 20
 

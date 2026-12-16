@@ -128,8 +128,10 @@ triage from `--pending` or raw ledger reads. Handle rows in summary order:
 before fresh `running` work; `done` rows carry explicit closure evidence.
 Dispatch-only rows are hook evidence of dispatch admission, not lifecycle
 proof: fresh silence is `unknown`, old silence is low-confidence
-`stale-running`, and neither state proves completion or failure. Use each
-row's `provenance`, `confidence`, `age_seconds`, and `reasons` when updating
+`stale-running`, and neither state proves completion or failure. The default
+summary is compact; use `--detail full` when `provenance` or correlation
+internals are needed. Use each row's `confidence`, `age_seconds`, and
+`reasons` when updating
 the board; do not merge the manual trace `profile` with the dispatch ledger
 subagent `profile`. When a lane is blocked or escalates, update the trace
 payload with explicit structured evidence (`blocked: true` or

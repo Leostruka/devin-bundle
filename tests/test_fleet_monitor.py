@@ -120,16 +120,17 @@ def test_default_input_invokes_subagent_trace_summary(tmp_path):
     devin_dir = tmp_path / ".devin"
     devin_dir.mkdir()
     old = int(time.time()) - 3600
-    record = {
-        "id": "sdirect",
+    records = [{
+        "id": "sdirect{}".format(index),
         "status": "running",
         "ts": old,
         "updated": old,
-        "title": "direct trace lane",
+        "title": "direct trace lane {}".format(index),
         "agent": "implementer",
-    }
+    } for index in range(7)]
     (devin_dir / "subagent-trace.jsonl").write_text(
-        json.dumps(record) + "\n", encoding="utf-8")
+        "".join(json.dumps(record) + "\n" for record in records),
+        encoding="utf-8")
 
     result = run([
         "--root", str(tmp_path),
@@ -140,8 +141,9 @@ def test_default_input_invokes_subagent_trace_summary(tmp_path):
 
     assert result.returncode == 0, result.stderr + result.stdout
     assert out["inputs"]["summary_source"] == "subagent-trace --summary"
-    assert [row["action"] for row in out["actions"]] == ["resume_nudge"]
-    assert out["actions"][0]["lane"] == "manual:sdirect"
+    assert [row["action"] for row in out["actions"]] == ["resume_nudge"] * 7
+    assert {row["lane"] for row in out["actions"]} == {
+        "manual:sdirect{}".format(index) for index in range(7)}
 
 
 def test_apply_journals_one_action_and_second_apply_is_cooldown_suppressed(tmp_path):

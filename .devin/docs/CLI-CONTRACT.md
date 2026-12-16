@@ -254,8 +254,12 @@ emitters; all agent-facing stdout funnels through `media_osint.py`.
   unaffected. `install-ledger reconcile` defaults to `compact`: exact
   five-state counts plus at most 50 rows per state, with explicit
   `omitted_rows` and `truncated`; `--detail full` restores the uncapped
-  legacy row lists for automation that needs every path. Passthrough
-  wrappers otherwise defer verbosity to upstream tools.
+  legacy row lists for automation that needs every path.
+  `subagent-trace --summary` defaults to `compact` and five returned rows:
+  exact attention counts plus bounded lane rows without provenance,
+  correlation internals, or source paths; `--detail full` restores those
+  internals and `--max-records 0` remains the uncapped automation input.
+  Passthrough wrappers otherwise defer verbosity to upstream tools.
 
 ## References
 

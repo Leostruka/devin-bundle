@@ -36,7 +36,9 @@ evidence older than --attention-hours becomes inactive: neither proof of
 completion nor proof of running, and not an attention item without fresh
 verification. Inactive rows are counted but omitted from records unless
 --include-inactive is passed; --max-records bounds the returned rows (0 means
-no cap).
+no cap). Summary detail is compact by default for context safety; use
+--detail full for provenance, correlation internals, complete trust-contract
+text, and source paths required by automation.
 
 JSON envelopes; exit non-zero on {"ok": false}. Fail-open on I/O errors.
 """
@@ -76,7 +78,13 @@ ATTENTION_ORDER = {
 }
 AUTO_MATCH_WINDOW_SECONDS = 600
 DEFAULT_ATTENTION_HOURS = 24.0
-DEFAULT_MAX_RECORDS = 20
+DEFAULT_MAX_RECORDS = 5
+DETAIL_CHOICES = ("compact", "full")
+COMPACT_RECORD_FIELDS = (
+    "ref", "title", "agent", "manual_profile", "dispatch_profile",
+    "session_id", "state", "confidence", "needs_attention", "age_seconds",
+    "manual_status", "notes", "closure_evidence", "reasons",
+)
 TERMINAL_STATUSES = frozenset(("done", "killed", "timeout"))
 BLOCKED_STATUSES = frozenset(("blocked", "killed", "timeout"))
 REVIEW_PASS_VALUES = frozenset(("approved", "pass", "passed", "clean"))
@@ -363,7 +371,7 @@ def _dispatch_provenance(rec, path, index):
     return {
         "source": "dispatch_ledger",
         "path": path,
-        "record_index": index,
+        "record_index": rec.get("_source_record_index", index),
         "session_id": rec.get("session_id", ""),
         "ts": rec.get("ts"),
         "profile": rec.get("profile", ""),
@@ -385,6 +393,17 @@ def _valid_manual_record(record):
         and isinstance(record.get("id"), str) and record.get("id").strip()
         and record.get("status") in STATUSES
         and _has_lane_identity(record))
+
+
+def _valid_dispatch_record(record):
+    # validate-tool-args has refused unattributed dispatch records since the
+    # session-attribution hardening: without session_id the row cannot support
+    # budget accounting, live-session correlation, or control action. Legacy
+    # test rows remain evidence-quality noise, not fleet lanes.
+    return (
+        isinstance(record, dict)
+        and isinstance(record.get("session_id"), str)
+        and bool(record.get("session_id").strip()))
 
 
 def _classify_entry(manual, dispatch, correlation, age_seconds,
@@ -611,11 +630,49 @@ def _source_info(path, loaded):
     }
 
 
+def _compact_source_info(info):
+    return {
+        key: info[key]
+        for key in ("present", "unreadable", "rows_seen", "malformed_lines",
+                    "records_used", "invalid_records")
+        if key in info
+    }
+
+
+def _compact_fleet_report(report):
+    compact = dict(report)
+    compact["detail"] = "compact"
+    compact["full_detail_hint"] = (
+        "use --detail full for provenance, correlation internals, source paths, "
+        "and complete trust-contract text")
+    compact["source_semantics"] = {
+        "manual_trace": "self-report; completion is not process proof",
+        "dispatch_ledger": "dispatch admission evidence only",
+        "correlation": "heuristic linking only; trust semantics stay separate",
+    }
+    compact["confidence_semantics"] = (
+        "lifecycle confidence from visible evidence; low means verify before acting")
+    compact["attention_input_contract"] = (
+        "structured blocked=true or needs_human=true drive attention states")
+    compact["closure_evidence_contract"] = (
+        "done leaves attention only with explicit review/closure evidence")
+    compact["sources"] = {
+        name: _compact_source_info(info)
+        for name, info in report["sources"].items()
+    }
+    compact["records"] = [
+        {key: row.get(key) for key in COMPACT_RECORD_FIELDS}
+        for row in report["records"]
+    ]
+    return compact
+
+
 def build_fleet_summary(trace_loaded, dispatch_loaded, trace_path,
                         dispatch_path, now, stale_after_seconds,
                         attention_after_seconds=DEFAULT_ATTENTION_HOURS * 3600.0,
                         include_inactive=False,
-                        max_records=DEFAULT_MAX_RECORDS):
+                        max_records=DEFAULT_MAX_RECORDS,
+                        detail="compact"):
     manual_records = []
     invalid_manual_records = 0
     for index, row in enumerate(trace_loaded["records"]):
@@ -625,8 +682,17 @@ def build_fleet_summary(trace_loaded, dispatch_loaded, trace_path,
             manual_records.append(row)
         else:
             invalid_manual_records += 1
+    dispatch_records = []
+    invalid_dispatch_records = 0
+    for index, row in enumerate(dispatch_loaded["records"]):
+        if _valid_dispatch_record(row):
+            row = dict(row)
+            row["_source_record_index"] = index
+            dispatch_records.append(row)
+        else:
+            invalid_dispatch_records += 1
     entries = _fleet_entries(
-        manual_records, dispatch_loaded["records"],
+        manual_records, dispatch_records,
         trace_path, dispatch_path, now, stale_after_seconds,
         attention_after_seconds)
     entries.sort(key=lambda row: (
@@ -650,13 +716,16 @@ def build_fleet_summary(trace_loaded, dispatch_loaded, trace_path,
     degraded = (
         trace_loaded["unreadable"] or dispatch_loaded["unreadable"]
         or trace_loaded["malformed_lines"] or dispatch_loaded["malformed_lines"]
-        or invalid_manual_records)
+        or invalid_manual_records or invalid_dispatch_records)
     manual_source = _source_info(trace_path, trace_loaded)
     manual_source["invalid_records"] = invalid_manual_records
+    dispatch_source = _source_info(dispatch_path, dispatch_loaded)
+    dispatch_source["invalid_records"] = invalid_dispatch_records
     return {
         "ok": True,
         "status": "degraded" if degraded else "ok",
         "mode": "fleet-summary",
+        "detail": detail,
         "generated_at": int(now),
         "stale_after_seconds": int(stale_after_seconds),
         "data_status": "populated" if entries else "empty",
@@ -686,7 +755,7 @@ def build_fleet_summary(trace_loaded, dispatch_loaded, trace_path,
             "pr_status=merged, or resolution approved/closed/complete/completed/merged"),
         "sources": {
             "manual_trace": manual_source,
-            "dispatch_ledger": _source_info(dispatch_path, dispatch_loaded),
+            "dispatch_ledger": dispatch_source,
         },
         "counts": counts,
         "attention_required": sum(
@@ -729,7 +798,10 @@ def _summary(args):
         time.time(), args.stale_minutes * 60.0,
         attention_after_seconds=args.attention_hours * 3600.0,
         include_inactive=args.include_inactive,
-        max_records=args.max_records)
+        max_records=args.max_records,
+        detail=args.detail)
+    if args.detail == "compact":
+        report = _compact_fleet_report(report)
     print(_dumps(report, indent=1, ensure_ascii=False))
     return 0
 
@@ -851,6 +923,8 @@ def main(argv=None):
                    help="include inactive rows in records (they are always counted)")
     p.add_argument("--max-records", type=int, default=DEFAULT_MAX_RECORDS,
                    help="cap returned record rows; 0 means uncapped")
+    p.add_argument("--detail", choices=DETAIL_CHOICES, default="compact",
+                   help="summary detail level; full preserves provenance and correlation internals")
     p.add_argument("--abort", default=None)
     p.add_argument("--clear-abort", dest="clear_abort", default=None)
     args = p.parse_args(argv[1:])
