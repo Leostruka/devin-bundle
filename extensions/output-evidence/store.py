@@ -17,7 +17,7 @@ whose Elastic License 2.0 forbids copying):
 Commands:
   put     read content from stdin or --file, redact, store, return hash
   query   FTS5 ranked search with redacted snippets
-  recall  fetch a blob by hash inline (default) or to --out file
+  recall  fetch a bounded inline view by default, or complete bytes with --full/--out
   stats   store size/entry/redaction counters
   gc      orphan and max-age cleanup, dry-run unless --yes
 
@@ -57,6 +57,7 @@ SQLITE_LOCK_ATTEMPTS = 4
 SQLITE_LOCK_RETRY_BASE_S = 0.02
 BINARY_SNIFF_BYTES = 8192
 SNIPPET_TOKENS = 32
+DEFAULT_RECALL_MAX_BYTES = 8192
 
 
 def _bundle_version():
@@ -384,14 +385,34 @@ def cmd_recall(args):
         _emit({"ok": True, "status": "ok", "result": {
             "sha256": digest, "bytes": len(raw), "out": str(out_path)}})
         return 0
+    max_bytes = (DEFAULT_RECALL_MAX_BYTES if args.max_bytes is None
+                 else args.max_bytes)
+    if max_bytes <= 0:
+        return _fail("--max-bytes must be a positive integer")
+    if args.full and args.max_bytes is not None:
+        return _fail("--full and --max-bytes are mutually exclusive")
+    view = raw
+    truncated = False
+    if not args.full and len(raw) > max_bytes:
+        view = raw[:max_bytes]
+        truncated = True
     encoding = "binary" if _is_binary(raw) else "utf-8"
     if encoding == "binary":
-        content = base64.b64encode(raw).decode("ascii")
+        content = base64.b64encode(view).decode("ascii")
     else:
-        content = raw.decode("utf-8", errors="replace")
-    _emit({"ok": True, "status": "ok", "result": {
+        content = view.decode("utf-8", errors="replace")
+    result = {
         "sha256": digest, "bytes": len(raw), "encoding": encoding,
-        "content": content}})
+        "returned_bytes": len(view), "truncated": truncated,
+        "content": content}
+    if truncated:
+        result["truncation"] = {
+            "max_bytes": max_bytes,
+            "omitted_bytes": len(raw) - len(view),
+            "complete_file_hint": "use --out PATH to write the complete blob to a file",
+            "full_inline_hint": "use --full only when the complete inline payload is intended",
+        }
+    _emit({"ok": True, "status": "ok", "result": result})
     return 0
 
 
@@ -507,6 +528,10 @@ def main(argv=None):
     p_recall = sub.add_parser("recall")
     p_recall.add_argument("sha256")
     p_recall.add_argument("--out", default="")
+    p_recall.add_argument("--max-bytes", type=int, default=None,
+                          help="inline byte budget, default 8192")
+    p_recall.add_argument("--full", action="store_true",
+                          help="return the complete blob inline")
     p_recall.set_defaults(func=cmd_recall)
 
     p_stats = sub.add_parser("stats")

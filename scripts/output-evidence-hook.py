@@ -107,9 +107,10 @@ def main():
     context = (
         "output-evidence: archived complete overflow output "
         "sha256=%s bytes=%s redactions=%s encoding=%s. "
-        "Recall with `python extensions/output-evidence/store.py recall %s`."
+        "Recall bounded with `python extensions/output-evidence/store.py recall %s`; "
+        "complete file with `python extensions/output-evidence/store.py recall %s --out <path>`."
         % (result["sha256"], result["bytes"], result["redactions"],
-           result["encoding"], result["sha256"]))
+           result["encoding"], result["sha256"], result["sha256"]))
     json.dump({"hookSpecificOutput": {
         "hookEventName": "PostToolUse",
         "additionalContext": context,

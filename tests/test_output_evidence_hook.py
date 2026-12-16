@@ -48,6 +48,8 @@ def test_overflow_archived_redacted_and_hash_returned(tmp_path):
     assert "output-evidence" in ctx
     assert "sha256=" in ctx
     assert "redactions=1" in ctx
+    assert "Recall bounded with" in ctx
+    assert "--out <path>" in ctx
     digest = ctx.split("sha256=", 1)[1].split()[0]
     blob = root / "blobs" / digest[:2] / digest
     content = blob.read_bytes().decode("utf-8")

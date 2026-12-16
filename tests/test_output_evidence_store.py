@@ -119,11 +119,68 @@ def test_binary_roundtrip(store):
     assert base64.b64decode(result["content"]) == payload
 
 
+def test_recall_large_text_is_bounded_by_default(store):
+    text = "0123456789abcdef\n" * 1024
+    res = put_text(store, text)
+    proc = run_cli(store, ["recall", res["sha256"]], expect_rc=0)
+    result = parse_envelope(proc)["result"]
+    assert result["bytes"] == len(text.encode("utf-8"))
+    assert result["truncated"] is True
+    assert result["returned_bytes"] == 8192
+    assert len(result["content"].encode("utf-8")) == 8192
+    assert result["content"].startswith(text[:128])
+    assert not result["content"].endswith(text[-128:])
+    assert result["truncation"]["omitted_bytes"] == result["bytes"] - 8192
+    assert "--out" in result["truncation"]["complete_file_hint"]
+    assert "--full" in result["truncation"]["full_inline_hint"]
+
+
+def test_recall_full_returns_complete_large_text(store):
+    text = "0123456789abcdef\n" * 1024
+    res = put_text(store, text)
+    proc = run_cli(store, ["recall", res["sha256"], "--full"], expect_rc=0)
+    result = parse_envelope(proc)["result"]
+    assert result["content"] == text
+    assert result["returned_bytes"] == result["bytes"]
+    assert result["truncated"] is False
+
+
+def test_recall_max_bytes_controls_inline_budget(store):
+    text = "x" * 1024
+    res = put_text(store, text)
+    proc = run_cli(store, ["recall", res["sha256"], "--max-bytes", "128"],
+                   expect_rc=0)
+    result = parse_envelope(proc)["result"]
+    assert result["content"] == "x" * 128
+    assert result["returned_bytes"] == 128
+    assert result["truncated"] is True
+
+
+def test_recall_out_writes_complete_large_blob(store):
+    text = "0123456789abcdef\n" * 1024
+    res = put_text(store, text)
+    out = store / "complete.txt"
+    proc = run_cli(store, ["recall", res["sha256"], "--out", str(out)],
+                   expect_rc=0)
+    result = parse_envelope(proc)["result"]
+    assert result["bytes"] == len(text.encode("utf-8"))
+    assert out.read_text(encoding="utf-8") == text
+
+
+def test_recall_rejects_nonpositive_max_bytes(store):
+    res = put_text(store, "content")
+    proc = run_cli(store, ["recall", res["sha256"], "--max-bytes", "0"])
+    assert proc.returncode != 0
+    env = parse_envelope(proc)
+    assert env["ok"] is False
+    assert "max-bytes" in env["result"]["error"]
+
+
 def test_large_output_64kib(store):
     text = ("line %05d of large tool output\n" % 1) * 2200  # ~64KiB
     res = put_text(store, text)
     assert res["bytes"] >= 60 * 1024
-    proc = run_cli(store, ["recall", res["sha256"]], expect_rc=0)
+    proc = run_cli(store, ["recall", res["sha256"], "--full"], expect_rc=0)
     assert parse_envelope(proc)["result"]["content"] == text
 
 
