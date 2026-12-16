@@ -59,6 +59,12 @@ _HMS = re.compile(r"\d+:\d{2}:\d{2}(\.\d+)?")
 # "in 3:52" is an MM:SS duration, not a time-of-day - corpus scan 2026-11-30:
 # every "in M:SS" occurrence in the ledger corpus is a runtime duration.
 _IN_DUR = re.compile(r"\bin\s+\d{1,2}:\d{2}\b", re.I)
+_SCHEDULE_TIME = re.compile(
+    r"\b(?:hard\s+stop|deadline|due|until|before|até|ate)\s*:?\s*"
+    r"\d{1,2}:\d{2}\b", re.I)
+_CLOCK_SOURCED_TIME = re.compile(
+    r"\b\d{1,2}:\d{2}\s*[-(]?\s*(?:wall-)?clock"
+    r"(?:-verified|-verificado|-verificada)?\b", re.I)
 _IPPORT = re.compile(r"\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}(:\d+)?")
 _TOD = re.compile(r"\b\d{1,2}:\d{2}\b")
 
@@ -72,6 +78,8 @@ def _violations(line):
     stripped = _IPPORT.sub("", stripped)
     stripped = _HMS.sub("", stripped)
     stripped = _IN_DUR.sub("", stripped)
+    stripped = _SCHEDULE_TIME.sub("", stripped)
+    stripped = _CLOCK_SOURCED_TIME.sub("", stripped)
     return [m.group() for m in _TOD.finditer(stripped)
             if _claim_near_time(stripped, m.start(), m.end())]
 

@@ -47,8 +47,12 @@ def test_method_token_lists_in_sync():
     spec = importlib.util.spec_from_file_location("ledger_time_claims", hook_path)
     hook_mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(hook_mod)
-    from audit_checks.m_evidence import _MEASUREMENT, _CLAIM_PROXIMITY_CHARS
+    from audit_checks.m_evidence import (
+        _MEASUREMENT, _CLAIM_PROXIMITY_CHARS, _SCHEDULE_TIME,
+        _CLOCK_SOURCED_TIME)
     assert hook_mod._METHOD_TOKEN.pattern == _MEASUREMENT.pattern
+    assert hook_mod._SCHEDULE_TIME.pattern == _SCHEDULE_TIME.pattern
+    assert hook_mod._CLOCK_SOURCED_TIME.pattern == _CLOCK_SOURCED_TIME.pattern
     assert hook_mod._CLAIM_PROXIMITY_CHARS == _CLAIM_PROXIMITY_CHARS
 
 
@@ -251,5 +255,58 @@ def test_sentence_boundary_separates_claim_from_schedule_time(tmp_path):
     ledger = tmp_path / "l.md"
     ledger.write_text(
         "Decision support vendor-primary verified. HARD STOP 18:00 will be met.\n",
+        encoding="utf-8")
+    assert scan_ledger_prose_claims(str(ledger)) == []
+
+
+def test_schedule_deadline_times_are_not_measurement_claims():
+    """Deadline/schedule uses are not clock readings merely because they use
+    HH:MM syntax. These exact shapes produced permanent audit-warning noise."""
+    assert scan_text_for_narrative_times(
+        "EVIDENCE: PASS - queue: U1 in_progress until 18:00") == []
+    assert scan_text_for_narrative_times(
+        "EVIDENCE: validation must complete before 18:00") == []
+    assert scan_text_for_narrative_times(
+        "EVIDENCE: deadline 18:00 for the closeout") == []
+    assert scan_text_for_narrative_times(
+        "HARD STOP 18:00 - remaining: final numbers refresh") == []
+
+
+def test_clock_sourced_time_counts_as_method_evidence():
+    """`17:26 clock-verified` explicitly names the measurement source. The
+    lint should still reject bare claim-words, not this sourced form."""
+    assert scan_text_for_narrative_times(
+        "## FINAL CLOSEOUT v2 (17:26 clock-verified)") == []
+
+
+def test_clockless_measured_time_still_flagged():
+    findings = scan_text_for_narrative_times(
+        "completed 18:00 clockless measured")
+    assert len(findings) == 1 and findings[0][0] == "18:00"
+
+
+def test_unrelated_clock_mention_does_not_excuse_bare_claim():
+    findings = scan_text_for_narrative_times(
+        "clock battery died; finished 16:55 measured")
+    assert len(findings) == 1 and findings[0][0] == "16:55"
+
+
+def test_queue_deadline_evidence_line_not_flagged(tmp_path):
+    from audit_checks.m_evidence import scan_ledger_evidence_lines
+    ledger = tmp_path / "l.md"
+    ledger.write_text(
+        "EVIDENCE: PASS - queue: U1 in_progress until 18:00; "
+        "H2 implementation validation in progress.\n",
+        encoding="utf-8")
+    assert scan_ledger_evidence_lines(str(ledger)) == []
+
+
+def test_real_clock_verified_prose_shapes_not_flagged(tmp_path):
+    from audit_checks.m_evidence import scan_ledger_prose_claims
+    ledger = tmp_path / "l.md"
+    ledger.write_text(
+        "Final validation running for 38-commit state. HARD STOP 18:00 "
+        "clock-verified - remaining: final numbers refresh.\n"
+        "## FINAL CLOSEOUT v2 (17:26 clock-verified)\n",
         encoding="utf-8")
     assert scan_ledger_prose_claims(str(ledger)) == []

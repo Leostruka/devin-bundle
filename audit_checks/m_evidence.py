@@ -28,6 +28,12 @@ _ISO = re.compile(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2})?")
 _HMS = re.compile(r"\d+:\d{2}:\d{2}(\.\d+)?")
 # "in 3:52" is an MM:SS duration, not a time-of-day (corpus evidence 2026-11-30)
 _IN_DUR = re.compile(r"\bin\s+\d{1,2}:\d{2}\b", re.I)
+_SCHEDULE_TIME = re.compile(
+    r"\b(?:hard\s+stop|deadline|due|until|before|até|ate)\s*:?\s*"
+    r"\d{1,2}:\d{2}\b", re.I)
+_CLOCK_SOURCED_TIME = re.compile(
+    r"\b\d{1,2}:\d{2}\s*[-(]?\s*(?:wall-)?clock"
+    r"(?:-verified|-verificado|-verificada)?\b", re.I)
 _IPPORT = re.compile(r"\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}(:\d+)?")
 _TOD = re.compile(r"\b\d{1,2}:\d{2}\b")
 _EVIDENCE_LINE = re.compile(r"^\s*(?:[-*]\s*)?(?:\*\*)?EVIDENCE")
@@ -48,6 +54,8 @@ def _strip_non_claims(text):
     text = _IPPORT.sub("", text)
     text = _HMS.sub("", text)
     text = _IN_DUR.sub("", text)
+    text = _SCHEDULE_TIME.sub("", text)
+    text = _CLOCK_SOURCED_TIME.sub("", text)
     return text
 
 

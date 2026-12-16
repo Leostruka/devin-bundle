@@ -183,3 +183,24 @@ def test_allows_sentence_boundary_before_schedule_time(tmp_path):
     content = "Decision support vendor-primary verified. HARD STOP 18:00 will be met.\n"
     p = _run(_write(target, content), cwd=str(tmp_path))
     assert p.returncode == 0
+
+
+def test_allows_clock_sourced_verified_time(tmp_path):
+    target = _ledger(tmp_path)
+    content = "## FINAL CLOSEOUT v2 (17:26 clock-verified)\n"
+    p = _run(_write(target, content), cwd=str(tmp_path))
+    assert p.returncode == 0
+
+
+def test_allows_deadline_schedule_with_nearby_claim_word(tmp_path):
+    target = _ledger(tmp_path)
+    content = "verified queue state: U1 in_progress until 18:00.\n"
+    p = _run(_write(target, content), cwd=str(tmp_path))
+    assert p.returncode == 0
+
+
+def test_unrelated_clock_mention_still_blocks_bare_claim(tmp_path):
+    target = _ledger(tmp_path)
+    content = "clock battery died; finished 16:55 measured\n"
+    p = _run(_write(target, content), cwd=str(tmp_path))
+    assert p.returncode == 2
