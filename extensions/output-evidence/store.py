@@ -115,6 +115,11 @@ def _fail(message, rc=2, **extra):
 # an incident. Shapes are specific first, generic assignment last with a
 # 16-char high-entropy floor to limit false positives.
 
+_GENERIC_SECRET_PATTERN = re.compile(
+    r"(?i)((?:api[_-]?key|access[_-]?key|secret|token|password|passwd)"
+    r"[\"']?\s*[:=]\s*)"
+    r"(?:\"([^\"]{16,})\"|'([^']{16,})'|([^\s\"']{16,}))")
+
 _SECRET_SHAPES = [
     ("private-key", re.compile(
         r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----"
@@ -131,18 +136,94 @@ _SECRET_SHAPES = [
         r"(?i)(\bBearer[ \t]+)[A-Za-z0-9._~+/=-]{16,}")),
     ("jwt", re.compile(
         r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{5,}\b")),
-    ("generic-secret", re.compile(
-        r"(?i)((?:api[_-]?key|access[_-]?key|secret|token|password|passwd)"
-        r"[\"']?\s*[:=]\s*)"
-        r"(?:\"([^\"]{16,})\"|'([^']{16,})'|([^\s\"']{16,}))")),
+    ("generic-secret", _GENERIC_SECRET_PATTERN),
 ]
+
+_GENERIC_SECRET_KEYWORDS = (
+    "api_key", "api-key", "apikey",
+    "access_key", "access-key", "accesskey",
+    "secret", "token", "password", "passwd")
+_GENERIC_KEY_CANDIDATE = re.compile(r"(?i)[ytnd][\"']?\s*[:=]")
+_ASCII_FAST_PATH_MIN_CHARS = 256
+
+
+def _shape_marker_present(kind, text, lower):
+    if kind == "private-key":
+        return "PRIVATE KEY" in text
+    if kind == "aws-access-key":
+        return "AKIA" in text
+    if kind == "github-token":
+        return any(marker in text for marker in (
+            "ghp_", "gho_", "ghs_", "ghr_", "ghu_"))
+    if kind == "github-pat":
+        return "github_pat_" in text
+    if kind == "openai-key":
+        return "sk-" in text
+    if kind == "slack-token":
+        return "xox" in text
+    if kind == "bearer-token":
+        return "bearer" in lower
+    if kind == "jwt":
+        return "eyJ" in text
+    return True
+
+
+def _generic_key_start(lower, end):
+    for keyword in _GENERIC_SECRET_KEYWORDS:
+        start = end - len(keyword)
+        if start >= 0 and lower.startswith(keyword, start):
+            return start
+    return None
+
+
+def _generic_replacement(match):
+    redacted = "[REDACTED:generic-secret]"
+    if match.group(2) is not None:
+        return match.group(1) + '"' + redacted + '"'
+    if match.group(3) is not None:
+        return match.group(1) + "'" + redacted + "'"
+    return match.group(1) + redacted
+
+
+def _redact_generic_ascii(text):
+    lower = text.lower()
+    out = []
+    cursor = 0
+    search_from = 0
+    count = 0
+    for candidate in _GENERIC_KEY_CANDIDATE.finditer(text):
+        key_end = candidate.start() + 1
+        start = _generic_key_start(lower, key_end)
+        if start is None or start < search_from:
+            continue
+        match = _GENERIC_SECRET_PATTERN.match(text, start)
+        if match is None:
+            continue
+        out.append(text[cursor:start])
+        out.append(_generic_replacement(match))
+        cursor = match.end()
+        search_from = match.end()
+        count += 1
+    if not count:
+        return text, 0
+    out.append(text[cursor:])
+    return "".join(out), count
 
 
 def redact(text):
     """Return (redacted_text, redaction_count). Pure function."""
     count = 0
+    ascii_fast_path = len(text) >= _ASCII_FAST_PATH_MIN_CHARS and text.isascii()
+    lower = text.lower() if ascii_fast_path else ""
 
     for kind, pattern in _SECRET_SHAPES:
+        if ascii_fast_path and not _shape_marker_present(kind, text, lower):
+            continue
+        if kind == "generic-secret" and ascii_fast_path:
+            text, hits = _redact_generic_ascii(text)
+            count += hits
+            continue
+
         def _sub(match, kind=kind):
             nonlocal count
             count += 1
@@ -152,12 +233,7 @@ def redact(text):
                 # preserve assignment syntax and quote style, redact only
                 # the value. Groups 2/3/4 are double-quoted, single-quoted,
                 # and unquoted secret-shaped values.
-                redacted = "[REDACTED:generic-secret]"
-                if match.group(2) is not None:
-                    return match.group(1) + '"' + redacted + '"'
-                if match.group(3) is not None:
-                    return match.group(1) + "'" + redacted + "'"
-                return match.group(1) + redacted
+                return _generic_replacement(match)
             return "[REDACTED:%s]" % kind
         text = pattern.sub(_sub, text)
     return text, count

@@ -6,6 +6,7 @@ lifecycle, benchmark budgets (measured and recorded; asserted with CI
 margin), recall precision@5 on a gold query suite.
 """
 import base64
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -328,6 +329,53 @@ def test_bearer_authorization_is_redacted_preserving_scheme(store):
 def test_short_generic_assignment_is_not_over_redacted(store):
     res = put_text(store, "token=short")
     assert res["redactions"] == 0
+
+
+def test_generic_secret_redaction_characterization():
+    spec = importlib.util.spec_from_file_location(
+        "output_evidence_store_characterization", CLI)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    redacted = "[REDACTED:generic-secret]"
+    cases = [
+        ("plain output", "plain output", 0),
+        ("token=short", "token=short", 0),
+        ("token=123456789012345", "token=123456789012345", 0),
+        ("token=1234567890123456", "token=" + redacted, 1),
+        ("api_key = \"abcdefghijklmnop\"",
+         "api_key = \"" + redacted + "\"", 1),
+        ('{"token":"abcdef1234567890abcdef"}',
+         '{"token":"' + redacted + '"}', 1),
+        ("'password': 'abcdef1234567890abcdef'",
+         "'password': '" + redacted + "'", 1),
+        ("xsecret=abcdef1234567890abcdef",
+         "xsecret=" + redacted, 1),
+        ("SECRET : abcdef1234567890abcdef trailing",
+         "SECRET : " + redacted + " trailing", 1),
+        ("password\t=\nabcdef1234567890abcdef",
+         "password\t=\n" + redacted, 1),
+        ("token  \n =  abcdef1234567890abcdef",
+         "token  \n =  " + redacted, 1),
+        ("token = \"unterminated", "token = \"unterminated", 0),
+        ("api_key=aaaaaaaaaaaaaaaa token=bbbbbbbbbbbbbbbb",
+         "api_key=" + redacted + " token=" + redacted, 2),
+        ("unicode api_key=abcdef1234567890abcdef café",
+         "unicode api_key=" + redacted + " café", 1),
+    ]
+    for source, expected, count in cases:
+        assert module.redact(source) == (expected, count), source
+
+
+def test_generic_redaction_after_length_changing_secret_redaction():
+    spec = importlib.util.spec_from_file_location(
+        "output_evidence_store_length_shift", CLI)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    source = CANARY_BLOCK + "\ntoken=abcdefghijklmnop\n" + "x" * 300
+    redacted, count = module.redact(source)
+    assert "[REDACTED:private-key]" in redacted
+    assert "token=[REDACTED:generic-secret]" in redacted
+    assert count == 2
 
 
 @pytest.mark.parametrize("argv", [
