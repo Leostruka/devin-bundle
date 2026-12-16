@@ -6,7 +6,7 @@ intent files {"kind": "resume_at", "when": <epoch>, "auto": bool, ...}.
 This script is the executor the intents never had:
 
 - scans intents; finds those due (when <= now);
-- REFUSES intents with auto:false (opt-out respected, never executed);
+- REFUSES intents without exact auto:true (opt-in only, never implicit);
 - for due auto-executing intents, computes the afk-loop frontier over
   .devin/scratch/*/issues/*.md and emits the next ready issue key;
 - consumed intents get marked (consumed:true) so they drain once.
@@ -46,8 +46,9 @@ def load_intents(d):
             data = json.loads(open(path, encoding="utf-8",
                                    errors="replace").read())
             out.append({"path": path, **data})
-        except (OSError, ValueError):
-            out.append({"path": path, "kind": "invalid", "auto": False})
+        except (OSError, ValueError) as exc:
+            out.append({"path": path, "kind": "invalid", "auto": False,
+                        "error": str(exc)})
     return out
 
 
@@ -89,6 +90,25 @@ def frontier(issues_glob):
     return ready[0] if ready else None, tickets
 
 
+def mark_consumed(intent, now):
+    """Atomically mark one intent consumed; partial writes never scan as JSON."""
+    path = intent["path"]
+    data = {k: v for k, v in intent.items() if k != "path"}
+    data["consumed"] = True
+    data["consumed_at"] = now
+    tmp = path + ".tmp-%d" % os.getpid()
+    try:
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(data, f)
+            f.write(chr(10))
+        os.replace(tmp, path)
+    finally:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+
+
 def main(argv=None):
     argv = argv if argv is not None else sys.argv
     dry = "--dry-run" in argv
@@ -100,35 +120,47 @@ def main(argv=None):
         if a == "--issues-glob" and i + 1 < len(argv):
             issues_glob = argv[i + 1]
     now = int(time.time())
-    due, refused, pending = [], [], []
+    due, refused, pending, invalid = [], [], [], []
     for it in load_intents(intents_dir):
+        if it.get("kind") == "invalid":
+            invalid.append({"path": it["path"],
+                            "reason": "invalid json: %s" % it.get("error", "parse error")})
+            continue
         if it.get("kind") != "resume_at":
             continue
         if it.get("consumed"):
             continue
-        if int(it.get("when", 0)) > now:
+        when = it.get("when")
+        if not isinstance(when, int) or isinstance(when, bool):
+            invalid.append({"path": it["path"],
+                            "reason": "invalid when: expected epoch integer"})
+            continue
+        if when > now:
             pending.append(it["path"])
             continue
-        if it.get("auto") is False:
+        if it.get("auto") is not True:
             refused.append({"path": it["path"],
-                            "reason": "auto:false - opt-out respected"})
+                            "reason": "exact auto:true required - opt-in only"})
             continue
         due.append(it)
     next_issue, tickets = frontier(issues_glob)
+    consume_errors = []
     if due and not dry:
         for it in due:
-            it["consumed"] = True
-            it["consumed_at"] = now
-            with open(it["path"], "w", encoding="utf-8") as f:
-                json.dump({k: v for k, v in it.items() if k != "path"}, f)
+            try:
+                mark_consumed(it, now)
+            except OSError as exc:
+                consume_errors.append({"path": it["path"], "error": str(exc)})
+    ok = not invalid and not consume_errors
     print(_dumps({
-        "ok": True, "dry_run": dry, "now": now,
+        "ok": ok, "dry_run": dry, "now": now,
         "due": [os.path.basename(x["path"]) for x in due],
         "refused": refused, "pending": [os.path.basename(p) for p in pending],
+        "invalid": invalid, "consume_errors": consume_errors,
         "frontier_total": len(tickets),
         "next_issue": next_issue,
     }, indent=1))
-    return 0
+    return 0 if ok else 2
 
 
 if __name__ == "__main__":

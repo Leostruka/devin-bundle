@@ -103,3 +103,63 @@ def test_bold_colon_status_and_blockers(tmp_path):
     d = json.loads(r.stdout)
     # resolved 01 excluded, 02 blocked by open 03 -> next ready is 03
     assert d["next_issue"] == "03-gate"
+
+def test_malformed_when_is_explicit_error_not_traceback(tmp_path):
+    intents = tmp_path / "intents"
+    intents.mkdir()
+    mk_intent(intents, "bad", "soon", True)
+    r = run("--dry-run", "--intents-dir", str(intents),
+            "--issues-glob", str(tmp_path / "none" / "*.md"))
+    assert r.returncode != 0
+    assert "Traceback" not in r.stderr
+    d = json.loads(r.stdout)
+    assert d["ok"] is False
+    assert d["invalid"][0]["path"].endswith("bad.json")
+    assert "when" in d["invalid"][0]["reason"]
+
+
+def test_invalid_json_intent_is_explicit_not_silent(tmp_path):
+    intents = tmp_path / "intents"
+    intents.mkdir()
+    (intents / "broken.json").write_text("{bad", encoding="utf-8")
+    r = run("--dry-run", "--intents-dir", str(intents),
+            "--issues-glob", str(tmp_path / "none" / "*.md"))
+    assert r.returncode != 0
+    d = json.loads(r.stdout)
+    assert d["ok"] is False
+    assert d["invalid"][0]["path"].endswith("broken.json")
+
+
+def test_missing_or_nonboolean_auto_is_refused(tmp_path):
+    intents = tmp_path / "intents"
+    intents.mkdir()
+    (intents / "missing.json").write_text(json.dumps({
+        "kind": "resume_at", "when": int(time.time()) - 100}),
+        encoding="utf-8")
+    (intents / "string.json").write_text(json.dumps({
+        "kind": "resume_at", "when": int(time.time()) - 100,
+        "auto": "true"}), encoding="utf-8")
+    r = run("--dry-run", "--intents-dir", str(intents),
+            "--issues-glob", str(tmp_path / "none" / "*.md"))
+    assert r.returncode == 0
+    d = json.loads(r.stdout)
+    assert d["due"] == []
+    assert len(d["refused"]) == 2
+    assert all("exact auto:true" in row["reason"] for row in d["refused"])
+
+def test_missing_or_wrong_type_when_is_invalid(tmp_path):
+    intents = tmp_path / "intents"
+    intents.mkdir()
+    for name, value in (("missing", None), ("numeric-string", "1700000000"),
+                        ("boolean", True)):
+        data = {"kind": "resume_at", "auto": True}
+        if value is not None:
+            data["when"] = value
+        (intents / f"{name}.json").write_text(json.dumps(data), encoding="utf-8")
+    r = run("--dry-run", "--intents-dir", str(intents),
+            "--issues-glob", str(tmp_path / "none" / "*.md"))
+    assert r.returncode != 0
+    d = json.loads(r.stdout)
+    assert d["ok"] is False
+    assert len(d["invalid"]) == 3
+    assert d["due"] == []
