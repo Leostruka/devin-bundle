@@ -208,11 +208,98 @@ def test_download_success_copies_metadata_and_reports(tmp_path, monkeypatch):
     assert rc == 0
     assert payload["result"]["downloaded_count"] == 1
     assert "--ignore-config" in commands[0]
-    assert "--write-subs" in commands[0]
-    assert "--write-auto-subs" in commands[0]
+    assert "--write-subs" not in commands[0]
+    assert "--write-auto-subs" not in commands[0]
+    assert "--sub-langs" not in commands[0]
+    assert len(commands) == 1  # no advertised caption track, no caption fetch
     assert (out / "meta" / "Abc123.info.json").exists()
     report = _json(out / "acquisition-report.json")
     assert report["records"][0]["status"] == "downloaded"
+
+
+def test_download_fetches_media_before_targeted_caption_track(tmp_path, monkeypatch):
+    mod, _, rc, out = _prepare_batch(
+        tmp_path, ["https://www.youtube.com/watch?v=abcdefghijk"])
+    cache = tmp_path / "cache"
+    commands = []
+    info = {
+        "id": "abcdefghijk", "extractor_key": "youtube",
+        "webpage_url": "https://www.youtube.com/watch?v=abcdefghijk",
+        "subtitles": {},
+        "automatic_captions": {
+            "en-orig": [{"ext": "vtt", "url": "https://captions.invalid/en"}],
+            "en": [{"ext": "vtt", "url": "https://captions.invalid/en-auto"}],
+        },
+    }
+
+    def fake_run(cmd, **kw):
+        commands.append(list(cmd))
+        if "--skip-download" not in cmd:
+            (cache / "abcdefghijk.info.json").write_text(
+                json.dumps(info), encoding="utf-8")
+            (cache / "abcdefghijk.mp4").write_bytes(b"video")
+        else:
+            (cache / "abcdefghijk.en-orig.vtt").write_text(
+                "WEBVTT" + chr(10) + chr(10) + "hello" + chr(10),
+                encoding="utf-8")
+        return types.SimpleNamespace(returncode=0, stdout="ok", stderr="")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    payload, rc = mod.cmd_download(_ns(
+        out=str(out), media_cache=str(cache), timeout=5, socket_timeout=1,
+        format="worst", dry_run=False))
+    assert rc == 0
+    media_cmd, caption_cmd = commands
+    assert "--write-subs" not in media_cmd
+    assert "--write-auto-subs" not in media_cmd
+    assert "--sub-langs" not in media_cmd
+    assert "--skip-download" in caption_cmd
+    assert "--write-auto-subs" in caption_cmd
+    assert "--write-subs" not in caption_cmd
+    lang_at = caption_cmd.index("--sub-langs") + 1
+    assert caption_cmd[lang_at] == "en-orig"
+    assert "all" not in caption_cmd[lang_at]
+    row = payload["result"]["records"][0]
+    assert row["status"] == "downloaded"
+    assert row["caption_status"] == "downloaded"
+
+
+def test_caption_rate_limit_degrades_but_preserves_downloaded_media(tmp_path, monkeypatch):
+    mod, _, _, out = _prepare_batch(
+        tmp_path, ["https://www.youtube.com/watch?v=abcdefghijk"])
+    cache = tmp_path / "cache"
+    info = {
+        "id": "abcdefghijk", "extractor_key": "youtube",
+        "webpage_url": "https://www.youtube.com/watch?v=abcdefghijk",
+        "subtitles": {},
+        "automatic_captions": {
+            "en-orig": [{"ext": "vtt", "url": "https://captions.invalid/en"}],
+        },
+    }
+
+    def fake_run(cmd, **kw):
+        if "--skip-download" not in cmd:
+            (cache / "abcdefghijk.info.json").write_text(
+                json.dumps(info), encoding="utf-8")
+            (cache / "abcdefghijk.mp4").write_bytes(b"video")
+            return types.SimpleNamespace(returncode=0, stdout="ok", stderr="")
+        return types.SimpleNamespace(
+            returncode=1, stdout="",
+            stderr="ERROR: Unable to download video subtitles for 'en-orig': HTTP Error 429: Too Many Requests")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    payload, rc = mod.cmd_download(_ns(
+        out=str(out), media_cache=str(cache), timeout=5, socket_timeout=1,
+        format="worst", dry_run=False))
+    assert rc == 0
+    assert payload["ok"] is True
+    assert payload["status"] == "degraded"
+    row = payload["result"]["records"][0]
+    assert row["status"] == "downloaded"
+    assert row["caption_status"] == "failed"
+    assert "429" in row["caption_error"]
+    errors = (out / "dl_errors.log").read_text(encoding="utf-8")
+    assert "abcdefghijk | captions |" in errors
 
 
 def test_download_metadata_copy_failure_is_explicit_row_failure(tmp_path, monkeypatch):
@@ -272,8 +359,14 @@ def test_download_resume_backfills_missing_selected_caption_payload(tmp_path, mo
     assert rc == 0
     assert len(calls) == 1
     assert "--skip-download" in calls[0]
-    assert payload["result"]["records"][0]["status"] == "downloaded"
-    assert payload["result"]["records"][0]["caption_backfill"] is True
+    assert "--write-subs" in calls[0]
+    assert "--write-auto-subs" not in calls[0]
+    lang_at = calls[0].index("--sub-langs") + 1
+    assert calls[0][lang_at] == "pt"
+    row = payload["result"]["records"][0]
+    assert row["status"] == "downloaded"
+    assert row["caption_backfill"] is True
+    assert row["caption_status"] == "downloaded"
 
 
 def test_download_failure_is_explicit_and_nonzero(tmp_path, monkeypatch):

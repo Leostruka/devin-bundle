@@ -199,6 +199,37 @@ def caption_payload_available(cache, sid, data):
     return False
 
 
+def _run_ytdlp(cmd, timeout):
+    started = time.monotonic()
+    try:
+        proc = subprocess.run(
+            cmd, capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=timeout,
+        )
+        rc = proc.returncode
+        output = (proc.stdout or "") + "\n--- stderr ---\n" + (proc.stderr or "")
+    except subprocess.TimeoutExpired as exc:
+        rc = 124
+        stdout = exc.stdout if isinstance(exc.stdout, str) else ""
+        stderr = exc.stderr if isinstance(exc.stderr, str) else ""
+        output = (stdout + "\n--- stderr ---\n" + stderr
+                  + f"\ntimeout after {timeout}s")
+    except OSError as exc:
+        rc = 127
+        output = f"OSError: {exc}"
+    return rc, output, round(time.monotonic() - started, 3)
+
+
+def _error_excerpt(output, fallback):
+    lines = [line.strip() for line in output.splitlines() if line.strip()]
+    for line in lines:
+        if "ERROR:" in line:
+            return line[:240]
+    if lines:
+        return lines[-1][:240]
+    return fallback
+
+
 def download_record(url, index, out, cache, args):
     platform, sid = source_id(url)
     if not sid:
@@ -255,57 +286,106 @@ def download_record(url, index, out, cache, args):
     (Path(out) / "meta").mkdir(parents=True, exist_ok=True)
     (Path(out) / "logs").mkdir(parents=True, exist_ok=True)
     ytdlp = shutil.which("yt-dlp") or "yt-dlp"
-    cmd = [
-        ytdlp, url, "--ignore-config", "--write-info-json", "--no-playlist",
-        "--write-subs", "--write-auto-subs", "--sub-langs", "all",
-        "--sub-format", "vtt/srt/best",
-        "--socket-timeout", str(args.socket_timeout),
-        "--retries", "2", "--continue", "-f", args.format,
-        "-o", str(cache / "%(id)s.%(ext)s"),
-    ]
-    if caption_backfill:
-        cmd.insert(2, "--skip-download")
-    started = time.monotonic()
-    try:
-        proc = subprocess.run(
-            cmd, capture_output=True, text=True, encoding="utf-8",
-            errors="replace", timeout=args.timeout,
-        )
-        rc = proc.returncode
-        output = (proc.stdout or "") + "\n--- stderr ---\n" + (proc.stderr or "")
-    except subprocess.TimeoutExpired as exc:
-        rc = 124
-        stdout = exc.stdout if isinstance(exc.stdout, str) else ""
-        stderr = exc.stderr if isinstance(exc.stderr, str) else ""
-        output = stdout + "\n--- stderr ---\n" + stderr + f"\ntimeout after {args.timeout}s"
-    except OSError as exc:
-        rc = 127
-        output = f"OSError: {exc}"
-    elapsed = round(time.monotonic() - started, 3)
+    started_total = time.monotonic()
+    deadline = started_total + args.timeout
+
+    # Media acquisition must never depend on caption success. YouTube exposes
+    # dozens of translated caption tracks; fetching all of them before the
+    # video made one caption 429 destroy the primary visual evidence. Fetch
+    # media plus metadata first, then exactly one selected caption track.
+    media_complete = meta_dst.exists() and media_path is not None
+    rc = 0
+    output = "existing media and metadata; media download skipped"
+    elapsed = 0.0
+    if not media_complete:
+        cmd = [
+            ytdlp, url, "--ignore-config", "--write-info-json", "--no-playlist",
+            "--socket-timeout", str(args.socket_timeout),
+            "--retries", "2", "--continue", "-f", args.format,
+            "-o", str(cache / "%(id)s.%(ext)s"),
+        ]
+        rc, output, elapsed = _run_ytdlp(cmd, args.timeout)
 
     log_path = Path(out) / "logs" / f"{sid}.ytdlp.log"
     log_path.write_text(output, encoding="utf-8", errors="replace")
     info_src = cache / f"{sid}.info.json"
     metadata_copy_error = None
-    if info_src.exists():
+    if not media_complete and info_src.exists():
         try:
             shutil.copy2(info_src, meta_dst)
         except OSError as exc:
             metadata_copy_error = str(exc)
     media_path = find_media(cache, sid)
-    if (rc == 0 and meta_dst.exists() and media_path is not None
-            and metadata_copy_error is None):
-        status = "downloaded"
-    else:
-        status = "failed"
+    media_ok = (rc == 0 and meta_dst.exists() and media_path is not None
+                and metadata_copy_error is None)
+    status = "downloaded" if media_ok else "failed"
+
+    caption_status = "not-run"
+    caption_error = None
+    caption_track = None
+    caption_kind = None
+    caption_returncode = None
+    caption_log_path = None
+    caption_seconds = 0.0
+    if media_ok:
+        meta_data, _ = read_json(meta_dst)
+        caption_track, caption_kind = select_caption_track(meta_data)
+        if not caption_track:
+            caption_status = "none"
+        elif caption_payload_available(cache, sid, meta_data):
+            caption_status = "existing"
+        else:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0.05:
+                caption_status = "failed"
+                caption_error = "caption fetch skipped: item timeout exhausted"
+            else:
+                sub_flag = ("--write-subs" if caption_kind == "manual"
+                            else "--write-auto-subs")
+                caption_cmd = [
+                    ytdlp, url, "--ignore-config", "--skip-download",
+                    "--no-playlist", sub_flag,
+                    "--sub-langs", (caption_track if valid_media_id(caption_track)
+                                    else re.escape(caption_track)),
+                    "--sub-format", "vtt/srt/best",
+                    "--socket-timeout", str(args.socket_timeout),
+                    "--retries", "1",
+                    "-o", str(cache / "%(id)s.%(ext)s"),
+                ]
+                (caption_returncode, caption_output,
+                 caption_seconds) = _run_ytdlp(caption_cmd, remaining)
+                caption_log_path = (Path(out) / "logs"
+                                    / f"{sid}.captions.ytdlp.log")
+                caption_log_path.write_text(
+                    caption_output, encoding="utf-8", errors="replace")
+                meta_data, _ = read_json(meta_dst)
+                if (caption_returncode == 0
+                        and caption_payload_available(cache, sid, meta_data)):
+                    caption_status = "downloaded"
+                else:
+                    caption_status = "failed"
+                    caption_error = _error_excerpt(
+                        caption_output,
+                        "caption track did not produce a local VTT/SRT/json3 payload")
+
+    total_seconds = round(time.monotonic() - started_total, 3)
     return {
         "index": index, "url": url, "id": sid, "status": status,
-        "returncode": rc, "seconds": elapsed,
+        "returncode": rc, "seconds": total_seconds,
+        "media_seconds": elapsed,
         "metadata_copy_error": metadata_copy_error,
         "caption_backfill": caption_backfill,
+        "caption_status": caption_status,
+        "caption_error": caption_error,
+        "caption_track": caption_track,
+        "caption_kind": caption_kind,
+        "caption_returncode": caption_returncode,
+        "caption_seconds": caption_seconds,
         "media_path": str(media_path) if media_path else None,
         "meta_path": str(meta_dst) if meta_dst.exists() else None,
         "log_path": posix_rel(log_path, Path(out)),
+        "caption_log_path": (posix_rel(caption_log_path, Path(out))
+                             if caption_log_path else None),
     }
 
 
@@ -328,6 +408,8 @@ def cmd_download(args):
         for index, url in enumerate(urls, 1)
     ]
     failures = [row for row in records if row["status"] in {"failed", "parse-error"}]
+    caption_failures = [row for row in records
+                        if row.get("caption_status") == "failed"]
     result = {
         "dry_run": bool(args.dry_run),
         "count": len(records),
@@ -336,6 +418,7 @@ def cmd_download(args):
         "downloaded_count": sum(1 for row in records if row["status"] == "downloaded"),
         "skipped_count": sum(1 for row in records if row["status"] == "skipped-existing"),
         "failure_count": len(failures),
+        "caption_failure_count": len(caption_failures),
         "records": records,
     }
     if not args.dry_run:
@@ -344,10 +427,14 @@ def cmd_download(args):
         for row in failures:
             reason = row.get("error") or f"yt-dlp rc={row.get('returncode')}"
             lines.append(f"{row.get('id') or row['url']} | download | {reason} | {row['url']}")
+        for row in caption_failures:
+            reason = row.get("caption_error") or "caption fetch failed"
+            lines.append(f"{row.get('id') or row['url']} | captions | {reason} | {row['url']}")
         (out / "dl_errors.log").write_text(
             "\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
     ok = not failures
-    return envelope(result, ok=ok), 0 if ok else 1
+    status = "degraded" if ok and caption_failures else None
+    return envelope(result, ok=ok, status=status), 0 if ok else 1
 
 
 def ffprobe_duration(path, timeout=10):

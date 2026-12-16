@@ -171,13 +171,13 @@ an optimization, not a gate).
 Evidence: the 2026-11-27 run re-downloaded and re-carded 2 videos already
 mined the day before in `media-osint-20261126-yt2`.
 
-```bash
-yt-dlp -a links.txt \
-  --write-info-json --write-subs --write-auto-subs --sub-langs all \
-  --sub-format vtt/srt/best --no-playlist --ignore-errors \
-  --socket-timeout 30 --retries 2 \
-  -o "media/%(id)s.%(ext)s"
-```
+The deterministic `download` stage uses two bounded yt-dlp passes per source:
+first media plus `--write-info-json` metadata without subtitle options, then
+`--skip-download` for exactly the one selected caption track. It never passes
+`--sub-langs all`: YouTube exposes dozens of translated tracks, and fetching
+them serially caused the 2026-12-15 batch to hit HTTP 429 before the video
+was written. Caption acquisition is evidence degradation, never a reason to
+lose already available media evidence.
 
 `--write-info-json` writes `<id>.info.json` next to each download (same
 `-o` template, `.info.json` suffix); copy them into `meta/` after the batch.
@@ -226,12 +226,15 @@ with the English translation while the original speech was Portuguese.
 Cross-check with the info.json `language` field when present. Pain vocab is
 quoted in the original language; translations are reference-only.
 
-YouTube rate-limits caption fetches with HTTP 429 after a few downloads
-(observed on both 2026-11-26 runs). The fallback order is: one retry after
-a pause -> try a different caption language variant -> accept the English
-auto-caption when present -> mark `captions: 429-limited` and rely on ASR.
-Official captions, when present, outrank ASR as transcript evidence: on
-the yt2 run ASR both degenerated (repeated placeholder text on a short EN
+YouTube rate-limits caption fetches with HTTP 429 (observed on both
+2026-11-26 runs and again as the 2026-12-15 acquisition failure mode). The
+bounded CLI prevention is structural: media first, then one original-preferred
+track, never every translation. If that targeted fetch still fails, the
+acquisition row is `caption_status: failed`, the batch status is `degraded`,
+`dl_errors.log` gets a `captions` entry, and the controller relies on ASR
+rather than treating the video as missing. Do not substitute a translation as
+primary transcript evidence. Official captions, when present, outrank ASR:
+on the yt2 run ASR both degenerated (repeated placeholder text on a short EN
 video) and timed out (360s on a 31min video) while captions were complete.
 Record which evidence is primary per source in the verify table.
 
