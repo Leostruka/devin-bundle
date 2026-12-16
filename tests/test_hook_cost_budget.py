@@ -394,6 +394,91 @@ def test_report_nested_rows_inform_scripts_not_entrypoints(tmp_path):
     assert obj["scripts"]["silent-error-review.py"]["count"] == 1
 
 
+def _post_exec_child_scripts(include_output_evidence=True):
+    scripts = [
+        "silent-error-review.py", "context-pressure.py", "compact-gate.py",
+        "memory-post-exec.py", "gh-pr-assignee.py", "stuck-detect.py",
+        "git-diff-stat.py",
+    ]
+    if include_output_evidence:
+        scripts.append("output-evidence-hook.py")
+    return ",".join(scripts)
+
+
+def _post_exec_rows_without_attribution(include_output_evidence=True):
+    child_scripts = _post_exec_child_scripts(include_output_evidence)
+    child_stats = {
+        name: _script_stat(5) for name in child_scripts.split(",")}
+    nested = _row(35, child_stats, entry="post-exec.py", t=1000)
+    nested.pop("entry_point")
+    nested.pop("nested", None)
+    outer_stats = {
+        "dep-audit-gate.py": _script_stat(2),
+        "post-exec.py": _script_stat(35),
+        "untrusted-content-gate.py": _script_stat(2),
+    }
+    outer = _row(40, outer_stats, entry="post-exec-guard.py", t=1000)
+    outer.pop("entry_point")
+    outer.pop("nested", None)
+    for row in (nested, outer):
+        row["hook_event"] = "PostToolUse"
+        row["payload_meta"]["event"] = "PostToolUse"
+    return nested, outer
+
+
+@pytest.mark.parametrize("include_output_evidence", [True, False])
+def test_report_infers_only_correlated_unmarked_nested_rows(
+        tmp_path, include_output_evidence):
+    metrics = tmp_path / "metrics.jsonl"
+    nested, outer = _post_exec_rows_without_attribution(
+        include_output_evidence)
+    _write_rows(metrics, [nested, outer])
+
+    proc = _run_report(metrics, "--since", "all")
+    assert proc.returncode == 0, proc.stderr
+    obj = json.loads(proc.stdout)
+    assert obj["rows_used"] == 2
+    assert obj["entry_rows"] == 1
+    assert obj["nested_rows"] == 1
+    assert obj["nested_inferred_rows"] == 1
+    assert list(obj["entry_points"]) == ["post-exec-guard.py"]
+    assert obj["scripts"]["post-exec.py"]["count"] == 1
+    assert obj["scripts"]["silent-error-review.py"]["count"] == 1
+
+
+def test_build_report_legacy_inference_is_idempotent():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "hook_cost_report", REPORT)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    nested, outer = _post_exec_rows_without_attribution()
+    rows = [nested, outer]
+
+    first = mod.build_report(rows, {}, {})
+    second = mod.build_report(rows, {}, {})
+
+    assert first["nested_inferred_rows"] == 1
+    assert second["nested_inferred_rows"] == 1
+    assert first["nested_rows"] == second["nested_rows"] == 1
+    assert rows[0].get("nested") is not True
+
+
+def test_report_does_not_infer_uncorrelated_unmarked_child_row(tmp_path):
+    metrics = tmp_path / "metrics.jsonl"
+    nested, _outer = _post_exec_rows_without_attribution()
+    _write_rows(metrics, [nested])
+
+    proc = _run_report(metrics, "--since", "all")
+    assert proc.returncode == 0, proc.stderr
+    obj = json.loads(proc.stdout)
+    assert obj["rows_used"] == 1
+    assert obj["entry_rows"] == 1
+    assert obj["nested_rows"] == 0
+    assert obj["nested_inferred_rows"] == 0
+    assert list(obj["entry_points"]) == ["post-exec.py"]
+
+
 def test_report_excludes_pytest_rows_by_default(tmp_path):
     metrics = tmp_path / "metrics.jsonl"
     operational = _row(10, {"fast.py": _script_stat(4)})

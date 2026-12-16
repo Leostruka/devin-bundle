@@ -2039,7 +2039,7 @@
     {
       "name": "hook-cost-report.py",
       "purpose": "Hook cost report - latency/context/block-rate percentiles per entry point and inner script against budgets",
-      "export_hash": "28b91bc92a74ae536ee86e1d3056c250909dfbeaba5474c38614683e656f2666",
+      "export_hash": "7d85a24f40ef61da070e56c5c06ed9f9ebf68c209f9f52582b2810ca54dd2d45",
       "exported_at": "2026-12-01"
     },
     {

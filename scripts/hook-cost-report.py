@@ -41,6 +41,10 @@ _LEGACY_ENTRYPOINTS = {
      "architecture-gate.py,validate-tool-args.py,no-em-dash.py,"
      "ledger-time-claims.py"):
         "pre-write-guard.py",
+    ("PostToolUse", "dep-audit-gate.py,post-exec.py,untrusted-content-gate.py"):
+        "post-exec-guard.py",
+    ("PostToolUse", "post-exec.py,untrusted-content-gate.py"):
+        "post-exec-guard.py",
     ("PostToolUse", "dep-audit-gate.py,post-exec.py"):
         "post-exec-guard.py",
     ("PostToolUse", "dep-audit-gate.py"):
@@ -62,6 +66,11 @@ _LEGACY_ENTRYPOINTS = {
     ("PostToolUse",
      "silent-error-review.py,context-pressure.py,compact-gate.py,"
      "memory-post-exec.py,gh-pr-assignee.py,stuck-detect.py,git-diff-stat.py"):
+        "post-exec.py",
+    ("PostToolUse",
+     "silent-error-review.py,context-pressure.py,compact-gate.py,"
+     "memory-post-exec.py,gh-pr-assignee.py,stuck-detect.py,git-diff-stat.py,"
+     "output-evidence-hook.py"):
         "post-exec.py",
     ("PostToolUse",
      "memory-post-edit.py,compact-gate.py,file-size-guard.py,"
@@ -191,6 +200,66 @@ def _entry_point(row):
     return "legacy-unattributed:" + event
 
 
+_POST_EXEC_CHILD_SCRIPT_LISTS = {
+    "silent-error-review.py,context-pressure.py,compact-gate.py,"
+    "memory-post-exec.py,gh-pr-assignee.py,stuck-detect.py,git-diff-stat.py",
+    "silent-error-review.py,context-pressure.py,compact-gate.py,"
+    "memory-post-exec.py,gh-pr-assignee.py,stuck-detect.py,git-diff-stat.py,"
+    "output-evidence-hook.py",
+}
+
+_POST_EXEC_OUTER_SCRIPT_LISTS = {
+    "dep-audit-gate.py,post-exec.py,untrusted-content-gate.py",
+    "post-exec.py,untrusted-content-gate.py",
+    "dep-audit-gate.py,post-exec.py",
+    "post-exec.py",
+}
+
+
+def _legacy_post_exec_child(row):
+    return (str(row.get("hook_event") or "") == "PostToolUse"
+            and _entry_point(row) == "post-exec.py"
+            and str(row.get("scripts") or "") in _POST_EXEC_CHILD_SCRIPT_LISTS)
+
+
+def _legacy_post_exec_outer(row):
+    return (str(row.get("hook_event") or "") == "PostToolUse"
+            and _entry_point(row) == "post-exec-guard.py"
+            and str(row.get("scripts") or "") in _POST_EXEC_OUTER_SCRIPT_LISTS)
+
+
+def _infer_legacy_nested(rows):
+    """Infer adjacent, correlated pre-schema nested row indexes.
+
+    Explicit nested values are never changed and input rows are not mutated.
+    Inference is conservative: the child row must immediately precede a
+    post-exec-guard row, both rows must carry compatible payload metadata
+    when present, and the outer duration must bound the child duration within
+    integer-millisecond noise.
+    """
+    inferred = set()
+    for index in range(len(rows) - 1):
+        row = rows[index]
+        outer = rows[index + 1]
+        if "nested" in row or not _legacy_post_exec_child(row):
+            continue
+        if not _legacy_post_exec_outer(outer):
+            continue
+        delta = _num(outer.get("t"), 0.0) - _num(row.get("t"), 0.0)
+        if delta < 0 or delta > 2:
+            continue
+        if (_num(outer.get("duration_ms"), 0.0) + 5
+                < _num(row.get("duration_ms"), 0.0)):
+            continue
+        inner_meta = row.get("payload_meta")
+        outer_meta = outer.get("payload_meta")
+        if (isinstance(inner_meta, dict) and isinstance(outer_meta, dict)
+                and inner_meta != outer_meta):
+            continue
+        inferred.add(index)
+    return inferred
+
+
 def _script_rows(row):
     stats = row.get("script_stats")
     if isinstance(stats, dict) and stats:
@@ -241,7 +310,8 @@ def _finish_acc(acc):
     }
 
 
-def _accumulate(rows):
+def _accumulate(rows, inferred_nested=None):
+    inferred_nested = inferred_nested or set()
     entries = {}
     scripts = {}
     dims = {
@@ -253,9 +323,9 @@ def _accumulate(rows):
         "file_exts": Counter(),
         "entry_points": Counter(),
     }
-    for row in rows:
+    for index, row in enumerate(rows):
         ep = _entry_point(row)
-        is_nested = row.get("nested") is True
+        is_nested = row.get("nested") is True or index in inferred_nested
         if not is_nested:
             eacc = entries.setdefault(ep, _new_acc())
             eacc["count"] += 1
@@ -419,14 +489,18 @@ def _evaluate_budgets(entries, scripts, budgets):
 
 
 def build_report(rows, budgets, meta):
-    entries_acc, scripts_acc, dims = _accumulate(rows)
+    inferred_nested = _infer_legacy_nested(rows)
+    nested_inferred_rows = len(inferred_nested)
+    entries_acc, scripts_acc, dims = _accumulate(rows, inferred_nested)
     warnings = _evaluate_budgets(entries_acc, scripts_acc, budgets)
     entry_points = {
         name: _finish_acc(acc) for name, acc in sorted(entries_acc.items())}
     scripts = {
         name: _finish_acc(acc) for name, acc in sorted(scripts_acc.items())}
     data_status = "populated" if rows else "empty"
-    nested_rows = sum(1 for row in rows if row.get("nested") is True)
+    nested_rows = sum(
+        1 for index, row in enumerate(rows)
+        if row.get("nested") is True or index in inferred_nested)
     report = {
         "ok": True,
         "status": "ok",
@@ -441,6 +515,7 @@ def build_report(rows, budgets, meta):
         "rows_used": len(rows),
         "entry_rows": len(rows) - nested_rows,
         "nested_rows": nested_rows,
+        "nested_inferred_rows": nested_inferred_rows,
         "boot_timing_included": False,
         "timing_scope": "inner hook runner and per-script wall time only",
         "quick_exit_definition": (
