@@ -1,5 +1,7 @@
 # api-bridge
 
+validated_by: tests/test_api_bridge.py
+
 OpenAI-compatible local API over the devin CLI (issue #478).
 
 Devin exposes non-standard surfaces (`acp` stdio, `-p` print, cloud
@@ -26,6 +28,32 @@ opencode.json and refuses to clobber an existing block.
 real token usage (verified live: chunks arrive as the agent generates).
 One process = serialized prompts; a fresh `session/new` per request
 keeps the OpenAI contract stateless.
+
+### Lean config home
+
+`--config-home PATH` sets `DEVIN_CONFIG_HOME` for backend child processes.
+It is opt-in; normal sessions keep the user's full rules, skills, hooks,
+and subagent profiles. This knob is verified on CLI 3000.17.20 and may be
+CLI-version sensitive because `DEVIN_CONFIG_HOME` is not part of the
+stable public config-file contract.
+
+Use it for explicit lean bot operation:
+
+```bash
+mkdir lean-devin-config
+python extensions/api-bridge/bridge.py serve --backend acp \
+    --config-home lean-devin-config
+```
+
+Local live probe, one-word ACP prompt with `swe-2-flash-medium` in an
+empty workdir outside the repository: normal config used 28,970 prompt
+tokens; an empty isolated config home used 11,935 prompt tokens on first
+run, a 58.8 percent reduction. The savings come from excluding user rules,
+skills, hooks, and custom profiles. That is also the risk: governance
+hooks and project instructions are absent in the isolated backend. Use
+least-privilege harnesses and explicit human review when choosing this
+mode. The probe still authenticated through the existing user credential
+file; `--config-home` does not move or copy credentials.
 
 Keyed sessions (opt-in, ticket 05): clients that send only the current
 message can pin continuity explicitly with the `X-Session-Key` header

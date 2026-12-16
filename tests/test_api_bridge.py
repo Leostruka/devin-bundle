@@ -157,6 +157,66 @@ def test_usage_estimated_nonzero():
             + c["usage"]["completion_tokens"])
 
 
+def test_run_devin_config_home_sets_child_env():
+    captured = {}
+
+    class Proc:
+        returncode = 0
+        stdout = "ok"
+        stderr = ""
+
+    def fake_run(*args, **kwargs):
+        captured.update(kwargs)
+        return Proc()
+
+    with patch.object(mod.subprocess, "run", fake_run):
+        text, err = mod._run_devin("devin", "hi", None, ".", 5,
+                                   config_home="lean-home")
+    assert err is None and text == "ok"
+    assert captured["env"]["DEVIN_CONFIG_HOME"].endswith("lean-home")
+
+
+def test_acp_backend_config_home_sets_child_env(tmp_path):
+    captured = {}
+
+    class Stdin:
+        def write(self, _text):
+            return None
+
+        def flush(self):
+            return None
+
+    class FakeProc:
+        def __init__(self):
+            init = json.dumps({"jsonrpc": "2.0", "id": 1,
+                               "result": {}}) + "\n"
+            self.stdout = iter([init])
+            self.stdin = Stdin()
+
+        def poll(self):
+            return None
+
+    def fake_popen(*args, **kwargs):
+        captured.update(kwargs)
+        return FakeProc()
+
+    with patch.object(mod.subprocess, "Popen", fake_popen):
+        backend = mod.AcpBackend("devin", str(tmp_path), 2,
+                                 config_home="lean-home")
+        backend._spawn()
+    assert captured["env"]["DEVIN_CONFIG_HOME"].endswith("lean-home")
+
+
+def test_cli_config_home_reaches_serve(monkeypatch):
+    captured = {}
+    monkeypatch.setattr(sys, "argv",
+                        ["bridge.py", "serve", "--config-home", "lean-home"])
+    monkeypatch.setattr(mod, "serve",
+                        lambda args: captured.update(vars(args)))
+    mod.main()
+    assert captured["config_home"] == "lean-home"
+
+
 def test_upstream_error_taxonomy():
     with patch.object(mod, "_run_devin",
                       return_value=(None, ("timeout", "slow"))):

@@ -121,7 +121,20 @@ def _flatten(messages):
     return prompt
 
 
-def _run_devin(devin, prompt, model, workdir, timeout):
+def _devin_env(config_home):
+    """Child environment for an opt-in isolated Devin config home.
+
+    None preserves exact inheritance. A value is absolutized once here so
+    backend behavior does not depend on the child's cwd.
+    """
+    if not config_home:
+        return None
+    env = os.environ.copy()
+    env["DEVIN_CONFIG_HOME"] = os.path.abspath(config_home)
+    return env
+
+
+def _run_devin(devin, prompt, model, workdir, timeout, config_home=None):
     cmd = [devin, "-p", prompt]
     if model:
         cmd += ["--model", model]
@@ -129,7 +142,8 @@ def _run_devin(devin, prompt, model, workdir, timeout):
         proc = subprocess.run(cmd, capture_output=True, text=True,
                               encoding="utf-8", errors="replace",
                               cwd=workdir, timeout=timeout,
-                              creationflags=_CF)
+                              creationflags=_CF,
+                              env=_devin_env(config_home))
     except subprocess.TimeoutExpired:
         return None, ("timeout", f"devin timed out after {timeout}s")
     except OSError as e:
@@ -159,9 +173,10 @@ class AcpBackend:
     """
 
     def __init__(self, devin, workdir, timeout, model=None,
-                 session_ttl=1800):
+                 session_ttl=1800, config_home=None):
         self.devin, self.workdir = devin, workdir
         self.timeout, self.model = timeout, model
+        self.config_home = config_home
         self._lock = threading.Lock()
         self._proc = self._q = self._seq = None
         self._sessions = {}
@@ -176,7 +191,7 @@ class AcpBackend:
             cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL, text=True, encoding="utf-8",
             errors="replace", bufsize=1, cwd=self.workdir,
-            creationflags=_CF)
+            creationflags=_CF, env=_devin_env(self.config_home))
         self._q, self._seq = queue.Queue(), 0
         threading.Thread(
             target=lambda: [self._q.put(l) for l in self._proc.stdout],
@@ -707,12 +722,13 @@ def _usage_block(prompt, text, real=None):
         "total_tokens": _est_tokens(prompt) + _est_tokens(text)}
 
 
-def _list_models(devin, workdir, timeout=30):
+def _list_models(devin, workdir, timeout=30, config_home=None):
     try:
         proc = subprocess.run([devin, "models"], capture_output=True,
                               text=True, encoding="utf-8",
                               errors="replace", cwd=workdir,
-                              timeout=timeout, creationflags=_CF)
+                              timeout=timeout, creationflags=_CF,
+                              env=_devin_env(config_home))
     except (OSError, subprocess.TimeoutExpired):
         return []
     ids = []
@@ -900,8 +916,14 @@ class Handler(BaseHTTPRequestHandler):
             # concurrent harness fire would spawn N devin processes —
             # cap and queue so the box doesn't melt
             with sv.sem:
-                text, err = _run_devin(sv.devin, prompt, backend_model,
-                                       sv.workdir, sv.timeout)
+                config_home = getattr(sv, "config_home", None)
+                if config_home:
+                    text, err = _run_devin(
+                        sv.devin, prompt, backend_model, sv.workdir,
+                        sv.timeout, config_home=config_home)
+                else:
+                    text, err = _run_devin(sv.devin, prompt, backend_model,
+                                           sv.workdir, sv.timeout)
         if err:
             kind, msg = err
             code = (504 if kind == "timeout"
@@ -1138,13 +1160,17 @@ def serve(args):
     httpd = ThreadingHTTPServer((args.bind, args.port), Handler)
     httpd.devin, httpd.workdir = devin, workdir
     httpd.timeout, httpd.token = args.timeout, args.token
-    httpd.models = _list_models(devin, workdir)
+    httpd.config_home = (os.path.abspath(args.config_home)
+                         if getattr(args, "config_home", None) else None)
+    httpd.models = _list_models(devin, workdir,
+                                config_home=httpd.config_home)
     httpd.concurrency = max(1, args.concurrency)
     httpd.sem = threading.BoundedSemaphore(httpd.concurrency)
     # acp = warm process, real streaming + real usage; one process means
     # effective concurrency 1 regardless of --concurrency
     httpd.acp = (AcpBackend(devin, workdir, args.timeout,
-                            session_ttl=args.session_ttl)
+                            session_ttl=args.session_ttl,
+                            config_home=httpd.config_home)
                  if args.backend == "acp" else None)
     httpd.internal = None
     if args.backend == "internal":
@@ -1177,6 +1203,10 @@ def main():
     sv.add_argument("--token")
     sv.add_argument("--devin")
     sv.add_argument("--workdir")
+    sv.add_argument("--config-home",
+                    help="set DEVIN_CONFIG_HOME for backend processes; "
+                         "an empty isolated home drops user skills/rules/"
+                         "hooks, so use only for explicit lean operation")
     sv.add_argument("--timeout", type=int, default=300)
     sv.add_argument("--session-ttl", dest="session_ttl", type=int,
                     default=1800,
