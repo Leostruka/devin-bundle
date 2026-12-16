@@ -134,6 +134,120 @@ def _devin_env(config_home):
     return env
 
 
+_DEFAULT_LEAN_DENY = (
+    "Write(**/.env*)",
+    "Write(**/credentials*)",
+    "Read(**/.env*)",
+)
+_KNOWN_CONFIG_IMPORTS = (
+    "agents_standard", "cursor", "windsurf", "claude", "copilot",
+    "opencode", "zed", "cloud", "kiro",
+)
+
+
+def _user_config_path():
+    appdata = os.environ.get("APPDATA", "")
+    if appdata:
+        return os.path.join(appdata, "devin", "config.json")
+    xdg = os.environ.get("XDG_CONFIG_HOME", "")
+    if xdg:
+        return os.path.join(xdg, "devin", "config.json")
+    return os.path.join(os.path.expanduser("~"), ".config", "devin",
+                        "config.json")
+
+
+def _json_copy(value):
+    return json.loads(json.dumps(value))
+
+
+def init_lean_config(config_home, profile="guardrails", source_config=None):
+    """Create an opt-in lean DEVIN_CONFIG_HOME without copying credentials.
+
+    The CLI expects DEVIN_CONFIG_HOME/devin/config.json. `guardrails` keeps
+    only preventive hook events (PreToolUse/PermissionRequest) and secret-deny
+    rules; `full-hooks` keeps every hook event; `empty` is the bare isolation
+    profile. Output creation is exclusive because config paths are
+    user-selected outputs.
+    """
+    if profile not in ("guardrails", "full-hooks", "empty"):
+        return {"ok": False, "error": "invalid_profile",
+                "message": "profile must be guardrails, full-hooks, or empty"}
+    root = Path(config_home).expanduser()
+    cfg_path = root / "devin" / "config.json"
+    if cfg_path.exists():
+        return {"ok": False, "error": "output_exists",
+                "message": "refusing to overwrite existing config",
+                "path": str(cfg_path)}
+    if profile == "empty":
+        cfg = {"version": 1}
+        hook_events = []
+        deny_count = 0
+    else:
+        src_path = source_config or _user_config_path()
+        try:
+            source = json.loads(Path(src_path).expanduser().read_text(
+                encoding="utf-8"))
+        except FileNotFoundError:
+            return {"ok": False, "error": "source_config_missing",
+                    "message": "source config does not exist",
+                    "source_config": str(src_path)}
+        except (OSError, ValueError) as exc:
+            return {"ok": False, "error": "source_config_invalid",
+                    "message": str(exc)[:200],
+                    "source_config": str(src_path)}
+        if not isinstance(source, dict):
+            return {"ok": False, "error": "source_config_invalid",
+                    "message": "source config must be a JSON object",
+                    "source_config": str(src_path)}
+        imports = sorted(set(_KNOWN_CONFIG_IMPORTS)
+                         | set((source.get("read_config_from") or {}).keys()))
+        source_deny = []
+        perms = source.get("permissions")
+        if isinstance(perms, dict) and isinstance(perms.get("deny"), list):
+            source_deny = [str(x) for x in perms["deny"]
+                           if isinstance(x, str)]
+        deny = []
+        for item in list(_DEFAULT_LEAN_DENY) + source_deny:
+            if item not in deny:
+                deny.append(item)
+        hooks = source.get("hooks")
+        if not isinstance(hooks, dict):
+            hooks = {}
+        if profile == "guardrails":
+            kept = {k: _json_copy(hooks[k]) for k in
+                    ("PreToolUse", "PermissionRequest")
+                    if isinstance(hooks.get(k), list)}
+        else:
+            kept = {k: _json_copy(v) for k, v in hooks.items()
+                    if isinstance(v, list)}
+        cfg = {
+            "version": 1,
+            "read_config_from": {k: False for k in imports},
+            "permissions": {"deny": deny},
+            "shell": {"setup_complete": True,
+                      "startup_messages_remaining": 0},
+        }
+        if kept:
+            cfg["hooks"] = kept
+        hook_events = sorted(kept)
+        deny_count = len(deny)
+    text = json.dumps(cfg, indent=2, ensure_ascii=False) + "\n"
+    try:
+        cfg_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(cfg_path, "x", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+    except FileExistsError:
+        return {"ok": False, "error": "output_exists",
+                "message": "refusing to overwrite existing config",
+                "path": str(cfg_path)}
+    except OSError as exc:
+        return {"ok": False, "error": "write_failed",
+                "message": str(exc)[:200], "path": str(cfg_path)}
+    return {"ok": True, "path": str(cfg_path), "profile": profile,
+            "bytes": len(text.encode("utf-8")),
+            "hook_events": hook_events, "deny_rules": deny_count}
+
+
 def _run_devin(devin, prompt, model, workdir, timeout, config_home=None):
     cmd = [devin, "-p", prompt]
     if model:
@@ -1221,6 +1335,15 @@ def main():
                          "token usage (#489); internal=direct Connect "
                          "endpoint — real tool_calls round-trip "
                          "(undocumented, INTERNAL-PROTOCOL.md)")
+    lc = sub.add_parser("init-lean-config")
+    lc.add_argument("path", help="lean DEVIN_CONFIG_HOME root to create")
+    lc.add_argument("--profile", choices=("guardrails", "full-hooks", "empty"),
+                    default="guardrails",
+                    help="guardrails keeps preventive hooks and deny rules; "
+                         "full-hooks keeps all hooks; empty is bare isolation")
+    lc.add_argument("--source-config",
+                    help="config.json to copy hook/permission policy from; "
+                         "defaults to the current user config")
     md = sub.add_parser("models")
     md.add_argument("--devin")
     st = sub.add_parser("setup")
@@ -1235,6 +1358,11 @@ def main():
     dr.add_argument("--devin")
     dr.add_argument("--port", type=int, default=8787)
     args = ap.parse_args()
+    if args.cmd == "init-lean-config":
+        result = init_lean_config(args.path, profile=args.profile,
+                                  source_config=args.source_config)
+        print(_dumps(result))
+        sys.exit(0 if result.get("ok") else 1)
     if args.cmd == "setup":
         setup(args)
     elif args.cmd == "doctor":

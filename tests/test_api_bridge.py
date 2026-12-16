@@ -806,3 +806,80 @@ def test_stateless_triggered_respawn_clears_keyed_mappings():
     _t, _u, e3 = b.prompt("alpha again", session_key="alpha")
     assert e3 is None
     assert _prompt_sids(wires[1])[-1] == "s2",         "stale mapping survived a stateless-triggered respawn"
+
+
+def _hook_source_config(path):
+    source = {
+        "version": 1,
+        "read_config_from": {"claude": True, "cloud": True},
+        "permissions": {
+            "deny": ["Read(**/secret*)"],
+            "allow": ["Exec(*)"]
+        },
+        "hooks": {
+            "PreToolUse": [{"matcher": "exec", "hooks": []}],
+            "PermissionRequest": [{"matcher": "exec", "hooks": []}],
+            "PostToolUse": [{"matcher": "exec", "hooks": []}],
+            "SessionStart": [{"matcher": "*", "hooks": []}]
+        }
+    }
+    path.write_text(json.dumps(source), encoding="utf-8")
+    return source
+
+
+def test_init_lean_config_guardrails_preserves_preventive_surface(tmp_path):
+    source_path = tmp_path / "source-config.json"
+    _hook_source_config(source_path)
+    target = tmp_path / "lean-home"
+    result = mod.init_lean_config(
+        str(target), profile="guardrails",
+        source_config=str(source_path))
+    assert result["ok"] is True
+    cfg_path = target / "devin" / "config.json"
+    cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+    assert sorted(cfg["hooks"]) == ["PermissionRequest", "PreToolUse"]
+    assert "PostToolUse" not in cfg["hooks"]
+    assert "SessionStart" not in cfg["hooks"]
+    deny = cfg["permissions"]["deny"]
+    assert "Read(**/secret*)" in deny
+    assert "Read(**/.env*)" in deny
+    assert "Write(**/.env*)" in deny
+    assert "allow" not in cfg["permissions"]
+    assert not any(cfg["read_config_from"].values())
+    assert cfg["shell"]["setup_complete"] is True
+
+
+def test_init_lean_config_empty_and_full_profiles(tmp_path):
+    source_path = tmp_path / "source-config.json"
+    source = _hook_source_config(source_path)
+    empty = tmp_path / "empty-home"
+    result = mod.init_lean_config(
+        str(empty), profile="empty", source_config=str(source_path))
+    assert result["ok"] is True
+    cfg = json.loads((empty / "devin" / "config.json").read_text(
+        encoding="utf-8"))
+    assert cfg == {"version": 1}
+
+    full = tmp_path / "full-home"
+    result = mod.init_lean_config(
+        str(full), profile="full-hooks", source_config=str(source_path))
+    assert result["ok"] is True
+    cfg = json.loads((full / "devin" / "config.json").read_text(
+        encoding="utf-8"))
+    assert cfg["hooks"] == source["hooks"]
+
+
+def test_init_lean_config_refuses_overwrite(tmp_path):
+    source_path = tmp_path / "source-config.json"
+    _hook_source_config(source_path)
+    target = tmp_path / "lean-home"
+    cfg_path = target / "devin" / "config.json"
+    cfg_path.parent.mkdir(parents=True)
+    cfg_path.write_text('{"version": 1}\n', encoding="utf-8")
+    before = cfg_path.read_bytes()
+    result = mod.init_lean_config(
+        str(target), profile="guardrails",
+        source_config=str(source_path))
+    assert result["ok"] is False
+    assert result["error"] == "output_exists"
+    assert cfg_path.read_bytes() == before

@@ -37,23 +37,39 @@ and subagent profiles. This knob is verified on CLI 3000.17.20 and may be
 CLI-version sensitive because `DEVIN_CONFIG_HOME` is not part of the
 stable public config-file contract.
 
-Use it for explicit lean bot operation:
+Use it for explicit lean bot operation. `init-lean-config` creates the
+nested `DEVIN_CONFIG_HOME/devin/config.json` layout and refuses to overwrite
+an existing config:
 
 ```bash
-mkdir lean-devin-config
-python extensions/api-bridge/bridge.py serve --backend acp \
-    --config-home lean-devin-config
+python extensions/api-bridge/bridge.py init-lean-config lean-devin-config
+python extensions/api-bridge/bridge.py serve --backend acp     --config-home lean-devin-config
 ```
 
+The default `guardrails` profile copies only the preventive hook surface
+(`PreToolUse` and `PermissionRequest`) plus secret-deny rules from the
+current user config. It disables foreign config imports and does not copy
+credentials, allow rules, skills, rules, or subagent profiles.
+`--profile full-hooks` copies every hook event; `--profile empty` creates
+bare `{"version": 1}` isolation and drops the preventive hooks too.
+
 Local live probe, one-word ACP prompt with `swe-2-flash-medium` in an
-empty workdir outside the repository: normal config used 28,970 prompt
-tokens; an empty isolated config home used 11,935 prompt tokens on first
-run, a 58.8 percent reduction. The savings come from excluding user rules,
-skills, hooks, and custom profiles. That is also the risk: governance
-hooks and project instructions are absent in the isolated backend. Use
-least-privilege harnesses and explicit human review when choosing this
-mode. The probe still authenticated through the existing user credential
-file; `--config-home` does not move or copy credentials.
+empty workdir outside the repository: normal config used 28,120 prompt
+tokens; a generated guardrails home used 11,101 prompt tokens on both
+repeats, a 60.5 percent reduction. A full-hooks isolated home measured
+11,259 prompt tokens. These measurements are prompt/model/runtime specific,
+but they show that copying preventive hooks is not the token-cost driver.
+The savings come from excluding user rules, skills, and custom profiles.
+That is also the risk: project instructions are absent in the isolated
+backend. Use least-privilege harnesses and explicit human review when
+choosing this mode. The probe still authenticated through the existing user
+credential file; `--config-home` does not move or copy credentials.
+
+Hook loading evidence: a generated guardrails home was used in a live ACP
+probe that attempted one harmless exec. The call later timed out waiting for
+permission, but the copied `pre-exec-guard.py` hook fired first and wrote a
+real `hookrun` metric with exit code 0. This proves hook loading, not
+autonomous exec completion.
 
 Keyed sessions (opt-in, ticket 05): clients that send only the current
 message can pin continuity explicitly with the `X-Session-Key` header
