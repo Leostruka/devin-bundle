@@ -126,6 +126,44 @@ def test_recall_tail_returns_bounded_suffix(store):
     assert result["truncation"]["omitted_suffix_bytes"] == 0
 
 
+def test_recall_tail_count_returns_exact_suffix(store):
+    # `--tail N` matches unix intuition; reproduced live 2026-12-17 when
+    # `--tail 200` died as an unrecognized argument during recall.
+    payload = "x" * 5000 + "0123456789" * 30
+    res = put_text(store, payload)
+    proc = run_cli(store, ["recall", res["sha256"], "--tail", "200"],
+                   expect_rc=0)
+    result = parse_envelope(proc)["result"]
+    assert result["returned_bytes"] == 200
+    assert result["content"] == payload[-200:]
+    assert result["byte_range"] == {
+        "start": len(payload) - 200,
+        "end_exclusive": len(payload),
+        "total": len(payload),
+    }
+    assert result["truncated"] is True
+    assert result["truncation"]["max_bytes"] == 200
+
+
+def test_recall_tail_count_conflicts_with_max_bytes(store):
+    res = put_text(store, "tail count conflict fixture")
+    proc = run_cli(store, [
+        "recall", res["sha256"], "--tail", "200", "--max-bytes", "100",
+    ], expect_rc=2)
+    env = parse_envelope(proc)
+    assert env["ok"] is False
+    assert "mutually exclusive" in env["result"]["error"]
+
+
+def test_recall_tail_count_must_be_positive(store):
+    res = put_text(store, "tail zero fixture")
+    proc = run_cli(store, ["recall", res["sha256"], "--tail", "0"],
+                   expect_rc=2)
+    env = parse_envelope(proc)
+    assert env["ok"] is False
+    assert "positive" in env["result"]["error"]
+
+
 def test_recall_start_returns_middle_range(store):
     payload = "0123456789" * 1000
     res = put_text(store, payload)

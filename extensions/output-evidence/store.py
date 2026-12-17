@@ -530,6 +530,16 @@ def cmd_recall(args):
     citation = {"trust": TRUST_LABEL,
                 "metadata_complete": bool(metadata)}
     citation.update(metadata)
+    # --tail accepts an optional byte count: argparse const -1 means the bare
+    # flag, a positive integer means exactly that many final bytes. Legacy
+    # direct callers pass False/None/True booleans, normalized away here.
+    tail_count = (args.tail if isinstance(args.tail, int)
+                  and not isinstance(args.tail, bool) else None)
+    if tail_count is not None and tail_count != -1 and tail_count <= 0:
+        return _fail("--tail byte count must be a positive integer")
+    if tail_count is not None and tail_count > 0 \
+            and args.max_bytes is not None:
+        return _fail("--tail count and --max-bytes are mutually exclusive")
     if args.out and (args.start is not None or args.tail):
         return _fail("--out and ranged recall are mutually exclusive")
     if args.out:
@@ -555,6 +565,8 @@ def cmd_recall(args):
         return 0
     max_bytes = (DEFAULT_RECALL_MAX_BYTES if args.max_bytes is None
                  else args.max_bytes)
+    if tail_count is not None and tail_count > 0:
+        max_bytes = tail_count
     if max_bytes <= 0:
         return _fail("--max-bytes must be a positive integer")
     if args.start is not None and args.start < 0:
@@ -731,8 +743,10 @@ def main(argv=None):
                           help="inline byte budget, default 8192")
     p_recall.add_argument("--start", type=int, default=None,
                           help="inline recall start byte offset")
-    p_recall.add_argument("--tail", action="store_true",
-                          help="recall the final --max-bytes bytes inline")
+    p_recall.add_argument("--tail", nargs="?", const=-1, type=int,
+                          default=None,
+                          help="recall the final bytes inline; optional byte "
+                               "count (default --max-bytes budget)")
     p_recall.add_argument("--full", action="store_true",
                           help="return the complete blob inline")
     p_recall.set_defaults(func=cmd_recall)
