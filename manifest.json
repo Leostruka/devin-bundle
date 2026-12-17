@@ -108,7 +108,7 @@
     {
       "name": "animation-direction",
       "source": "devin-bundle",
-      "purpose": "Use when turning narrated video/audio into synced code-rendered motion graphics \u2014 narration -> timestamped transcript -> scene plan -> approval gate -> Remotion render -> ffmpeg composite. Covers the motion vocabulary, beat-to-visual mapping, scene-plan v2 schema, and the mandatory plan gate via extensions/asr + extensions/remotion-render.",
+      "purpose": "Use when turning narrated video/audio into synced code-rendered motion graphics — narration -> timestamped transcript -> scene plan -> approval gate -> Remotion render -> ffmpeg composite. Covers the motion vocabulary, beat-to-visual mapping, scene-plan v2 schema, and the mandatory plan gate via extensions/asr + extensions/remotion-render.",
       "export_hash": "c3ccd050e58bb8ac3ac91c183ba1e13c7f2d6aa6ecaeee5b4bd9d33ab378fd50",
       "maturity": "standard",
       "trigger_phrases": [
@@ -180,7 +180,7 @@
     {
       "name": "architecture-diagrams",
       "source": "devin-bundle",
-      "purpose": "Use when the deliverable is a physical diagram artifact (.svg/.png) \u2014 C4 models, dense class diagrams, network topology rendered via PlantUML. Not for diagrams embedded in Markdown (use Mermaid there).",
+      "purpose": "Use when the deliverable is a physical diagram artifact (.svg/.png) — C4 models, dense class diagrams, network topology rendered via PlantUML. Not for diagrams embedded in Markdown (use Mermaid there).",
       "export_hash": "8c276259849ac83f1462fb19534df03389e68f0d8d93141bd6d793762d25b99c",
       "maturity": "standard"
     },
@@ -203,7 +203,7 @@
     {
       "name": "ask-bundle",
       "source": "devin-bundle",
-      "purpose": "Use when deciding which skill or flow fits your situation \u2014 the meta-router entry point for this bundle (direct specialist skills, multi-skill flows, local AFK issues), or when the request is vague and needs the quick-start menu. Routes then defers to the chosen specialist \u2014 does not execute the work itself.",
+      "purpose": "Use when deciding which skill or flow fits your situation — the meta-router entry point for this bundle (direct specialist skills, multi-skill flows, local AFK issues), or when the request is vague and needs the quick-start menu. Routes then defers to the chosen specialist — does not execute the work itself.",
       "original_path": "%APPDATA%\\\\devin\\\\skills\\\\ask-bundle",
       "export_hash": "4b9c1daf8f1f328c40390c6b9b48e51a57ae456737451a66291e0dea445c9a6d",
       "exported_at": "2026-09-08T21:39:22.433086",
@@ -417,7 +417,7 @@
     {
       "name": "creative-engineering",
       "source": "devin-bundle",
-      "purpose": "Use when the user asks to apply a visual \"style\", \"theme\", or \"effect\" to code \u2014 frontend (CSS/GLSL), native shaders, or media processing (Python/OpenCV/FFmpeg) \u2014 especially CRT, dither, datamosh, night-vision, brutalist, receipt-print, depth-map, blob/metaball aesthetics. Loads a technical-anatomy knowledge base before writing code.",
+      "purpose": "Use when the user asks to apply a visual \"style\", \"theme\", or \"effect\" to code — frontend (CSS/GLSL), native shaders, or media processing (Python/OpenCV/FFmpeg) — especially CRT, dither, datamosh, night-vision, brutalist, receipt-print, depth-map, blob/metaball aesthetics. Loads a technical-anatomy knowledge base before writing code.",
       "export_hash": "a8284b9aff3528e7cf60cba12433ab27fea7fcbe9392e107101c07a7eeb77635",
       "maturity": "standard"
     },
@@ -440,7 +440,7 @@
     {
       "name": "data-analyst",
       "source": "devin-bundle (new, replicates cloud DANA agent)",
-      "purpose": "Use when the user asks to query a database, analyze data, create charts/visualizations, explore data patterns, or asks business questions about data. Replicates Devin cloud's Data Analyst Agent (DANA) for the CLI \u2014 SQL-first exploration, schema-aware querying, and seaborn-style visualizations via MCP data sources.",
+      "purpose": "Use when the user asks to query a database, analyze data, create charts/visualizations, explore data patterns, or asks business questions about data. Replicates Devin cloud's Data Analyst Agent (DANA) for the CLI — SQL-first exploration, schema-aware querying, and seaborn-style visualizations via MCP data sources.",
       "export_hash": "70d7b956b86a789387a5a7a931b0ba9718021543640e4ad13688add533e88f35",
       "exported_at": "2026-09-08T21:39:22.457280",
       "maturity": "standard"
@@ -509,7 +509,7 @@
     {
       "name": "device-repurpose",
       "source": "created:yt-batch2 #513",
-      "purpose": "Use when repurposing an existing device (TV, Kindle, iPad, AC, router, printer, embedded board) into agent-driven use \u2014 strip vendor services, deploy a custom controller/UI, verify. Encodes the recon -> strip -> redeploy -> verify pipeline on top of firmware-probe, devin-integrate, and computer-use ADB.",
+      "purpose": "Use when repurposing an existing device (TV, Kindle, iPad, AC, router, printer, embedded board) into agent-driven use — strip vendor services, deploy a custom controller/UI, verify. Encodes the recon -> strip -> redeploy -> verify pipeline on top of firmware-probe, devin-integrate, and computer-use ADB.",
       "original_path": "%APPDATA%\\devin\\skills\\device-repurpose",
       "export_hash": "e9c9c40e1b10d99bfa57610e7e4a5fe37e9d69b5179508c03627292abddaa70c",
       "exported_at": "2026-11-11T13:25:38.996513",
@@ -518,7 +518,7 @@
     {
       "name": "devin-config",
       "source": "devin-bundle",
-      "purpose": "Use when evolving the agent's capabilities with a new skill, custom subagent, plugin, hook, MCP server, or project rule \u2014 or when auditing/managing a project's `.devin/` configuration, producing deterministic read-only reports, detecting broken references/duplicates/divergences, and generating plans that persist under `.devin/` only after approval.",
+      "purpose": "Use when evolving the agent's capabilities with a new skill, custom subagent, plugin, hook, MCP server, or project rule — or when auditing/managing a project's `.devin/` configuration, producing deterministic read-only reports, detecting broken references/duplicates/divergences, and generating plans that persist under `.devin/` only after approval.",
       "export_hash": "9dc3289a03302330e8f5b62d0eeb52cea55fdc8854c031e77dab25d5fa03012a",
       "maturity": "standard"
     },
@@ -848,7 +848,7 @@
     {
       "name": "implement-laya",
       "source": "devin-bundle",
-      "purpose": "Use when a task needs fast typed decisions \u2014 classification, triage, scoring, guardrails, moderation, or model routing \u2014 over text/JSON states, or when integrating the `laya` engine (non-autoregressive decision model) into a user's codebase.",
+      "purpose": "Use when a task needs fast typed decisions — classification, triage, scoring, guardrails, moderation, or model routing — over text/JSON states, or when integrating the `laya` engine (non-autoregressive decision model) into a user's codebase.",
       "export_hash": "4df2dd3986f77d7902e97a8215f01177033b3ccd64e113107d69913c576e3d80",
       "maturity": "standard"
     },
@@ -896,7 +896,7 @@
     {
       "name": "jira",
       "source": "created:Devin bundle",
-      "purpose": "Use when the user asks to interact with Jira \u2014 search issues, read or update tickets, transition status, add comments, list projects, or run JQL. Routes operations through the Atlassian Rovo MCP server (mcp__atlassian__* tools).",
+      "purpose": "Use when the user asks to interact with Jira — search issues, read or update tickets, transition status, add comments, list projects, or run JQL. Routes operations through the Atlassian Rovo MCP server (mcp__atlassian__* tools).",
       "original_path": "%APPDATA%\\devin\\skills\\jira",
       "exported_at": "2026-09-08T21:39:22.441245",
       "export_hash": "2b714ab7b1174afda5269735903768a8c0325679bc6111be66404c0defc08099",
@@ -1039,7 +1039,7 @@
     {
       "name": "media-tools",
       "source": "devin-bundle",
-      "purpose": "Use when generating visual artifacts \u2014 ASCII art, halftone, dithering, matrix-rain, VHS, pixel-sort, voronoi, and other image/video FX \u2014 from images, GIFs, videos, GLB models, or webcam input. Local, offline-first.",
+      "purpose": "Use when generating visual artifacts — ASCII art, halftone, dithering, matrix-rain, VHS, pixel-sort, voronoi, and other image/video FX — from images, GIFs, videos, GLB models, or webcam input. Local, offline-first.",
       "export_hash": "37d431feacda63eaf0fb14e7f5ee73378af862895d44afe2309b7e31db320c66",
       "maturity": "standard"
     },
@@ -1184,7 +1184,7 @@
     {
       "name": "planning",
       "source": "devin-bundle",
-      "purpose": "Use when AUTHORING a spec/PRD, implementation plan, or ticket breakdown from conversation \u2014 writing the artifacts, not running them. Hands off to `execution` once the plan exists. Also for decisions needing external input via questionnaire, or work too large for one session mapped as decision tickets (wayfinding).",
+      "purpose": "Use when AUTHORING a spec/PRD, implementation plan, or ticket breakdown from conversation — writing the artifacts, not running them. Hands off to `execution` once the plan exists. Also for decisions needing external input via questionnaire, or work too large for one session mapped as decision tickets (wayfinding).",
       "export_hash": "8622234988d2c8b4f2c13f786c4b8ca96514c4bfd9a3b2b9f96a5b201de0241c",
       "maturity": "core"
     },
@@ -1200,7 +1200,7 @@
     {
       "name": "playbook",
       "source": "devin-bundle (new, replicates cloud Playbook feature)",
-      "purpose": "Use when the user wants to create, refine, or use a reusable playbook for repeated tasks \u2014 a structured prompt template with Procedure, Specifications, Advice, Forbidden Actions, and Required-from-User sections. Replicates Devin cloud's Playbook feature (.devin.md files, macros, team/community library) for the CLI.",
+      "purpose": "Use when the user wants to create, refine, or use a reusable playbook for repeated tasks — a structured prompt template with Procedure, Specifications, Advice, Forbidden Actions, and Required-from-User sections. Replicates Devin cloud's Playbook feature (.devin.md files, macros, team/community library) for the CLI.",
       "export_hash": "58d271b4d1414adefdf480bf85c8de11863e61eb74ca30cd3895027077c25b7e",
       "exported_at": "2026-09-08T21:39:22.457423",
       "maturity": "standard"
@@ -1217,7 +1217,7 @@
     {
       "name": "pr",
       "source": "devin-bundle",
-      "purpose": "Use when writing a PR body or description \u2014 a visual Summary (smallest diagram/diff-sketch/tree that makes the point), concrete Evidence (before/after runs), and Merge Danger (one-way vs two-way door + blast radius). Ported and adapted from mattpocock/skills engineering/pr.",
+      "purpose": "Use when writing a PR body or description — a visual Summary (smallest diagram/diff-sketch/tree that makes the point), concrete Evidence (before/after runs), and Merge Danger (one-way vs two-way door + blast radius). Ported and adapted from mattpocock/skills engineering/pr.",
       "export_hash": "66a75bc7e1a0da0a090354715064ca79f4272817768adf0713144fd885cc450c",
       "maturity": "standard"
     },
@@ -1288,7 +1288,7 @@
     {
       "name": "prompt-compiler",
       "source": "devin-bundle",
-      "purpose": "Use when the user invokes /prompt or asks to compile, refine, or optimize a prompt before execution \u2014 interactive pre-flight optimizer that produces an approved super-prompt saved to .devin/scratch/optimized_ready.md.",
+      "purpose": "Use when the user invokes /prompt or asks to compile, refine, or optimize a prompt before execution — interactive pre-flight optimizer that produces an approved super-prompt saved to .devin/scratch/optimized_ready.md.",
       "export_hash": "30b77a6738c904bafa06fa9bfb62bc40cff6bef95a646065bac099fdacff8381",
       "maturity": "standard"
     },
@@ -1362,7 +1362,7 @@
     {
       "name": "retro",
       "source": "devin-bundle",
-      "purpose": "Use when conducting a retrospective on a coding session to improve the agent's environment for future runs \u2014 navigation pointers, automated guardrails, reviewer standards, rules-file hygiene, tool economy, information access. Lightweight per-session review; deeper self-improvement loops go to continuous-improvement.",
+      "purpose": "Use when conducting a retrospective on a coding session to improve the agent's environment for future runs — navigation pointers, automated guardrails, reviewer standards, rules-file hygiene, tool economy, information access. Lightweight per-session review; deeper self-improvement loops go to continuous-improvement.",
       "export_hash": "4c634a066edf0690e931707fc99f004eca60ebf10b586f1f8b68148553d0d038",
       "maturity": "standard"
     },
@@ -1542,7 +1542,7 @@
     {
       "name": "system-control",
       "source": "devin-bundle",
-      "purpose": "Use when the task needs authorized OS-level control \u2014 process inventory, service status, bounded one-shot command execution, persistent owned sessions, event streams, or root-bound verified file copies \u2014 where native system APIs beat GUI computer-use. Routes to the system-control extension.",
+      "purpose": "Use when the task needs authorized OS-level control — process inventory, service status, bounded one-shot command execution, persistent owned sessions, event streams, or root-bound verified file copies — where native system APIs beat GUI computer-use. Routes to the system-control extension.",
       "export_hash": "793f0db5e545eb67e19c2422c9123868b65fdc07e59cd1d0f1cbeb03ddc30988",
       "maturity": "standard"
     },
@@ -1845,7 +1845,7 @@
     },
     {
       "name": "_hookrun.py",
-      "purpose": "Shared in-process hook runner \u2014 merges N hook checks into one spawn",
+      "purpose": "Shared in-process hook runner — merges N hook checks into one spawn",
       "export_hash": "bd8f681cd3102d4a0b876647e9e657f2a9946fc7533a06e708a1f9f1cea5f4e7",
       "exported_at": "2026-11-17"
     },
@@ -1857,7 +1857,7 @@
     },
     {
       "name": "architecture-gate.py",
-      "purpose": "PreToolUse hook \u2014 blocks source edits in projects lacking .devin/ARCHITECTURE_MANIFEST.md",
+      "purpose": "PreToolUse hook — blocks source edits in projects lacking .devin/ARCHITECTURE_MANIFEST.md",
       "export_hash": "DAF11667A81E19728CB6832AA36D559CC80FBC8B6CF9078BA893F92E8586AA18",
       "exported_at": "2026-11-25"
     },
@@ -1875,7 +1875,7 @@
     },
     {
       "name": "behavioral-nudge.py",
-      "purpose": "PostToolUse hook \u2014 injects behavioral reminders",
+      "purpose": "PostToolUse hook — injects behavioral reminders",
       "export_hash": "221d1575f087c8bc5e09f671476ebf04df9c0729689cd0ce1f8ef73493a94e6c",
       "exported_at": "2026-11-17"
     },
@@ -1893,7 +1893,7 @@
     },
     {
       "name": "check-ai-signature.py",
-      "purpose": "PreCommit hook \u2014 blocks AI signatures in commits",
+      "purpose": "PreCommit hook — blocks AI signatures in commits",
       "export_hash": "56765d91dfba73d170d8a12e344c5e7b586499ce54ee00e8d354802b66fabdc3",
       "exported_at": "2026-11-17"
     },
@@ -1904,7 +1904,7 @@
     },
     {
       "name": "check-push-green.py",
-      "purpose": "PrePush hook \u2014 blocks push when held-out tests fail",
+      "purpose": "PrePush hook — blocks push when held-out tests fail",
       "export_hash": "E36FFE97E255D08095BADBF6362C491D4E19ABFDDE6C6AD413CD2A0F5E245BD9",
       "exported_at": "2026-11-17"
     },
@@ -1927,19 +1927,19 @@
     },
     {
       "name": "constraint-pinning.py",
-      "purpose": "PostCompaction/UserPromptSubmit hook \u2014 re-injects pinned constraints",
+      "purpose": "PostCompaction/UserPromptSubmit hook — re-injects pinned constraints",
       "export_hash": "dfb1695bbe8fe20f0c013e13f9f47dbfd5f7577ebd8a7a85246d00ecf4d6c0d2",
       "exported_at": "2026-11-17"
     },
     {
       "name": "context-budget.py",
-      "purpose": "SessionStart hook \u2014 reports AGENTS.md token cost",
+      "purpose": "SessionStart hook — reports AGENTS.md token cost",
       "export_hash": "d0354c51ef7ed65480aee176eb92764d8fa5158adb3defd56b34a9b4a1fa19a3",
       "exported_at": "2026-11-17"
     },
     {
       "name": "context-pressure.py",
-      "purpose": "PostToolUse hook \u2014 estimates cumulative context-window pressure and warns at thresholds",
+      "purpose": "PostToolUse hook — estimates cumulative context-window pressure and warns at thresholds",
       "export_hash": "0626a38f54c232a908e2216f19e25b39ef2b39c5ff0ea87152ae84d9d336fa12",
       "exported_at": "2026-11-25"
     },
@@ -1977,7 +1977,7 @@
     },
     {
       "name": "destructive-gate.py",
-      "purpose": "PreToolUse hook \u2014 gates destructive operations",
+      "purpose": "PreToolUse hook — gates destructive operations",
       "export_hash": "4c74f6378ed5a2d6ededed0d8984d606d658bbb359b9a6c454ed1e96ca899cfb",
       "exported_at": "2026-11-17"
     },
@@ -2020,7 +2020,7 @@
     },
     {
       "name": "gh-pr-assignee.py",
-      "purpose": "PostToolUse hook \u2014 auto-assigns PRs created via `gh pr create` (gh pr edit --add-assignee)",
+      "purpose": "PostToolUse hook — auto-assigns PRs created via `gh pr create` (gh pr edit --add-assignee)",
       "export_hash": "16BC297E74421DECDB13A84386E673F76DF26FF441B793D347F6B64C06229694",
       "exported_at": "2026-11-17"
     },
@@ -2086,31 +2086,31 @@
     },
     {
       "name": "memory-post-edit.py",
-      "purpose": "PostToolUse hook \u2014 injects .devin/memory/ notes after write/edit based on cues.path",
+      "purpose": "PostToolUse hook — injects .devin/memory/ notes after write/edit based on cues.path",
       "export_hash": "1d8c06819dca0ca83f7fcf12b6b3614a3077ee6b3045539254978550ab211bd2",
       "exported_at": "2026-11-17"
     },
     {
       "name": "memory-post-exec.py",
-      "purpose": "PostToolUse hook \u2014 injects .devin/memory/ notes after exec based on cues.symbol/keyword",
+      "purpose": "PostToolUse hook — injects .devin/memory/ notes after exec based on cues.symbol/keyword",
       "export_hash": "41a4b0277b7bbbc12ab8b20df2a015d4af9745ee04ce4c748bb1198c127bdad5",
       "exported_at": "2026-11-17"
     },
     {
       "name": "memory-retrieval.py",
-      "purpose": "UserPromptSubmit hook \u2014 cue-anchored retrieval from .devin/memory/ notes",
+      "purpose": "UserPromptSubmit hook — cue-anchored retrieval from .devin/memory/ notes",
       "export_hash": "bfc6153bd7e7552db081cf075dac370575342c872c3e21f8b2e9e9ff19cee3f4",
       "exported_at": "2026-11-17"
     },
     {
       "name": "memory-stop.py",
-      "purpose": "Stop hook \u2014 logs .devin/memory/ state and prompts session capture review",
+      "purpose": "Stop hook — logs .devin/memory/ state and prompts session capture review",
       "export_hash": "ab00397a8da1d3837261be82d19e551a0195a249f77a0fc8a0cdd7f005b8da90",
       "exported_at": "2026-11-17"
     },
     {
       "name": "mermaid-parse-check.js",
-      "purpose": "Validator \u2014 Node.js Mermaid parser for syntax validation (helper, not counted in script_count)",
+      "purpose": "Validator — Node.js Mermaid parser for syntax validation (helper, not counted in script_count)",
       "export_hash": "5D566D752F74BBC5713A953C21C10AD45F570EA0619E1F58B071EC164A7D4E56",
       "exported_at": "2026-11-17"
     },
@@ -2195,13 +2195,13 @@
     },
     {
       "name": "refine-review-prompt.py",
-      "purpose": "Refine mode \u2014 generates review prompts for self-improvement",
+      "purpose": "Refine mode — generates review prompts for self-improvement",
       "export_hash": "d925bf9f84435fd2dae9823927db48c1ee1dbacaf27cd919f067d064027dfd0b",
       "exported_at": "2026-11-17"
     },
     {
       "name": "render-user-hooks.py",
-      "purpose": "Install-time renderer \u2014 expands hooks.v1.json into user-level config.json hooks",
+      "purpose": "Install-time renderer — expands hooks.v1.json into user-level config.json hooks",
       "export_hash": "ef8ea66ef264e05a8dc588a4adb6da9dffc67739b87b592074368ffdb6885d08",
       "exported_at": "2026-11-17"
     },
@@ -2251,14 +2251,14 @@
     },
     {
       "name": "ship-metrics.py",
-      "purpose": "DORA lead-time log \u2014 .devin/metrics/ships.jsonl + report (#486)",
+      "purpose": "DORA lead-time log — .devin/metrics/ships.jsonl + report (#486)",
       "export_hash": "3499e31ac53758a083d9486b86807bb1f7ddfe6aa8f2d448e8fd1bca70c9cac7",
       "exported_at": "2026-11-17"
     },
     {
       "name": "silent-error-review.py",
-      "purpose": "PostToolUse hook \u2014 detects silent errors in tool output",
-      "export_hash": "d3f489630348ecd8790763812deab2e16a34cb5859bca196648aba4ea2174a24",
+      "purpose": "PostToolUse hook — detects silent errors in tool output",
+      "export_hash": "e759dba8211988ac03cc6fe7d31fa8edb0af97ab4f36bb8023339fd780b5d391",
       "exported_at": "2026-11-17"
     },
     {
@@ -2269,7 +2269,7 @@
     },
     {
       "name": "skill-picker.py",
-      "purpose": "UserPromptSubmit child (JEV-2) \u2014 lexical manifest skill hints, max 3 read-hints, stdlib-only, no network, never auto-invokes",
+      "purpose": "UserPromptSubmit child (JEV-2) — lexical manifest skill hints, max 3 read-hints, stdlib-only, no network, never auto-invokes",
       "export_hash": "0a02c6ba414b967bb139c3a8127e75ca295f1d9412273d1a640d723496d7a2d1",
       "exported_at": "2026-11-17"
     },
@@ -2341,7 +2341,7 @@
     },
     {
       "name": "validate-mermaid.py",
-      "purpose": "Validator \u2014 checks Mermaid syntax in wiki diagrams",
+      "purpose": "Validator — checks Mermaid syntax in wiki diagrams",
       "export_hash": "efc45f71ca13b36a52f99209f501c7517a2f5811e299d1a661cea1f3b638f915",
       "exported_at": "2026-11-17"
     },
@@ -2353,7 +2353,7 @@
     },
     {
       "name": "validate-skill-format.py",
-      "purpose": "Validator \u2014 checks SKILL.md frontmatter and format",
+      "purpose": "Validator — checks SKILL.md frontmatter and format",
       "export_hash": "69dac26bc2d78fd24bc30516322833f8a8035cbf71f8322349230fca1a884913",
       "exported_at": "2026-11-17"
     },
@@ -2364,7 +2364,7 @@
     },
     {
       "name": "validate-tool-args.py",
-      "purpose": "Validator \u2014 checks tool argument schemas",
+      "purpose": "Validator — checks tool argument schemas",
       "export_hash": "03ee4b3d49d489530ed349a44f88ec9e16ad31ef9b10c80b2045015482df179b",
       "exported_at": "2026-11-17"
     },

@@ -91,3 +91,15 @@ def test_benign_hint_output_short_circuits_before_full_signal_scan():
         module.signal_lines = original
     assert result == ""
     assert calls == []
+
+
+def test_active_indicator_pairs_drop_impossible_error_families():
+    module = _load_review_module()
+    text = "worker log\n================ 1 failed, 2 passed ================\n"
+    occurrences = module._error_hint_occurrences(text.lower())
+    pairs = module._active_error_indicator_pairs(occurrences)
+    assert 0 < len(pairs) < len(module.ERROR_INDICATORS)
+    assert module._matching_error_indicators(
+        "plain clean line", indicator_pairs=pairs) == []
+    assert module._matching_error_indicators(
+        "1 failed", indicator_pairs=pairs)

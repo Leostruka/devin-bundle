@@ -249,12 +249,38 @@ _ERROR_INDICATOR_HINTS = (
 )
 
 
-def _matching_error_indicators(text):
+_ERROR_INDICATOR_PAIRS = tuple(
+    (pattern, hints if isinstance(hints, tuple) else (hints,))
+    for pattern, hints in zip(ERROR_INDICATORS, _ERROR_INDICATOR_HINTS))
+
+
+def _error_hint_occurrences(lower):
+    """Map each present lowercase hint to all offsets in the output."""
+    occurrences = {}
+    for hint in frozenset(_ERROR_HINTS):
+        positions = []
+        pos = lower.find(hint)
+        while pos >= 0:
+            positions.append(pos)
+            pos = lower.find(hint, pos + 1)
+        if positions:
+            occurrences[hint] = positions
+    return occurrences
+
+
+def _active_error_indicator_pairs(occurrences):
+    """Keep only indicator families whose required hints exist in output."""
+    return tuple(
+        (pattern, hints) for pattern, hints in _ERROR_INDICATOR_PAIRS
+        if any(hint in occurrences for hint in hints))
+
+
+def _matching_error_indicators(text, indicator_pairs=None):
     lower = text.lower()
+    pairs = (_ERROR_INDICATOR_PAIRS if indicator_pairs is None
+             else indicator_pairs)
     matched = []
-    for pattern, hints in zip(ERROR_INDICATORS, _ERROR_INDICATOR_HINTS):
-        if isinstance(hints, str):
-            hints = (hints,)
+    for pattern, hints in pairs:
         if any(hint in lower for hint in hints):
             matched.append(pattern)
     return matched
@@ -369,7 +395,7 @@ NOISE_PATTERNS = (
 )
 
 
-def signal_lines(text, source_inspection=False):
+def signal_lines(text, source_inspection=False, indicator_pairs=None):
     """Strip routine-noise lines, returning the remaining signal.
 
     A line is only stripped as noise if it does NOT also contain a real error
@@ -432,7 +458,8 @@ def signal_lines(text, source_inspection=False):
         if RESOLVED_TEST_HISTORY_RE.search(scan_ln):
             without_counts = FAILURE_COUNT_RE.sub(" ", scan_ln)
             if not any(p.search(without_counts)
-                       for p in _matching_error_indicators(without_counts)):
+                       for p in _matching_error_indicators(
+                           without_counts, indicator_pairs)):
                 continue
         if sourceish:
             ln = DOUBLE_QUOTED_RE.sub(" ", ln)
@@ -454,7 +481,8 @@ def signal_lines(text, source_inspection=False):
                     and any(n.search(scan_ln) for n in NOISE_PATTERNS))
         has_error = (may_have_error
                      and any(p.search(scan_ln)
-                             for p in _matching_error_indicators(scan_ln)))
+                             for p in _matching_error_indicators(
+                                 scan_ln, indicator_pairs)))
         # If a line is mostly a warning, 'error:' alone is too weak; require a
         # strong error indicator to avoid false positives from 'warning: error'.
         if (is_noise and has_error
@@ -466,7 +494,7 @@ def signal_lines(text, source_inspection=False):
     return "\n".join(kept).strip()
 
 
-def _raw_error_indicator_lines(text, lower=None):
+def _raw_error_indicator_lines(text, occurrences, indicator_pairs=None):
     """Return raw lines that can possibly contain an error indicator.
 
     This is a necessary-condition prefilter, not a detection change: every
@@ -475,14 +503,7 @@ def _raw_error_indicator_lines(text, lower=None):
     Whole-string `find` passes run in C and locate the few hint-bearing
     lines without iterating the full indicator table once per clean line.
     """
-    if lower is None:
-        lower = text.lower()
-    hits = []
-    for hint in frozenset(_ERROR_HINTS):
-        pos = lower.find(hint)
-        while pos >= 0:
-            hits.append(pos)
-            pos = lower.find(hint, pos + 1)
+    hits = [pos for positions in occurrences.values() for pos in positions]
     if not hits:
         return []
     lines = text.split(chr(10))
@@ -518,27 +539,36 @@ def _raw_error_indicator_lines(text, lower=None):
         }
         if any(pattern.search(variant)
                for variant in variants
-               for pattern in _matching_error_indicators(variant)):
+               for pattern in _matching_error_indicators(
+                   variant, indicator_pairs)):
             matched.append(line)
     return matched
 
 
-def error_signal(text, source_inspection=False):
+def error_signal(text, source_inspection=False, indicator_pairs=None,
+                 hint_occurrences=None):
     """Return filtered signal only when it contains a genuine error."""
     if not text or not text.strip():
         return ""
     lower = text.lower()
-    if not any(hint in lower for hint in _ERROR_HINTS):
+    if hint_occurrences is None:
+        hint_occurrences = _error_hint_occurrences(lower)
+    if not hint_occurrences:
         return ""
-    if not _raw_error_indicator_lines(text, lower):
+    if indicator_pairs is None:
+        indicator_pairs = _active_error_indicator_pairs(hint_occurrences)
+    if not _raw_error_indicator_lines(
+            text, hint_occurrences, indicator_pairs):
         return ""
-    signal = signal_lines(text, source_inspection=source_inspection)
+    signal = signal_lines(text, source_inspection=source_inspection,
+                          indicator_pairs=indicator_pairs)
     if not signal:
         return ""
-    for line in signal.split("\n"):
+    for line in signal.split(chr(10)):
         scan_line = strip_source_path_prefix(line)
         if any(p.search(scan_line)
-               for p in _matching_error_indicators(scan_line)):
+               for p in _matching_error_indicators(
+                   scan_line, indicator_pairs)):
             return signal
     return ""
 
@@ -613,12 +643,20 @@ def main():
         else:
             command = (tool_input.get("command", "")
                        if isinstance(tool_input, dict) else "")
+            output_lower = output.lower()
+            output_hint_occurrences = _error_hint_occurrences(output_lower)
+            indicator_pairs = _active_error_indicator_pairs(
+                output_hint_occurrences)
             signal = error_signal(
                 output,
-                source_inspection=is_source_inspection_command(command))
+                source_inspection=is_source_inspection_command(command),
+                indicator_pairs=indicator_pairs,
+                hint_occurrences=output_hint_occurrences)
             if signal:
-                err_lines = [ln for ln in signal.split("\n")
-                             if any(p.search(ln) for p in _matching_error_indicators(ln))]
+                err_lines = [
+                    ln for ln in signal.split(chr(10))
+                    if any(p.search(ln) for p in _matching_error_indicators(
+                        ln, indicator_pairs))]
                 snippet = ("\n".join(err_lines) or signal)[:200]
                 findings.append(
                     f"{tool_name} reported success but the output contains error "
