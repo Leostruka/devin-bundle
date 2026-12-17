@@ -2,12 +2,14 @@
 """skill-docs - deterministic search/get/manifest over skills/*/SKILL.md.
 
 Stdlib only, no network. Envelope v2 (api_version 2 + meta.answered_by).
-Corpus root: BUNDLE_SKILLS_DIR -> skills/ walking up from this script ->
-~/.config/devin/skills -> %APPDATA%/devin/skills.
+Corpus root: BUNDLE_SKILLS_DIR -> sibling skills-library beside an active
+skills/ tree -> skills/ walking up from this script -> ~/.config/devin/skills
+-> %APPDATA%/devin/skills.
 
 Usage:
     python skill_docs.py search <query>
     python skill_docs.py get <name> [--meta]
+    python skill_docs.py resolve <query>
     python skill_docs.py manifest
     python skill_docs.py doctor
 """
@@ -75,6 +77,9 @@ def _corpus_root():
     for parent in Path(__file__).resolve().parents:
         cand = parent / "skills"
         if cand.is_dir() and (cand / "skill-docs").is_dir():
+            library = cand.parent / "skills-library"
+            if library.is_dir():
+                return library
             return cand
     for cand in (Path.home() / ".config" / "devin" / "skills",):
         if cand.is_dir():
@@ -123,13 +128,10 @@ def _tokens(text):
     return {t for t in re.split(r"[^a-z0-9]+", (text or "").lower()) if t}
 
 
-def cmd_search(args):
-    root = _corpus_root()
-    if root is None or not root.is_dir():
-        return _emit({"ok": False, "error": "no skills corpus found"}, 1)
-    q = _tokens(args.query)
+def _search_hits(root, query):
+    q = _tokens(query)
     if not q:
-        return _emit({"ok": False, "error": "empty query"}, 1)
+        return None
     hits = []
     for it in _corpus(root):
         name_l = it["name"].lower()
@@ -142,15 +144,25 @@ def cmd_search(args):
         score += 6 * len(q & name_tok)
         score += 3 * len(q & desc_tok)
         score += 1 * len(q & body_tok)
-        if args.query.strip().lower() == name_l:
+        if query.strip().lower() == name_l:
             score += 50
         if score > 0:
             hit = {"name": it["name"], "score": score,
                    "description": desc}
-            hit["tier"] = ("name" if (q & name_tok or args.query.strip().lower() == name_l)
+            hit["tier"] = ("name" if (q & name_tok or query.strip().lower() == name_l)
                            else "description" if q & desc_tok else "body")
             hits.append(hit)
     hits.sort(key=lambda h: (-h["score"], h["name"]))
+    return hits
+
+
+def cmd_search(args):
+    root = _corpus_root()
+    if root is None or not root.is_dir():
+        return _emit({"ok": False, "error": "no skills corpus found"}, 1)
+    hits = _search_hits(root, args.query)
+    if hits is None:
+        return _emit({"ok": False, "error": "empty query"}, 1)
     hits = hits[:max(0, args.limit)]
     return _emit({"ok": True, "query": args.query, "root": str(root),
                   "count": len(hits), "results": hits})
@@ -173,6 +185,7 @@ def cmd_get(args):
     if err:
         return _emit({"ok": False, "error": err}, 1)
     out = {"ok": True, "name": args.name, "meta": meta,
+           "path": str(skill_md), "base_dir": str(skill_md.parent),
            "files": sorted(p.name for p in skill_md.parent.iterdir()
                            if p.is_file())}
     if not args.meta:
@@ -180,6 +193,34 @@ def cmd_get(args):
     out["sha256"] = hashlib.sha256(
         skill_md.read_bytes()).hexdigest()
     return _emit(out)
+
+
+def cmd_resolve(args):
+    root = _corpus_root()
+    if root is None or not root.is_dir():
+        return _emit({"ok": False, "error": "no skills corpus found"}, 1)
+    hits = _search_hits(root, args.query)
+    if hits is None:
+        return _emit({"ok": False, "error": "empty query"}, 1)
+    if not hits:
+        return _emit({"ok": False, "error": "no matching skill",
+                      "query": args.query}, 1)
+    top = hits[0]
+    name = top["name"]
+    if not _SAFE_NAME.match(name):
+        return _emit({"ok": False,
+                      "error": f"invalid skill name: {name!r}"}, 1)
+    skill_md = root / name / "SKILL.md"
+    meta, body, err = _parse_skill(skill_md)
+    if err:
+        return _emit({"ok": False, "error": err}, 1)
+    return _emit({"ok": True, "query": args.query, "root": str(root),
+                  "name": name, "score": top["score"], "tier": top["tier"],
+                  "meta": meta, "body": body.strip(),
+                  "path": str(skill_md), "base_dir": str(skill_md.parent),
+                  "sha256": hashlib.sha256(
+                      skill_md.read_bytes()).hexdigest(),
+                  "alternatives": hits[1:max(1, args.alternatives + 1)]})
 
 
 def cmd_manifest(args):
@@ -217,6 +258,10 @@ def main(argv=None):
     g.add_argument("name")
     g.add_argument("--meta", action="store_true")
     g.set_defaults(fn=cmd_get)
+    r = sub.add_parser("resolve")
+    r.add_argument("query")
+    r.add_argument("--alternatives", type=int, default=3)
+    r.set_defaults(fn=cmd_resolve)
     m = sub.add_parser("manifest")
     m.set_defaults(fn=cmd_manifest)
     d = sub.add_parser("doctor")

@@ -160,24 +160,63 @@ def _json_copy(value):
     return json.loads(json.dumps(value))
 
 
-def init_lean_config(config_home, profile="guardrails", source_config=None):
+def _default_skills_source():
+    return Path(__file__).resolve().parents[2] / "skills"
+
+
+def _copy_progressive_skill_library(root, skills_source):
+    """Copy skill-docs into the active scan path and the full corpus into
+    the sibling library that the CLI does not inject into prompts."""
+    src = Path(skills_source).expanduser() if skills_source \
+        else _default_skills_source()
+    if not (src / "skill-docs" / "SKILL.md").is_file():
+        raise FileNotFoundError("skills source lacks skill-docs: " + str(src))
+    active = root / "devin" / "skills"
+    library = root / "devin" / "skills-library"
+    ignore = shutil.ignore_patterns("__pycache__", "*.pyc")
+    shutil.copytree(src / "skill-docs", active / "skill-docs", ignore=ignore)
+    copied = 0
+    for entry in sorted(src.iterdir()):
+        if entry.is_dir() and (entry / "SKILL.md").is_file():
+            shutil.copytree(entry, library / entry.name, ignore=ignore)
+            copied += 1
+    byte_count = sum(p.stat().st_size for p in library.rglob("*")
+                     if p.is_file())
+    return {"skill_count": copied, "library_path": str(library),
+            "active_skills_path": str(active),
+            "library_bytes": byte_count, "skills_source": str(src)}
+
+
+def init_lean_config(config_home, profile="guardrails", source_config=None,
+                     skills_source=None):
     """Create an opt-in lean DEVIN_CONFIG_HOME without copying credentials.
 
     The CLI expects DEVIN_CONFIG_HOME/devin/config.json. `guardrails` keeps
     only preventive hook events (PreToolUse/PermissionRequest) and secret-deny
-    rules; `full-hooks` keeps every hook event; `empty` is the bare isolation
-    profile. Output creation is exclusive because config paths are
-    user-selected outputs.
+    rules; `progressive-skills` additionally keeps only skill-docs active and
+    stores the full corpus in an inactive sibling library; `full-hooks` keeps
+    every hook event; `empty` is the bare isolation profile. Output creation
+    is exclusive because config paths are user-selected outputs.
     """
-    if profile not in ("guardrails", "full-hooks", "empty"):
+    profiles = ("guardrails", "progressive-skills", "full-hooks", "empty")
+    if profile not in profiles:
         return {"ok": False, "error": "invalid_profile",
-                "message": "profile must be guardrails, full-hooks, or empty"}
+                "message": "profile must be guardrails, progressive-skills, "
+                           "full-hooks, or empty"}
     root = Path(config_home).expanduser()
     cfg_path = root / "devin" / "config.json"
     if cfg_path.exists():
         return {"ok": False, "error": "output_exists",
                 "message": "refusing to overwrite existing config",
                 "path": str(cfg_path)}
+    progressive = profile == "progressive-skills"
+    if progressive:
+        for path in (root / "devin" / "skills",
+                     root / "devin" / "skills-library"):
+            if path.exists():
+                return {"ok": False, "error": "output_exists",
+                        "message": "refusing to overwrite existing skills path",
+                        "path": str(path)}
     if profile == "empty":
         cfg = {"version": 1}
         hook_events = []
@@ -213,7 +252,7 @@ def init_lean_config(config_home, profile="guardrails", source_config=None):
         hooks = source.get("hooks")
         if not isinstance(hooks, dict):
             hooks = {}
-        if profile == "guardrails":
+        if profile in ("guardrails", "progressive-skills"):
             kept = {k: _json_copy(hooks[k]) for k in
                     ("PreToolUse", "PermissionRequest")
                     if isinstance(hooks.get(k), list)}
@@ -243,9 +282,24 @@ def init_lean_config(config_home, profile="guardrails", source_config=None):
     except OSError as exc:
         return {"ok": False, "error": "write_failed",
                 "message": str(exc)[:200], "path": str(cfg_path)}
-    return {"ok": True, "path": str(cfg_path), "profile": profile,
-            "bytes": len(text.encode("utf-8")),
-            "hook_events": hook_events, "deny_rules": deny_count}
+    result = {"ok": True, "path": str(cfg_path), "profile": profile,
+              "bytes": len(text.encode("utf-8")),
+              "hook_events": hook_events, "deny_rules": deny_count}
+    if progressive:
+        try:
+            result.update(_copy_progressive_skill_library(root, skills_source))
+        except OSError as exc:
+            for path in (root / "devin" / "skills",
+                         root / "devin" / "skills-library"):
+                if path.exists():
+                    shutil.rmtree(path, ignore_errors=True)
+            try:
+                cfg_path.unlink()
+            except OSError:
+                pass
+            return {"ok": False, "error": "skill_copy_failed",
+                    "message": str(exc)[:200], "path": str(cfg_path)}
+    return result
 
 
 def _run_devin(devin, prompt, model, workdir, timeout, config_home=None):
@@ -1382,13 +1436,19 @@ def main():
                          "bypass auto-approves tool calls and is high risk")
     lc = sub.add_parser("init-lean-config")
     lc.add_argument("path", help="lean DEVIN_CONFIG_HOME root to create")
-    lc.add_argument("--profile", choices=("guardrails", "full-hooks", "empty"),
+    lc.add_argument("--profile", choices=("guardrails", "progressive-skills",
+                                          "full-hooks", "empty"),
                     default="guardrails",
                     help="guardrails keeps preventive hooks and deny rules; "
+                         "progressive-skills additionally keeps skill-docs "
+                         "active with the full corpus in an inactive library; "
                          "full-hooks keeps all hooks; empty is bare isolation")
     lc.add_argument("--source-config",
                     help="config.json to copy hook/permission policy from; "
                          "defaults to the current user config")
+    lc.add_argument("--skills-source",
+                    help="skills directory copied into a progressive-skills "
+                         "library; defaults to the bundle's installed skills")
     md = sub.add_parser("models")
     md.add_argument("--devin")
     st = sub.add_parser("setup")
@@ -1405,7 +1465,8 @@ def main():
     args = ap.parse_args()
     if args.cmd == "init-lean-config":
         result = init_lean_config(args.path, profile=args.profile,
-                                  source_config=args.source_config)
+                                  source_config=args.source_config,
+                                  skills_source=args.skills_source)
         print(_dumps(result))
         sys.exit(0 if result.get("ok") else 1)
     if args.cmd == "setup":

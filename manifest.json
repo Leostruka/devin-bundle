@@ -1519,8 +1519,8 @@
     {
       "name": "skill-docs",
       "source": "devin-bundle",
-      "purpose": "Use when searching installed skills by keyword, reading skill docs or frontmatter without loading whole files, or dumping the machine-readable skill manifest.",
-      "export_hash": "23cbecea7abc7cec2b028c5fd8d46a6a8cb5dd14efc24495c7e637674491cd80",
+      "purpose": "Use when searching installed or library skills by keyword, reading skill docs or frontmatter without loading whole files, or dumping the machine-readable manifest.",
+      "export_hash": "8d0ad22ad15f33e933bf1ea1b2ffe28dfada53058dac2d3268ca3da5c791c613",
       "maturity": "standard"
     },
     {

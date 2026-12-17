@@ -853,6 +853,96 @@ def test_init_lean_config_guardrails_preserves_preventive_surface(tmp_path):
     assert cfg["shell"]["setup_complete"] is True
 
 
+def _write_skill_fixture(root, name, extra_file=False):
+    d = root / name
+    d.mkdir(parents=True)
+    nl = chr(10)
+    text = ("---" + nl + "name: " + name + nl +
+            "description: Use when testing progressive skills." + nl +
+            "---" + nl + nl + "Fixture body." + nl)
+    (d / "SKILL.md").write_text(text, encoding="utf-8")
+    if extra_file:
+        scripts = d / "scripts"
+        scripts.mkdir()
+        (scripts / "helper.py").write_text(
+            "print('helper')" + chr(10), encoding="utf-8")
+
+def test_init_lean_config_progressive_skills_profile(tmp_path):
+    source_path = tmp_path / "source-config.json"
+    _hook_source_config(source_path)
+    skills_src = tmp_path / "bundle-skills"
+    _write_skill_fixture(skills_src, "skill-docs", extra_file=True)
+    _write_skill_fixture(skills_src, "alpha-skill", extra_file=True)
+    target = tmp_path / "progressive-home"
+    result = mod.init_lean_config(
+        str(target), profile="progressive-skills",
+        source_config=str(source_path), skills_source=str(skills_src))
+    assert result["ok"] is True
+    assert result["profile"] == "progressive-skills"
+    assert result["skill_count"] == 2
+    cfg = json.loads((target / "devin" / "config.json").read_text(
+        encoding="utf-8"))
+    assert sorted(cfg["hooks"]) == ["PermissionRequest", "PreToolUse"]
+    active = target / "devin" / "skills"
+    library = target / "devin" / "skills-library"
+    assert (active / "skill-docs" / "SKILL.md").is_file()
+    assert not (active / "alpha-skill").exists()
+    assert (library / "skill-docs" / "scripts" / "helper.py").is_file()
+    assert (library / "alpha-skill" / "scripts" / "helper.py").is_file()
+
+
+def test_init_lean_config_progressive_copy_failure_leaves_no_config(tmp_path):
+    source_path = tmp_path / "source-config.json"
+    _hook_source_config(source_path)
+    target = tmp_path / "progressive-home"
+    result = mod.init_lean_config(
+        str(target), profile="progressive-skills",
+        source_config=str(source_path),
+        skills_source=str(tmp_path / "missing-skills"))
+    assert result["ok"] is False
+    assert result["error"] == "skill_copy_failed"
+    assert not (target / "devin" / "config.json").exists()
+    assert not (target / "devin" / "skills").exists()
+    assert not (target / "devin" / "skills-library").exists()
+
+
+def test_init_lean_config_progressive_refuses_existing_skill_paths(tmp_path):
+    source_path = tmp_path / "source-config.json"
+    _hook_source_config(source_path)
+    skills_src = tmp_path / "bundle-skills"
+    _write_skill_fixture(skills_src, "skill-docs")
+    target = tmp_path / "progressive-home"
+    existing = target / "devin" / "skills-library"
+    existing.mkdir(parents=True)
+    result = mod.init_lean_config(
+        str(target), profile="progressive-skills",
+        source_config=str(source_path), skills_source=str(skills_src))
+    assert result["ok"] is False
+    assert result["error"] == "output_exists"
+    assert not (target / "devin" / "config.json").exists()
+
+
+def test_init_lean_config_cli_accepts_progressive_profile(monkeypatch, tmp_path):
+    captured = {}
+
+    def fake_init(config_home, profile, source_config=None, skills_source=None):
+        captured.update({
+            "config_home": config_home, "profile": profile,
+            "source_config": source_config, "skills_source": skills_source})
+        return {"ok": True}
+
+    monkeypatch.setattr(mod, "init_lean_config", fake_init)
+    monkeypatch.setattr(sys, "argv", [
+        "bridge.py", "init-lean-config", str(tmp_path / "home"),
+        "--profile", "progressive-skills", "--skills-source",
+        str(tmp_path / "skills")])
+    with pytest.raises(SystemExit) as exc:
+        mod.main()
+    assert exc.value.code == 0
+    assert captured["profile"] == "progressive-skills"
+    assert captured["skills_source"] == str(tmp_path / "skills")
+
+
 def test_init_lean_config_empty_and_full_profiles(tmp_path):
     source_path = tmp_path / "source-config.json"
     source = _hook_source_config(source_path)

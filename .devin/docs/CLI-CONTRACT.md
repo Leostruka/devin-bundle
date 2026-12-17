@@ -96,6 +96,12 @@ Utility CLIs (wave 5, #604): `scrape-tools/{scrape,parse,dom_elements}.py`
 (shared stamp via `st_common.emit`) and `asr/{bootstrap,transcribe}.py`
 (shared `asr_envelope._emit`).
 
+`skill-docs/scripts/skill_docs.py`: `search`, `get`, `resolve`, `manifest`,
+and `doctor` emit the same envelope. `resolve` is the progressive-discovery
+fast path: one query returns the best skill body, `base_dir`, hash, and a
+bounded alternatives list. In progressive homes a sibling `skills-library/`
+is the corpus; otherwise the active `skills/` tree remains the default.
+
 `code-graph/query.py`: `--json` keeps the historical bare-array output;
 `--envelope` (top-level or per-subcommand) wraps results in
 `{"ok", "result": [...], api_version, meta}`, and the missing-index

@@ -55,7 +55,8 @@ nested `DEVIN_CONFIG_HOME/devin/config.json` layout and refuses to overwrite
 an existing config:
 
 ```bash
-python extensions/api-bridge/bridge.py init-lean-config lean-devin-config
+python extensions/api-bridge/bridge.py init-lean-config lean-devin-config \
+    --profile progressive-skills
 python extensions/api-bridge/bridge.py serve --backend acp \
     --config-home lean-devin-config
 ```
@@ -67,11 +68,36 @@ credentials, allow rules, skills, rules, or subagent profiles.
 `--profile full-hooks` copies every hook event; `--profile empty` creates
 bare `{"version": 1}` isolation and drops the preventive hooks too.
 
+`--profile progressive-skills` keeps the same guardrails surface but copies
+`skill-docs` into the active `skills/` scan path and copies the complete skill
+corpus into sibling `skills-library/`, which the CLI does not scan or inject.
+The active bot therefore pays only for the `skill-docs` discovery description,
+while `skill_docs.py search/get` can still retrieve any library skill on
+demand. `get` returns `base_dir` so supporting files resolve inside the
+library, and `resolve` returns the best hit plus its body in one round trip.
+Library skills are deliberately not native slash skills; the agent reads and
+follows their bodies instead of copying them into the active scan path.
+Generation is a snapshot: create a fresh home after bundle updates.
+
+Live functional proof used a sentinel skill present only in the inactive
+library. With the original search-then-get instructions the ACP bot returned
+the exact sentinel in 72.571s with 36,655 cumulative prompt tokens. After
+adding `resolve`, a fresh equivalent probe returned the exact sentinel in
+6.493s with 12,355 prompt tokens. This proves retrieval behavior, not a
+universal latency guarantee; complex skills still cost whatever their bodies
+and tools cost.
+
 Local live probe, one-word ACP prompt with `swe-2-flash-medium` in an
 empty workdir outside the repository: normal config used 28,120 prompt
 tokens; a generated guardrails home used 11,101 prompt tokens on both
 repeats, a 60.5 percent reduction. A full-hooks isolated home measured
-11,259 prompt tokens. These measurements are prompt/model/runtime specific,
+11,259 prompt tokens. After discovery-description compression, the current
+normal config measured 26,702 prompt tokens, guardrails measured 11,094,
+and progressive-skills measured 11,171. Progressive access therefore cost
+only 77 prompt tokens over guardrails while preserving deterministic access
+to all 199 library skills, a 58.2 percent reduction from the current normal
+surface. Generation copied 199 skills in 0.748s and used 20,329,104 bytes in
+the measured home. These measurements are prompt/model/runtime specific,
 but they show that copying preventive hooks is not the token-cost driver.
 The savings come from excluding user rules, skills, and custom profiles.
 That is also the risk: project instructions are absent in the isolated
