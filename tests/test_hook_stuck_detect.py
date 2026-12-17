@@ -151,3 +151,11 @@ def test_src_assignment_not_counted(_state_dir):
         _, out = _run(_payload(success=True,
                                output="set src=4 graceful=1"))
         assert "stuck-detect" not in out
+
+
+def test_exit_scan_prefilter_is_exact_necessary_condition():
+    assert mod._output_may_have_nonzero_exit("ordinary output\nok") is False
+    assert mod._output_may_have_nonzero_exit("Exit code: 1") is True
+    assert mod._output_may_have_nonzero_exit("errorlevel 1") is True
+    assert mod._output_may_have_nonzero_exit("return code 7") is True
+    assert mod._output_may_have_nonzero_exit("rc=4") is True

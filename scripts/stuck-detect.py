@@ -29,6 +29,7 @@ SIG_MAX = 200
 _EXIT_NONZERO = re.compile(
     r"\b(?:exit[\s_]?code|errorlevel|return\s+code|rc|EXIT)"
     r"\s*[:=]?\s*([1-9]\d*)\b", re.IGNORECASE)
+_EXIT_HINTS = ("exit", "errorlevel", "return", "rc")
 _WS = re.compile(r"\s+")
 
 
@@ -43,6 +44,12 @@ def _signature(command):
     return _WS.sub(" ", str(command)).strip()[:SIG_MAX]
 
 
+def _output_may_have_nonzero_exit(output):
+    """Cheap necessary-condition check for every nonzero-exit regex branch."""
+    lower = output.lower()
+    return any(hint in lower for hint in _EXIT_HINTS)
+
+
 def _failed(response):
     if not isinstance(response, dict):
         return False
@@ -52,7 +59,9 @@ def _failed(response):
     if isinstance(error, str) and error.strip():
         return True
     output = response.get("output")
-    if isinstance(output, str) and _EXIT_NONZERO.search(output):
+    if (isinstance(output, str)
+            and _output_may_have_nonzero_exit(output)
+            and _EXIT_NONZERO.search(output)):
         return True
     return False
 
