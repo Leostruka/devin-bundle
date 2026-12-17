@@ -182,3 +182,19 @@ def test_strong_user_only_outranks_weak_invocable_noise():
     ]
     hits = picker.pick_skill_details("browser camera automation", skills)
     assert hits and hits[0]["name"] == "aaa-useronly-dominant", hits
+
+
+def test_cdp_prompt_surfaces_phi_browser_with_real_manifest():
+    # Regression evidence 2026-12-17: a compression batch removed CDP from
+    # the phi-browser description, and every CDP prompt in the user's real
+    # corpus (10/10 browser-automation intent) went hint-silent. Retrieval-
+    # critical vocabulary belongs in trigger metadata so compression cannot
+    # strip it.
+    import json as _json
+    manifest = _json.loads(open(
+        os.path.join(ROOT, "manifest.json"), encoding="utf-8-sig").read())
+    hits = picker.pick_skill_details(
+        "faz um teste com cdp passando em todas as telas",
+        manifest["skills"])
+    names = [hit["name"] for hit in hits]
+    assert "phi-browser" in names, names

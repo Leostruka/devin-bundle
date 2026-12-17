@@ -1099,7 +1099,8 @@
         "transcreve",
         "transcricao",
         "o que foi dito",
-        "narrador"
+        "narrador",
+        "youtu"
       ]
     },
     {
@@ -1247,6 +1248,10 @@
       "negative_triggers": [
         "design lint",
         "browser rendered design lint"
+      ],
+      "trigger_phrases": [
+        "cdp",
+        "chrome devtools"
       ]
     },
     {
@@ -2425,7 +2430,7 @@
     {
       "name": "sync-manifest.py",
       "purpose": "Sync manifest counts and export hashes with disk state; --check read-only drift detection (skill hash drift repair, 2026-11-26)",
-      "export_hash": "f1d7d7fb244a62b2f5bf130d1185cd2ebc68236374b088d48c0065b61abf4d17",
+      "export_hash": "96415b7536342ea3beb6543516b0562e14852e6ced20171c2de6dc22dae65f7d",
       "exported_at": "2026-11-26"
     },
     {
