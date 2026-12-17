@@ -37,7 +37,7 @@ Checks (only when success=true and tool is exec or mcp_call_tool):
 
 At most one finding is emitted per call to avoid multi-finding spam.
 """
-import sys, json, re, os, bisect
+import sys, json, re, os, bisect, hashlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _hookrun
@@ -606,6 +606,92 @@ def has_real_error(text):
     return bool(error_signal(text))
 
 
+# Repeat-alert throttling. Measured noise 2026-12-17: 20 injections in one
+# ~6h self-improvement session, almost all intentional TDD red-phase
+# iterations whose pytest failure counts the agent reads directly. Standard
+# alert-manager practice: the first fire per fingerprint is always emitted,
+# repeats inside the cooldown stay silent but are recorded in metrics, and
+# any corruption or write failure fails open (alert emitted, never hidden).
+THROTTLE_COOLDOWN_SECONDS = 900
+THROTTLE_MAX_ENTRIES = 200
+_DIGITS_RE = re.compile(r"\d+")
+_WS_RE = re.compile(r"\s+")
+
+
+def _memory_dir():
+    return (os.environ.get("BUNDLE_MEMORY_DIR")
+            or os.environ.get("DEVIN_MEMORY_DIR")
+            or os.path.join(os.environ.get("DEVIN_PROJECT_DIR")
+                            or os.getcwd(), ".devin", "memory"))
+
+
+def _throttle_fingerprint(tool_name, finding):
+    # The finding prefix is fixed boilerplate, so truncating a normalized
+    # rendering would collapse distinct failures onto one key; hash instead.
+    normalized = _WS_RE.sub(" ", _DIGITS_RE.sub("", finding.lower())).strip()
+    digest = hashlib.sha256(normalized.encode("utf-8")).hexdigest()[:16]
+    return tool_name + "|" + digest
+
+
+def _load_throttle_state(path):
+    try:
+        with open(path, encoding="utf-8") as fh:
+            data = json.load(fh)
+        if isinstance(data, dict) and isinstance(data.get("fires"), dict):
+            fires = {str(k): float(v) for k, v in data["fires"].items()
+                     if isinstance(v, (int, float))}
+            return {"fires": fires}
+    except (OSError, ValueError, TypeError):
+        pass
+    return {"fires": {}}
+
+
+def _save_throttle_state(path, state):
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(state, fh, separators=(",", ":"))
+    os.replace(tmp, path)
+
+
+def _throttled(findings, tool_name, now=None):
+    """Split findings into (emit, suppressed) using the cooldown state file.
+
+    Every failure mode fails open: unreadable or unwritable state means the
+    finding is emitted, because a hidden failure costs more than noise.
+    """
+    if not findings:
+        return [], []
+    import time
+    now = time.time() if now is None else now
+    path = os.path.join(_memory_dir(), ".silent-error-review.json")
+    state = _load_throttle_state(path)
+    fires = state["fires"]
+    horizon = now - THROTTLE_COOLDOWN_SECONDS
+    fires = {key: ts for key, ts in fires.items() if ts >= horizon - THROTTLE_COOLDOWN_SECONDS}
+    emit_out, suppressed = [], []
+    changed = False
+    for finding in findings:
+        fp = _throttle_fingerprint(tool_name, finding)
+        last = fires.get(fp)
+        if last is not None and last >= horizon:
+            suppressed.append(finding)
+            continue
+        fires[fp] = now
+        changed = True
+        emit_out.append(finding)
+    if len(fires) > THROTTLE_MAX_ENTRIES:
+        fires = dict(sorted(fires.items(), key=lambda kv: kv[1])
+                     [-THROTTLE_MAX_ENTRIES:])
+        changed = True
+    if changed:
+        try:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            _save_throttle_state(path, {"fires": fires})
+        except OSError:
+            pass  # fail-open: the finding is already emitted regardless
+    return emit_out, suppressed
+
+
 def emit(findings):
     """Emit at most one finding as additionalContext so the agent sees it."""
     if not findings:
@@ -691,6 +777,11 @@ def main():
                     f"indicators: {snippet}"
                 )
 
+    findings, suppressed = _throttled(findings, tool_name)
+    if suppressed and emit_metric is not None:
+        emit_metric("silent-error-review", findings=0,
+                    suppressed=len(suppressed),
+                    first=suppressed[0][:200])
     emit(findings)
 
 

@@ -447,3 +447,81 @@ def test_silent_error_missing_overflow_fails_soft(tmp_path):
     }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
     assert r.returncode == 0
     assert r.stdout.strip() == ""
+
+
+def _red_phase_payload(output):
+    return {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "pytest -q"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }
+
+
+def test_repeat_identical_failure_is_throttled(tmp_path):
+    # Measured noise 2026-12-17: 20 injections in one ~6h session, mostly
+    # intentional TDD red-phase iterations carrying zero new information.
+    env = {"DEVIN_PROJECT_DIR": str(tmp_path)}
+    payload = _red_phase_payload("==== 3 failed, 40 passed in 2.10s ====")
+    first = run_hook("silent-error-review.py", payload, env_extra=env)
+    assert "additionalContext" in first.stdout
+    second = run_hook("silent-error-review.py", payload, env_extra=env)
+    assert second.returncode == 0
+    assert second.stdout.strip() == ""
+
+
+def test_throttle_ignores_digit_drift_in_iteration(tmp_path):
+    # Red-green iterations renumber counts and timings; the fingerprint must
+    # stabilize across digit drift or throttling would never engage.
+    env = {"DEVIN_PROJECT_DIR": str(tmp_path)}
+    first = run_hook("silent-error-review.py", _red_phase_payload(
+        "==== 3 failed, 40 passed in 2.10s ===="), env_extra=env)
+    assert "additionalContext" in first.stdout
+    second = run_hook("silent-error-review.py", _red_phase_payload(
+        "==== 1 failed, 44 passed in 4.71s ===="), env_extra=env)
+    assert second.stdout.strip() == ""
+
+
+def test_distinct_failure_content_still_fires(tmp_path):
+    env = {"DEVIN_PROJECT_DIR": str(tmp_path)}
+    first = run_hook("silent-error-review.py", _red_phase_payload(
+        "==== 3 failed, 40 passed in 2.10s ===="), env_extra=env)
+    assert "additionalContext" in first.stdout
+    other = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "python app.py"},
+        "tool_response": {"success": True,
+                          "output": "Traceback (most recent call last):\n"
+                                    "ValueError: production exploded",
+                          "error": None},
+        "session_id": "s",
+    }, env_extra=env)
+    assert "additionalContext" in other.stdout
+
+
+def test_throttle_expires_after_cooldown(tmp_path):
+    env = {"DEVIN_PROJECT_DIR": str(tmp_path)}
+    payload = _red_phase_payload("==== 3 failed, 40 passed in 2.10s ====")
+    first = run_hook("silent-error-review.py", payload, env_extra=env)
+    assert "additionalContext" in first.stdout
+    state_path = tmp_path / ".devin" / "memory" / ".silent-error-review.json"
+    assert state_path.exists()
+    state = json.loads(state_path.read_text(encoding="utf-8"))
+    state["fires"] = {key: 0.0 for key in state["fires"]}
+    state_path.write_text(json.dumps(state), encoding="utf-8")
+    third = run_hook("silent-error-review.py", payload, env_extra=env)
+    assert "additionalContext" in third.stdout
+
+
+def test_corrupt_throttle_state_fails_open(tmp_path):
+    memory = tmp_path / ".devin" / "memory"
+    memory.mkdir(parents=True)
+    (memory / ".silent-error-review.json").write_text(
+        "{not json", encoding="utf-8")
+    r = run_hook("silent-error-review.py", _red_phase_payload(
+        "==== 3 failed, 40 passed in 2.10s ===="),
+        env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert "additionalContext" in r.stdout
