@@ -122,3 +122,77 @@ def test_manifest_sync_repairs_stale_skill_purpose(tmp_path):
     rewritten = json.loads(target.read_text(encoding="utf-8"))
     assert rewritten["skills"][0]["purpose"] == (
         "Use when the new trigger applies. Covers concise discovery.")
+def _manifest_repo(tmp_path, frontmatter, user_only_key=None):
+    (tmp_path / "skills" / "demo").mkdir(parents=True)
+    (tmp_path / "agents").mkdir()
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "skills" / "demo" / "SKILL.md").write_text(
+        "---\n" + frontmatter + "---\n# demo\n",
+        encoding="utf-8", newline="\n")
+    entry = {
+        "name": "demo",
+        "purpose": "p",
+        "export_hash": "0",
+        "maturity": "standard",
+    }
+    if user_only_key is not None:
+        entry["user_only"] = user_only_key
+    manifest = {
+        "skills": [entry], "agents": [], "scripts": [],
+        "skill_count": 1, "agent_count": 0, "script_count": 0,
+    }
+    target = tmp_path / "manifest.json"
+    target.write_text(json.dumps(manifest, indent=2) + "\n",
+                      encoding="utf-8", newline="\n")
+    return target
+
+
+def _sync(tmp_path):
+    return subprocess.run(
+        [sys.executable, str(SCRIPT)], cwd=tmp_path,
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        timeout=20)
+
+
+def test_sync_derives_user_only_from_disable_model_invocation(tmp_path):
+    # Picker rank-down consumes manifest user_only; the flag must be derived
+    # mechanically from frontmatter or it drifts exactly like purpose did.
+    target = _manifest_repo(
+        tmp_path,
+        "name: demo\ndescription: Use when x.\n"
+        "disable-model-invocation: true\n")
+    proc = _sync(tmp_path)
+    assert proc.returncode == 0, proc.stderr
+    rewritten = json.loads(target.read_text(encoding="utf-8"))
+    assert rewritten["skills"][0].get("user_only") is True
+
+
+def test_sync_derives_user_only_from_triggers_without_model(tmp_path):
+    target = _manifest_repo(
+        tmp_path,
+        "name: demo\ndescription: Use when x.\ntriggers: [user]\n")
+    proc = _sync(tmp_path)
+    assert proc.returncode == 0, proc.stderr
+    rewritten = json.loads(target.read_text(encoding="utf-8"))
+    assert rewritten["skills"][0].get("user_only") is True
+
+
+def test_sync_drops_user_only_when_skill_becomes_invocable(tmp_path):
+    target = _manifest_repo(
+        tmp_path,
+        "name: demo\ndescription: Use when x.\ntriggers: [user, model]\n",
+        user_only_key=True)
+    proc = _sync(tmp_path)
+    assert proc.returncode == 0, proc.stderr
+    rewritten = json.loads(target.read_text(encoding="utf-8"))
+    assert "user_only" not in rewritten["skills"][0]
+
+
+def test_sync_absent_triggers_stays_invocable(tmp_path):
+    # Absent triggers means default invocable; only explicit markers demote.
+    target = _manifest_repo(
+        tmp_path, "name: demo\ndescription: Use when x.\n")
+    proc = _sync(tmp_path)
+    assert proc.returncode == 0, proc.stderr
+    rewritten = json.loads(target.read_text(encoding="utf-8"))
+    assert "user_only" not in rewritten["skills"][0]

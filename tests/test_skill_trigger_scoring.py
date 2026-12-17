@@ -132,3 +132,53 @@ def test_exact_trigger_wins_explicit_score_tie():
     assert len(hits) >= 2
     assert hits[0]["score"] == hits[1]["score"]
     assert hits[0]["name"] == "visual-lint"
+def test_user_only_skill_ranks_below_model_invocable():
+    # Measured 2026-12-17 on 287 real prompts from sessions.db: 32 percent
+    # of hint budget went to skills deliberately marked non-model-invocable
+    # (disable-model-invocation or triggers lacking model), which the CLI
+    # does not even inject; 12 prompts had their entire budget consumed by
+    # hints the model cannot autonomously use.
+    # The user-only candidate must score strictly higher (extra purpose
+    # token overlap), so without the rank-down rule it wins the top slot.
+    skills = [
+        {"name": "zzz-invocable-weak", "purpose": "browser automation"},
+        {"name": "aaa-useronly-strong", "purpose": "browser camera automation hero",
+         "user_only": True},
+    ]
+    hits = picker.pick_skill_details("browser camera automation", skills)
+    names = [hit["name"] for hit in hits]
+    assert names[0] == "zzz-invocable-weak", names
+    assert "aaa-useronly-strong" in names  # discovery preserved, demoted
+
+
+def test_user_only_skill_surfaces_when_no_invocable_match():
+    skills = [
+        {"name": "useronly-x", "purpose": "hero video camera direction",
+         "user_only": True},
+        {"name": "unrelated", "purpose": "database migration"},
+    ]
+    hits = picker.pick_skill_details("hero video camera direction", skills)
+    assert hits and hits[0]["name"] == "useronly-x", hits
+
+
+def test_invocable_skill_without_flag_is_unaffected():
+    skills = [
+        {"name": "zzz-plain", "purpose": "video editing"},
+        {"name": "aaa-useronly-z", "purpose": "video editing pipeline",
+         "user_only": True},
+    ]
+    hits = picker.pick_skill_details("video editing pipeline", skills)
+    assert hits[0]["name"] == "zzz-plain", hits
+def test_strong_user_only_outranks_weak_invocable_noise():
+    # Fixture evidence 2026-12-17: user-approved labels expect the user-only
+    # skill impeccable (score 16 via exact triggers) to surface for browser
+    # design-lint prompts despite weak invocable design-name collisions.
+    # Penalty demotion must not bury dominant evidence.
+    skills = [
+        {"name": "zzz-invocable-noise", "purpose": "design modules"},
+        {"name": "aaa-useronly-dominant", "purpose": "x",
+         "user_only": True,
+         "trigger_phrases": ["browser camera automation"]},
+    ]
+    hits = picker.pick_skill_details("browser camera automation", skills)
+    assert hits and hits[0]["name"] == "aaa-useronly-dominant", hits

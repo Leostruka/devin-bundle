@@ -18,7 +18,8 @@
       "original_path": "%APPDATA%\\devin\\skills\\a11y-audit",
       "export_hash": "b85f84ea8e3850daeabb8bb9d1b534c1f31c30ec1b44cedcb0f4f4eed45bc2d2",
       "exported_at": "2026-09-08T21:39:22.459244",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "adaptive-agenda-calendar-routine-engine",
@@ -187,7 +188,8 @@
       "source": "devin-bundle",
       "purpose": "Use when the deliverable is a physical diagram artifact (.svg/.png) \u2014 C4 models, dense class diagrams, network topology rendered via PlantUML. Not for diagrams embedded in Markdown (use Mermaid there).",
       "export_hash": "8c276259849ac83f1462fb19534df03389e68f0d8d93141bd6d793762d25b99c",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "arena",
@@ -196,7 +198,8 @@
       "original_path": "%APPDATA%\\devin\\skills\\arena",
       "export_hash": "eb406b378592d13cd4104ca3cfccc27001b49b24ffbe0cd21719ae6f694fb3aa",
       "exported_at": "2026-11-04T21:54:49.869576",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "ascii-art",
@@ -230,7 +233,8 @@
       "original_path": "%APPDATA%\\devin\\skills\\benchmark-checklist",
       "export_hash": "23233aaab68419aade09b1d58645d923e0a47980c3b0c76957ea966a63528866",
       "exported_at": "2026-11-04T21:35:00.409400",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "big-file-refactor",
@@ -239,7 +243,8 @@
       "original_path": "%APPDATA%\\devin\\skills\\big-file-refactor",
       "export_hash": "8cf00a6eaf7d029885ccbc4074a204a56d55814a61422f69a9a895eafbb70a2e",
       "exported_at": "2026-11-05T07:49:44.220070",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "binary-triage",
@@ -257,21 +262,24 @@
       "original_path": "%APPDATA%\\devin\\skills\\blast-radius",
       "export_hash": "db303fab81e8d5ddaf2fa777640499ffdfa43b57184cae122f8425dd13e3d19f",
       "exported_at": "2026-11-04T22:24:06.523807",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "brag",
       "source": "devin-bundle",
       "purpose": "Use when asked to /brag, make a launch video, turn a project into a video, or share what was built. Creates a polished short launch video from project code without a live URL.",
       "export_hash": "fb53e175be168815b96c73e9d823821b763d7b77c7ff26538b3eb80e126b7911",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "brag-slim",
       "source": "devin-bundle",
       "purpose": "Use when someone says /brag-slim or wants a short, shareable launch video bragging about a project or website, with music, motion, and share copy. If /brag is installed, let it handle generic brag requests first.",
       "export_hash": "fc362b86da46b135163375dbafa67dce38bfedd97bd0fe38b4db0b02302011b1",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "camera-blocking",
@@ -279,7 +287,8 @@
       "export_hash": "2ae2f7598b59fb954f2e42fcd73febbdb1546e8d22d1e52620ac8d1cfa951009",
       "exported_at": "2026-11-06T11:47:27.072797",
       "path": "skills/camera-blocking/SKILL.md",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "career-ops",
@@ -301,7 +310,8 @@
       "original_path": "%APPDATA%\\devin\\skills\\cli-adapter",
       "export_hash": "e6d3e0078eab9de56c97e68fc373da3c61a9b31f3ca8eefd0f84a4373cd8028c",
       "exported_at": "2026-11-05T07:52:14.166839",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "cli-compatibility-alignment",
@@ -402,7 +412,8 @@
       "original_path": "%APPDATA%\\devin\\skills\\correct",
       "export_hash": "43ed7652b543e7b37e50db0b87432664a6a2a1b9d618361a5309a870fe56cccc",
       "exported_at": "2026-11-04T21:35:00.409400",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "cost-optimization",
@@ -429,14 +440,16 @@
       "original_path": "%APPDATA%\\devin\\skills\\create-verification-skill",
       "export_hash": "9486fa56b5bac88dbf60eafeec42d52101dd34daedbcfbd44c75872cf1714b2b",
       "exported_at": "2026-11-04T22:24:06.523807",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "creative-engineering",
       "source": "devin-bundle",
       "purpose": "Use when applying a visual style, theme, or effect to code, shaders, or media processing, especially CRT, dither, datamosh, night-vision, brutalist, receipt-print, depth-map, or metaball aesthetics.",
       "export_hash": "73ab81299a592947b70dfb30a9cfe7586586008a8ed16c8b901ff3a3a1919ad7",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "criador-de-devin-app",
@@ -445,7 +458,8 @@
       "original_path": "%APPDATA%\\devin\\skills\\criador-de-devin-app",
       "export_hash": "b5dc34238f1b23c3f08fb9b8b6acd899df28c9c224562977db963ecd13733668",
       "exported_at": "2026-11-06T00:00:00",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "cu-realtime",
@@ -469,7 +483,8 @@
       "original_path": "%APPDATA%\\devin\\skills\\database",
       "export_hash": "3efe440a2148444d0ae6bddc3a39a5253e8afd80ddfe0053b7240e882416ccab",
       "exported_at": "2026-09-08T21:39:22.459508",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "de-slop",
@@ -529,7 +544,8 @@
       "original_path": "%APPDATA%\\devin\\skills\\deploy",
       "export_hash": "e6103e7aded77b8423e8990b9dcd487da11537d1ca725685c3e97d9275886a39",
       "exported_at": "2026-09-08T21:39:22.458845",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "device-repurpose",
@@ -581,7 +597,8 @@
       "original_path": "%APPDATA%\\\\devin\\\\skills\\\\dma",
       "export_hash": "5f9ce0f0c87f42158b868e1694c8d957b7ef2e0bff8cf6068713f9e3a3dd06e4",
       "exported_at": "2026-10-30T14:43:55.745135",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "docker",
@@ -590,7 +607,8 @@
       "original_path": "%APPDATA%\\devin\\skills\\docker",
       "export_hash": "8a719cf04adeeafa2a86dfce6d42759e7ee4a6882f84d7ceb258632cd2868b92",
       "exported_at": "2026-09-08T21:39:22.459924",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "domain-modeling",
@@ -615,7 +633,8 @@
       "original_path": "%APPDATA%\\devin\\skills\\e2e-testing",
       "export_hash": "73bdf770f50b9c89d2b25d398f431fc94718530504b76efc23d5e65f6319ce3c",
       "exported_at": "2026-09-08T21:39:22.459644",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "edge-cases",
@@ -815,7 +834,8 @@
       "original_path": "%APPDATA%\\devin\\skills\\handoff",
       "export_hash": "c67df3087f4a7794e0c8df6501030a197a3a0e5f3f37db39b68326fa8371df55",
       "exported_at": "2026-11-10T09:52:40.729492",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "humanizer",
@@ -838,7 +858,8 @@
       "original_path": "%APPDATA%\\devin\\skills\\i18n",
       "export_hash": "440d8128bd51c10f21f81cdbb98177efdb6a56942c498453cec5c94d811520c3",
       "exported_at": "2026-09-08T21:39:22.460066",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "image-forensics",
@@ -870,7 +891,8 @@
         "ui polish audit",
         "interface polish",
         "ui ux audit"
-      ]
+      ],
+      "user_only": true
     },
     {
       "name": "implement",
@@ -936,7 +958,8 @@
       "original_path": "%APPDATA%\\devin\\skills\\jira",
       "exported_at": "2026-09-08T21:39:22.441245",
       "export_hash": "1548be1809e75646233de53c45dda3fc5c6d538c8cf7be04211320e4943802f9",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "knowledge-modeling",
@@ -972,7 +995,8 @@
       "source": "devin-bundle",
       "purpose": "Use when the user wants to own the design while the agent teaches and implements - unfamiliar stacks, junior ramp-up, deliberate practice. Opt-in only.",
       "export_hash": "f2ed1c38aeb99b857f69662b12732147089c4fd70c3e100cfce3b9ffc7e071bb",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "legacy-refactor",
@@ -1008,7 +1032,8 @@
       "original_path": "%APPDATA%\\devin\\skills\\maintain-verification-skill",
       "export_hash": "99c38da7a00746600a49f982d2e96456644dd8ed504e7f7dbeb98a9f5baf02b1",
       "exported_at": "2026-11-04T22:24:06.523807",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "managed-live-sync-reconcile",
@@ -1082,7 +1107,8 @@
       "source": "devin-bundle",
       "purpose": "Use when generating visual artifacts \u2014 ASCII art, halftone, dithering, matrix-rain, VHS, pixel-sort, voronoi, and other image/video FX \u2014 from images, GIFs, videos, GLB models, or webcam input. Local, offline-first.",
       "export_hash": "37d431feacda63eaf0fb14e7f5ee73378af862895d44afe2309b7e31db320c66",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "memory-hygiene",
@@ -1175,7 +1201,8 @@
       "purpose": "Use when building, updating, reorganizing, auditing, or comparing an Obsidian wiki, vault, knowledge base, or documentation folder. Covers diagrams, wikilinks, citations, sensitive-info checks, and blind spots.",
       "export_hash": "858cdc46d63c1aa7459cf5ecbfa595f966e4d8d67f6c0c39e3581c91675643f8",
       "exported_at": "2026-09-08T21:39:22.456881",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "ontology-validator",
@@ -1341,7 +1368,8 @@
       "source": "devin-bundle",
       "purpose": "Use when the user invokes /prompt or asks to compile, refine, or optimize a prompt before execution. Produces an approved super-prompt in .devin/scratch/.",
       "export_hash": "dffbe3b87ef3552b8e9d248a94656946a920757128a53460965196692a34dc20",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "prototype",
@@ -1415,7 +1443,8 @@
       "source": "devin-bundle",
       "purpose": "Use when conducting a coding-session retrospective to improve future agent runs; navigation, guardrails, review standards, rules hygiene, tool economy, information access. Deep loops use continuous-improvement.",
       "export_hash": "f84aa95ae726975247fbdefafef84b746342aaa8eaf9f6b3864212a58825814e",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "review-cadence",
@@ -1433,7 +1462,8 @@
       "original_path": "%APPDATA%\\devin\\skills\\roteiro",
       "export_hash": "29998b757e012cf0b7552c0de72b52ff9fc193691e97b5abebcbbf33a9463f04",
       "exported_at": "2026-11-06T00:00:00",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "saas-replacer",
@@ -1636,7 +1666,8 @@
       "original_path": "%APPDATA%\\devin\\skills\\teach",
       "export_hash": "610d6062fe5ab0535e63a20457b01d213193c58b6fd3c26f71c09de1ae6d1ff7",
       "exported_at": "2026-09-08T21:39:22.446414",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "technical-writing",
@@ -1645,7 +1676,8 @@
       "original_path": "%APPDATA%\\devin\\skills\\technical-writing",
       "export_hash": "ab97ca3b9484b0540ce30bee87f2f4430fd67db7174ada6c092afa267cba8e5c",
       "exported_at": "2026-11-04T21:35:00.409400",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "testing",
@@ -1661,7 +1693,8 @@
       "original_path": "%APPDATA%\\devin\\skills\\thermo-nuclear-code-quality-review",
       "export_hash": "95480605bf4218ab92b50acc92f71bafbc95741b78465c636e6646ee7566b0bd",
       "exported_at": "2026-11-03T21:03:31.749175",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "thermo-nuclear-review",
@@ -1670,7 +1703,8 @@
       "original_path": "%APPDATA%\\devin\\skills\\thermo-nuclear-review",
       "export_hash": "2a691e8c6e34ebab27fcda1dcbd5482ccf08ac51ea1d3c5df750a8dae91fd0fb",
       "exported_at": "2026-11-03T21:03:31.749175",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "thermos",
@@ -1679,7 +1713,8 @@
       "original_path": "%APPDATA%\\devin\\skills\\thermos",
       "export_hash": "c36dc49270f670b05df818e77484fb60e9f6b349c5f6ac6dae7f344591db5a8f",
       "exported_at": "2026-11-03T21:03:31.749175",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "tool-and-skill-discovery",
@@ -1719,7 +1754,8 @@
       "original_path": "%APPDATA%\\devin\\skills\\typescript-best-practices",
       "export_hash": "75cfab6bbdc59c8f061577c59b66560c8eb9dcb4850492b6e14c807e86b2c569",
       "exported_at": "2026-11-03T21:03:31.749175",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "typescript-node",
@@ -1752,7 +1788,8 @@
         "remove generic design",
         "de-slop design",
         "design slop"
-      ]
+      ],
+      "user_only": true
     },
     {
       "name": "untangle-codebase",
@@ -1760,7 +1797,8 @@
       "purpose": "Use when you want to untangle a whole codebase in one pass, so agents working in it read less per change, break less without noticing, and debug faster.",
       "original_path": "%APPDATA%\\devin\\skills\\untangle-codebase",
       "export_hash": "4bd0a1d2183fef3c5cd24f9a80c136e95681f74c5b729db77c5d66fa5d4e5ab1",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "using-git-worktrees",
@@ -1805,7 +1843,8 @@
       "original_path": "%APPDATA%\\devin\\skills\\wait-what",
       "export_hash": "b11a87b618423bb725c9a27a768aa49ccf4c214360dd9211eb47d85a101daf8d",
       "exported_at": "2026-09-08T21:39:22.450931",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "wayfinder",
@@ -1823,7 +1862,8 @@
       "original_path": "%APPDATA%\\devin\\skills\\web-perf-checklist",
       "export_hash": "1ef704fc00a87c05b59ab84e06664f1ae5dc94db4b49ae2a32ad45520f71a62f",
       "exported_at": "2026-11-05T07:49:44.220070",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "web-probe",
@@ -1855,7 +1895,8 @@
       "original_path": "%APPDATA%\\devin\\skills\\wizard",
       "export_hash": "2f698aa09a1d9498be0b362d801183f60def07e919ce49336906a4c91c0ea53d",
       "exported_at": "2026-09-08T21:39:22.451685",
-      "maturity": "standard"
+      "maturity": "standard",
+      "user_only": true
     },
     {
       "name": "writing-for-agents",
@@ -1896,7 +1937,8 @@
         "youtube transcript",
         "caption metadata",
         "raw transcript"
-      ]
+      ],
+      "user_only": true
     }
   ],
   "skill_count": 199,
@@ -2335,7 +2377,7 @@
     {
       "name": "skill-picker.py",
       "purpose": "UserPromptSubmit child (JEV-2) \u2014 lexical manifest skill hints, max 3 read-hints, stdlib-only, no network, never auto-invokes",
-      "export_hash": "bb2a7d7875c2df9ccce75a51b8b7c4dbe52c4584a16e81adf2858cba5ad28881",
+      "export_hash": "7d1492c147da93483a0247f2c45006eaaf50098d3af628b8676e68ee7d1ca233",
       "exported_at": "2026-11-17"
     },
     {
@@ -2377,13 +2419,13 @@
     {
       "name": "sync-live.py",
       "purpose": "Utility - one-step repo-to-live sync for managed files (copy + install-ledger record + envelope v2); closes the wiring-cascade friction where forgotten sync steps surfaced as egm validation failures",
-      "export_hash": "51a3ef47a8a50e8a714e1931b9bf07ef3508ef64f91180c7177ddbeea95b284c",
+      "export_hash": "f5fce1dcaaf2b3636bc0d54d043235e0bf8b7da3d52454e3e5d086c068d372d5",
       "exported_at": "2026-11-30"
     },
     {
       "name": "sync-manifest.py",
       "purpose": "Sync manifest counts and export hashes with disk state; --check read-only drift detection (skill hash drift repair, 2026-11-26)",
-      "export_hash": "89aaf87959603057ae6928135741c5dc3ad146f7aed6ab30c1c4505e44515215",
+      "export_hash": "f1d7d7fb244a62b2f5bf130d1185cd2ebc68236374b088d48c0065b61abf4d17",
       "exported_at": "2026-11-26"
     },
     {

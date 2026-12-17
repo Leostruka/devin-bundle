@@ -76,6 +76,26 @@ def normalized_skill_description(path):
     return " ".join(match.group(1).split())
 
 
+def skill_user_only(path):
+    """Derive non-model-invocability from frontmatter. True when the skill
+    carries disable-model-invocation: true or an explicit triggers list
+    lacking model; absent triggers means default invocable. The picker
+    rank-down consumes this flag, so it must be derived mechanically or it
+    drifts exactly like purpose text did before C33A."""
+    try:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            text = fh.read(8192)
+    except OSError:
+        return False
+    end = text.find("\n---", 3)
+    frontmatter = text[3:end] if end > 0 else ""
+    if re.search(r"^disable-model-invocation:\s*true\s*$", frontmatter,
+                 re.MULTILINE):
+        return True
+    match = re.search(r"^triggers:\s*\[(.*?)\]", frontmatter, re.MULTILINE)
+    return bool(match) and "model" not in match.group(1)
+
+
 def collect():
     skills = sorted(
         d for d in os.listdir("skills")
@@ -105,6 +125,9 @@ def diff_state(manifest, skills, agents, scripts):
         purpose = normalized_skill_description(path)
         if purpose and " ".join(str(entry.get("purpose", "")).split()) != purpose:
             changes.append(("purpose", name, purpose))
+        user_only = skill_user_only(path)
+        if bool(entry.get("user_only")) != user_only:
+            changes.append(("user_only", name, user_only))
     for name in entries:
         if name not in skills:
             problems.append("manifest skill missing on disk: " + name)
@@ -190,6 +213,12 @@ def main():
             applied.append(kind + ":" + name)
         elif kind == "purpose" and name in entries:
             entries[name]["purpose"] = want
+            applied.append(kind + ":" + name)
+        elif kind == "user_only" and name in entries:
+            if want:
+                entries[name]["user_only"] = True
+            else:
+                entries[name].pop("user_only", None)
             applied.append(kind + ":" + name)
         elif kind == "agent" and name in agent_entries:
             agent_entries[name]["export_hash"] = want

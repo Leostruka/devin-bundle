@@ -396,7 +396,19 @@ def pick_skill_details(prompt, skills, max_hints=MAX_HINTS):
                 and matched_tokens <= GENERIC_COLLISION_TOKENS
                 and not trigger_score,
                 "_trigger_exact": bool(trigger_score),
+                "_user_only": bool(s.get("user_only")),
             })
+    # user_only penalty demotion: non-invocable hits (disable-model-invocation
+    # or triggers without model) halve their score instead of strict
+    # rank-down. Evidence both ways: 32 percent of real-corpus hint budget
+    # went to non-invocable skills the CLI does not inject (measured
+    # 2026-12-17 over 287 prompts), yet the user-approved fixture expects a
+    # strongly matching user-only skill (impeccable, score 16) to outrank
+    # weak invocable collisions. Halving preserves dominant-evidence
+    # surfacing while yielding marginal collisions to invocable alternatives.
+    for hit in scored:
+        if hit["_user_only"]:
+            hit["score"] = hit["score"] * 0.5
     scored.sort(key=lambda x: (-x["score"],
                                0 if x["_trigger_exact"] else 1,
                                MATURITY_TIE_RANK.get(x["maturity"], 0),
@@ -413,6 +425,7 @@ def pick_skill_details(prompt, skills, max_hints=MAX_HINTS):
             hit = dict(hit)
             hit.pop("_generic_only", None)
             hit.pop("_trigger_exact", None)
+            hit.pop("_user_only", None)
             filtered.append(hit)
     return filtered[:cap]
 
