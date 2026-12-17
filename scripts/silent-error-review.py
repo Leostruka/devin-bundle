@@ -37,7 +37,7 @@ Checks (only when success=true and tool is exec or mcp_call_tool):
 
 At most one finding is emitted per call to avoid multi-finding spam.
 """
-import sys, json, re, os
+import sys, json, re, os, bisect
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _hookrun
@@ -466,9 +466,71 @@ def signal_lines(text, source_inspection=False):
     return "\n".join(kept).strip()
 
 
+def _raw_error_indicator_lines(text, lower=None):
+    """Return raw lines that can possibly contain an error indicator.
+
+    This is a necessary-condition prefilter, not a detection change: every
+    downstream filter only removes or masks text, so a raw line with no
+    indicator regex match can never become a finding after filtering.
+    Whole-string `find` passes run in C and locate the few hint-bearing
+    lines without iterating the full indicator table once per clean line.
+    """
+    if lower is None:
+        lower = text.lower()
+    hits = []
+    for hint in frozenset(_ERROR_HINTS):
+        pos = lower.find(hint)
+        while pos >= 0:
+            hits.append(pos)
+            pos = lower.find(hint, pos + 1)
+    if not hits:
+        return []
+    lines = text.split(chr(10))
+    starts = []
+    pos = 0
+    for line in lines:
+        starts.append(pos)
+        pos += len(line) + 1
+    candidate_indexes = set()
+    for hit in hits:
+        index = bisect.bisect_right(starts, hit) - 1
+        if 0 <= index < len(lines):
+            candidate_indexes.add(index)
+    matched = []
+    for index in sorted(candidate_indexes):
+        line = lines[index]
+        # Filters can remove prefixes and quoted literals before matching.
+        # That removal can expose an anchored `error:` shape, so the raw
+        # necessary-condition scan must include the same destructive
+        # normalizations. These variants over-approximate only; the full
+        # signal pipeline still makes the final decision.
+        without_prefix = strip_source_path_prefix(line)
+        without_doc_literals = mask_document_literals(line)
+        without_quotes = DOUBLE_QUOTED_RE.sub(
+            " ", SINGLE_QUOTED_RE.sub(" ", line))
+        variants = {
+            line,
+            without_prefix,
+            without_doc_literals,
+            strip_source_path_prefix(without_doc_literals),
+            without_quotes,
+            strip_source_path_prefix(without_quotes),
+        }
+        if any(pattern.search(variant)
+               for variant in variants
+               for pattern in _matching_error_indicators(variant)):
+            matched.append(line)
+    return matched
+
+
 def error_signal(text, source_inspection=False):
     """Return filtered signal only when it contains a genuine error."""
-    if not text or not text.strip() or not _possibly_has_error(text):
+    if not text or not text.strip():
+        return ""
+    lower = text.lower()
+    if not any(hint in lower for hint in _ERROR_HINTS):
+        return ""
+    if not _raw_error_indicator_lines(text, lower):
         return ""
     signal = signal_lines(text, source_inspection=source_inspection)
     if not signal:

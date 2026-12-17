@@ -71,3 +71,23 @@ def test_benign_error_keyword_large_output_scan_is_bounded():
     )
     assert proc.returncode == 0
     assert proc.stdout.strip() == ""
+
+
+def test_benign_hint_output_short_circuits_before_full_signal_scan():
+    line = "worker completed step without diagnostic vocabulary\n"
+    output = "error handling policy documented here\n" + line * 2000
+    module = _load_review_module()
+    calls = []
+    original = module.signal_lines
+
+    def counting_signal_lines(*args, **kwargs):
+        calls.append((args, kwargs))
+        return original(*args, **kwargs)
+
+    module.signal_lines = counting_signal_lines
+    try:
+        result = module.error_signal(output)
+    finally:
+        module.signal_lines = original
+    assert result == ""
+    assert calls == []
