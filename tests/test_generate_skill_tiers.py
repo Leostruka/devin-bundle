@@ -87,6 +87,7 @@ def test_generator_is_classified_as_manual_run_script(monkeypatch):
     ctx.scripts_referenced = set()
     m_manifest.c8(ctx)
     assert "generate-skill-tiers.py not referenced in hooks.v1.json" not in ctx.warnings
+    assert "post-exec.py not referenced in hooks.v1.json" not in ctx.warnings
 
 
 def test_audit_c24_flags_stale_generated_tiers(monkeypatch, tmp_path):
