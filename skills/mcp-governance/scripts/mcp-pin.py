@@ -20,12 +20,17 @@ Usage:
 Pins file defaults to <config-stem>.pins.json next to the config.
 """
 import argparse
+import base64
+import binascii
 import hashlib
+import html
 import json
 import os
 import re
 import sys
+import unicodedata
 from pathlib import Path
+from urllib.parse import unquote
 
 WRAPPER = "mcp-pin"
 PINS_VERSION = 1
@@ -294,8 +299,17 @@ def cmd_check(args):
     return _emit(out, 1 if drift else 0)
 
 
-def _scan_field(server, tool, field, text):
+_B64_CANDIDATE = re.compile(
+    r"(?<![A-Za-z0-9+/=])([A-Za-z0-9+/]{16,}={0,2})"
+    r"(?![A-Za-z0-9+/=])")
+MAX_B64_CANDIDATES = 10
+MAX_DECODED_CHARS = 10000
+
+
+def _scan_raw(server, tool, field, text, transform, original):
     findings = []
+    original_hash = hashlib.sha256(
+        original.encode("utf-8", errors="replace")).hexdigest()[:12]
     for rule, pattern in _SCAN_RULES:
         if pattern.search(text):
             findings.append({
@@ -304,9 +318,71 @@ def _scan_field(server, tool, field, text):
                 "field": field,
                 "rule": rule,
                 "severity": "high",
-                "sha256_12": hashlib.sha256(
-                    text.encode("utf-8", errors="replace")).hexdigest()[:12],
+                "transform": transform,
+                "sha256_12": original_hash,
             })
+    return findings
+
+
+def _mostly_text(value):
+    if not value or len(value) > MAX_DECODED_CHARS:
+        return False
+    printable = sum(1 for ch in value if ch.isprintable() or ch in "\r\n\t")
+    return printable / len(value) >= 0.9
+
+
+def _scan_variants(text):
+    """Plaintext plus bounded high-precision decodings. Decoded forms are
+    scanned only for the same exact indicators; arbitrary decoded content is
+    never emitted or treated as suspicious by itself."""
+    variants = [("plain", text)]
+    seen = {text}
+
+    def add(transform, value):
+        if value and value not in seen:
+            seen.add(value)
+            variants.append((transform, value))
+
+    add("unicode-nfkc", unicodedata.normalize("NFKC", text))
+    if "%" in text:
+        add("url-encoding", unquote(text))
+    add("html-entities", html.unescape(text))
+
+    matches = []
+    for match in _B64_CANDIDATE.finditer(text):
+        matches.append(match)
+        if len(matches) >= MAX_B64_CANDIDATES:
+            break
+    for match in matches:
+        candidate = match.group(1)
+        if len(candidate) % 4 == 1:
+            continue
+        padded = candidate + ("=" * (-len(candidate) % 4))
+        if (len(padded) // 4) * 3 > MAX_DECODED_CHARS:
+            continue
+        try:
+            raw = base64.b64decode(padded, validate=True)
+        except (binascii.Error, ValueError):
+            continue
+        try:
+            decoded = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            continue
+        if _mostly_text(decoded):
+            add("base64", decoded)
+    return variants
+
+
+def _scan_field(server, tool, field, text):
+    findings = []
+    seen = set()
+    for transform, variant in _scan_variants(text):
+        for hit in _scan_raw(server, tool, field, variant,
+                             transform, text):
+            key = (hit["field"], hit["rule"], transform)
+            if key not in seen:
+                seen.add(key)
+                findings.append(hit)
     return findings
 
 
@@ -339,7 +415,7 @@ def cmd_scan(args):
         scanned += len(tools)
         findings.extend(_scan_tools(server, tools))
     out = {"ok": not findings,
-           "scanner": "mcp-metadata-high-precision-v1",
+           "scanner": "mcp-metadata-high-precision-v2",
            "scanned_tools": scanned,
            "findings": findings,
            "note": "scanner output omits payload text; investigate the source dump"}

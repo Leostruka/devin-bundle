@@ -99,8 +99,10 @@ python3 $P scan   --config mcp_config.json --tools gh=t.json # initial poisoning
   you cannot explain is the attack succeeding.
 - `scan` is a high-precision initial-metadata check for obvious instruction
   override, user deception, secret exfiltration wording, and hidden control
-  characters. It omits payload text from output. A clean scan is not proof of
-  safety; pin and least privilege still apply.
+  characters. It also scans bounded plaintext decodings of Unicode-NFKC,
+  percent-encoding, HTML entities, and base64 payloads. It omits payload text
+  from output. A clean scan is not proof of safety; pin and least privilege
+  still apply.
 
 ## Anti-patterns
 

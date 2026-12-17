@@ -1005,7 +1005,7 @@
       "name": "mcp-governance",
       "source": "devin-bundle",
       "purpose": "Use when adding or auditing MCP servers, measuring tool-definition context cost, changing mcp_config.json, or deciding which servers stay active per task.",
-      "export_hash": "681745ad37ea91b4177e7c13b783d0e7c5dcc595303929c446100928b3114434",
+      "export_hash": "7545cecb9f5091e085f4975e82420f7651d16be48b5c0449b4cb080d0d2f1695",
       "maturity": "standard"
     },
     {
