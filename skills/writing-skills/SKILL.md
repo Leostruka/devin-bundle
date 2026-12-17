@@ -40,6 +40,13 @@ leading word; one trigger per branch (synonyms = one branch twice); cut
 identity the body carries. Always-loaded pointer text spends context every
 turn — prune harder than the body.
 
+When compressing a description for token cost, migrate load-bearing
+retrieval vocabulary into `trigger_phrases` metadata *before* cutting it.
+Measured 2026-12-17: stripping CDP from phi-browser silenced hints on the
+user's primary browser vocabulary, invisible to the 22-case fixture. Validate
+compression with corpus before/after diffing (real prompt hit changes), not
+fixture selection-identity alone.
+
 ## The two loads
 
 - **Context load** — always-loaded material costs tokens/attention every turn.
