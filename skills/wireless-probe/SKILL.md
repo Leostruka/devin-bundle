@@ -1,6 +1,6 @@
 ---
 name: wireless-probe
-description: Use when assessing declared wireless or RF targets under an engagement contract; Wi-Fi capture analysis, handshake conversion, BLE or SDR review, and RFID. Uses offline analysis or usbipd-win hardware passthrough.
+description: Use when assessing declared wireless or RF targets under an engagement contract; Wi-Fi capture analysis, handshake conversion, BLE or SDR review, RFID.
 triggers: [user, model]
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: self-improvement
-description: Use when improving the agent/bundle itself through validated loops, recurring-failure capture as skills/rules/hooks, harness research, or subagent dispatch decisions. Use memory-management for user/project facts.
+description: Use when improving the agent/bundle itself through validated loops, recurring-failure capture as skills/rules/hooks, or harness research. memory-management handles user/project facts.
 triggers: [user, model]
 ---
 

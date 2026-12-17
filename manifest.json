@@ -201,8 +201,8 @@
     {
       "name": "ascii-art",
       "source": "devin-bundle",
-      "purpose": "Use when generating animated ASCII art for README banners, CLI splash screens, loading or 404 states, terminal pieces, or web decorations. Covers ascii.rest pieces, React components, CLI, and image-to-ascii.",
-      "export_hash": "20613a60dd3b333de22bedde79d5d1ba4134834b56559ad11f14688b417b6485",
+      "purpose": "Use when generating animated ASCII art for README banners, CLI splash screens, loading or 404 states, terminal pieces, or web decorations.",
+      "export_hash": "5716ad43390f781a3a80e60cf969c04061e8848ffb3871a17318b21015c71a18",
       "maturity": "standard"
     },
     {
@@ -332,9 +332,9 @@
     {
       "name": "computer-use",
       "source": "devin-bundle",
-      "purpose": "Use when seeing or controlling the local screen, screenshots, screen recording or contact sheets, mouse clicks, typing, hotkeys, or reading and controlling terminals. GUI automation for desktop apps and browsers.",
+      "purpose": "Use when seeing or controlling the local screen, screenshots, clicks, typing, hotkeys, or terminal control. GUI automation for desktop apps and browsers.",
       "original_path": "%APPDATA%\\devin\\skills\\computer-use",
-      "export_hash": "06c91a724e1f681137f1317ec92557a07d5be07441d3cde006d1ff346723c977",
+      "export_hash": "7f14fef1c889fc1ca5425fc778f19d209d2d1fe30e568e04780b8eb8cc6b320c",
       "exported_at": "2026-09-15T23:29:25.416194",
       "maturity": "standard",
       "trigger_phrases": [
@@ -483,9 +483,9 @@
     {
       "name": "dead-wire",
       "source": "devin-bundle",
-      "purpose": "Use when running completeness audits or before declaring success. Hunts features that look alive but are dead; unpopulated tables, dead buttons, unhandled events, ignored fields, flags without write paths.",
+      "purpose": "Use when running completeness audits or before declaring success. Hunts dead features masquerading as live; unpopulated tables, dead buttons, unhandled events.",
       "original_path": "%APPDATA%\\\\devin\\\\skills\\\\dead-wire",
-      "export_hash": "9a470aa656fa9289b6ae64f11d943babb6948e8dafb6b6f07c660b59fc218518",
+      "export_hash": "ce991f14c842a98d4e7f5c100e00f5e6ac39d69a7e7d3ed56afc956684e393a5",
       "exported_at": "2026-10-30T14:43:55.745135",
       "maturity": "standard"
     },
@@ -604,8 +604,8 @@
     {
       "name": "drift-report",
       "source": "devin-bundle",
-      "purpose": "Use when checking whether design documents, READMEs, or specs still match the code they describe. Reads documents, locates referenced source files, and reports concrete divergences. Detection only; no fixes.",
-      "export_hash": "82bc595ea4a59fd7d092c983219f1636672cf6c27ccf75b4cd67a04fb16f5eac",
+      "purpose": "Use when checking whether design documents, READMEs, or specs still match the code they describe. Reports concrete divergences. Detection only; no fixes.",
+      "export_hash": "2c228a567701b5f43286d5b312bd2bf65a816f73d0b371dcae1e5a4ea7ad370f",
       "maturity": "standard"
     },
     {
@@ -656,8 +656,8 @@
     {
       "name": "execution",
       "source": "devin-bundle",
-      "purpose": "Use when running an already written plan, spec, or ticket set with checkpoints, implementing scoped work, choosing human review level, or working through local Markdown issue DAGs. Planning stays upstream.",
-      "export_hash": "f7da4d02e00c1ba912afcfefec51c5d7094a857ed3d19f899c4b4bdd50d32bfa",
+      "purpose": "Use when running an already written plan, spec, or ticket set with checkpoints, implementing scoped work, or working through local Markdown issue DAGs.",
+      "export_hash": "a84934df4e0ae42b43bd7185e8312904476ff98e2031dda53cabee99f672950f",
       "maturity": "core"
     },
     {
@@ -820,8 +820,8 @@
     {
       "name": "humanizer",
       "source": "devin-bundle",
-      "purpose": "Use when editing or reviewing prose for AI tells and rewriting it so it reads like the writer without changing meaning. Covers not-X-but-Y, staged openers, forced triads, inflated claims, sales language, and filler.",
-      "export_hash": "1b28159379c7de6f6882c7e6ba2ef5cf0ebdf7344acbcde7992995176fdbb98f",
+      "purpose": "Use when editing or reviewing prose for AI tells, rewriting so it reads like the writer without changing meaning; not-X-but-Y, triads, filler.",
+      "export_hash": "eaf4325389415a17bc24dd08b888c0773893ff579983a4dd33f22dab73a80b80",
       "maturity": "standard"
     },
     {
@@ -925,8 +925,8 @@
     {
       "name": "issue-factory",
       "source": "devin-bundle",
-      "purpose": "Use when running ready implementation issues through one factory pipeline with intake, risk tiering, parallel worktrees, graded gates/review, and one PR per issue. Use afk-loop for sequential unattended work.",
-      "export_hash": "7a43683e8450ad858053cd4edea22b9f5da34e55cbfc643b2d7a48d3b3d4e0f0",
+      "purpose": "Use when running ready implementation issues through one pipeline with intake, risk tiering, parallel worktrees, one PR per issue. afk-loop for sequential unattended work.",
+      "export_hash": "37bca7b102b4d1978a04b8dcdb2579780db6a36254abc8eb8072eaa9c675e8b1",
       "maturity": "standard"
     },
     {
@@ -1232,9 +1232,9 @@
     {
       "name": "planning-pipeline",
       "source": "devin-bundle",
-      "purpose": "Use when turning conversation into a written spec, breaking a plan or spec into independent traceable tickets, or when a decision cannot be fully answered and needs input from another person via a questionnaire.",
+      "purpose": "Use when turning conversation into a written spec, breaking plans into traceable tickets, or collecting decisions through questionnaires.",
       "original_path": "%APPDATA%\\devin\\skills\\planning-pipeline",
-      "export_hash": "dc8ad3fcb7fee968f169495d48483a006193fe893368a32b6fe19c35b6b758ea",
+      "export_hash": "d51cc661e4035df736bd0b5177e3c40ca5d7e0f1f6ad8d6e4e24c17314b17156",
       "exported_at": "2026-11-02T20:52:47.097911",
       "maturity": "standard"
     },
@@ -1420,9 +1420,9 @@
     {
       "name": "review-cadence",
       "source": "devin-bundle",
-      "purpose": "Use when deciding how much human review and upfront planning a task needs based on its size, risk, and blast radius, or when the user asks whether a change can skip grilling and go straight to implementation.",
+      "purpose": "Use when deciding how much human review and upfront planning a task needs based on size, risk, and blast radius, or whether a change can skip grilling.",
       "original_path": "%APPDATA%\\devin\\skills\\review-cadence",
-      "export_hash": "e563a679b7c856f209ed5b68978288c19531a34464d846081e8ae67f7452f53a",
+      "export_hash": "2ae50e2765dbdc1fdac741ba70783007d881c0df9498d660f2099c67c31169d7",
       "exported_at": "2026-11-02T20:52:47.097911",
       "maturity": "standard"
     },
@@ -1447,8 +1447,8 @@
     {
       "name": "scan",
       "source": "devin-bundle",
-      "purpose": "Use when running goal-driven codebase-wide investigations such as dead-code scans, N+1 queries, coverage gaps, or style/migration compliance. Plans, shards, maps, reduces, and reports prioritized evidence.",
-      "export_hash": "195d6171e22a652ac063d896212eea4f80a00f57fe653d5dac2b9867aeb6a9b5",
+      "purpose": "Use when running goal-driven codebase-wide investigations such as dead-code scans, N+1 queries, coverage gaps, or migration compliance. Plans, shards, maps, reduces.",
+      "export_hash": "5a1385802962fe0e0c19673c167177be1f046506f1ad3f657d3c668635c5339a",
       "maturity": "standard"
     },
     {
@@ -1461,9 +1461,9 @@
     {
       "name": "scrape-tools",
       "source": "devin-bundle",
-      "purpose": "Use when a task needs structured data extracted from web pages or HTML files - CSS/XPath selection, TLS-impersonated fetching, adaptive selectors that survive markup churn. Routes to extensions/scrape-tools.",
+      "purpose": "Use when extracting structured data from web pages or HTML files - CSS/XPath selection, TLS-impersonated fetching, adaptive selectors surviving markup churn.",
       "original_path": "%APPDATA%\\devin\\skills\\scrape-tools",
-      "export_hash": "df733eff94d3718d3d82b42156d369a564094181c2cf0239c3530e88f1f88fff",
+      "export_hash": "812cda3372e1600011494b060e29f0aa10fee5682daee74bcdf534d6322c88dd",
       "maturity": "standard"
     },
     {
@@ -1518,8 +1518,8 @@
     {
       "name": "self-improvement",
       "source": "devin-bundle",
-      "purpose": "Use when improving the agent/bundle itself through validated loops, recurring-failure capture as skills/rules/hooks, harness research, or subagent dispatch decisions. Use memory-management for user/project facts.",
-      "export_hash": "96d89be4840bd347c59432b59554f680dca4c15c2f5acd1ec663e66c795bf105",
+      "purpose": "Use when improving the agent/bundle itself through validated loops, recurring-failure capture as skills/rules/hooks, or harness research. memory-management handles user/project facts.",
+      "export_hash": "ecff9ba706f8139c137b17161037188574c290f749801fb1b5217ffa78b9c078",
       "maturity": "standard"
     },
     {
@@ -1541,9 +1541,9 @@
     {
       "name": "shell-safe",
       "source": "devin-bundle",
-      "purpose": "Use when running shell commands or writing sh/bash scripts. Prevents blanked files, wrong-directory deletes, silent failures, redirect truncation, empty-variable rm, unquoted expansion, pipe exit loss, and tarbombs.",
+      "purpose": "Use when running shell commands or writing sh/bash scripts. Prevents blanked files, wrong-directory deletes, redirect truncation, empty-variable rm, tarbombs.",
       "original_path": "%APPDATA%\\\\devin\\\\skills\\\\shell-safe",
-      "export_hash": "13d674d3bfa4bdf025d3f92ea4a67c1c1d1ec48b749de7d93556214c1cb33afd",
+      "export_hash": "69a0b5b971412f30f1b73a5954bc9cab0684597221bfdd2b982919fb982844e9",
       "exported_at": "2026-10-30T14:43:55.745135",
       "maturity": "standard"
     },
@@ -1733,9 +1733,9 @@
     {
       "name": "unlazy",
       "source": "devin-bundle",
-      "purpose": "Use when a task is at risk of agent laziness (large, multi-step, previously half-done, or with clear acceptance criteria) to force proof of completion through a gates ledger instead of trusting agent reports.",
+      "purpose": "Use when a task risks agent laziness (large, multi-step, half-done, clear acceptance criteria) to force proof of completion through a gates ledger instead of trusting reports.",
       "original_path": "%APPDATA%\\devin\\skills\\unlazy",
-      "export_hash": "b5309d7e035c0e6a811454c3f28ca684d0a4c6edd35bf8ab188ad9f52a3b107d",
+      "export_hash": "c622a25ab7cd1cf1d3cdbcfb75f2cf14d3b8705f1de96d83d7e6fd9fe2ec5fa6",
       "exported_at": "2026-11-02T20:52:47.097911",
       "maturity": "standard"
     },
@@ -1844,8 +1844,8 @@
     {
       "name": "wireless-probe",
       "source": "devin-bundle",
-      "purpose": "Use when assessing declared wireless or RF targets under an engagement contract; Wi-Fi capture analysis, handshake conversion, BLE or SDR review, and RFID. Uses offline analysis or usbipd-win hardware passthrough.",
-      "export_hash": "326ba17440790d9b5c7d4ef2a11ccb7351caa3164b99b393d5ae34a240abda2f",
+      "purpose": "Use when assessing declared wireless or RF targets under an engagement contract; Wi-Fi capture analysis, handshake conversion, BLE or SDR review, RFID.",
+      "export_hash": "2b8a69a78550d21e5e1362f826333fc9ac71e5f3ed20fb6d9025f4926d106fa9",
       "maturity": "standard"
     },
     {
@@ -2335,7 +2335,7 @@
     {
       "name": "skill-picker.py",
       "purpose": "UserPromptSubmit child (JEV-2) \u2014 lexical manifest skill hints, max 3 read-hints, stdlib-only, no network, never auto-invokes",
-      "export_hash": "7e11689b594119f6794f374e0c13c0c7d38b685cb608af1a41cf1c29763f50dd",
+      "export_hash": "bb2a7d7875c2df9ccce75a51b8b7c4dbe52c4584a16e81adf2858cba5ad28881",
       "exported_at": "2026-11-17"
     },
     {

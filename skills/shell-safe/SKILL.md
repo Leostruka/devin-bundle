@@ -1,6 +1,6 @@
 ---
 name: shell-safe
-description: Use when running shell commands or writing sh/bash scripts. Prevents blanked files, wrong-directory deletes, silent failures, redirect truncation, empty-variable rm, unquoted expansion, pipe exit loss, and tarbombs.
+description: Use when running shell commands or writing sh/bash scripts. Prevents blanked files, wrong-directory deletes, redirect truncation, empty-variable rm, tarbombs.
 triggers: [user, model]
 allowed-tools: [read, exec, write, edit, grep]
 ---

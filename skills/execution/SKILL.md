@@ -1,6 +1,6 @@
 ---
 name: execution
-description: Use when running an already written plan, spec, or ticket set with checkpoints, implementing scoped work, choosing human review level, or working through local Markdown issue DAGs. Planning stays upstream.
+description: Use when running an already written plan, spec, or ticket set with checkpoints, implementing scoped work, or working through local Markdown issue DAGs.
 triggers: [user, model]
 ---
 

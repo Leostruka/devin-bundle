@@ -1,6 +1,6 @@
 ---
 name: scan
-description: Use when running goal-driven codebase-wide investigations such as dead-code scans, N+1 queries, coverage gaps, or style/migration compliance. Plans, shards, maps, reduces, and reports prioritized evidence.
+description: Use when running goal-driven codebase-wide investigations such as dead-code scans, N+1 queries, coverage gaps, or migration compliance. Plans, shards, maps, reduces.
 triggers: [user, model]
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: computer-use
-description: Use when seeing or controlling the local screen, screenshots, screen recording or contact sheets, mouse clicks, typing, hotkeys, or reading and controlling terminals. GUI automation for desktop apps and browsers.
+description: Use when seeing or controlling the local screen, screenshots, clicks, typing, hotkeys, or terminal control. GUI automation for desktop apps and browsers.
 preflight:
   runtime_deps:
     - computer-use extension isolated Python venv

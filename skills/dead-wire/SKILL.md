@@ -1,6 +1,6 @@
 ---
 name: dead-wire
-description: Use when running completeness audits or before declaring success. Hunts features that look alive but are dead; unpopulated tables, dead buttons, unhandled events, ignored fields, flags without write paths.
+description: Use when running completeness audits or before declaring success. Hunts dead features masquerading as live; unpopulated tables, dead buttons, unhandled events.
 triggers: [user, model]
 allowed-tools: [read, grep, find_file_by_name, exec]
 ---

@@ -1,6 +1,6 @@
 ---
 name: ascii-art
-description: Use when generating animated ASCII art for README banners, CLI splash screens, loading or 404 states, terminal pieces, or web decorations. Covers ascii.rest pieces, React components, CLI, and image-to-ascii.
+description: Use when generating animated ASCII art for README banners, CLI splash screens, loading or 404 states, terminal pieces, or web decorations.
 allowed-tools: [exec, read, write, webfetch]
 triggers: [user, model]
 ---

@@ -1,6 +1,6 @@
 ---
 name: humanizer
-description: Use when editing or reviewing prose for AI tells and rewriting it so it reads like the writer without changing meaning. Covers not-X-but-Y, staged openers, forced triads, inflated claims, sales language, and filler.
+description: Use when editing or reviewing prose for AI tells, rewriting so it reads like the writer without changing meaning; not-X-but-Y, triads, filler.
 triggers: [user, model]
 ---
 

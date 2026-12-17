@@ -189,3 +189,20 @@ def test_tenth_high_cost_description_batch_stays_compact():
     assert missing == []
     total = sum(len(descriptions[name]) for name in HIGH_COST_BATCH_10)
     assert total <= HIGH_COST_BATCH_10_MAX_CHARS
+
+
+HIGH_COST_BATCH_11 = {
+    "humanizer", "shell-safe", "wireless-probe", "computer-use",
+    "self-improvement", "planning-pipeline", "issue-factory",
+    "review-cadence", "unlazy", "ascii-art", "drift-report",
+    "scrape-tools", "dead-wire", "execution", "scan",
+}
+HIGH_COST_BATCH_11_MAX_CHARS = 2400
+
+
+def test_eleventh_high_cost_description_batch_stays_compact():
+    descriptions = _descriptions()
+    missing = sorted(HIGH_COST_BATCH_11 - set(descriptions))
+    assert missing == []
+    total = sum(len(descriptions[name]) for name in HIGH_COST_BATCH_11)
+    assert total <= HIGH_COST_BATCH_11_MAX_CHARS

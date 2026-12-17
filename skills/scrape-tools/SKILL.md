@@ -1,6 +1,6 @@
 ---
 name: scrape-tools
-description: Use when a task needs structured data extracted from web pages or HTML files - CSS/XPath selection, TLS-impersonated fetching, adaptive selectors that survive markup churn. Routes to extensions/scrape-tools.
+description: Use when extracting structured data from web pages or HTML files - CSS/XPath selection, TLS-impersonated fetching, adaptive selectors surviving markup churn.
 triggers: [user, model]
 ---
 # scrape-tools
