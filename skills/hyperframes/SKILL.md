@@ -1,6 +1,6 @@
 ---
 name: hyperframes
-description: Use when turning HTML/data-attribute animations into MP4 video, kinetic text, web-native motion graphics, or DOM-driven scenes. Routes to extensions/hyperframes/wrapper.py, a whitelist passthrough to the hyperframes CLI.
+description: Use when turning HTML/data-attribute animations into MP4 video, kinetic text, or DOM-driven scenes. Routes to extensions/hyperframes/wrapper.py passthrough.
 triggers: [user, model]
 ---
 

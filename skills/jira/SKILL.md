@@ -1,6 +1,6 @@
 ---
 name: jira
-description: Use when the user asks to interact with Jira — search issues, read or update tickets, transition status, add comments, list projects, or run JQL. Routes operations through the Atlassian Rovo MCP server (mcp__atlassian__* tools).
+description: Use when interacting with Jira - search, read or update issues, transition status, comment, list projects, or run JQL through the Atlassian Rovo MCP server.
 allowed-tools:
   - mcp_call_tool
   - mcp_list_tools

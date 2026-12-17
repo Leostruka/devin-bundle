@@ -1,6 +1,6 @@
 ---
 name: dma
-description: Use when the user invokes /dma or asks for a pentest, offensive recon, or aggressive audit on an authorized target. Covers scope contracts, passive collection, surface mining, read-only probes, and invasive-batch approval.
+description: Use when the user invokes /dma or asks for a pentest, offensive recon, or aggressive audit on an authorized target. Passive-first probes; invasive batches need approval.
 triggers: [user]
 allowed-tools: [read, grep, find_file_by_name, exec, write, edit, todo_write, ask_user_question, web_search, webfetch, run_subagent]
 ---

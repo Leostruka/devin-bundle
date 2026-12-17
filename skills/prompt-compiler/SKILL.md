@@ -1,6 +1,6 @@
 ---
 name: prompt-compiler
-description: Use when the user invokes /prompt or asks to compile, refine, or optimize a prompt before execution — interactive pre-flight optimizer that produces an approved super-prompt saved to .devin/scratch/optimized_ready.md.
+description: Use when the user invokes /prompt or asks to compile, refine, or optimize a prompt before execution. Produces an approved super-prompt in .devin/scratch/.
 argument-hint: What task should the compiled prompt execute?
 triggers: [user]
 ---

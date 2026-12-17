@@ -1,6 +1,6 @@
 ---
 name: red-team
-description: Use when running authorized offensive-security engagements against declared binary, web, network, wireless, firmware, or mobile targets. Routes to domain probes and enforces target/window/ROE plus evidence discipline.
+description: Use when running authorized offensive-security engagements on declared binary, web, network, wireless, firmware, or mobile targets. Enforces target/window/ROE and evidence discipline.
 triggers: [user, model]
 ---
 

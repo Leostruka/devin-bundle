@@ -1,6 +1,6 @@
 ---
 name: gates
-description: Use when about to claim work is complete, fixed, or passing, especially large, multi-step, previously half-done, acceptance-criteria, long-horizon, or unattended tasks. Covers gates ledgers and autonomous gate semantics.
+description: Use when about to claim work is complete, fixed, or passing - large, multi-step, acceptance-criteria, or unattended tasks. Gates ledgers, autonomous gate semantics.
 triggers: [user, model]
 ---
 

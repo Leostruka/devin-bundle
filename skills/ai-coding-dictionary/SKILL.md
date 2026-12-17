@@ -1,6 +1,6 @@
 ---
 name: ai-coding-dictionary
-description: Use when the user asks about AI coding jargon, wants to clarify terms like context engineering, harness engineering, prompt engineering, or agent harness, or when definitions must be agreed before technical discussion.
+description: Use when the user asks about AI coding jargon or terms like context engineering, harness engineering, prompt engineering, or agent harness must be defined before discussion.
 triggers: [user, model]
 ---
 # AI Coding Dictionary

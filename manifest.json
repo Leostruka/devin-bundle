@@ -85,8 +85,8 @@
     {
       "name": "ai-coding-dictionary",
       "source": "devin-bundle",
-      "purpose": "Use when the user asks about AI coding jargon, wants to clarify terms like context engineering, harness engineering, prompt engineering, or agent harness, or when definitions must be agreed before technical discussion.",
-      "export_hash": "7fa0b64b36593dee9698f38a921165b2ecacf23e97f4d9e0069d41d9347d1a90",
+      "purpose": "Use when the user asks about AI coding jargon or terms like context engineering, harness engineering, prompt engineering, or agent harness must be defined before discussion.",
+      "export_hash": "1c491e79947c6bc2ea2eaeabde75c188111639dba234279585dab4ef140eec25",
       "exported_at": "2026-09-08T21:39:22.458583",
       "maturity": "standard"
     },
@@ -279,8 +279,8 @@
     {
       "name": "career-ops",
       "source": "devin-bundle",
-      "purpose": "Use when the user wants help running a job hunt end to end - scanning public job boards, scoring role fit, tailoring a CV or cover letter, and tracking applications in a local tracker. The agent never submits applications.",
-      "export_hash": "fec5ab1d0ed3def082c7abab40aeec212855cef8f6c6d361d4c9b24fa2564abe",
+      "purpose": "Use when running a job hunt end to end - scanning job boards, scoring role fit, tailoring CVs or cover letters, tracking applications locally. Never submits applications.",
+      "export_hash": "8eb0d3ef558a02f74ce1cb568a1a02231d514345853ac3a456a26d14ea098801",
       "maturity": "standard"
     },
     {
@@ -295,8 +295,8 @@
     {
       "name": "cli-compatibility-alignment",
       "source": "created:v3.24.x self-improvement",
-      "purpose": "Use when installed Devin CLI diverges from validated_cli_version in data/bundle-identity.json. Inspect changelog, probe the binary empirically, update compatibility docs and tests, and bump only after green evidence.",
-      "export_hash": "354df4deb244b4d4ffac8fde34770c2b83decb1bee2ed7982c9c00a50ec38c29",
+      "purpose": "Use when installed Devin CLI diverges from validated_cli_version. Probe the binary empirically, update compatibility docs and tests, bump only after green evidence.",
+      "export_hash": "c4d227bd0948247f0592b67b13cffd96eea2c440aee171d1b97fda2e5ee38fbc",
       "exported_at": "2026-12-03",
       "maturity": "standard"
     },
@@ -518,8 +518,8 @@
     {
       "name": "devin-config",
       "source": "devin-bundle",
-      "purpose": "Use when adding or auditing skills, subagents, plugins, hooks, MCP servers, or project rules under `.devin/`; produces deterministic reports, detects references/duplicates/divergences, and writes plans only after approval.",
-      "export_hash": "0c27a2f8267a36d96850118d57365d093ecc1474996b512e8c52de177cb752d4",
+      "purpose": "Use when adding or auditing skills, subagents, plugins, hooks, MCP servers, or project rules under .devin/. Writes plans only after approval.",
+      "export_hash": "b3c8eb5566c9aec681e045ac3e5867f86741b7865f499a5abd25cf22524fbded",
       "maturity": "standard"
     },
     {
@@ -552,9 +552,9 @@
     {
       "name": "dma",
       "source": "devin-bundle",
-      "purpose": "Use when the user invokes /dma or asks for a pentest, offensive recon, or aggressive audit on an authorized target. Covers scope contracts, passive collection, surface mining, read-only probes, and invasive-batch approval.",
+      "purpose": "Use when the user invokes /dma or asks for a pentest, offensive recon, or aggressive audit on an authorized target. Passive-first probes; invasive batches need approval.",
       "original_path": "%APPDATA%\\\\devin\\\\skills\\\\dma",
-      "export_hash": "3e75c1268ebf41c9562b733fcee9abe987dd8282e9f373ed4a88438537ef9c7e",
+      "export_hash": "5f9ce0f0c87f42158b868e1694c8d957b7ef2e0bff8cf6068713f9e3a3dd06e4",
       "exported_at": "2026-10-30T14:43:55.745135",
       "maturity": "standard"
     },
@@ -708,8 +708,8 @@
     {
       "name": "gates",
       "source": "devin-bundle",
-      "purpose": "Use when about to claim work is complete, fixed, or passing, especially large, multi-step, previously half-done, acceptance-criteria, long-horizon, or unattended tasks. Covers gates ledgers and autonomous gate semantics.",
-      "export_hash": "3ff6062149184ae3574296cc70c5610a23a7d7de483683c04155cca5627d10a6",
+      "purpose": "Use when about to claim work is complete, fixed, or passing - large, multi-step, acceptance-criteria, or unattended tasks. Gates ledgers, autonomous gate semantics.",
+      "export_hash": "839338a6c67841d1e507626bca5954fd7575d76480f343683256060b1eed3f73",
       "maturity": "core"
     },
     {
@@ -798,8 +798,8 @@
     {
       "name": "hyperframes",
       "source": "devin-bundle",
-      "purpose": "Use when turning HTML/data-attribute animations into MP4 video, kinetic text, web-native motion graphics, or DOM-driven scenes. Routes to extensions/hyperframes/wrapper.py, a whitelist passthrough to the hyperframes CLI.",
-      "export_hash": "3badedcfe04ca84bbe2a0fd90fcc6bbed650bbcaec40306e14d4b4ae285c7bd1",
+      "purpose": "Use when turning HTML/data-attribute animations into MP4 video, kinetic text, or DOM-driven scenes. Routes to extensions/hyperframes/wrapper.py passthrough.",
+      "export_hash": "16aacf47a349fc7ffa88897ca2abb381e2543ae933c71d4a72b6c4d45b9d5628",
       "maturity": "standard"
     },
     {
@@ -896,10 +896,10 @@
     {
       "name": "jira",
       "source": "created:Devin bundle",
-      "purpose": "Use when the user asks to interact with Jira \u2014 search issues, read or update tickets, transition status, add comments, list projects, or run JQL. Routes operations through the Atlassian Rovo MCP server (mcp__atlassian__* tools).",
+      "purpose": "Use when interacting with Jira - search, read or update issues, transition status, comment, list projects, or run JQL through the Atlassian Rovo MCP server.",
       "original_path": "%APPDATA%\\devin\\skills\\jira",
       "exported_at": "2026-09-08T21:39:22.441245",
-      "export_hash": "2b714ab7b1174afda5269735903768a8c0325679bc6111be66404c0defc08099",
+      "export_hash": "1548be1809e75646233de53c45dda3fc5c6d538c8cf7be04211320e4943802f9",
       "maturity": "standard"
     },
     {
@@ -934,8 +934,8 @@
     {
       "name": "learn-mode",
       "source": "devin-bundle",
-      "purpose": "Use when the user wants to own the design while the agent teaches and implements; unfamiliar stacks, junior ramp-up, or deliberate practice. The learner proposes first, then the agent critiques, teaches, and implements. Opt-in only.",
-      "export_hash": "380ad1a38a5a13e41ecf732e5e87bc36ecc6bc74262e18baaed20972ae0a72c5",
+      "purpose": "Use when the user wants to own the design while the agent teaches and implements - unfamiliar stacks, junior ramp-up, deliberate practice. Opt-in only.",
+      "export_hash": "f2ed1c38aeb99b857f69662b12732147089c4fd70c3e100cfce3b9ffc7e071bb",
       "maturity": "standard"
     },
     {
@@ -977,8 +977,8 @@
     {
       "name": "managed-live-sync-reconcile",
       "source": "created:v3.24.x self-improvement",
-      "purpose": "Use when bundle edits touch managed or exported files and audits show repo-to-live drift, stale hashes, or count cascades. Runs deterministic reconcile instead of manual copy, ledger, sync-manifest, and count sequencing.",
-      "export_hash": "055ab45f4eab83ffdd226e022c495af6e8c12cdfff9855449cb40ab183295414",
+      "purpose": "Use when bundle edits touch managed files and audits show repo-to-live drift, stale hashes, or count cascades. Runs deterministic reconcile.",
+      "export_hash": "9c36939887628a06792df09e5cac33be3ef93697a94ec98050d779a5e6997410",
       "exported_at": "2026-12-03",
       "maturity": "standard",
       "trigger_phrases": [
@@ -1288,8 +1288,8 @@
     {
       "name": "prompt-compiler",
       "source": "devin-bundle",
-      "purpose": "Use when the user invokes /prompt or asks to compile, refine, or optimize a prompt before execution \u2014 interactive pre-flight optimizer that produces an approved super-prompt saved to .devin/scratch/optimized_ready.md.",
-      "export_hash": "30b77a6738c904bafa06fa9bfb62bc40cff6bef95a646065bac099fdacff8381",
+      "purpose": "Use when the user invokes /prompt or asks to compile, refine, or optimize a prompt before execution. Produces an approved super-prompt in .devin/scratch/.",
+      "export_hash": "dffbe3b87ef3552b8e9d248a94656946a920757128a53460965196692a34dc20",
       "maturity": "standard"
     },
     {
@@ -1337,8 +1337,8 @@
     {
       "name": "red-team",
       "source": "devin-bundle",
-      "purpose": "Use when running authorized offensive-security engagements against declared binary, web, network, wireless, firmware, or mobile targets. Routes to domain probes and enforces target/window/ROE plus evidence discipline.",
-      "export_hash": "2ec9a50803240257db5999b303d9dbb274b654ae30457fa6d74ec5ad3bccbbc9",
+      "purpose": "Use when running authorized offensive-security engagements on declared binary, web, network, wireless, firmware, or mobile targets. Enforces target/window/ROE and evidence discipline.",
+      "export_hash": "632de140385115af021e14f9142198b2e596e9ddd6607ded5f7a0ead88c0f233",
       "maturity": "standard"
     },
     {
@@ -1387,9 +1387,9 @@
     {
       "name": "saas-replacer",
       "source": "created:yt-batch2 #514",
-      "purpose": "Use when auditing paid subscriptions and replacing the replaceable ones with minimal self-hosted clones - inventory -> rank -> clone -> maintain. The cheap sibling of device-repurpose - pure software, zero hardware risk.",
+      "purpose": "Use when auditing paid subscriptions and replacing them with minimal self-hosted clones - inventory, rank, clone, maintain. Pure software sibling of device-repurpose.",
       "original_path": "%APPDATA%\\devin\\skills\\saas-replacer",
-      "export_hash": "91e07a274ba365ef4de7cd2e74c4c1a615460d4f9c05fac2e02eef3a4774de39",
+      "export_hash": "5a5f2374e1705b8e6f8edc607d7238e228fdaf4c742787662c86b588166d30c9",
       "exported_at": "2026-11-11T13:25:38.996584",
       "maturity": "standard"
     },
@@ -1585,8 +1585,8 @@
     {
       "name": "testing",
       "source": "devin-bundle",
-      "purpose": "Use when implementing features or bugfixes with TDD, red-green-refactor, seams-first design, testing gaps, or mutation testing. Unit and integration only; browser journeys use e2e-testing, completion claims use gates.",
-      "export_hash": "772bab36377d49327570af4529e922778ea2fee238d0152a7e4bc015432faed0",
+      "purpose": "Use when implementing features or bugfixes with TDD, red-green-refactor, seams-first design, or mutation testing. Browser journeys use e2e-testing, completion claims use gates.",
+      "export_hash": "51b828f978fef52f240ab6398f365e08e6e234d006ebf704e2f1498c1ec4ecff",
       "maturity": "core"
     },
     {
@@ -1822,9 +1822,9 @@
     {
       "name": "youtube-fetcher",
       "source": "adapted:JimmySadek/youtube-fetcher-to-markdown (MIT)",
-      "purpose": "Use when turning a YouTube URL plus provider caption/metadata JSON into a raw timestamped transcript and metadata note under .devin/notes/youtube. No network, yt-dlp, Whisper, dependency installation, publishing, or posting.",
+      "purpose": "Use when turning a YouTube URL plus provider caption/metadata JSON into a raw timestamped transcript under .devin/notes/youtube. No network or yt-dlp.",
       "original_path": "%APPDATA%\\devin\\skills\\youtube-fetcher",
-      "export_hash": "f70e46a1d11e2f93a3687899c7784afb1496018efebaf752b02cee72557e5651",
+      "export_hash": "dfc4842034fd249296314f325619ad22c63dea649caa847865ceed2284c1bb9a",
       "exported_at": "2026-09-08T21:39:22.462266",
       "maturity": "standard",
       "trigger_phrases": [

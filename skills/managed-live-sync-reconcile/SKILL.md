@@ -1,6 +1,6 @@
 ---
 name: managed-live-sync-reconcile
-description: Use when bundle edits touch managed or exported files and audits show repo-to-live drift, stale hashes, or count cascades. Runs deterministic reconcile instead of manual copy, ledger, sync-manifest, and count sequencing.
+description: Use when bundle edits touch managed files and audits show repo-to-live drift, stale hashes, or count cascades. Runs deterministic reconcile.
 triggers: [model]
 ---
 

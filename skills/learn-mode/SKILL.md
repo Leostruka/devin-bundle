@@ -1,6 +1,6 @@
 ---
 name: learn-mode
-description: Use when the user wants to own the design while the agent teaches and implements; unfamiliar stacks, junior ramp-up, or deliberate practice. The learner proposes first, then the agent critiques, teaches, and implements. Opt-in only.
+description: Use when the user wants to own the design while the agent teaches and implements - unfamiliar stacks, junior ramp-up, deliberate practice. Opt-in only.
 triggers: [user]
 ---
 
