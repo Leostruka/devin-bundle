@@ -320,6 +320,86 @@ def test_silent_error_traceback_with_def_frame_still_flagged(tmp_path):
     assert "additionalContext" in r.stdout
 
 
+def test_silent_error_bare_exit_annotation_not_flagged(tmp_path):
+    # The runtime appends `Exit code: N` to every nonzero exit; it is always
+    # visible in the tool envelope, so it is never silent evidence. Reproduced
+    # live 2026-12-17: `python -c exit(3)` produced empty output yet the hook
+    # flagged the runtime's own annotation line.
+    output = "some normal output\n\nExit code: 3\n"
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "python -c x"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert r.stdout.strip() == ""
+
+
+def test_silent_error_annotation_only_output_not_flagged(tmp_path):
+    output = "\n\nExit code: 1\n"
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "rg no-match-pattern"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert r.stdout.strip() == ""
+
+
+def test_silent_error_program_exit_line_mid_output_still_flagged(tmp_path):
+    # Positive control: a program's own exit-code line inside the output is
+    # wrapper-silent-failure evidence; only the trailing runtime annotation
+    # is stripped.
+    output = "worker died\nExit code: 2\ncleanup complete\n"
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "./wrapper.sh"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert "additionalContext" in r.stdout
+
+
+def test_silent_error_error_before_annotation_still_flagged(tmp_path):
+    # Positive control: stripping the annotation never hides independent
+    # error evidence that precedes it.
+    output = (
+        "Traceback (most recent call last):\n"
+        "ValueError: boom\n"
+        "\n"
+        "Exit code: 1\n")
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "python x.py"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert "additionalContext" in r.stdout
+
+
+def test_silent_error_mimicked_annotation_line_still_flagged(tmp_path):
+    # Only ONE trailing annotation is stripped. A program echoing the same
+    # shape leaves its own line as evidence once the runtime appends its own.
+    output = "Exit code: 2\n\nExit code: 2\n"
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "./mimic"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert "additionalContext" in r.stdout
+
+
 def test_silent_error_runtime_failure_still_flagged(tmp_path):
     r = run_hook("silent-error-review.py", {
         "hook_event_name": "PostToolUse",

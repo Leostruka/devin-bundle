@@ -342,6 +342,28 @@ META_FINDING_RE = _lazy_compile(
 RESOLVED_TEST_HISTORY_RE = _lazy_compile(
     r"\bred proof\b.*\bpassed\b|\bfailed red\b.*\bpassed green\b",
     re.IGNORECASE)
+# The runtime appends its own `Exit code: N` line after command output.
+# That annotation is always visible in the tool result envelope, so it can
+# never be silent evidence - yet it shape-matches the exit-code indicator
+# family and fired on every nonzero exit (grep no-match, TDD red phases).
+EXIT_ANNOTATION_RE = _lazy_compile(r"^Exit code: \d+\r?$")
+
+
+def strip_exit_annotation(text):
+    """Drop exactly one trailing runtime exit-code annotation line.
+
+    Only the final non-empty line in the runtime's exact format qualifies.
+    A program echoing the same shape keeps its own line as evidence once
+    the runtime appends the real annotation after it.
+    """
+    lines = text.split("\n")
+    index = len(lines) - 1
+    while index >= 0 and not lines[index]:
+        index -= 1
+    if index >= 0 and EXIT_ANNOTATION_RE.match(lines[index]):
+        del lines[index]
+        return "\n".join(lines)
+    return text
 
 
 def strip_source_path_prefix(line):
@@ -551,6 +573,11 @@ def error_signal(text, source_inspection=False, indicator_pairs=None,
     """Return filtered signal only when it contains a genuine error."""
     if not text or not text.strip():
         return ""
+    # Envelope normalization comes first: the runtime's trailing exit-code
+    # annotation is caller-visible chrome, not program output evidence.
+    # Hint occurrences computed upstream on unstripped text over-approximate
+    # only, so passed-in indicator pairs stay correct (never under-active).
+    text = strip_exit_annotation(text)
     lower = text.lower()
     if hint_occurrences is None:
         hint_occurrences = _error_hint_occurrences(lower)
