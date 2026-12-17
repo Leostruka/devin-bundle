@@ -164,7 +164,25 @@ def _default_skills_source():
     return Path(__file__).resolve().parents[2] / "skills"
 
 
-def _copy_progressive_skill_library(root, skills_source):
+_SAFE_SKILL_NAME = re.compile(r"\A[A-Za-z0-9][A-Za-z0-9._-]*\Z")
+
+
+def _normalized_active_skills(active_skills):
+    """Validate/dedupe operator-selected active skills; commas are sugar."""
+    if isinstance(active_skills, str):
+        active_skills = (active_skills,)
+    selected = []
+    for raw in active_skills or ():
+        for name in str(raw).split(","):
+            name = name.strip()
+            if not name or not _SAFE_SKILL_NAME.match(name):
+                raise ValueError("invalid active skill name: " + repr(raw))
+            if name not in selected:
+                selected.append(name)
+    return selected
+
+
+def _copy_progressive_skill_library(root, skills_source, active_skills=()):
     """Copy skill-docs into the active scan path and the full corpus into
     the sibling library that the CLI does not inject into prompts."""
     src = Path(skills_source).expanduser() if skills_source \
@@ -175,6 +193,14 @@ def _copy_progressive_skill_library(root, skills_source):
     library = root / "devin" / "skills-library"
     ignore = shutil.ignore_patterns("__pycache__", "*.pyc")
     shutil.copytree(src / "skill-docs", active / "skill-docs", ignore=ignore)
+    selected = _normalized_active_skills(active_skills)
+    for name in selected:
+        if name == "skill-docs":
+            continue
+        entry = src / name
+        if not entry.is_dir() or not (entry / "SKILL.md").is_file():
+            raise ValueError("active skill not found: " + name)
+        shutil.copytree(entry, active / name, ignore=ignore)
     copied = 0
     for entry in sorted(src.iterdir()):
         if entry.is_dir() and (entry / "SKILL.md").is_file():
@@ -182,19 +208,23 @@ def _copy_progressive_skill_library(root, skills_source):
             copied += 1
     byte_count = sum(p.stat().st_size for p in library.rglob("*")
                      if p.is_file())
+    active_names = ["skill-docs"] + [name for name in selected
+                                     if name != "skill-docs"]
     return {"skill_count": copied, "library_path": str(library),
             "active_skills_path": str(active),
+            "active_skills": active_names,
             "library_bytes": byte_count, "skills_source": str(src)}
 
 
 def init_lean_config(config_home, profile="guardrails", source_config=None,
-                     skills_source=None):
+                     skills_source=None, active_skills=()):
     """Create an opt-in lean DEVIN_CONFIG_HOME without copying credentials.
 
     The CLI expects DEVIN_CONFIG_HOME/devin/config.json. `guardrails` keeps
     only preventive hook events (PreToolUse/PermissionRequest) and secret-deny
-    rules; `progressive-skills` additionally keeps only skill-docs active and
-    stores the full corpus in an inactive sibling library; `full-hooks` keeps
+    rules; `progressive-skills` additionally keeps only skill-docs plus
+    explicitly selected active skills and stores the full corpus in an
+    inactive sibling library; `full-hooks` keeps
     every hook event; `empty` is the bare isolation profile. Output creation
     is exclusive because config paths are user-selected outputs.
     """
@@ -210,6 +240,14 @@ def init_lean_config(config_home, profile="guardrails", source_config=None,
                 "message": "refusing to overwrite existing config",
                 "path": str(cfg_path)}
     progressive = profile == "progressive-skills"
+    try:
+        selected_active = _normalized_active_skills(active_skills)
+    except ValueError as exc:
+        return {"ok": False, "error": "invalid_active_skill",
+                "message": str(exc)[:200]}
+    if selected_active and not progressive:
+        return {"ok": False, "error": "active_skill_requires_progressive",
+                "message": "--active-skill requires profile progressive-skills"}
     if progressive:
         for path in (root / "devin" / "skills",
                      root / "devin" / "skills-library"):
@@ -287,8 +325,9 @@ def init_lean_config(config_home, profile="guardrails", source_config=None,
               "hook_events": hook_events, "deny_rules": deny_count}
     if progressive:
         try:
-            result.update(_copy_progressive_skill_library(root, skills_source))
-        except OSError as exc:
+            result.update(_copy_progressive_skill_library(
+                root, skills_source, selected_active))
+        except (OSError, ValueError) as exc:
             for path in (root / "devin" / "skills",
                          root / "devin" / "skills-library"):
                 if path.exists():
@@ -297,7 +336,9 @@ def init_lean_config(config_home, profile="guardrails", source_config=None,
                 cfg_path.unlink()
             except OSError:
                 pass
-            return {"ok": False, "error": "skill_copy_failed",
+            code = ("invalid_active_skill" if isinstance(exc, ValueError)
+                    else "skill_copy_failed")
+            return {"ok": False, "error": code,
                     "message": str(exc)[:200], "path": str(cfg_path)}
     return result
 
@@ -1449,6 +1490,9 @@ def main():
     lc.add_argument("--skills-source",
                     help="skills directory copied into a progressive-skills "
                          "library; defaults to the bundle's installed skills")
+    lc.add_argument("--active-skill", action="append", default=[],
+                    help="skill name to copy into the active scan path in "
+                         "addition to skill-docs; repeatable or comma-separated")
     md = sub.add_parser("models")
     md.add_argument("--devin")
     st = sub.add_parser("setup")
@@ -1466,7 +1510,8 @@ def main():
     if args.cmd == "init-lean-config":
         result = init_lean_config(args.path, profile=args.profile,
                                   source_config=args.source_config,
-                                  skills_source=args.skills_source)
+                                  skills_source=args.skills_source,
+                                  active_skills=args.active_skill)
         print(_dumps(result))
         sys.exit(0 if result.get("ok") else 1)
     if args.cmd == "setup":

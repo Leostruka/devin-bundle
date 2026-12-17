@@ -880,6 +880,7 @@ def test_init_lean_config_progressive_skills_profile(tmp_path):
     assert result["ok"] is True
     assert result["profile"] == "progressive-skills"
     assert result["skill_count"] == 2
+    assert result["active_skills"] == ["skill-docs"]
     cfg = json.loads((target / "devin" / "config.json").read_text(
         encoding="utf-8"))
     assert sorted(cfg["hooks"]) == ["PermissionRequest", "PreToolUse"]
@@ -889,6 +890,87 @@ def test_init_lean_config_progressive_skills_profile(tmp_path):
     assert not (active / "alpha-skill").exists()
     assert (library / "skill-docs" / "scripts" / "helper.py").is_file()
     assert (library / "alpha-skill" / "scripts" / "helper.py").is_file()
+
+
+def test_init_lean_config_progressive_allows_selected_active_skills(tmp_path):
+    source_path = tmp_path / "source-config.json"
+    _hook_source_config(source_path)
+    skills_src = tmp_path / "bundle-skills"
+    _write_skill_fixture(skills_src, "skill-docs", extra_file=True)
+    _write_skill_fixture(skills_src, "alpha-skill", extra_file=True)
+    _write_skill_fixture(skills_src, "beta-skill")
+    target = tmp_path / "progressive-home"
+    result = mod.init_lean_config(
+        str(target), profile="progressive-skills",
+        source_config=str(source_path), skills_source=str(skills_src),
+        active_skills=["alpha-skill"])
+    assert result["ok"] is True
+    assert result["active_skills"] == ["skill-docs", "alpha-skill"]
+    active = target / "devin" / "skills"
+    assert (active / "skill-docs" / "SKILL.md").is_file()
+    assert (active / "alpha-skill" / "scripts" / "helper.py").is_file()
+    assert not (active / "beta-skill").exists()
+    assert (target / "devin" / "skills-library" /
+            "alpha-skill" / "SKILL.md").is_file()
+
+
+def test_init_lean_config_progressive_rejects_bad_active_skill(tmp_path):
+    source_path = tmp_path / "source-config.json"
+    _hook_source_config(source_path)
+    skills_src = tmp_path / "bundle-skills"
+    _write_skill_fixture(skills_src, "skill-docs")
+    for bad in ("../alpha", "missing-skill"):
+        target = tmp_path / ("home-" + bad.replace("/", "_"))
+        result = mod.init_lean_config(
+            str(target), profile="progressive-skills",
+            source_config=str(source_path), skills_source=str(skills_src),
+            active_skills=[bad])
+        assert result["ok"] is False
+        assert result["error"] == "invalid_active_skill"
+        assert not (target / "devin" / "config.json").exists()
+
+
+def test_init_lean_config_cli_accepts_active_skills(monkeypatch, tmp_path):
+    captured = {}
+
+    def fake_init(config_home, profile, source_config=None,
+                  skills_source=None, active_skills=None):
+        captured.update({
+            "config_home": config_home, "profile": profile,
+            "source_config": source_config, "skills_source": skills_source,
+            "active_skills": active_skills})
+        return {"ok": True}
+
+    monkeypatch.setattr(mod, "init_lean_config", fake_init)
+    monkeypatch.setattr(sys, "argv", [
+        "bridge.py", "init-lean-config", str(tmp_path / "home"),
+        "--profile", "progressive-skills", "--active-skill", "media-osint",
+        "--active-skill", "skill-docs"])
+    with pytest.raises(SystemExit) as exc:
+        mod.main()
+    assert exc.value.code == 0
+    assert captured["active_skills"] == ["media-osint", "skill-docs"]
+
+
+def test_init_lean_config_active_skill_requires_progressive_profile(tmp_path):
+    source_path = tmp_path / "source-config.json"
+    _hook_source_config(source_path)
+    target = tmp_path / "guardrails-home"
+    result = mod.init_lean_config(
+        str(target), profile="guardrails",
+        source_config=str(source_path), active_skills=["media-osint"])
+    assert result["ok"] is False
+    assert result["error"] == "active_skill_requires_progressive"
+    assert not (target / "devin" / "config.json").exists()
+
+
+def test_normalized_active_skills_dedupes_commas_and_rejects_empty():
+    assert mod._normalized_active_skills(["media-osint,skill-docs",
+                                          "media-osint"]) == [
+        "media-osint", "skill-docs"]
+    assert mod._normalized_active_skills("media-osint") == ["media-osint"]
+    with pytest.raises(ValueError):
+        mod._normalized_active_skills(["media-osint,"])
 
 
 def test_init_lean_config_progressive_copy_failure_leaves_no_config(tmp_path):
@@ -925,10 +1007,12 @@ def test_init_lean_config_progressive_refuses_existing_skill_paths(tmp_path):
 def test_init_lean_config_cli_accepts_progressive_profile(monkeypatch, tmp_path):
     captured = {}
 
-    def fake_init(config_home, profile, source_config=None, skills_source=None):
+    def fake_init(config_home, profile, source_config=None,
+                  skills_source=None, active_skills=None):
         captured.update({
             "config_home": config_home, "profile": profile,
-            "source_config": source_config, "skills_source": skills_source})
+            "source_config": source_config, "skills_source": skills_source,
+            "active_skills": active_skills})
         return {"ok": True}
 
     monkeypatch.setattr(mod, "init_lean_config", fake_init)
@@ -941,6 +1025,7 @@ def test_init_lean_config_cli_accepts_progressive_profile(monkeypatch, tmp_path)
     assert exc.value.code == 0
     assert captured["profile"] == "progressive-skills"
     assert captured["skills_source"] == str(tmp_path / "skills")
+    assert captured["active_skills"] == []
 
 
 def test_init_lean_config_empty_and_full_profiles(tmp_path):

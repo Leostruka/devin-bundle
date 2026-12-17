@@ -75,9 +75,20 @@ The active bot therefore pays only for the `skill-docs` discovery description,
 while `skill_docs.py search/get` can still retrieve any library skill on
 demand. `get` returns `base_dir` so supporting files resolve inside the
 library, and `resolve` returns the best hit plus its body in one round trip.
-Library skills are deliberately not native slash skills; the agent reads and
+Library skills are not native slash skills by default; the agent reads and
 follows their bodies instead of copying them into the active scan path.
-Generation is a snapshot: create a fresh home after bundle updates.
+
+For workload-specific native access, repeat `--active-skill NAME` (or use a
+comma-separated value) when generating the home. For example,
+`--active-skill media-osint` copies that skill beside `skill-docs` while the
+rest of the corpus remains inactive. This is generation-time activation, not
+hot reload: in a controlled ACP probe, adding a large active skill increased
+a fresh session by 453 prompt tokens but the already-open keyed session by
+only 23 tokens from conversation growth. Create or reset the session after
+changing the active scan path. In a fresh one-word probe the progressive
+baseline measured 11,186 prompt tokens and adding active `media-osint`
+measured 11,281, a 95-token fixed cost. Generation remains a snapshot:
+create a fresh home after bundle updates.
 
 Live functional proof used a sentinel skill present only in the inactive
 library. With the original search-then-get instructions the ACP bot returned
