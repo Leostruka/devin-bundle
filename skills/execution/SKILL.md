@@ -1,6 +1,6 @@
 ---
 name: execution
-description: Use when RUNNING an already-written plan/spec/tickets with checkpoints, implementing a feature/fix per spec, deciding how much human review a task needs, or working unattended through local Markdown issues in a blocking DAG (AFK loop). Plans get authored upstream in `planning`/`intake`.
+description: Use when running an already written plan, spec, or ticket set with checkpoints, implementing scoped work, choosing human review level, or working through local Markdown issue DAGs. Planning stays upstream.
 triggers: [user, model]
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: council
-description: Use when a high-stakes change needs independent multi-model review before merge - several strong reviewers in parallel, iterating rounds until they are satisfied, with scores and costs ledgered. Distinct from arena (competing builders); council reviews one finished change.
+description: Use when a high-stakes finished change needs independent multi-model review before merge, with parallel reviewers, iterated rounds, scores, and cost ledgering. Distinct from arena builders.
 triggers: [user, model]
 ---
 

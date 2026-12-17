@@ -1,6 +1,6 @@
 ---
 name: pr
-description: Use when writing a PR body or description — a visual Summary (smallest diagram/diff-sketch/tree that makes the point), concrete Evidence (before/after runs), and Merge Danger (one-way vs two-way door + blast radius). Ported and adapted from mattpocock/skills engineering/pr.
+description: Use when writing a PR body or description with a visual summary, concrete evidence, merge danger, reversibility, and blast radius. Adapted from mattpocock/skills engineering/pr.
 triggers: [user, model]
 ---
 

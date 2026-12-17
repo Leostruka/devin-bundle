@@ -46,6 +46,14 @@ HIGH_COST_BATCH_5 = {
     "system-control", "intake", "net-probe", "github-actions",
 }
 HIGH_COST_BATCH_5_MAX_CHARS = 2900
+HIGH_COST_BATCH_6 = {
+    "ascii-art", "code-review", "council", "debugging", "e2e-testing",
+    "execution", "firmware-probe", "laya-orchestrator",
+    "managed-live-sync-reconcile", "mcp-context-audit",
+    "mcp-lazy-enablement", "pr", "rag",
+    "thermo-nuclear-code-quality-review", "thermo-nuclear-review",
+}
+HIGH_COST_BATCH_6_MAX_CHARS = 2900
 
 
 
@@ -108,3 +116,11 @@ def test_fifth_high_cost_description_batch_stays_compact():
     assert missing == []
     total = sum(len(descriptions[name]) for name in HIGH_COST_BATCH_5)
     assert total <= HIGH_COST_BATCH_5_MAX_CHARS
+
+
+def test_sixth_high_cost_description_batch_stays_compact():
+    descriptions = _descriptions()
+    missing = sorted(HIGH_COST_BATCH_6 - set(descriptions))
+    assert missing == []
+    total = sum(len(descriptions[name]) for name in HIGH_COST_BATCH_6)
+    assert total <= HIGH_COST_BATCH_6_MAX_CHARS

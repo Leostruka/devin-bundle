@@ -1,6 +1,6 @@
 ---
 name: ascii-art
-description: Use when generating animated ASCII art for artifacts the agent produces - README banners (SVG), CLI splash screens, loading/404 states or decorative pieces in web pages and terminals. Wraps the ascii.rest library (217 MIT pieces, React components, npx CLI, image-to-ascii).
+description: Use when generating animated ASCII art for README banners, CLI splash screens, loading or 404 states, terminal pieces, or web decorations. Covers ascii.rest pieces, React components, CLI, and image-to-ascii.
 allowed-tools: [exec, read, write, webfetch]
 triggers: [user, model]
 ---

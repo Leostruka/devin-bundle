@@ -1,6 +1,6 @@
 ---
 name: thermo-nuclear-review
-description: Use when a comprehensive security and correctness audit of a branch's changes is needed, for thermo nuclear, thermonuclear, or deep review requests, or branch/PR diff audits focused on bugs, breaking changes, security issues, devex regressions, and feature-gate leaks.
+description: Use when comprehensive branch or PR diff audits, thermo nuclear or deep review requests, bugs, breaking changes, security issues, devex regressions, or feature-gate leaks need review.
 disable-model-invocation: true
 ---
 

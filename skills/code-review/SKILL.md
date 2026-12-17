@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: Use when completing a task, reviewing a branch or PR, before merging, when the user asks to 'review since X', when publishing a GitHub PR review with inline comments/suggestions, or when the user receives code review feedback and needs to decide how to act on it.
+description: Use when completing a task, reviewing a branch or PR, reviewing changes since a point, publishing GitHub review comments, or acting on received review feedback.
 triggers: [user, model]
 ---
 

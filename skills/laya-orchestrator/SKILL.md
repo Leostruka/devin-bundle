@@ -1,6 +1,6 @@
 ---
 name: laya-orchestrator
-description: Use when a cheap typed check beats reading files into context - batch file classification (contains auth data? has tests?), review risk scoring, or pre-dispatch triage. Laya ranks and abstains, never proves - it is not a substitute for reading primary sources (Rule 12).
+description: Use when a cheap typed check beats reading files into context; batch classification, review risk scoring, or pre-dispatch triage. Laya ranks and abstains, never replaces primary-source reading.
 ---
 
 # Laya Orchestrator

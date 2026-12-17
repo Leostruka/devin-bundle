@@ -1,6 +1,6 @@
 ---
 name: thermo-nuclear-code-quality-review
-description: Use when running an extremely strict maintainability review for abstraction quality, giant files, and spaghetti-condition growth, for a thermo-nuclear code quality review, thermonuclear review, deep code quality audit, or especially harsh maintainability review.
+description: Use when running extremely strict maintainability or deep code-quality audits of abstraction quality, giant files, spaghetti growth, thermonuclear review requests, and harsh architecture review.
 disable-model-invocation: true
 ---
 

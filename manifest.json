@@ -196,8 +196,8 @@
     {
       "name": "ascii-art",
       "source": "devin-bundle",
-      "purpose": "Use when generating animated ASCII art for artifacts the agent produces - README banners (SVG), CLI splash screens, loading/404 states or decorative pieces in web pages and terminals. Wraps the ascii.rest library (217 MIT pieces, React components, npx CLI, image-to-ascii).",
-      "export_hash": "60813f5e62e2345e8deeb312c41d7bd320567e24e1a8547da46c97fb68678f7e",
+      "purpose": "Use when generating animated ASCII art for README banners, CLI splash screens, loading or 404 states, terminal pieces, or web decorations. Covers ascii.rest pieces, React components, CLI, and image-to-ascii.",
+      "export_hash": "20613a60dd3b333de22bedde79d5d1ba4134834b56559ad11f14688b417b6485",
       "maturity": "standard"
     },
     {
@@ -303,9 +303,9 @@
     {
       "name": "code-review",
       "source": "devin-bundle",
-      "purpose": "Use when completing a task, reviewing a branch or PR, before merging, when the user asks to 'review since X', when publishing a GitHub PR review with inline comments/suggestions, or when the user receives code review feedback and needs to decide how to act on it.",
+      "purpose": "Use when completing a task, reviewing a branch or PR, reviewing changes since a point, publishing GitHub review comments, or acting on received review feedback.",
       "original_path": "%APPDATA%\\devin\\skills\\code-review",
-      "export_hash": "b3a0d6aa8e06e9f31ce2894ac52917e3e4392c1184662f12b68bb238673f35aa",
+      "export_hash": "8a23a12a410078410d5cbce4e5704ee9b50e2f09b96db387518df911a6a35fcd",
       "exported_at": "2026-09-08T21:39:22.433557",
       "maturity": "standard"
     },
@@ -399,9 +399,9 @@
     {
       "name": "council",
       "source": "created:v3.x media-osint-20261126-yt2 tstack-council adapted",
-      "purpose": "Use when a high-stakes change needs independent multi-model review before merge - several strong reviewers in parallel, iterating rounds until they are satisfied, with scores and costs ledgered. Distinct from arena (competing builders); council reviews one finished change.",
+      "purpose": "Use when a high-stakes finished change needs independent multi-model review before merge, with parallel reviewers, iterated rounds, scores, and cost ledgering. Distinct from arena builders.",
       "original_path": "%APPDATA%\\devin\\skills\\council",
-      "export_hash": "5ae3f39be17babb5464b2b35360d37e77372c00c52c5075b38bea8c59f453a49",
+      "export_hash": "4cf61f14ffc4f57bb0208660bbdf89294dec209878ca206ce7e840e9da27e331",
       "exported_at": "2026-11-26T10:34:58.336989+00:00",
       "maturity": "standard"
     },
@@ -484,8 +484,8 @@
     {
       "name": "debugging",
       "source": "devin-bundle",
-      "purpose": "Use when the user says 'diagnose', 'debug this', reports something broken/throwing/failing/slow, when encountering a bug/test failure/unexpected behavior and a fix is not yet obvious, or when CI is failing and the cause needs to be found across builds, jobs, or environments.",
-      "export_hash": "23c30fb28d2b81b8e8c41500065e32875dc65b9d5b82a36f287e8e1569083caf",
+      "purpose": "Use when diagnosing bugs, test failures, unexpected behavior, slowness, or CI failures whose cause is not obvious across code, builds, jobs, or environments.",
+      "export_hash": "f425bae2c8e06730191e002fa21247ef7b45921b573a1c95a0e3d229f320276e",
       "maturity": "core"
     },
     {
@@ -586,9 +586,9 @@
     {
       "name": "e2e-testing",
       "source": "created:v2.8.0 skill-coverage",
-      "purpose": "Use when the user wants to add, run, or debug end-to-end tests. Covers Playwright, Selenium, Cypress, happy paths, critical user journeys, and CI integration. Browser-level journeys only; unit/TDD work goes to testing, test infrastructure to observability-quality.",
+      "purpose": "Use when adding, running, or debugging end-to-end browser tests with Playwright, Selenium, Cypress, critical journeys, or CI integration. Unit/TDD goes to testing; infrastructure to observability-quality.",
       "original_path": "%APPDATA%\\devin\\skills\\e2e-testing",
-      "export_hash": "a7341d89b1191647fd4a14fe50daff7e76aeef05aec03ac2d220bb901dfc3573",
+      "export_hash": "73bdf770f50b9c89d2b25d398f431fc94718530504b76efc23d5e65f6319ce3c",
       "exported_at": "2026-09-08T21:39:22.459644",
       "maturity": "standard"
     },
@@ -631,8 +631,8 @@
     {
       "name": "execution",
       "source": "devin-bundle",
-      "purpose": "Use when RUNNING an already-written plan/spec/tickets with checkpoints, implementing a feature/fix per spec, deciding how much human review a task needs, or working unattended through local Markdown issues in a blocking DAG (AFK loop). Plans get authored upstream in `planning`/`intake`.",
-      "export_hash": "850b8f1d1d7bd580682f313c7e65aa5eff36d3c1774c09cb4e6511fb04cd6b35",
+      "purpose": "Use when running an already written plan, spec, or ticket set with checkpoints, implementing scoped work, choosing human review level, or working through local Markdown issue DAGs. Planning stays upstream.",
+      "export_hash": "f7da4d02e00c1ba912afcfefec51c5d7094a857ed3d19f899c4b4bdd50d32bfa",
       "maturity": "core"
     },
     {
@@ -654,8 +654,8 @@
     {
       "name": "firmware-probe",
       "source": "devin-bundle",
-      "purpose": "Use when analyzing a declared firmware image or embedded artifact under an engagement contract (extraction, SBOM, CVE mapping, config/credential review). Routes to extensions/offsec-tools/wrapper.py tools - binwalk, unblob, emba; deep RE of extracted binaries goes to re-binary.",
-      "export_hash": "55568cbbef6642b89b8b5b9873db0084a00d9bfd292ed3bff0423898b254f256",
+      "purpose": "Use when analyzing declared firmware or embedded artifacts under an engagement contract; extraction, SBOM, CVE mapping, config and credential review. Deep binary RE goes to re-binary.",
+      "export_hash": "2847dae73dfe6f64c1b97f951951847e78f1d44c3471d35c2f49bd87e272bfb0",
       "maturity": "standard"
     },
     {
@@ -912,8 +912,8 @@
     {
       "name": "laya-orchestrator",
       "source": "devin-bundle",
-      "purpose": "Use when a cheap typed check beats reading files into context - batch file classification (contains auth data? has tests?), review risk scoring, or pre-dispatch triage. Laya ranks and abstains, never proves - it is not a substitute for reading primary sources (Rule 12).",
-      "export_hash": "f2fa8d9585aff81d84a0b0d584a46c2d934858998d9e6276c15e4677ee1ee280",
+      "purpose": "Use when a cheap typed check beats reading files into context; batch classification, review risk scoring, or pre-dispatch triage. Laya ranks and abstains, never replaces primary-source reading.",
+      "export_hash": "3ad079504f9a0ea7f137fd506dc09a4eb81e87827bdd2b2c9c9387ce7165c426",
       "maturity": "standard"
     },
     {
@@ -977,8 +977,8 @@
     {
       "name": "managed-live-sync-reconcile",
       "source": "created:v3.24.x self-improvement",
-      "purpose": "Use when a devin-bundle edit touches managed or exported files and audits fail with repo-to-live drift, stale export hashes, or count cascades - run the deterministic one-command reconcile instead of hand-sequencing cp, ledger records, sync-manifest, and count edits.",
-      "export_hash": "8215db618575c69ee8a625f881a75d84f839eac81cddbe366843f34b382f88f3",
+      "purpose": "Use when bundle edits touch managed or exported files and audits show repo-to-live drift, stale hashes, or count cascades. Runs deterministic reconcile instead of manual copy, ledger, sync-manifest, and count sequencing.",
+      "export_hash": "055ab45f4eab83ffdd226e022c495af6e8c12cdfff9855449cb40ab183295414",
       "exported_at": "2026-12-03",
       "maturity": "standard",
       "trigger_phrases": [
@@ -995,9 +995,9 @@
     {
       "name": "mcp-context-audit",
       "source": "devin-bundle",
-      "purpose": "Use when considering adding an MCP server, when context feels bloated with tool definitions, when auditing which MCP servers consume the most context window budget, or before committing a change to mcp_config.json. Estimates per-server tool-definition token cost and flags bloat.",
+      "purpose": "Use when adding or auditing MCP servers, measuring per-server tool-definition context cost, diagnosing MCP prompt bloat, or reviewing mcp_config.json changes.",
       "original_path": "%APPDATA%\\devin\\skills\\mcp-context-audit",
-      "export_hash": "626e1bcbc851f261544020b4c4a57116cc96e574d962ebb2c1c1508fe043d5a0",
+      "export_hash": "c9c1be62cb43211220c9677542be8a6cd9b1877cd639bfe3e5b2be7ac640b4db",
       "exported_at": "2026-11-02T20:52:47.097911",
       "maturity": "standard"
     },
@@ -1011,9 +1011,9 @@
     {
       "name": "mcp-lazy-enablement",
       "source": "devin-bundle",
-      "purpose": "Use when deciding which MCP servers to keep active, when context feels bloated from unused MCP tools, when a task only needs one MCP server temporarily, or when auditing which servers to enable/disable per task. Guides selective MCP enablement to minimize context-window tax.",
+      "purpose": "Use when deciding which MCP servers to keep active, enabling one temporarily, reducing unused MCP context cost, or auditing per-task server selection.",
       "original_path": "%APPDATA%\\devin\\skills\\mcp-lazy-enablement",
-      "export_hash": "2344992d15e0b86fda4b72b821892bf755ec6652313a303413e2b37d6b31c4a3",
+      "export_hash": "3e6c4dc52d3d4e6fd1b30154a0d5725f8e62963c530fca5fe4e3f4812a29ea0d",
       "exported_at": "2026-11-02T20:52:47.097911",
       "maturity": "standard"
     },
@@ -1217,8 +1217,8 @@
     {
       "name": "pr",
       "source": "devin-bundle",
-      "purpose": "Use when writing a PR body or description \u2014 a visual Summary (smallest diagram/diff-sketch/tree that makes the point), concrete Evidence (before/after runs), and Merge Danger (one-way vs two-way door + blast radius). Ported and adapted from mattpocock/skills engineering/pr.",
-      "export_hash": "66a75bc7e1a0da0a090354715064ca79f4272817768adf0713144fd885cc450c",
+      "purpose": "Use when writing a PR body or description with a visual summary, concrete evidence, merge danger, reversibility, and blast radius. Adapted from mattpocock/skills engineering/pr.",
+      "export_hash": "c3ffc7c67556e4db81a246d685f44bee38f1d28566c6ca196da8b8ee61d0a475",
       "maturity": "standard"
     },
     {
@@ -1312,9 +1312,9 @@
     {
       "name": "rag",
       "source": "devin-bundle",
-      "purpose": "Use when building retrieval over a project corpus (docs, code, notes), when answering chunking/embedding/vector-store questions, when evaluating whether retrieval actually works, or when an agent \"can't find things in the docs\" and grep alone is not cutting it.",
+      "purpose": "Use when building or evaluating retrieval over docs, code, notes, chunking, embeddings, vector stores, or when agents cannot find project information beyond grep.",
       "original_path": "%APPDATA%\\devin\\skills\\rag",
-      "export_hash": "169085394ddc40c1049901066f8660b4b78d00dcd724956685a375331c4d7ac0",
+      "export_hash": "ac9f33300ac95af6bc9f9df6d69e605e103dfe762308a8f555bdc9d603b026ae",
       "exported_at": "2026-11-02T20:52:47.097911",
       "maturity": "standard"
     },
@@ -1592,18 +1592,18 @@
     {
       "name": "thermo-nuclear-code-quality-review",
       "source": "vendored:v3.19.0 cursor/plugins thermos (MIT)",
-      "purpose": "Use when running an extremely strict maintainability review for abstraction quality, giant files, and spaghetti-condition growth, for a thermo-nuclear code quality review, thermonuclear review, deep code quality audit, or especially harsh maintainability review.",
+      "purpose": "Use when running extremely strict maintainability or deep code-quality audits of abstraction quality, giant files, spaghetti growth, thermonuclear review requests, and harsh architecture review.",
       "original_path": "%APPDATA%\\devin\\skills\\thermo-nuclear-code-quality-review",
-      "export_hash": "456f9e17d923475590ac9ef5564e0909c605e707fcdb34569db54373e141e37e",
+      "export_hash": "95480605bf4218ab92b50acc92f71bafbc95741b78465c636e6646ee7566b0bd",
       "exported_at": "2026-11-03T21:03:31.749175",
       "maturity": "standard"
     },
     {
       "name": "thermo-nuclear-review",
       "source": "vendored:v3.19.0 cursor/plugins thermos (MIT)",
-      "purpose": "Use when a comprehensive security and correctness audit of a branch's changes is needed, for thermo nuclear, thermonuclear, or deep review requests, or branch/PR diff audits focused on bugs, breaking changes, security issues, devex regressions, and feature-gate leaks.",
+      "purpose": "Use when comprehensive branch or PR diff audits, thermo nuclear or deep review requests, bugs, breaking changes, security issues, devex regressions, or feature-gate leaks need review.",
       "original_path": "%APPDATA%\\devin\\skills\\thermo-nuclear-review",
-      "export_hash": "c992e938cb6fb384704b821b8aacebace73eac5fd5a78b21a23c08ca329a6fc0",
+      "export_hash": "2a691e8c6e34ebab27fcda1dcbd5482ccf08ac51ea1d3c5df750a8dae91fd0fb",
       "exported_at": "2026-11-03T21:03:31.749175",
       "maturity": "standard"
     },

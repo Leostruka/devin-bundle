@@ -1,6 +1,6 @@
 ---
 name: managed-live-sync-reconcile
-description: Use when a devin-bundle edit touches managed or exported files and audits fail with repo-to-live drift, stale export hashes, or count cascades - run the deterministic one-command reconcile instead of hand-sequencing cp, ledger records, sync-manifest, and count edits.
+description: Use when bundle edits touch managed or exported files and audits show repo-to-live drift, stale hashes, or count cascades. Runs deterministic reconcile instead of manual copy, ledger, sync-manifest, and count sequencing.
 triggers: [model]
 ---
 

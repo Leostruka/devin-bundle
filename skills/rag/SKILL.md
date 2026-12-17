@@ -1,6 +1,6 @@
 ---
 name: rag
-description: Use when building retrieval over a project corpus (docs, code, notes), when answering chunking/embedding/vector-store questions, when evaluating whether retrieval actually works, or when an agent "can't find things in the docs" and grep alone is not cutting it.
+description: Use when building or evaluating retrieval over docs, code, notes, chunking, embeddings, vector stores, or when agents cannot find project information beyond grep.
 triggers: [user, model]
 ---
 

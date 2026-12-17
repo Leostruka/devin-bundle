@@ -1,6 +1,6 @@
 ---
 name: mcp-lazy-enablement
-description: Use when deciding which MCP servers to keep active, when context feels bloated from unused MCP tools, when a task only needs one MCP server temporarily, or when auditing which servers to enable/disable per task. Guides selective MCP enablement to minimize context-window tax.
+description: Use when deciding which MCP servers to keep active, enabling one temporarily, reducing unused MCP context cost, or auditing per-task server selection.
 triggers: [user, model]
 ---
 
