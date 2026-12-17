@@ -21,6 +21,31 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _hookrun
 
+POST_EXEC_CHILDREN = [
+    'silent-error-review.py',
+    'context-pressure.py',
+    'compact-gate.py',
+    'memory-post-exec.py',
+    'gh-pr-assignee.py',
+    'stuck-detect.py',
+    'git-diff-stat.py',
+    'output-evidence-hook.py',
+]
+
+
+def checks_for_tool(tool):
+    """Return the flat script chain in the legacy nested execution order."""
+    checks = []
+    if tool in ('exec', 'write_to_process'):
+        checks.append('dep-audit-gate.py')
+    if tool in ('exec', 'mcp_call_tool'):
+        checks.extend(POST_EXEC_CHILDREN)
+    if tool in ('exec', 'mcp_call_tool', 'mcp_read_resource',
+                'write_to_process'):
+        checks.append('untrusted-content-gate.py')
+    return checks
+
+
 if __name__ == '__main__':
     try:
         _hookrun.pin_stdio_utf8(sys.stdin)
@@ -29,13 +54,5 @@ if __name__ == '__main__':
         payload = {}
     if not isinstance(payload, dict):
         payload = {}
-    tool = payload.get('tool_name', '')
-    checks = []
-    if tool in ('exec', 'write_to_process'):
-        checks.append('dep-audit-gate.py')
-    if tool in ('exec', 'mcp_call_tool'):
-        checks.append('post-exec.py')
-    if tool in ('exec', 'mcp_call_tool', 'mcp_read_resource',
-                'write_to_process'):
-        checks.append('untrusted-content-gate.py')
+    checks = checks_for_tool(payload.get('tool_name', ''))
     sys.exit(_hookrun.run(checks, payload, event='PostToolUse'))

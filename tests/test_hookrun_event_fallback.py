@@ -110,6 +110,10 @@ def test_entry_point_event_literals_match_registration():
         if not m:
             continue  # direct scripts pass no event literal; nothing to pin
         events = reached_by.get(path, set())
+        # post-exec.py remains as a compatibility aggregator for legacy or
+        # manual installs even though post-exec-guard now flattens its chain.
+        compatibility_events = {"post-exec.py": {"PostToolUse"}}
+        events = events or compatibility_events.get(path, set())
         assert events, path + " passes event= but no registered entry reaches it"
         assert events == {m.group(1)}, (
             path + " executes under " + str(sorted(events))
@@ -151,3 +155,63 @@ def test_direct_script_event_literals_match_registration():
             assert registered[name] == {lit}, (
                 name + " hardcodes " + lit + " but is registered under "
                 + str(sorted(registered[name])))
+
+
+def _load_script_module(name):
+    import importlib.util
+    path = "scripts/" + name
+    spec = importlib.util.spec_from_file_location(
+        "test_" + name.replace("-", "_").replace(".", "_"), path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_post_exec_guard_flattens_post_exec_chain_in_exact_order():
+    guard = _load_script_module("post-exec-guard.py")
+    post = _load_script_module("post-exec.py")
+    children = list(post.CHILDREN)
+    assert guard.checks_for_tool("exec") == (
+        ["dep-audit-gate.py"] + children + ["untrusted-content-gate.py"])
+    assert "post-exec.py" not in guard.checks_for_tool("exec")
+    assert guard.checks_for_tool("mcp_call_tool") == (
+        children + ["untrusted-content-gate.py"])
+    assert guard.checks_for_tool("write_to_process") == (
+        ["dep-audit-gate.py", "untrusted-content-gate.py"])
+    assert guard.checks_for_tool("mcp_read_resource") == (
+        ["untrusted-content-gate.py"])
+    assert guard.checks_for_tool("read") == []
+
+
+def test_flattened_chain_output_matches_legacy_nested_chain(
+        tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(_hookrun, "SCRIPTS_DIR", str(tmp_path))
+    monkeypatch.setattr(_hookrun, "emit_metric", lambda *a, **k: None)
+    (tmp_path / "leaf.py").write_text(
+        "import json, sys\n"
+        "payload = json.load(sys.stdin)\n"
+        "if payload.get('tool_input', {}).get('block'):\n"
+        "    print(json.dumps({'decision': 'block', 'reason': 'leaf-block'}))\n"
+        "    sys.exit(2)\n"
+        "print(json.dumps({'hookSpecificOutput': "
+        "{'additionalContext': 'leafctx'}}))\n",
+        encoding="utf-8")
+    (tmp_path / "post-exec.py").write_text(
+        "import _hookrun\n"
+        "def main():\n"
+        "    _hookrun.main(['leaf.py'], event='PostToolUse')\n",
+        encoding="utf-8")
+
+    for block in (False, True):
+        payload = {
+            "hook_event_name": "PostToolUse",
+            "tool_name": "exec",
+            "tool_input": {"command": "probe", "block": block},
+        }
+        results = []
+        for checks in (["post-exec.py"], ["leaf.py"]):
+            capsys.readouterr()
+            rc = _hookrun.run(checks, payload, event="PostToolUse")
+            out = capsys.readouterr().out
+            results.append((rc, json.loads(out) if out else {}))
+        assert results[0] == results[1]
