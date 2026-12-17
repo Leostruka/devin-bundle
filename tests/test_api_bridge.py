@@ -934,11 +934,13 @@ def test_init_lean_config_cli_accepts_active_skills(monkeypatch, tmp_path):
     captured = {}
 
     def fake_init(config_home, profile, source_config=None,
-                  skills_source=None, active_skills=None):
+                  skills_source=None, active_skills=None,
+                  agents_source=None, agent_profiles=None):
         captured.update({
             "config_home": config_home, "profile": profile,
             "source_config": source_config, "skills_source": skills_source,
-            "active_skills": active_skills})
+            "active_skills": active_skills, "agents_source": agents_source,
+            "agent_profiles": agent_profiles})
         return {"ok": True}
 
     monkeypatch.setattr(mod, "init_lean_config", fake_init)
@@ -950,6 +952,8 @@ def test_init_lean_config_cli_accepts_active_skills(monkeypatch, tmp_path):
         mod.main()
     assert exc.value.code == 0
     assert captured["active_skills"] == ["media-osint", "skill-docs"]
+    assert captured["agents_source"] is None
+    assert captured["agent_profiles"] == []
 
 
 def test_init_lean_config_active_skill_requires_progressive_profile(tmp_path):
@@ -971,6 +975,10 @@ def test_normalized_active_skills_dedupes_commas_and_rejects_empty():
     assert mod._normalized_active_skills("media-osint") == ["media-osint"]
     with pytest.raises(ValueError):
         mod._normalized_active_skills(["media-osint,"])
+    with pytest.raises(ValueError):
+        mod._normalized_active_skills([None])
+    with pytest.raises(ValueError):
+        mod._normalized_active_skills(123)
 
 
 def test_init_lean_config_progressive_copy_failure_leaves_no_config(tmp_path):
@@ -1008,11 +1016,13 @@ def test_init_lean_config_cli_accepts_progressive_profile(monkeypatch, tmp_path)
     captured = {}
 
     def fake_init(config_home, profile, source_config=None,
-                  skills_source=None, active_skills=None):
+                  skills_source=None, active_skills=None,
+                  agents_source=None, agent_profiles=None):
         captured.update({
             "config_home": config_home, "profile": profile,
             "source_config": source_config, "skills_source": skills_source,
-            "active_skills": active_skills})
+            "active_skills": active_skills, "agents_source": agents_source,
+            "agent_profiles": agent_profiles})
         return {"ok": True}
 
     monkeypatch.setattr(mod, "init_lean_config", fake_init)
@@ -1026,6 +1036,141 @@ def test_init_lean_config_cli_accepts_progressive_profile(monkeypatch, tmp_path)
     assert captured["profile"] == "progressive-skills"
     assert captured["skills_source"] == str(tmp_path / "skills")
     assert captured["active_skills"] == []
+    assert captured["agents_source"] is None
+    assert captured["agent_profiles"] == []
+
+
+def _write_agent_fixture(root, name):
+    root.mkdir(parents=True, exist_ok=True)
+    (root / (name + ".md")).write_text(
+        "---\n" + "name: " + name + "\n"
+        + "description: Use for tests.\n---\n",
+        encoding="utf-8")
+
+
+def test_init_lean_config_copies_selected_agent_profiles(tmp_path):
+    source_path = tmp_path / "source-config.json"
+    _hook_source_config(source_path)
+    agents_src = tmp_path / "agents-source"
+    _write_agent_fixture(agents_src, "researcher")
+    _write_agent_fixture(agents_src, "implementer")
+    target = tmp_path / "agent-home"
+    result = mod.init_lean_config(
+        str(target), profile="guardrails",
+        source_config=str(source_path), agents_source=str(agents_src),
+        agent_profiles=["researcher"])
+    assert result["ok"] is True
+    assert result["agent_profiles"] == ["researcher"]
+    assert result["agent_count"] == 1
+    agents = target / "devin" / "agents"
+    assert (agents / "researcher.md").is_file()
+    assert not (agents / "implementer.md").exists()
+
+
+def test_init_lean_config_rejects_bad_or_missing_agent_profile(tmp_path):
+    source_path = tmp_path / "source-config.json"
+    _hook_source_config(source_path)
+    agents_src = tmp_path / "agents-source"
+    _write_agent_fixture(agents_src, "researcher")
+    for bad in ("../researcher", "missing-agent"):
+        target = tmp_path / ("agent-home-" + bad.replace("/", "_"))
+        result = mod.init_lean_config(
+            str(target), profile="guardrails",
+            source_config=str(source_path), agents_source=str(agents_src),
+            agent_profiles=[bad])
+        assert result["ok"] is False
+        assert result["error"] == "invalid_agent_profile"
+        assert not (target / "devin" / "config.json").exists()
+
+
+def test_init_lean_config_reports_missing_agents_source(tmp_path):
+    source_path = tmp_path / "source-config.json"
+    _hook_source_config(source_path)
+    target = tmp_path / "agent-home"
+    result = mod.init_lean_config(
+        str(target), profile="guardrails",
+        source_config=str(source_path),
+        agents_source=str(tmp_path / "missing-agents"),
+        agent_profiles=["researcher"])
+    assert result["ok"] is False
+    assert result["error"] == "agents_source_missing"
+    assert not (target / "devin" / "config.json").exists()
+
+
+def test_init_lean_config_refuses_existing_agents_path(tmp_path):
+    source_path = tmp_path / "source-config.json"
+    _hook_source_config(source_path)
+    agents_src = tmp_path / "agents-source"
+    _write_agent_fixture(agents_src, "researcher")
+    target = tmp_path / "agent-home"
+    (target / "devin" / "agents").mkdir(parents=True)
+    result = mod.init_lean_config(
+        str(target), profile="guardrails",
+        source_config=str(source_path), agents_source=str(agents_src),
+        agent_profiles=["researcher"])
+    assert result["ok"] is False
+    assert result["error"] == "output_exists"
+    assert not (target / "devin" / "config.json").exists()
+
+
+def test_init_lean_config_cli_accepts_agent_profiles(monkeypatch, tmp_path):
+    captured = {}
+
+    def fake_init(config_home, profile, source_config=None,
+                  skills_source=None, active_skills=None,
+                  agents_source=None, agent_profiles=None):
+        captured.update({
+            "config_home": config_home, "profile": profile,
+            "source_config": source_config, "skills_source": skills_source,
+            "active_skills": active_skills, "agents_source": agents_source,
+            "agent_profiles": agent_profiles})
+        return {"ok": True}
+
+    monkeypatch.setattr(mod, "init_lean_config", fake_init)
+    monkeypatch.setattr(sys, "argv", [
+        "bridge.py", "init-lean-config", str(tmp_path / "home"),
+        "--agent", "researcher", "--agent", "implementer",
+        "--agents-source", str(tmp_path / "agents")])
+    with pytest.raises(SystemExit) as exc:
+        mod.main()
+    assert exc.value.code == 0
+    assert captured["agent_profiles"] == ["researcher", "implementer"]
+    assert captured["agents_source"] == str(tmp_path / "agents")
+
+
+def test_init_lean_config_rejects_unused_resource_source_flags(tmp_path):
+    source_path = tmp_path / "source-config.json"
+    _hook_source_config(source_path)
+    cases = [
+        ({"skills_source": str(tmp_path / "skills")},
+         "skills_source_requires_progressive"),
+        ({"agents_source": str(tmp_path / "agents")},
+         "agents_source_requires_agent"),
+    ]
+    for index, (kwargs, error) in enumerate(cases):
+        target = tmp_path / ("unused-source-home-" + str(index))
+        result = mod.init_lean_config(
+            str(target), profile="guardrails",
+            source_config=str(source_path), **kwargs)
+        assert result["ok"] is False
+        assert result["error"] == error
+        assert not (target / "devin" / "config.json").exists()
+
+
+def test_init_lean_config_refuses_prepopulated_devin_state(tmp_path):
+    source_path = tmp_path / "source-config.json"
+    _hook_source_config(source_path)
+    target = tmp_path / "contaminated-home"
+    devin_dir = target / "devin"
+    devin_dir.mkdir(parents=True)
+    (devin_dir / "stray-rules.md").write_text(
+        "foreign rule" + chr(10), encoding="utf-8")
+    result = mod.init_lean_config(
+        str(target), profile="guardrails", source_config=str(source_path))
+    assert result["ok"] is False
+    assert result["error"] == "output_exists"
+    assert not (devin_dir / "config.json").exists()
+    assert (devin_dir / "stray-rules.md").is_file()
 
 
 def test_init_lean_config_empty_and_full_profiles(tmp_path):

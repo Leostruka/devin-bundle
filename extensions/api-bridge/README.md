@@ -51,8 +51,8 @@ CLI-version sensitive because `DEVIN_CONFIG_HOME` is not part of the
 stable public config-file contract.
 
 Use it for explicit lean bot operation. `init-lean-config` creates the
-nested `DEVIN_CONFIG_HOME/devin/config.json` layout and refuses to overwrite
-an existing config:
+nested `DEVIN_CONFIG_HOME/devin/config.json` layout, refuses to overwrite an
+existing config, and refuses to merge into a non-empty target `devin/` home:
 
 ```bash
 python extensions/api-bridge/bridge.py init-lean-config lean-devin-config \
@@ -63,10 +63,21 @@ python extensions/api-bridge/bridge.py serve --backend acp \
 
 The default `guardrails` profile copies only the preventive hook surface
 (`PreToolUse` and `PermissionRequest`) plus secret-deny rules from the
-current user config. It disables foreign config imports and does not copy
-credentials, allow rules, skills, rules, or subagent profiles.
+current user config. It disables foreign config imports and, by default,
+does not copy credentials, allow rules, skills, rules, or subagent profiles.
 `--profile full-hooks` copies every hook event; `--profile empty` creates
 bare `{"version": 1}` isolation and drops the preventive hooks too.
+
+For role-specific bots, repeat `--agent NAME` (or use a comma-separated
+value) to copy only selected subagent profiles into the generated home;
+`--agents-source` selects the profile directory and defaults to the user
+config's `agents/` directory. Generation validates names before writing,
+rejects traversal/missing profiles, and refuses to overwrite an existing
+`agents/` path. In a fresh one-word probe, guardrails measured 11,102 prompt
+tokens and adding only `researcher` measured 11,137, a 35-token fixed cost.
+Copying all 22 custom agents cost 908 prompt tokens after description
+compression, so selective generation is the progressive subagent mechanism;
+no separate agents-library retrieval layer is currently justified.
 
 `--profile progressive-skills` keeps the same guardrails surface but copies
 `skill-docs` into the active `skills/` scan path and copies the complete skill

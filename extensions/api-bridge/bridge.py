@@ -164,22 +164,68 @@ def _default_skills_source():
     return Path(__file__).resolve().parents[2] / "skills"
 
 
-_SAFE_SKILL_NAME = re.compile(r"\A[A-Za-z0-9][A-Za-z0-9._-]*\Z")
+def _default_agents_source():
+    return Path(_user_config_path()).parent / "agents"
 
 
-def _normalized_active_skills(active_skills):
-    """Validate/dedupe operator-selected active skills; commas are sugar."""
-    if isinstance(active_skills, str):
-        active_skills = (active_skills,)
+_SAFE_RESOURCE_NAME = re.compile(r"\A[A-Za-z0-9][A-Za-z0-9._-]*\Z")
+
+
+def _normalized_names(values, label):
+    """Validate/dedupe operator-selected resource names; commas are sugar."""
+    if values is None:
+        values = ()
+    elif isinstance(values, str):
+        values = (values,)
+    else:
+        try:
+            values = tuple(values)
+        except TypeError as exc:
+            raise ValueError("invalid " + label + " selection: "
+                             + repr(values)) from exc
     selected = []
-    for raw in active_skills or ():
-        for name in str(raw).split(","):
+    for raw in values:
+        if not isinstance(raw, str):
+            raise ValueError("invalid " + label + " name: " + repr(raw))
+        for name in raw.split(","):
             name = name.strip()
-            if not name or not _SAFE_SKILL_NAME.match(name):
-                raise ValueError("invalid active skill name: " + repr(raw))
+            if not name or not _SAFE_RESOURCE_NAME.match(name):
+                raise ValueError("invalid " + label + " name: " + repr(raw))
             if name not in selected:
                 selected.append(name)
     return selected
+
+
+def _normalized_active_skills(active_skills):
+    return _normalized_names(active_skills, "active skill")
+
+
+def _normalized_agent_profiles(agent_profiles):
+    return _normalized_names(agent_profiles, "agent profile")
+
+
+def _agent_profile_files(agents_source, selected):
+    src = (Path(agents_source).expanduser() if agents_source
+           else _default_agents_source())
+    if not src.is_dir():
+        raise FileNotFoundError("agents source missing: " + str(src))
+    files = []
+    for name in selected:
+        path = src / (name + ".md")
+        if not path.is_file():
+            raise ValueError("agent profile not found: " + name)
+        files.append((name, path))
+    return src, files
+
+
+def _copy_agent_profiles(root, src, files):
+    dst = root / "devin" / "agents"
+    dst.mkdir()
+    for _name, path in files:
+        shutil.copy2(path, dst / path.name)
+    return {"agent_profiles": [name for name, _path in files],
+            "agent_count": len(files), "agents_path": str(dst),
+            "agents_source": str(src)}
 
 
 def _copy_progressive_skill_library(root, skills_source, active_skills=()):
@@ -217,15 +263,16 @@ def _copy_progressive_skill_library(root, skills_source, active_skills=()):
 
 
 def init_lean_config(config_home, profile="guardrails", source_config=None,
-                     skills_source=None, active_skills=()):
+                     skills_source=None, active_skills=(),
+                     agents_source=None, agent_profiles=()):
     """Create an opt-in lean DEVIN_CONFIG_HOME without copying credentials.
 
     The CLI expects DEVIN_CONFIG_HOME/devin/config.json. `guardrails` keeps
     only preventive hook events (PreToolUse/PermissionRequest) and secret-deny
     rules; `progressive-skills` additionally keeps only skill-docs plus
     explicitly selected active skills and stores the full corpus in an
-    inactive sibling library; `full-hooks` keeps
-    every hook event; `empty` is the bare isolation profile. Output creation
+    inactive sibling library; `full-hooks` keeps every hook event;
+    `empty` is the bare isolation profile. Output creation
     is exclusive because config paths are user-selected outputs.
     """
     profiles = ("guardrails", "progressive-skills", "full-hooks", "empty")
@@ -239,6 +286,16 @@ def init_lean_config(config_home, profile="guardrails", source_config=None,
         return {"ok": False, "error": "output_exists",
                 "message": "refusing to overwrite existing config",
                 "path": str(cfg_path)}
+    devin_dir = root / "devin"
+    if devin_dir.exists():
+        try:
+            nonempty = (not devin_dir.is_dir()) or any(devin_dir.iterdir())
+        except OSError:
+            nonempty = True
+        if nonempty:
+            return {"ok": False, "error": "output_exists",
+                    "message": "refusing to merge into a non-empty devin home",
+                    "path": str(devin_dir)}
     progressive = profile == "progressive-skills"
     try:
         selected_active = _normalized_active_skills(active_skills)
@@ -247,14 +304,32 @@ def init_lean_config(config_home, profile="guardrails", source_config=None,
                 "message": str(exc)[:200]}
     if selected_active and not progressive:
         return {"ok": False, "error": "active_skill_requires_progressive",
-                "message": "--active-skill requires profile progressive-skills"}
-    if progressive:
-        for path in (root / "devin" / "skills",
-                     root / "devin" / "skills-library"):
-            if path.exists():
-                return {"ok": False, "error": "output_exists",
-                        "message": "refusing to overwrite existing skills path",
-                        "path": str(path)}
+                "message": "--active-skill requires profile "
+                           "progressive-skills"}
+    try:
+        selected_agents = _normalized_agent_profiles(agent_profiles)
+    except ValueError as exc:
+        return {"ok": False, "error": "invalid_agent_profile",
+                "message": str(exc)[:200]}
+    agent_files = []
+    agent_src = None
+    if selected_agents:
+        try:
+            agent_src, agent_files = _agent_profile_files(
+                agents_source, selected_agents)
+        except FileNotFoundError as exc:
+            return {"ok": False, "error": "agents_source_missing",
+                    "message": str(exc)[:200]}
+        except ValueError as exc:
+            return {"ok": False, "error": "invalid_agent_profile",
+                    "message": str(exc)[:200]}
+    if skills_source and not progressive:
+        return {"ok": False, "error": "skills_source_requires_progressive",
+                "message": "--skills-source requires profile "
+                           "progressive-skills"}
+    if agents_source and not selected_agents:
+        return {"ok": False, "error": "agents_source_requires_agent",
+                "message": "--agents-source requires at least one --agent"}
     if profile == "empty":
         cfg = {"version": 1}
         hook_events = []
@@ -323,13 +398,27 @@ def init_lean_config(config_home, profile="guardrails", source_config=None,
     result = {"ok": True, "path": str(cfg_path), "profile": profile,
               "bytes": len(text.encode("utf-8")),
               "hook_events": hook_events, "deny_rules": deny_count}
+    if selected_agents:
+        try:
+            result.update(_copy_agent_profiles(root, agent_src, agent_files))
+        except OSError as exc:
+            agents_path = root / "devin" / "agents"
+            if agents_path.exists():
+                shutil.rmtree(agents_path, ignore_errors=True)
+            try:
+                cfg_path.unlink()
+            except OSError:
+                pass
+            return {"ok": False, "error": "agent_copy_failed",
+                    "message": str(exc)[:200], "path": str(cfg_path)}
     if progressive:
         try:
             result.update(_copy_progressive_skill_library(
                 root, skills_source, selected_active))
         except (OSError, ValueError) as exc:
             for path in (root / "devin" / "skills",
-                         root / "devin" / "skills-library"):
+                         root / "devin" / "skills-library",
+                         root / "devin" / "agents"):
                 if path.exists():
                     shutil.rmtree(path, ignore_errors=True)
             try:
@@ -1493,6 +1582,13 @@ def main():
     lc.add_argument("--active-skill", action="append", default=[],
                     help="skill name to copy into the active scan path in "
                          "addition to skill-docs; repeatable or comma-separated")
+    lc.add_argument("--agent", dest="agent_profiles", action="append",
+                    default=[],
+                    help="subagent profile name to copy into the lean home; "
+                         "repeatable or comma-separated")
+    lc.add_argument("--agents-source",
+                    help="directory containing subagent profile .md files; "
+                         "defaults to the user config agents directory")
     md = sub.add_parser("models")
     md.add_argument("--devin")
     st = sub.add_parser("setup")
@@ -1511,7 +1607,9 @@ def main():
         result = init_lean_config(args.path, profile=args.profile,
                                   source_config=args.source_config,
                                   skills_source=args.skills_source,
-                                  active_skills=args.active_skill)
+                                  active_skills=args.active_skill,
+                                  agents_source=args.agents_source,
+                                  agent_profiles=args.agent_profiles)
         print(_dumps(result))
         sys.exit(0 if result.get("ok") else 1)
     if args.cmd == "setup":
