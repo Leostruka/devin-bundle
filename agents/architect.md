@@ -1,7 +1,7 @@
 ---
 name: architect
 model: swe-2-1-max
-description: Use for architectural decisions, system-level trade-offs, deep module design, and high-stakes technical judgment. Read-only. Delegate when major decisions have long-term impact, when trade-offs need evaluation, or when code needs simplification or YAGNI scrutiny.
+description: Use for architectural decisions, system trade-offs, deep module design, and high-stakes judgment. Read-only; delegate for long-term impact, simplification, or YAGNI review.
 allowed-tools:
   - read
   - grep

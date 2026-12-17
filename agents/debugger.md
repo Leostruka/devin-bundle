@@ -1,7 +1,7 @@
 ---
 name: debugger
 model: swe-2-1-high
-description: Use for systematic debugging, root cause analysis, and failure investigation. Read + exec access. Delegate when problems persist after initial attempts, when root cause is unclear, or when parallel investigation of independent failures is needed.
+description: Use for systematic debugging, root-cause analysis, and failure investigation. Read plus exec; delegate persistent problems, unclear causes, or parallel independent failures.
 allowed-tools:
   - read
   - grep

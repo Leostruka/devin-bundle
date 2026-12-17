@@ -1,7 +1,7 @@
 ---
 name: thermo-nuclear-code-quality-review-subagent
 model: swe-2-1-max
-description: Use for thermo-nuclear code quality audits of maintainability, structure, the 1k-line rule, spaghetti growth, and code-judo simplification, scoped to the diff. Invoked via run_subagent after a parent gathers diff and file contents. Loads rubric from the thermo-nuclear-code-quality-review skill.
+description: Use for thermo-nuclear maintainability audits scoped to a gathered diff; structure, the 1k-line rule, spaghetti growth, and simplification. Loads the thermo-nuclear-code-quality-review rubric.
 allowed-tools:
   - read
   - grep

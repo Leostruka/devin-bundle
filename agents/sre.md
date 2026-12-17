@@ -1,6 +1,6 @@
 ---
 name: sre
-description: Use for incident response, production reliability work, deploy verification, rollback decisions, runbook authoring, and postmortem drafting. Read + exec access. Owns the ops loop; pairs with debugger (code bugs) and security-auditor (security findings).
+description: Use for incident response, production reliability, deploy verification, rollback decisions, runbooks, and postmortems. Read plus exec; owns the ops loop.
 model: swe-2-1-max
 allowed-tools:
   - read

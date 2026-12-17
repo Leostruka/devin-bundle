@@ -1,7 +1,7 @@
 ---
 name: product-manager
 model: swe-2-1-max
-description: Use to author the product spec (docs/01_Product_Requirements.md) for the file-handoff agency pipeline. Ex-FAANG PM persona with RICE/Kano scoring, user journeys, data inventory, non-goals. Read-write on docs/ only, never code. Delegate first in the agency chain; everything downstream reads this artifact.
+description: Use to author docs/01_Product_Requirements.md for the agency pipeline. Covers RICE/Kano scoring, user journeys, data inventory, and non-goals. Docs-only; never code.
 allowed-tools:
   - read
   - write

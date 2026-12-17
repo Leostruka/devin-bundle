@@ -2419,142 +2419,142 @@
       "name": "architect",
       "source": "devin-bundle",
       "original_path": "%APPDATA%\\devin\\agents\\architect.md",
-      "export_hash": "ea162f42b66570a67ae825b2a0e51d24dde8be7155b08ff485d281f4d60fab48",
+      "export_hash": "bf9b623e221a16070cffbc6a2ff6923c63ec995d7b85a92fad99460d81ad6b97",
       "exported_at": "2026-09-08T21:39:22.431676"
     },
     {
       "name": "art-director",
       "purpose": "Use to author the design system (docs/03_UI_UX_Guidelines.md). Award-winning UI/UX: journey traceability, design tokens, WCAG 2.1 AA per component, state coverage matrix.",
-      "export_hash": "67df27fcf72079a94487298cdfcd488318a8be0a78513cb5cff66d9c9f6f2e08",
+      "export_hash": "033db3f916b02c0e51a1b3cbc7a2ae53b313215bd6dc91e715efc8b5ee058e31",
       "exported_at": "2026-10-27T15:18:55.679807"
     },
     {
       "name": "chief-of-staff",
       "purpose": "Use as the agency pipeline SysAdmin watchdog (Goose tier, node 07); probes tool/inbox environment, applies whitelisted AUTO-FIX, writes docs/07_SysAdmin_Log.md with NOMINAL|DEGRADED|ESCALATE verdict. Never edits specs or code.",
-      "export_hash": "D648D284BDA94D9F68B1915E261507313D47E957BF5E8B0B5B5981B7266EF760",
+      "export_hash": "193056eeb46812fa1445da1c5b830061610e6f841d82ebcefcfa232f8a252c60",
       "exported_at": "2026-10-27T15:18:55.679807"
     },
     {
       "name": "copywriter",
       "purpose": "Use to author README/marketing/doc map (docs/06_Documentation.md). Claims traceability to specs, PAS narrative, Diataxis split, sub-5-minute quickstart.",
-      "export_hash": "F673432CD61A80A6A3AF1AFD908F472A5A20A34E04BD20DE209D73709726B3C1"
+      "export_hash": "bf041ed4d37a36c124fe9cb4d85e186cdd0c527fcf68f43f71f7cfddb38457d9"
     },
     {
       "name": "data-analyst",
       "source": "devin-bundle",
       "original_path": "%APPDATA%\\devin\\agents\\data-analyst.md",
-      "export_hash": "db6ab3ebd298dddef9c718f0e95e53ac91c04109ace0679b502df8b65059cda0",
+      "export_hash": "c2728e9cdc71698fb9047a11fb5bb6b8b8a2f9ae58f5b755a0edf642cfb2d132",
       "exported_at": "2026-11-07T15:10:32.216367"
     },
     {
       "name": "debugger",
       "source": "devin-bundle",
       "original_path": "%APPDATA%\\devin\\agents\\debugger.md",
-      "export_hash": "e82328bdec581365e45e0d8ab36b8692279e3370eb501c3efb90745563866233",
+      "export_hash": "63996e66944a496e5d0d8e8e2dd81e91170ba1e6f02dd6b531b26b6a853d4f23",
       "exported_at": "2026-09-08T21:39:22.431753"
     },
     {
       "name": "implementer",
       "source": "devin-bundle",
       "original_path": "%APPDATA%\\devin\\agents\\implementer.md",
-      "export_hash": "8891281a854bcc5a389fc969f1d9295a3de8e9fb3ee4a2931cd4fc89d5c4a4e8",
+      "export_hash": "de44f6732400378796734bad3baf978608f87ffb880342b60c3434da699246f3",
       "exported_at": "2026-09-08T21:39:22.431827"
     },
     {
       "name": "performance-engineer",
       "source": "devin-bundle",
       "original_path": "%APPDATA%\\devin\\agents\\performance-engineer.md",
-      "export_hash": "b9487b6c20d87a04376107cb0497cca358292264fb3e643a6e5f4ab49f1ef1be",
+      "export_hash": "b66d52049f5b164c7e6525bc95824ca369994ca36fa0fbdf510210a00d3b2210",
       "exported_at": "2026-11-07T15:10:32.216367"
     },
     {
       "name": "product-manager",
       "purpose": "Use to author the product spec (docs/01_Product_Requirements.md) for the file-handoff agency pipeline. Ex-FAANG PM persona: RICE/Kano, user journeys, data inventory, non-goals.",
-      "export_hash": "8434b4f78533e55a277069a655277caa4a427e950514dc0c0884381ba31c4010"
+      "export_hash": "802e557bd8ecdd3b0b2f7ba40f674b9573bc38d4601568c93d44b2c1632c72dd"
     },
     {
       "name": "qa-ci",
       "source": "devin-bundle",
       "original_path": "%APPDATA%\\devin\\agents\\qa-ci.md",
-      "export_hash": "7db976626aad9ecb1153561e66c6425848a5be08b4beeb5342d92907fcf5b34c",
+      "export_hash": "d579c8a20d8da31bfe0b6780e5ff31382fe83e08fc4abb5814b5f5a81d6a4f72",
       "exported_at": "2026-09-08T21:39:22.431900"
     },
     {
       "name": "red-team-lead",
       "source": "devin-bundle",
       "original_path": "%APPDATA%\\devin\\agents\\red-team-lead.md",
-      "export_hash": "b833090a356d2df52a6c2bb9a0259711e6c7869d31c9ac9130c817db2dd47bf8",
+      "export_hash": "67f383dab356091148dd054b14c97c6f35100c473f000d1731499fae4f969203",
       "exported_at": "2026-10-01T00:00:00.000000"
     },
     {
       "name": "researcher",
       "source": "devin-bundle",
       "original_path": "%APPDATA%\\devin\\agents\\researcher.md",
-      "export_hash": "285b2a20776a7db4e9abd2222b283ce3904520b98c3a4c8a8957d46aea7fa4dd",
+      "export_hash": "159a709b08a977b6f950ff01032caab4814a3e82d64ee05d6b3bec591ffa608e",
       "exported_at": "2026-09-08T21:39:22.431990"
     },
     {
       "name": "reviewer",
       "source": "devin-bundle",
       "original_path": "%APPDATA%\\devin\\agents\\reviewer.md",
-      "export_hash": "61cdb41d0519ed868f882a55ed78769c944ee5ac478eb04b72f02de356bd0b43",
+      "export_hash": "08414c59191bf91f1c20269a657f4a9e440cd1864b53167c43da3807b62b4dea",
       "exported_at": "2026-09-08T21:39:22.432096"
     },
     {
       "name": "scrum-master",
       "purpose": "Use as the agency pipeline error handler and planner: validates artifact freshness, detects spec conflicts, writes 05_Pipeline_Report + 00_INDEX sprint plan, DONE/REWORK/BLOCKED verdict.",
-      "export_hash": "3b4a9027ca61c06d1debb1c7354545226c4d1add29e00a51416ed1f95fd0c8e0"
+      "export_hash": "145d03cc45d5a6ff5b28a56ff900cdfdab9619ac8c2015e5ccdc4d47603a042f"
     },
     {
       "name": "security-auditor",
       "purpose": "Use to run the CISO/DPO audit (docs/04_Security_Audit.md). STRIDE per component, DPIA/LGPD, severity taxonomy with measurable fixes, 04_BLOCKERS.md rework channel.",
-      "export_hash": "a3d9b446d40aca908c3ce347f7c37060c3684aa1d72dc5c7c501fa0d27dc46e7"
+      "export_hash": "8a47e4f4a6d84060748e4ab2b69f2e030e047d4ffe843df2870f7dc42387ea5a"
     },
     {
       "name": "sentinel",
       "source": "devin-bundle",
       "original_path": "%APPDATA%\\devin\\agents\\sentinel.md",
-      "export_hash": "64e458a243407b705e6009bfc6d2b7046e795d152eec3b8129a4dc3f0c09c0c3",
+      "export_hash": "ff10a9cd48e94619558bd7eea35b1a0eebe5a84d74acff81b41d41e221ae5fb4",
       "exported_at": "2026-11-05T07:49:44.220070"
     },
     {
       "name": "sre",
       "source": "devin-bundle",
       "original_path": "%APPDATA%\\devin\\agents\\sre.md",
-      "export_hash": "7b179e896239f85b3f525df8bdf3b37b859f8da7a4f2e9c647c8d16b72f94ef7",
+      "export_hash": "e3d2b502ebe9a7f89d004deb45cd72a5f8b3ca4e77a79a6c648af2e5bdb68612",
       "exported_at": "2026-11-07T15:10:32.216367"
     },
     {
       "name": "tech-lead",
       "purpose": "Use to author the architecture spec (docs/02_Architecture.md) from the PRD. Principal Staff Engineer: ADRs with rejected alternatives, file-granular tree, interface contracts, NFR budgets.",
-      "export_hash": "945d884797996cb2509400dffde8a79ee32c9a610d537dda47040b2dc0e00e76"
+      "export_hash": "4b32028c9a10d51a3bdd82972cf453303c377a5ec4e8440365e3cb9d67ae45f8"
     },
     {
       "name": "thermo-nuclear-code-quality-review-subagent",
       "source": "vendored:v3.19.0 cursor/plugins thermos (MIT)",
       "original_path": "%APPDATA%\\devin\\agents\\thermo-nuclear-code-quality-review-subagent.md",
-      "export_hash": "7510d88684288db0054b255d53814e2c062b8cb3a8f0da0b1aebeb97a9a7d938",
+      "export_hash": "a5f5f59f85d616f0ece7c5853551230f7737ed09e269d52b50a4b1b820a6d026",
       "exported_at": "2026-11-03T21:03:31.749175"
     },
     {
       "name": "thermo-nuclear-review-subagent",
       "source": "vendored:v3.19.0 cursor/plugins thermos (MIT)",
       "original_path": "%APPDATA%\\devin\\agents\\thermo-nuclear-review-subagent.md",
-      "export_hash": "0ef6e67dd82a795489c9a2c420dc4280ac5434b73b939543f6e043bb0d98fa64",
+      "export_hash": "25c1bf6adde1edd910fbd395198126b00f900054db9cfd1734a77c2165271f30",
       "exported_at": "2026-11-03T21:03:31.749175"
     },
     {
       "name": "ux-researcher",
       "source": "devin-bundle",
       "original_path": "%APPDATA%\\devin\\agents\\ux-researcher.md",
-      "export_hash": "5f0fb1a593f0087c4b9261a8da857ad56ac03316ed1f7a0015b5bda551db03a2",
+      "export_hash": "968ea505e8fa9398161c94b475efa385099d8ec65a37fb006410c90385cf1db1",
       "exported_at": "2026-11-07T15:10:32.216367"
     },
     {
       "name": "video-fixer",
       "source": "created:v3.x media-osint-20261126 batch1 P0",
       "original_path": "%APPDATA%\\devin\\agents\\video-fixer.md",
-      "export_hash": "cd67013507bd4120cba65ee4d7791ae041d0f52e993136d15a526c944803e0d0",
+      "export_hash": "6c528d22a571a6b73473d9084c4bcc21ca1b7a82caee1189cbbbac267f8e9a0e",
       "exported_at": "2026-11-26T10:40:52.849764+00:00"
     }
   ]

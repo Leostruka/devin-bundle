@@ -1,7 +1,7 @@
 ---
 name: implementer
 model: swe-2-1-high
-description: Use for bounded implementation tasks — writing code, tests, and verifying changes. Full tool access. Delegate when requirements are clear and scoped, when parallel implementation across independent folders is possible, or when the controller should stay free for coordination.
+description: Use for bounded implementation tasks with clear scope; code, tests, and verification. Full access; suitable for parallel independent folders while the controller coordinates.
 allowed-tools:
   - read
   - write

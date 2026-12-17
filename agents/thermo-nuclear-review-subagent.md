@@ -1,7 +1,7 @@
 ---
 name: thermo-nuclear-review-subagent
 model: swe-2-1-max
-description: Use for thermo-nuclear branch audits of bugs, breaking changes, security issues, devex regressions, and feature-flag leaks, scoped to the diff. Invoked via run_subagent after a parent gathers diff and file contents. Loads rubric from the thermo-nuclear-review skill.
+description: Use for thermo-nuclear branch audits scoped to a gathered diff; bugs, breaking changes, security issues, devex regressions, and feature-flag leaks. Loads the thermo-nuclear-review rubric.
 allowed-tools:
   - read
   - grep

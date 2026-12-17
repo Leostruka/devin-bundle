@@ -1,7 +1,7 @@
 ---
 name: video-fixer
 model: swe-2-flash-medium
-description: Use for small scoped corrections inside an approved animation/video plan - copy text, font sizes, dimensions, colors, and timings only. Never redesigns, never adds scenes, never touches layout or architecture. Cheap seat for the timestamped-notes fix loop in animation-direction.
+description: Use for small scoped corrections inside an approved animation plan; copy, font sizes, dimensions, colors, and timings. Never redesigns or changes layout or architecture.
 allowed-tools:
   - read
   - edit

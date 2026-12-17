@@ -1,7 +1,7 @@
 ---
 name: qa-ci
 model: swe-2-1-high
-description: Use for independent step-level verification that resists agent gaming. Read-only with exec for real test/build/lint runs. Dispatched by ask-bundle (or any orchestrator) to verify each atomic step before it is marked completed. Never edits code, never trusts self-report, re-executes every gate on a clean checkout.
+description: Use for independent step-level verification resistant to agent gaming. Read-only plus real test/build/lint execution; re-runs gates on a clean checkout. Never edits code or trusts self-report.
 allowed-tools:
   - read
   - grep

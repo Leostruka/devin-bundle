@@ -1,7 +1,7 @@
 ---
 name: reviewer
 model: swe-2-1-max
-description: Use for code review, spec compliance checking, and verification. Read-only with exec for tests. Runs two-axis review (Standards vs Spec). Delegate after implementation tasks, before merges, or when unbiased assessment is needed.
+description: Use for code review, spec compliance, and verification. Read-only with exec for tests; two-axis Standards versus Spec review after implementation or before merge.
 allowed-tools:
   - read
   - grep

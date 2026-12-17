@@ -91,15 +91,18 @@ Local live probe, one-word ACP prompt with `swe-2-flash-medium` in an
 empty workdir outside the repository: normal config used 28,120 prompt
 tokens; a generated guardrails home used 11,101 prompt tokens on both
 repeats, a 60.5 percent reduction. A full-hooks isolated home measured
-11,259 prompt tokens. After discovery-description compression, the current
-normal config measured 26,702 prompt tokens, guardrails measured 11,094,
-and progressive-skills measured 11,171. Progressive access therefore cost
-only 77 prompt tokens over guardrails while preserving deterministic access
-to all 199 library skills, a 58.2 percent reduction from the current normal
-surface. Generation copied 199 skills in 0.748s and used 20,329,104 bytes in
-the measured home. These measurements are prompt/model/runtime specific,
-but they show that copying preventive hooks is not the token-cost driver.
-The savings come from excluding user rules, skills, and custom profiles.
+11,259 prompt tokens. After eight discovery-description batches, normal
+config measured 26,393 prompt tokens, guardrails measured 11,094 in the
+comparable checkpoint, and progressive-skills measured 11,171. Progressive
+access therefore cost only 77 prompt tokens over guardrails while preserving
+deterministic access to all 199 library skills. After subagent-description
+compression, normal config measured 25,936 prompt tokens. Copying the custom
+agents into a generated guardrails home cost 908 prompt tokens (11,103 to
+12,011), down from 1,370 before compression. Generation copied 199 skills in
+0.748s and used 20,329,104 bytes in the measured home. These measurements
+are prompt/model/runtime specific, but they show that copying preventive
+hooks is not the token-cost driver. The savings come from excluding user
+rules, skills, and custom profiles.
 That is also the risk: project instructions are absent in the isolated
 backend. Use least-privilege harnesses and explicit human review when
 choosing this mode. The probe still authenticated through the existing user
