@@ -196,3 +196,23 @@ def test_quoted_and_escaped_shapes_still_normalize():
     assert gate.build_scan_command("echo 'x'") == "echo x"
     dangerous = "r\\m" " -rf /"
     assert "rm" + " -rf /" in gate.build_scan_command(dangerous)
+
+
+def test_git_status_skips_irrelevant_git_and_infra_regexes():
+    patterns = _compile_patterns_for("git status --short")
+    assert not any(r"git(?:\." in p and r"\s+push\b" in p.lower()
+                   for p in patterns)
+    assert not any(r"git(?:\." in p and r"\s+clean\s+" in p.lower()
+                   for p in patterns)
+    assert not any(r"git(?:\." in p and r"\s+branch\s+" in p.lower()
+                   for p in patterns)
+    assert not any(r"git(?:\." in p and r"reset\s+--hard" in p.lower()
+                   for p in patterns)
+    assert not any(r"git(?:\." in p and r"stash\s+" in p.lower()
+                   for p in patterns)
+    assert not any(r"git(?:\." in p and r"reflog\s+expire" in p.lower()
+                   for p in patterns)
+    assert not any("terraform" in p.lower() and "kubectl" in p.lower()
+                   for p in patterns)
+    assert not any("command|builtin|exec|eval" in p and r"git(?:\." in p
+                   for p in patterns)

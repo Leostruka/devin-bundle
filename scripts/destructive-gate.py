@@ -221,6 +221,41 @@ def _write_shape_possible(text):
 def _regex_possible(pattern, text):
     """Return False only when a required literal class is plainly absent."""
     p = str(pattern).lower()
+    lower_text = text.lower()
+
+    # Git subcommand gates: a pattern that requires `git ... push`,
+    # `branch`, `reset`, etc. cannot match an ordinary git call that never
+    # names that subcommand. Python regex compilation is process-local and
+    # hook children start cold, so these literal preconditions avoid most
+    # measured compile time without changing any acceptance shape.
+    if r"reflog\s+expire" in p and "vssadmin" in p:
+        return _any_fragment(lower_text, (
+            "reflog", "--prune", "update-ref", "vssadmin", "wbadmin",
+            "bcdedit", "netsh", "reg delete", "crontab", "schtasks",
+            "unregister-scheduledtask", "certutil", "net", "reg",
+            "remove-localuser"))
+    if "terraform" in p and "kubectl" in p and "cloudformation" in p:
+        if _any_fragment(lower_text, (
+                "docker", "terraform", "kubectl", "helm", "vagrant",
+                "aws", "az", "gcloud", "doctl", "rclone", "gsutil", "gh")):
+            return True
+        return "git" in lower_text and "push" in lower_text
+    if p.startswith(r"\bgit"):
+        if r"\s+push\b" in p:
+            return "push" in lower_text
+        if r"\s+clean\s+" in p:
+            return "clean" in lower_text
+        if r"\s+branch\s+" in p:
+            return "branch" in lower_text
+        if r"reset\s+--hard" in p:
+            return "reset" in lower_text and "--hard" in lower_text
+        if "(?:checkout|restore)" in p:
+            return "checkout" in lower_text or "restore" in lower_text
+        if "(?:checkout|switch)" in p or r"worktree\s+remove" in p:
+            return _any_fragment(lower_text, (
+                "checkout", "switch", "worktree", "reset"))
+        if r"stash\s+" in p:
+            return "stash" in lower_text
     # Enforcement-state patterns are intentionally broad composites: nearly
     # every write/delete verb appears as one alternative, so no single verb
     # is a required precondition for the whole pattern.
@@ -755,6 +790,13 @@ def _git_cfg_danger(command):
     """Return a denied git-config key being SET in the command, or None.
     Covers `git -c k=v`/`--config-env` inline sets and `git config k v`
     writes; reads/removals pass."""
+    # Every dangerous shape requires one of these exact literals after the
+    # scanner's quote/backslash normalization. Ordinary git calls therefore
+    # skip compiling the large segment parser and the inline-key regexes.
+    if not any(marker in command for marker in (
+            "config", "-c", "--config-env", "--exec-path", "-C",
+            "--git-dir", "--work-tree")):
+        return None
     if _GIT_EXEC_FLAGS.search(command):
         return "<git exec-path/foreign-repo flag>"
     for m in _GIT_SEG.finditer(command):
