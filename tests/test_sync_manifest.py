@@ -196,3 +196,27 @@ def test_sync_absent_triggers_stays_invocable(tmp_path):
     assert proc.returncode == 0, proc.stderr
     rewritten = json.loads(target.read_text(encoding="utf-8"))
     assert "user_only" not in rewritten["skills"][0]
+
+
+def test_sync_multiline_triggers_user_only(tmp_path):
+    # continuous-improvement uses YAML dash-list triggers; the inline
+    # bracket regex must not decide invocability blind to that shape.
+    target = _manifest_repo(
+        tmp_path,
+        "name: demo\ndescription: Use when x.\n"
+        "triggers:\n  - user\n")
+    proc = _sync(tmp_path)
+    assert proc.returncode == 0, proc.stderr
+    rewritten = json.loads(target.read_text(encoding="utf-8"))
+    assert rewritten["skills"][0].get("user_only") is True
+
+
+def test_sync_multiline_triggers_with_model_stays_invocable(tmp_path):
+    target = _manifest_repo(
+        tmp_path,
+        "name: demo\ndescription: Use when x.\n"
+        "triggers:\n  - user\n  - model\n")
+    proc = _sync(tmp_path)
+    assert proc.returncode == 0, proc.stderr
+    rewritten = json.loads(target.read_text(encoding="utf-8"))
+    assert "user_only" not in rewritten["skills"][0]

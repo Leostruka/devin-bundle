@@ -92,8 +92,16 @@ def skill_user_only(path):
     if re.search(r"^disable-model-invocation:\s*true\s*$", frontmatter,
                  re.MULTILINE):
         return True
-    match = re.search(r"^triggers:\s*\[(.*?)\]", frontmatter, re.MULTILINE)
-    return bool(match) and "model" not in match.group(1)
+    inline = re.search(r"^triggers:\s*\[(.*?)\]", frontmatter, re.MULTILINE)
+    if inline:
+        entries = [part.strip().strip("'\"") for part in inline.group(1).split(",")]
+        return "model" not in entries
+    block = re.search(r"^triggers:\s*\n((?:\s+-\s*\S+\n?)+)", frontmatter,
+                      re.MULTILINE)
+    if block:
+        entries = re.findall(r"-\s*(\S+)", block.group(1))
+        return "model" not in entries
+    return False
 
 
 def collect():
