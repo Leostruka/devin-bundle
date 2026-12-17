@@ -223,6 +223,7 @@ def test_stop_daemon_alive_unreachable_reports_running(daemon,
                                                        monkeypatch):
     sc_sessions.start_daemon()
     d = _pidfile(daemon)
+    original_rpc = sc_sessions._rpc
     monkeypatch.setattr(
         sc_sessions, "_rpc",
         lambda *a, **k: {"ok": False, "error": "conn refused"})
@@ -230,8 +231,15 @@ def test_stop_daemon_alive_unreachable_reports_running(daemon,
     assert r["ok"] is False and r["running"] is True
     assert r["stopped"] is False
     assert os.path.exists(daemon)  # pidfile left intact
-    monkeypatch.undo()
+    monkeypatch.setattr(sc_sessions, "_rpc", original_rpc)
     sc_sessions.stop_daemon()
+    deadline = time.time() + 10
+    while time.time() < deadline:
+        if not sc_sessions._pid_alive(d["pid"]):
+            break
+        time.sleep(0.1)
+    else:
+        pytest.fail("unreachable-stop regression leaked its daemon")
 
 
 def test_pidfile_atomic_write_roundtrip(daemon):
