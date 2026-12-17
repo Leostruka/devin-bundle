@@ -1,6 +1,6 @@
 ---
 name: edge-coverage
-description: Use when assembling or auditing a test suite for rigorous edge-case coverage, when the user asks for meticulous test construction rules, boundary/equivalence analysis, or a completeness standard before a suite may be called done. Extends `testing`, `tdd`, `edge-cases`, and `mutation-testing` with a mandatory Edge Inventory that drives the suite.
+description: Use when assembling or auditing rigorous test edge-case coverage, boundary/equivalence analysis, meticulous test construction, or a completeness standard before a suite is done.
 triggers: [user, model]
 ---
 

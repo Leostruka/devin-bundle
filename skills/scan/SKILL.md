@@ -1,6 +1,6 @@
 ---
 name: scan
-description: Use when the user wants a goal-driven, codebase-wide investigation - "scan for dead code", "find N+1 queries", "check test coverage gaps", "audit style/migration compliance". Replicates Devin Cloud's /scan (Code Scans) - Plan -> Shard -> Map -> Reduce, parallel read-only subagents, prioritized findings report with evidence.
+description: Use when running goal-driven codebase-wide investigations such as dead-code scans, N+1 queries, coverage gaps, or style/migration compliance. Plans, shards, maps, reduces, and reports prioritized evidence.
 triggers: [user, model]
 ---
 

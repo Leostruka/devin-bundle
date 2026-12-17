@@ -1,6 +1,6 @@
 ---
 name: forensic-debugging
-description: Use when a bug, algorithm failure, or intermittent defect resists normal debugging, when an audit-grade trail of every hypothesis and experiment is required, or when the user asks for millimetric traceability to localize any failure fast. Extends `debugging` with a mandatory trace ledger, invariant map, and falsification protocol.
+description: Use when a bug or intermittent defect resists normal debugging or needs audit-grade traceability. Extends debugging with a hypothesis ledger, invariant map, and falsification protocol.
 triggers: [user, model]
 ---
 

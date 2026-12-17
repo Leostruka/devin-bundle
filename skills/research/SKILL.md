@@ -1,6 +1,6 @@
 ---
 name: research
-description: Use when the user asks a question that needs investigation against primary sources and citations, or says 'deep', 'deep search', 'deep research', 'research this thoroughly', or asks for exhaustive codebase exploration beyond a quick grep. Covers external primary-source research (background agent) and multi-pass deep codebase search with citations.
+description: Use when a question needs primary-source citations, deep research, or exhaustive multi-pass codebase exploration. Covers external research and deep codebase search.
 agent: researcher
 triggers: [user, model]
 ---

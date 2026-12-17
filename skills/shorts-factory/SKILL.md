@@ -1,6 +1,6 @@
 ---
 name: shorts-factory
-description: Use when producing short-form vertical or square videos (Shorts, Reels, TikTok) end to end from a topic -- script, narration, alignment, stock b-roll, scene plan, render, and ffmpeg composite with captions. Assembles tts + extensions/asr + extensions/stock-footage + animation-direction/remotion-render into a MoneyPrinterTurbo-equivalent pipeline.
+description: Use when producing Shorts, Reels, TikTok, or other short vertical/square videos end to end; script, narration, alignment, stock b-roll, scene plan, render, captions, ffmpeg composite.
 triggers: [user, model]
 ---
 

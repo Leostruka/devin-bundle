@@ -1,6 +1,6 @@
 ---
 name: skill-docs
-description: Use when searching the installed skill corpus by keyword, reading a skill's docs or frontmatter without loading the whole file, or dumping the machine-readable skill manifest - the "CLI is the docs" companion to ask-bundle/leo routing. Routes to skills/skill-docs/scripts/skill_docs.py, a stdlib-only CLI over skills/*/SKILL.md.
+description: Use when searching installed skills by keyword, reading skill docs or frontmatter without loading whole files, or dumping the machine-readable skill manifest.
 triggers: [user, model]
 ---
 

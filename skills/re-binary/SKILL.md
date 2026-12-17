@@ -1,6 +1,6 @@
 ---
 name: re-binary
-description: Use when reverse-engineering a declared binary, library, APK, firmware image, or script artifact under an engagement contract (native code, .NET, Java/Android, Electron/JS, browser extensions). Routes to extensions/rea-ops/wrapper.py, a whitelist passthrough to the rea-agents CLI (Hopper/Ghidra engines probed via doctor).
+description: Use when reverse-engineering declared binaries, libraries, APKs, firmware, or script artifacts across native, .NET, Java/Android, Electron/JS, or browser extensions. Routes through rea-ops.
 triggers: [user, model]
 ---
 

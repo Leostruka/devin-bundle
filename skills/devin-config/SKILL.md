@@ -1,6 +1,6 @@
 ---
 name: devin-config
-description: Use when evolving the agent's capabilities with a new skill, custom subagent, plugin, hook, MCP server, or project rule — or when auditing/managing a project's `.devin/` configuration, producing deterministic read-only reports, detecting broken references/duplicates/divergences, and generating plans that persist under `.devin/` only after approval.
+description: Use when adding or auditing skills, subagents, plugins, hooks, MCP servers, or project rules under `.devin/`; produces deterministic reports, detects references/duplicates/divergences, and writes plans only after approval.
 triggers: [user, model]
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: fluid-design
-description: Use when designing or reshaping a product experience that must feel fully fluid - persistent elements with personality, purpose-driven transformations, cosmetic-async frontend states, and a user-chosen narrative. Thin composition layer over frontend-design, impeccable, animation-direction, unslop, web performance, and a11y practice.
+description: Use when designing a product experience that must feel fluid; persistent elements, purpose-driven transformations, cosmetic-async states, motion, performance, accessibility, and a user-chosen narrative.
 triggers: [user, model]
 ---
 

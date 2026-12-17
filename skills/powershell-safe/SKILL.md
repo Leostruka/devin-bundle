@@ -1,6 +1,6 @@
 ---
 name: powershell-safe
-description: Use whenever running powershell.exe/pwsh, writing .ps1 scripts, or doing file I/O via shell on Windows. Prevents blanked files, encoding corruption, and accidental deletion - read-modify-write pipeline trap, UTF-16/BOM redirection pitfalls, JSON depth truncation, dangerous aliases, empty-variable deletes, verify-after-write discipline.
+description: Use when running PowerShell/pwsh, writing .ps1 scripts, or doing shell file I/O on Windows. Prevents blanked files, encoding corruption, JSON truncation, alias traps, and empty-variable deletes.
 triggers: [user, model]
 allowed-tools: [read, exec, write, edit, grep]
 ---

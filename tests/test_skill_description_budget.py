@@ -25,6 +25,14 @@ HIGH_COST_BATCH_2 = {
     "testing", "humanizer", "memory-hygiene",
 }
 HIGH_COST_BATCH_2_MAX_CHARS = 3600
+HIGH_COST_BATCH_3 = {
+    "devin-config", "research", "shorts-factory", "edge-coverage",
+    "cu-realtime", "powershell-safe", "creative-engineering",
+    "fluid-design", "forensic-debugging", "red-team", "skill-docs",
+    "scan", "re-binary", "dead-wire", "binary-triage",
+}
+HIGH_COST_BATCH_3_MAX_CHARS = 2900
+
 
 
 def _descriptions():
@@ -60,3 +68,11 @@ def test_second_high_cost_description_batch_stays_compact():
     assert missing == []
     total = sum(len(descriptions[name]) for name in HIGH_COST_BATCH_2)
     assert total <= HIGH_COST_BATCH_2_MAX_CHARS
+
+
+def test_third_high_cost_description_batch_stays_compact():
+    descriptions = _descriptions()
+    missing = sorted(HIGH_COST_BATCH_3 - set(descriptions))
+    assert missing == []
+    total = sum(len(descriptions[name]) for name in HIGH_COST_BATCH_3)
+    assert total <= HIGH_COST_BATCH_3_MAX_CHARS

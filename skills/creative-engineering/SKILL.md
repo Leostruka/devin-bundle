@@ -1,6 +1,6 @@
 ---
 name: creative-engineering
-description: Use when the user asks to apply a visual "style", "theme", or "effect" to code — frontend (CSS/GLSL), native shaders, or media processing (Python/OpenCV/FFmpeg) — especially CRT, dither, datamosh, night-vision, brutalist, receipt-print, depth-map, blob/metaball aesthetics. Loads a technical-anatomy knowledge base before writing code.
+description: Use when applying a visual style, theme, or effect to code, shaders, or media processing, especially CRT, dither, datamosh, night-vision, brutalist, receipt-print, depth-map, or metaball aesthetics.
 argument-hint: Which visual style and target medium?
 triggers: [user]
 ---

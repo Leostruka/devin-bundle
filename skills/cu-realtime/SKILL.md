@@ -1,6 +1,6 @@
 ---
 name: cu-realtime
-description: Use when computer-use or terminal automation needs the fastest reaction the runtime allows - event waits instead of screenshot polling, text perception instead of image reads, whole perceive-act-verify cycles batched into one exec, or deterministic reflex loops below model latency. Composes with the `computer-use` skill (same extension CLIs).
+description: Use when computer-use or terminal automation needs minimum latency; event waits, text perception, batched perceive-act-verify cycles, or deterministic reflex loops. Composes with computer-use.
 triggers: [user, model]
 ---
 

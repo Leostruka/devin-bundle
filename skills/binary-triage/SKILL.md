@@ -1,6 +1,6 @@
 ---
 name: binary-triage
-description: Use when extracting evidence from closed binaries (DLL/SO/EXE/AAR) without heavy RE tooling - engine version, symbols, getter constants, exports, diff between builds, ctypes runtime probing. Answers in minutes what would take hours in Ghidra; escalate to re-binary/Ghidra only when static triage cannot close the question.
+description: Use when extracting evidence from closed binaries without heavy reverse engineering; engine versions, symbols, constants, exports, build diffs, ctypes probing. Escalate to re-binary when insufficient.
 triggers: [user, model]
 allowed-tools: [read, grep, find_file_by_name, exec]
 ---
