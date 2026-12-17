@@ -21,6 +21,30 @@ class Ctx:
         self._py_nodes = {}
 
 
+def _py_walk(root):
+    """Return ast.walk's exact breadth-first order with less traversal overhead.
+
+    The output list doubles as the queue: children append in field order while
+    the read index advances, matching collections.deque append/popleft order
+    without per-level generator and deque machinery.
+    """
+    nodes = [root]
+    index = 0
+    ast_type = ast.AST
+    while index < len(nodes):
+        node = nodes[index]
+        index += 1
+        yield node
+        for field in node._fields:
+            value = getattr(node, field, None)
+            if isinstance(value, list):
+                for item in value:
+                    if isinstance(item, ast_type):
+                        nodes.append(item)
+            elif isinstance(value, ast_type):
+                nodes.append(value)
+
+
 def _iter_py_files():
     for _root in ('extensions', 'scripts', 'skills'):
         for _dirpath, _dirnames, _filenames in os.walk(_root):
@@ -54,15 +78,29 @@ def _py_source(ctx, path):
 
 
 def _py_ast(ctx, path, feature_version=None):
-    """Parse a Python file once per ctx/feature_version (stat-invalidated)."""
-    key = (_py_file_key(path), feature_version)
+    """Parse a Python file once per ctx/feature_version (stat-invalidated).
+
+    A parse that succeeds under the supported 3.11 floor is reused for the
+    normal grammar too: the floor grammar only rejects newer syntax, it does
+    not produce different nodes for syntax valid in both grammars.
+    """
+    file_key = _py_file_key(path)
+    key = (file_key, feature_version)
     if key not in ctx._py_asts:
         src = _py_source(ctx, path)
         if feature_version is None:
-            ctx._py_asts[key] = ast.parse(src)
+            try:
+                tree = ast.parse(src, feature_version=(3, 11))
+            except SyntaxError:
+                tree = ast.parse(src)
+            else:
+                ctx._py_asts[(file_key, (3, 11))] = tree
+        elif feature_version == (3, 11):
+            tree = ast.parse(src, feature_version=feature_version)
+            ctx._py_asts[(file_key, None)] = tree
         else:
-            ctx._py_asts[key] = ast.parse(
-                src, feature_version=feature_version)
+            tree = ast.parse(src, feature_version=feature_version)
+        ctx._py_asts[key] = tree
     return ctx._py_asts[key]
 
 
@@ -70,6 +108,6 @@ def _py_nodes(ctx, path, feature_version=None):
     """Materialize ast.walk once per ctx/feature_version."""
     key = (_py_file_key(path), feature_version)
     if key not in ctx._py_nodes:
-        ctx._py_nodes[key] = tuple(
-            ast.walk(_py_ast(ctx, path, feature_version=feature_version)))
+        ctx._py_nodes[key] = tuple(_py_walk(
+            _py_ast(ctx, path, feature_version=feature_version)))
     return ctx._py_nodes[key]

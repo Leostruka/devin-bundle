@@ -6,7 +6,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from audit_checks._ctx import (  # noqa: E402
-    Ctx, _scan_py_files, _py_source, _py_ast, _py_nodes)
+    Ctx, _scan_py_files, _py_source, _py_ast, _py_nodes, _py_walk)
 from audit_checks import m_repo  # noqa: E402
 
 
@@ -46,7 +46,9 @@ def test_py_source_and_ast_cached_per_audit_ctx(tmp_path):
 
     assert _py_source(ctx, str(path)) is _py_source(ctx, str(path))
     assert _py_ast(ctx, str(path)) is _py_ast(ctx, str(path))
-    assert _py_ast(ctx, str(path), feature_version=(3, 11)) is not \
+    # A successful stricter-floor parse is the same AST the normal grammar
+    # would produce; sharing it avoids a second parse of every managed file.
+    assert _py_ast(ctx, str(path), feature_version=(3, 11)) is \
         _py_ast(ctx, str(path))
 
 
@@ -60,3 +62,38 @@ def test_py_nodes_cached_per_audit_ctx(tmp_path):
     assert type(nodes[0]).__name__ == "Module"
     assert any(type(n).__name__ == "Import" for n in nodes)
     assert _py_nodes(ctx, str(path), feature_version=(3, 11)) is not nodes
+
+
+def test_py_walk_matches_stdlib_breadth_first_order():
+    import ast
+    import audit_checks._ctx as ctx_mod
+    path = ROOT + "/extensions/api-bridge/bridge.py"
+    tree = ast.parse(_py_source(Ctx(), path))
+    expected = tuple(ast.walk(tree))
+
+    def fail_walk(_root):
+        raise AssertionError("stdlib ast.walk used")
+
+    real_walk = ctx_mod.ast.walk
+    ctx_mod.ast.walk = fail_walk
+    try:
+        direct = tuple(_py_walk(tree))
+        cached = _py_nodes(Ctx(), path)
+    finally:
+        ctx_mod.ast.walk = real_walk
+    assert direct == expected
+    shape = [(type(n).__name__, getattr(n, "lineno", None)) for n in cached]
+    expected_shape = [(type(n).__name__, getattr(n, "lineno", None))
+                      for n in expected]
+    assert shape == expected_shape
+
+
+def test_py_ast_newer_syntax_falls_back_for_normal_grammar(tmp_path):
+    import pytest
+    path = tmp_path / "newer.py"
+    path.write_text("type X = int\n", encoding="utf-8")
+    ctx = Ctx()
+
+    assert type(_py_ast(ctx, str(path))).__name__ == "Module"
+    with pytest.raises(SyntaxError):
+        _py_ast(ctx, str(path), feature_version=(3, 11))

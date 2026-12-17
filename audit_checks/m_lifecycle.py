@@ -1,5 +1,5 @@
 import os, re, json, hashlib, sys, py_compile, subprocess, glob
-from ._ctx import Ctx, text_hash_matches, _scan_py_files, _py_source, _py_ast, _py_nodes
+from ._ctx import Ctx, text_hash_matches, _scan_py_files, _py_source, _py_ast, _py_nodes, _py_walk
 
 
 def c29(ctx):
@@ -436,20 +436,10 @@ def c36(ctx):
                     or 'sys.stdout.write' in _seg)
                 if not _emits:
                     continue
-                _has_bare0 = any(
-                    isinstance(r, _ast.Return)
-                    and isinstance(r.value, _ast.Constant)
-                    and r.value.value == 0
-                    for r in _ast.walk(_node))
+                _has_bare0 = False
                 _ok_aware = ('.get("ok"' in _seg or ".get('ok'" in _seg
                              or '["ok"]' in _seg or "['ok']" in _seg)
-                _can_fail = any(
-                    isinstance(r, _ast.Return)
-                    and r.value is not None
-                    and not (isinstance(r.value, _ast.Constant)
-                             and (r.value.value == 0
-                                  or r.value.value is None))
-                    for r in _ast.walk(_node))
+                _can_fail = False
                 # emission-payload analysis: main can only carry ok:false
                 # if some emission payload is dynamic or a dict literal
                 # holding ok False. All-literal-ok-True emissions (the
@@ -480,7 +470,17 @@ def c36(ctx):
                     return True  # dynamic payload: unprovable, conservative
 
                 _dangerous_emission = False
-                for _c in _ast.walk(_node):
+                for _c in _py_walk(_node):
+                    if isinstance(_c, _ast.Return):
+                        if (isinstance(_c.value, _ast.Constant)
+                                and _c.value.value == 0):
+                            _has_bare0 = True
+                        if _c.value is not None and not (
+                                isinstance(_c.value, _ast.Constant)
+                                and (_c.value.value == 0
+                                     or _c.value.value is None)):
+                            _can_fail = True
+                        continue
                     if not isinstance(_c, _ast.Call):
                         continue
                     _fname = ''

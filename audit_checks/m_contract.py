@@ -1,7 +1,7 @@
 import os, re, json, hashlib, sys, py_compile, subprocess, glob
 import ast as _ast
 import ast as _ast37
-from ._ctx import Ctx, text_hash_matches, _scan_py_files, _py_source, _py_ast, _py_nodes
+from ._ctx import Ctx, text_hash_matches, _scan_py_files, _py_source, _py_ast, _py_nodes, _py_walk
 
 
 def c37(ctx):
@@ -296,7 +296,7 @@ def c42(ctx):
                         if not _is_out:
                             continue
                         for _a in _cn.args:
-                            for _x in _ast.walk(_a):
+                            for _x in _py_walk(_a):
                                 if (isinstance(_x, _ast.Call)
                                         and _is_ascii_dumps(_x)) or (
                                         isinstance(_x, _ast.Name)
@@ -327,7 +327,7 @@ def c42(ctx):
                         ('add_argument', 'error', 'exit', 'write'))
                 if not _is_out:
                     continue
-                for _a in _ast.walk(_cn):
+                for _a in _py_walk(_cn):
                     if isinstance(_a, _ast.Constant) \
                             and isinstance(_a.value, str) \
                             and any(ord(c) > 127 for c in _a.value):
@@ -550,7 +550,7 @@ def c45(ctx):
         def _derived45(nodes, dests, avars):
             """Names whose value flows from <ns>.<dest> (to fixpoint)."""
             def _hits(node):
-                for x in _ast45.walk(node):
+                for x in _py_walk(node):
                     if _isout45(x, dests, avars):
                         return True
                 return False
@@ -589,12 +589,16 @@ def c45(ctx):
                         continue
                     if expr is None:
                         continue
-                    if _hits(expr) or any(
-                            x.id in names
-                            for x in _ast45.walk(expr)
-                            if isinstance(x, _ast45.Name)):
+                    expr_hit = False
+                    expr_names = set()
+                    for x in _py_walk(expr):
+                        if not expr_hit and _isout45(x, dests, avars):
+                            expr_hit = True
+                        if isinstance(x, _ast45.Name):
+                            expr_names.add(x.id)
+                    if expr_hit or expr_names.intersection(names):
                         for tg in tgts:
-                            for x in _ast45.walk(tg):
+                            for x in _py_walk(tg):
                                 if (isinstance(x, _ast45.Name)
                                         and x.id not in names):
                                     names.add(x.id)
@@ -609,7 +613,7 @@ def c45(ctx):
                 m = getattr(n.func, 'attr', None)
                 if m not in ('exists', 'is_file', 'is_dir', 'lexists'):
                     continue
-                for x in _ast45.walk(n):
+                for x in _py_walk(n):
                     if _isout45(x, dests, avars):
                         return True
                     if (isinstance(x, _ast45.Name) and x.id in names):
