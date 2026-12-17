@@ -1,6 +1,6 @@
 ---
 name: obsidian-workflow
-description: Use when building, updating, reorganizing, auditing, or comparing an Obsidian codebase wiki, vault, knowledge base, or documentation folder. Covers architecture diagrams, source-linked documentation, wikilinks, citations, sensitive-info checks, and cross-session blind spots.
+description: Use when building, updating, reorganizing, auditing, or comparing an Obsidian wiki, vault, knowledge base, or documentation folder. Covers diagrams, wikilinks, citations, sensitive-info checks, and blind spots.
 triggers: [user]
 ---
 # obsidian-workflow

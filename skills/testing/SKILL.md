@@ -1,6 +1,6 @@
 ---
 name: testing
-description: Use when implementing a feature or bugfix with test-driven development, red-green-refactor, seams-first design, testing gaps, or mutation testing. Unit and integration only; browser journeys use e2e-testing, infrastructure uses observability-quality, completion claims use gates.
+description: Use when implementing features or bugfixes with TDD, red-green-refactor, seams-first design, testing gaps, or mutation testing. Unit and integration only; browser journeys use e2e-testing, completion claims use gates.
 triggers: [user, model]
 ---
 

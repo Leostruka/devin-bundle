@@ -1,6 +1,6 @@
 ---
 name: context-folding
-description: Use when context is growing large (approaching model window limits), when long documents or transcripts need to be processed, or when compaction is losing critical information. Adapts Recursive Language Model (RLM) techniques to the Devin CLI runtime.
+description: Use when context grows large, long documents or transcripts need processing, or compaction loses critical information. Adapts Recursive Language Model (RLM) techniques to the Devin CLI runtime.
 triggers: [user, model]
 ---
 

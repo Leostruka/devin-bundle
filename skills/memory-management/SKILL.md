@@ -1,6 +1,6 @@
 ---
 name: memory-management
-description: Use when deciding whether to persist knowledge in cross-session memory, when memory seems stale or leaks across tasks, or when capturing answered questions, business rules, conventions, and failed approaches. Use self-improvement for skills, rules, and hooks.
+description: Use when deciding whether to persist knowledge in cross-session memory, memory seems stale or leaks across tasks, or when capturing business rules, conventions, answered questions, and failed approaches.
 triggers: [user, model]
 ---
 

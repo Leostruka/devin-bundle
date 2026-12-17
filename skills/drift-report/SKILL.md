@@ -1,6 +1,6 @@
 ---
 name: drift-report
-description: Use when checking whether design documents, READMEs, or specs still match the code they describe. Reads each document, locates the referenced source files, and reports only concrete divergences in a dated drift report. Detection only; does not fix code or docs.
+description: Use when checking whether design documents, READMEs, or specs still match the code they describe. Reads documents, locates referenced source files, and reports concrete divergences. Detection only; no fixes.
 triggers: [user, model]
 ---
 

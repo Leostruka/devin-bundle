@@ -55,7 +55,14 @@ HIGH_COST_BATCH_6 = {
 }
 HIGH_COST_BATCH_6_MAX_CHARS = 2900
 
-
+HIGH_COST_BATCH_7 = {
+    "memory-hygiene", "security-audit-cf", "testing",
+    "obsidian-workflow", "learn-mode", "dma", "humanizer",
+    "drift-report", "memory-management", "inference-optimisation",
+    "hyperframes", "cli-compatibility-alignment", "context-folding",
+    "ai-coding-dictionary", "social-midia",
+}
+HIGH_COST_BATCH_7_MAX_CHARS = 3200
 
 
 
@@ -124,3 +131,11 @@ def test_sixth_high_cost_description_batch_stays_compact():
     assert missing == []
     total = sum(len(descriptions[name]) for name in HIGH_COST_BATCH_6)
     assert total <= HIGH_COST_BATCH_6_MAX_CHARS
+
+
+def test_seventh_high_cost_description_batch_stays_compact():
+    descriptions = _descriptions()
+    missing = sorted(HIGH_COST_BATCH_7 - set(descriptions))
+    assert missing == []
+    total = sum(len(descriptions[name]) for name in HIGH_COST_BATCH_7)
+    assert total <= HIGH_COST_BATCH_7_MAX_CHARS

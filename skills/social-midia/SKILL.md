@@ -1,6 +1,6 @@
 ---
 name: social-midia
-description: Use when drafting, posting, scheduling, or analyzing content on LinkedIn, X/Twitter, Instagram, Facebook, TikTok, YouTube, Threads, or Reddit, or when using official platform APIs and cross-network publishing workflows. Routes to per-network skills.
+description: Use when drafting, posting, scheduling, or analyzing LinkedIn, X/Twitter, Instagram, Facebook, TikTok, YouTube, Threads, or Reddit content, or when using official APIs or cross-network publishing. Routes to per-network skills.
 triggers: [user, model]
 ---
 

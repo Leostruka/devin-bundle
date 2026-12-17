@@ -1,6 +1,6 @@
 ---
 name: security-audit-cf
-description: Use when security guidance, vulnerability review, security audit, or pen testing is needed for codebases, APIs, services, CLI tools, libraries, or daemons. Run the complete workflow only for explicit full, comprehensive, or end-to-end audits, pen-test requests, or report artifacts.
+description: Use when security guidance, vulnerability review, security audit, or pen testing is needed for codebases, APIs, services, CLI tools, libraries, or daemons. Full workflow only for explicit comprehensive audits.
 ---
 
 # Security Audit

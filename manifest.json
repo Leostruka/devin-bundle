@@ -85,8 +85,8 @@
     {
       "name": "ai-coding-dictionary",
       "source": "devin-bundle",
-      "purpose": "Use when the user asks about AI coding jargon, wants to clarify a term like context engineering, harness engineering, prompt engineering, or agent harness, or when the agent needs to agree on a term definition before continuing a technical discussion.",
-      "export_hash": "0b553cee4d485a7b8c6dece96fb6d3ba3f4bd383914b18e424ba1123df409038",
+      "purpose": "Use when the user asks about AI coding jargon, wants to clarify terms like context engineering, harness engineering, prompt engineering, or agent harness, or when definitions must be agreed before technical discussion.",
+      "export_hash": "7fa0b64b36593dee9698f38a921165b2ecacf23e97f4d9e0069d41d9347d1a90",
       "exported_at": "2026-09-08T21:39:22.458583",
       "maturity": "standard"
     },
@@ -295,8 +295,8 @@
     {
       "name": "cli-compatibility-alignment",
       "source": "created:v3.24.x self-improvement",
-      "purpose": "Use when the installed Devin CLI version diverges from validated_cli_version in data/bundle-identity.json - inspect the changelog, probe the binary empirically, update DEVIN-CLI-COMPATIBILITY.md and validation tests, and bump only after green evidence.",
-      "export_hash": "fc8aa3eec0a16c55b96036dd840a72c3132f8206a7a64ea2d46cac5dc1f9a2e4",
+      "purpose": "Use when installed Devin CLI diverges from validated_cli_version in data/bundle-identity.json. Inspect changelog, probe the binary empirically, update compatibility docs and tests, and bump only after green evidence.",
+      "export_hash": "354df4deb244b4d4ffac8fde34770c2b83decb1bee2ed7982c9c00a50ec38c29",
       "exported_at": "2026-12-03",
       "maturity": "standard"
     },
@@ -338,9 +338,9 @@
     {
       "name": "context-folding",
       "source": "devin-bundle",
-      "purpose": "Use when context is growing large (approaching model window limits), when long documents or transcripts need to be processed, or when compaction is losing critical information. Adapts Recursive Language Model (RLM) techniques to the Devin CLI runtime.",
+      "purpose": "Use when context grows large, long documents or transcripts need processing, or compaction loses critical information. Adapts Recursive Language Model (RLM) techniques to the Devin CLI runtime.",
       "original_path": "%APPDATA%\\devin\\skills\\context-folding",
-      "export_hash": "896d7a289760304b2f089a45133a436ab144e7dfd19194705c0526dd9eb530af",
+      "export_hash": "e87609a61d4921f9fc39460a305b8b89591ad61d2ceaff246197ac38d05229ee",
       "exported_at": "2026-11-02T20:52:47.097911",
       "maturity": "standard"
     },
@@ -552,9 +552,9 @@
     {
       "name": "dma",
       "source": "devin-bundle",
-      "purpose": "Use when the user invokes /dma or asks for a pentest, offensive recon, or aggressive audit on an authorized target. Covers scope contracts, passive/static collection, surface mining, read-only probes, web-probe escalation, and explicit approval for invasive batches.",
+      "purpose": "Use when the user invokes /dma or asks for a pentest, offensive recon, or aggressive audit on an authorized target. Covers scope contracts, passive collection, surface mining, read-only probes, and invasive-batch approval.",
       "original_path": "%APPDATA%\\\\devin\\\\skills\\\\dma",
-      "export_hash": "4a0a826744b96fd760d467c9fef8fc3989ca9811632cfdac545c8096e8c221df",
+      "export_hash": "3e75c1268ebf41c9562b733fcee9abe987dd8282e9f373ed4a88438537ef9c7e",
       "exported_at": "2026-10-30T14:43:55.745135",
       "maturity": "standard"
     },
@@ -579,8 +579,8 @@
     {
       "name": "drift-report",
       "source": "devin-bundle",
-      "purpose": "Use when checking whether design documents, READMEs, or specs still match the code they describe. Reads each document, locates the referenced source files, and reports only concrete divergences in a dated drift report. Detection only; does not fix code or docs.",
-      "export_hash": "20523adf11a2d0038b77487d7b3e681275a30c468e024b186478b9a859008217",
+      "purpose": "Use when checking whether design documents, READMEs, or specs still match the code they describe. Reads documents, locates referenced source files, and reports concrete divergences. Detection only; no fixes.",
+      "export_hash": "82bc595ea4a59fd7d092c983219f1636672cf6c27ccf75b4cd67a04fb16f5eac",
       "maturity": "standard"
     },
     {
@@ -791,15 +791,15 @@
     {
       "name": "humanizer",
       "source": "devin-bundle",
-      "purpose": "Use when editing or reviewing prose for AI tells and rewriting it so it reads like the writer without changing meaning. Covers not-X-but-Y, one-line closers, staged openers, forced triads, inflated claims, sales language, stock AI words, bold labels, and filler.",
-      "export_hash": "983b8c2a8d7fe211babd6061884c52528bdbcfa17706b0a73ef51e5a0f4c2adb",
+      "purpose": "Use when editing or reviewing prose for AI tells and rewriting it so it reads like the writer without changing meaning. Covers not-X-but-Y, staged openers, forced triads, inflated claims, sales language, and filler.",
+      "export_hash": "1b28159379c7de6f6882c7e6ba2ef5cf0ebdf7344acbcde7992995176fdbb98f",
       "maturity": "standard"
     },
     {
       "name": "hyperframes",
       "source": "devin-bundle",
-      "purpose": "Use when turning HTML/data-attribute animations into MP4 video (kinetic text, web-native motion graphics, DOM-driven scenes). Routes to extensions/hyperframes/wrapper.py, a whitelist passthrough to the hyperframes CLI over npx (Node >= 22 + FFmpeg required).",
-      "export_hash": "d727a7de965f13488168958f91c3607b5f1197194de4d597083e9f21c044736c",
+      "purpose": "Use when turning HTML/data-attribute animations into MP4 video, kinetic text, web-native motion graphics, or DOM-driven scenes. Routes to extensions/hyperframes/wrapper.py, a whitelist passthrough to the hyperframes CLI.",
+      "export_hash": "3badedcfe04ca84bbe2a0fd90fcc6bbed650bbcaec40306e14d4b4ae285c7bd1",
       "maturity": "standard"
     },
     {
@@ -864,9 +864,9 @@
     {
       "name": "inference-optimisation",
       "source": "vendored:sybil-solutions/inference-optimisation-skill (MIT), adapted",
-      "purpose": "Use when optimizing, benchmarking, or hill-climbing a local LLM server (vLLM, SGLang, llama.cpp, ExLlama/TabbyAPI, MLX, TensorRT-LLM), including decode/prefill tok/s, speculative decoding, KV cache, TTFT, startup time, memory caps, and full-context stability.",
+      "purpose": "Use when optimizing or benchmarking a local LLM server (vLLM, SGLang, llama.cpp, ExLlama/TabbyAPI, MLX, TensorRT-LLM), including tok/s, speculative decoding, KV cache, TTFT, startup, memory caps, and full-context stability.",
       "original_path": "%APPDATA%\\devin\\skills\\inference-optimisation",
-      "export_hash": "0fa370726bab77da9a68e63990111086c903a885b98c2089b1de404486e2aea0",
+      "export_hash": "b35f01c7f63b2cd6b64474f11e91cad36fb4e0f80856f78558bd39e0808be89f",
       "exported_at": "2026-11-26T10:49:46.330675+00:00",
       "maturity": "standard"
     },
@@ -934,8 +934,8 @@
     {
       "name": "learn-mode",
       "source": "devin-bundle",
-      "purpose": "Use when the user wants to own the design while the agent teaches and implements; unfamiliar stacks, junior ramp-up, or deliberate practice. The learner proposes first; the agent waits, critiques reasoning, teaches concepts, then implements the agreed design. Opt-in only.",
-      "export_hash": "cb37d3d4092876657644a8a19d75d359e2be530f3cbe60a62e15332f89c5b663",
+      "purpose": "Use when the user wants to own the design while the agent teaches and implements; unfamiliar stacks, junior ramp-up, or deliberate practice. The learner proposes first, then the agent critiques, teaches, and implements. Opt-in only.",
+      "export_hash": "380ad1a38a5a13e41ecf732e5e87bc36ecc6bc74262e18baaed20972ae0a72c5",
       "maturity": "standard"
     },
     {
@@ -1046,9 +1046,9 @@
     {
       "name": "memory-hygiene",
       "source": "devin-bundle",
-      "purpose": "Use when deciding whether to use cross-session memory, when memory seems stale or bloated, when preferences leak across tasks, or when choosing stateless versus memory-equipped operation. Covers temporal contamination, reasoning drift, and user-authored versus auto-saved preferences.",
+      "purpose": "Use when deciding whether cross-session memory is appropriate, memory seems stale or bloated, preferences leak across tasks, or choosing stateless versus memory-equipped operation.",
       "original_path": "%APPDATA%\\devin\\skills\\memory-hygiene",
-      "export_hash": "fbd34117692b63e83db25a9bc622103c68d2d9e0fa6c214e3858e5f023dbd0a1",
+      "export_hash": "c0cdc913c3a991cbd326c2584c00cd92fd84340a34478e2e04d6478c8001c0a5",
       "exported_at": "2026-11-02T20:52:47.097911",
       "maturity": "standard",
       "trigger_phrases": [
@@ -1060,8 +1060,8 @@
     {
       "name": "memory-management",
       "source": "devin-bundle",
-      "purpose": "Use when deciding whether to persist knowledge in cross-session memory, when memory seems stale or leaks across tasks, or when capturing answered questions, business rules, conventions, and failed approaches. Use self-improvement for skills, rules, and hooks.",
-      "export_hash": "e83c00a28e5c5dea8390a345746b0f6438b867ff2ece4d489640008e38486afc",
+      "purpose": "Use when deciding whether to persist knowledge in cross-session memory, memory seems stale or leaks across tasks, or when capturing business rules, conventions, answered questions, and failed approaches.",
+      "export_hash": "b7e5071e8affcc94326f612949222748169725f4ddb443273d842eae705327bb",
       "maturity": "standard",
       "trigger_phrases": [
         "memory candidates",
@@ -1131,8 +1131,8 @@
     {
       "name": "obsidian-workflow",
       "source": "consolidated from multiple skills (v2.4.0)",
-      "purpose": "Use when building, updating, reorganizing, auditing, or comparing an Obsidian codebase wiki, vault, knowledge base, or documentation folder. Covers architecture diagrams, source-linked documentation, wikilinks, citations, sensitive-info checks, and cross-session blind spots.",
-      "export_hash": "229b57cdfb4345ba1d46004ce0639b218a4c842e2d693509a6963dd01fc0e4cd",
+      "purpose": "Use when building, updating, reorganizing, auditing, or comparing an Obsidian wiki, vault, knowledge base, or documentation folder. Covers diagrams, wikilinks, citations, sensitive-info checks, and blind spots.",
+      "export_hash": "858cdc46d63c1aa7459cf5ecbfa595f966e4d8d67f6c0c39e3581c91675643f8",
       "exported_at": "2026-09-08T21:39:22.456881",
       "maturity": "standard"
     },
@@ -1443,9 +1443,9 @@
     {
       "name": "security-audit-cf",
       "source": "vendored:v3.18.0 cloudflare/security-audit-skill (MIT)",
-      "purpose": "Use when security guidance, vulnerability review, security audit, or pen testing is needed for codebases, APIs, services, CLI tools, libraries, or daemons. Run the complete workflow only for explicit full, comprehensive, or end-to-end audits, pen-test requests, or report artifacts.",
+      "purpose": "Use when security guidance, vulnerability review, security audit, or pen testing is needed for codebases, APIs, services, CLI tools, libraries, or daemons. Full workflow only for explicit comprehensive audits.",
       "original_path": "%APPDATA%\\devin\\skills\\security-audit-cf",
-      "export_hash": "7bc2e845a33fe3bbed9f3e4b0f771ed64b942ca3127448a1ae8a04e5dee953e9",
+      "export_hash": "728839d260a583f1d1efb3bc03ab8268d7a6fb4f985340176cb5fb610b70bf2b",
       "exported_at": "2026-11-03T19:51:51.994561",
       "maturity": "standard"
     },
@@ -1526,8 +1526,8 @@
     {
       "name": "social-midia",
       "source": "devin-bundle",
-      "purpose": "Use when drafting, posting, scheduling, or analyzing content on LinkedIn, X/Twitter, Instagram, Facebook, TikTok, YouTube, Threads, or Reddit, or when using official platform APIs and cross-network publishing workflows. Routes to per-network skills.",
-      "export_hash": "752b9df786ab2bb7b5b4a002db7fa088a9772e6bde09c94f25e99eac9b8939cf",
+      "purpose": "Use when drafting, posting, scheduling, or analyzing LinkedIn, X/Twitter, Instagram, Facebook, TikTok, YouTube, Threads, or Reddit content, or when using official APIs or cross-network publishing. Routes to per-network skills.",
+      "export_hash": "9f3002f9bae48fb430967296a6eea11ab86ff1755aa7991684f70795dcb659c6",
       "maturity": "standard"
     },
     {
@@ -1585,8 +1585,8 @@
     {
       "name": "testing",
       "source": "devin-bundle",
-      "purpose": "Use when implementing a feature or bugfix with test-driven development, red-green-refactor, seams-first design, testing gaps, or mutation testing. Unit and integration only; browser journeys use e2e-testing, infrastructure uses observability-quality, completion claims use gates.",
-      "export_hash": "70d4ee923596cd253013849ff855fc1981a54566d710a2db886cd3082a9246a9",
+      "purpose": "Use when implementing features or bugfixes with TDD, red-green-refactor, seams-first design, testing gaps, or mutation testing. Unit and integration only; browser journeys use e2e-testing, completion claims use gates.",
+      "export_hash": "772bab36377d49327570af4529e922778ea2fee238d0152a7e4bc015432faed0",
       "maturity": "core"
     },
     {

@@ -1,6 +1,6 @@
 ---
 name: cli-compatibility-alignment
-description: Use when the installed Devin CLI version diverges from validated_cli_version in data/bundle-identity.json - inspect the changelog, probe the binary empirically, update DEVIN-CLI-COMPATIBILITY.md and validation tests, and bump only after green evidence.
+description: Use when installed Devin CLI diverges from validated_cli_version in data/bundle-identity.json. Inspect changelog, probe the binary empirically, update compatibility docs and tests, and bump only after green evidence.
 triggers: [model]
 ---
 
