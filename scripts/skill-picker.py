@@ -16,13 +16,26 @@ import json
 import os
 import re
 import sys
+import unicodedata
 
 MAX_HINTS = 3
 MAX_MANIFEST_BYTES = 2_000_000
 MAX_SKILLS = 2000
 MAX_PROMPT_CHARS = 8000
 SLUG = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}\Z")
-TOKEN = re.compile(r"[a-z0-9]+")
+# Tokenization folds accents before matching: the plain ASCII class used to
+# fragment accented words ('código' -> 'digo', 'segurança' -> 'seguran'),
+# which broke multilingual recall and invented spurious collision tokens.
+# Unicode letters survive folding so non-Latin scripts stay consistent too.
+TOKEN = re.compile(r"[^\W_]+", re.UNICODE)
+
+
+def _fold(text):
+    decomposed = unicodedata.normalize("NFKD", text.lower())
+    return "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+
+
+
 STOP = frozenset(
     "the and for are with this that from you your have has was were "
     "will would can could should not all any each into about over "
@@ -72,12 +85,12 @@ def _manifest_path():
 
 
 def _tokens(text):
-    return [t for t in TOKEN.findall(text.lower())
+    return [t for t in TOKEN.findall(_fold(text))
             if len(t) >= 3 and t not in STOP]
 
 
 def _normalized_words(text):
-    return " ".join(TOKEN.findall(text.lower()))
+    return " ".join(TOKEN.findall(_fold(text)))
 
 
 def _metadata_phrases(value):

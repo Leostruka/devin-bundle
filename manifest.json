@@ -103,7 +103,12 @@
       "source": "devin-bundle",
       "purpose": "Use when generating 3D assets from text or images with self-hosted open models; local ComfyUI or direct TRELLIS, TripoSG, InstantMesh, Hunyuan3D fallbacks. No paid SaaS.",
       "export_hash": "dd32e8d5db5c330cb06cab380cce8fa89c6a59e7fcbd47489e14d783d33d59f7",
-      "maturity": "standard"
+      "maturity": "standard",
+      "trigger_phrases": [
+        "modelo 3d",
+        "texto para 3d",
+        "mesh 3d"
+      ]
     },
     {
       "name": "animation-direction",
@@ -281,7 +286,13 @@
       "source": "devin-bundle",
       "purpose": "Use when running a job hunt end to end - scanning job boards, scoring role fit, tailoring CVs or cover letters, tracking applications locally. Never submits applications.",
       "export_hash": "8eb0d3ef558a02f74ce1cb568a1a02231d514345853ac3a456a26d14ea098801",
-      "maturity": "standard"
+      "maturity": "standard",
+      "trigger_phrases": [
+        "vagas",
+        "curriculo",
+        "emprego",
+        "carreira"
+      ]
     },
     {
       "name": "cli-adapter",
@@ -349,7 +360,13 @@
       "source": "devin-bundle",
       "purpose": "Use when context grows large, instructions are forgotten, or processing documents/logs over 50k tokens. Covers clear vs compact, lost-in-the-middle, context folding, MCP/token cost, and effort choice.",
       "export_hash": "a0ecace7ff382c94c8f635406ec6a994db571ec915e4f47de6c2959f9c9ac7eb",
-      "maturity": "core"
+      "maturity": "core",
+      "trigger_phrases": [
+        "clear ou compact",
+        "contexto apertado",
+        "zerar o contexto",
+        "zerar contexto"
+      ]
     },
     {
       "name": "context-window-hygiene",
@@ -486,7 +503,15 @@
       "source": "devin-bundle",
       "purpose": "Use when diagnosing bugs, test failures, unexpected behavior, slowness, or CI failures whose cause is not obvious across code, builds, jobs, or environments.",
       "export_hash": "f425bae2c8e06730191e002fa21247ef7b45921b573a1c95a0e3d229f320276e",
-      "maturity": "core"
+      "maturity": "core",
+      "trigger_phrases": [
+        "falha",
+        "nao funciona",
+        "teste falhando",
+        "quebrou",
+        "quebrado",
+        "quebrada"
+      ]
     },
     {
       "name": "deep-mode",
@@ -762,7 +787,11 @@
       "original_path": "%APPDATA%\\\\devin\\\\skills\\\\github-actions",
       "export_hash": "3ac0f76daffc2af7f60cbc6ab7f99db4ae74dfa9b11ce648f67ee494ebab7cc5",
       "exported_at": "2026-10-30T14:43:55.745135",
-      "maturity": "standard"
+      "maturity": "standard",
+      "trigger_phrases": [
+        "ci",
+        "falha no ci"
+      ]
     },
     {
       "name": "grilling",
@@ -816,7 +845,14 @@
       "source": "devin-bundle",
       "purpose": "Use when checking whether an image is a real camera capture or synthetic, verifying media provenance, or scoring PRNU, EXIF/XMP, C2PA, and PCE evidence.",
       "export_hash": "9119bdd5a37db875ffd58a5f7f98292f7807bc8a61042eb305a86387046e537c",
-      "maturity": "standard"
+      "maturity": "standard",
+      "trigger_phrases": [
+        "foto real",
+        "gerada por ia",
+        "imagem gerada",
+        "captura real",
+        "real ou gerada"
+      ]
     },
     {
       "name": "impeccable",
@@ -1033,7 +1069,12 @@
         "youtube source card",
         "media validation",
         "validar post",
-        "media evidence extraction"
+        "media evidence extraction",
+        "transcrever",
+        "transcreve",
+        "transcricao",
+        "o que foi dito",
+        "narrador"
       ]
     },
     {
@@ -1228,7 +1269,11 @@
       "original_path": "%APPDATA%\\devin\\skills\\pr-review",
       "export_hash": "247df82f6ed379dc1a34e32f9428ac5ad282b218af40d5fd8002c9cc41d8ceb7",
       "exported_at": "2026-11-02T20:52:47.097911",
-      "maturity": "standard"
+      "maturity": "standard",
+      "trigger_phrases": [
+        "pull request",
+        "comentarios inline"
+      ]
     },
     {
       "name": "pre-publish-abuse-review",
@@ -1252,7 +1297,13 @@
       "source": "devin-bundle",
       "purpose": "Use when bootstrapping a project `.devin/` configuration, adding skills/hooks/rules/tools, configuring issue tracking and triage docs, or setting up pre-commit lint, typecheck, and tests.",
       "export_hash": "38ee620166022e8da8b41cb7c2a481173f40657427095f5af2547858974c6719",
-      "maturity": "standard"
+      "maturity": "standard",
+      "trigger_phrases": [
+        "repositorio novo",
+        "novo repositorio",
+        "configurar o devin",
+        "devin do zero"
+      ]
     },
     {
       "name": "project-memory",
@@ -1429,7 +1480,13 @@
       "source": "devin-bundle",
       "purpose": "Use when auditing code, dependencies, or infrastructure for vulnerabilities, secret leaks, OWASP issues, or secure defaults before commit or deploy.",
       "export_hash": "80481b1c953a36579a3d061155e54eca28b1dfda57959fd9edf6fe8cbe9e3211",
-      "maturity": "standard"
+      "maturity": "standard",
+      "trigger_phrases": [
+        "seguranca",
+        "revisao de seguranca",
+        "vazamento de segredos",
+        "vulnerabilidades"
+      ]
     },
     {
       "name": "security-audit",
@@ -1497,7 +1554,15 @@
       "original_path": "%APPDATA%\\devin\\skills\\shorts-factory",
       "export_hash": "e17e51e8d63a9391242e54f0c0642cf7b3e71542ca6cc89d53acf9938ebb407d",
       "exported_at": "2026-11-03T20:00:28.745365",
-      "maturity": "standard"
+      "maturity": "standard",
+      "trigger_phrases": [
+        "short vertical",
+        "shorts",
+        "video curto"
+      ],
+      "negative_triggers": [
+        "short circuit"
+      ]
     },
     {
       "name": "skill-discovery",
@@ -2258,7 +2323,7 @@
     {
       "name": "silent-error-review.py",
       "purpose": "PostToolUse hook \u2014 detects silent errors in tool output",
-      "export_hash": "6a2e1023761efb31c6fb83f32d4571e01304b1d79e435d2759806dc6f9ff62e5",
+      "export_hash": "bdf0a61380ea8595248bc26b02bd7ad2453d6c4e6bc5fe972925d99ad9f37afb",
       "exported_at": "2026-11-17"
     },
     {
@@ -2270,7 +2335,7 @@
     {
       "name": "skill-picker.py",
       "purpose": "UserPromptSubmit child (JEV-2) \u2014 lexical manifest skill hints, max 3 read-hints, stdlib-only, no network, never auto-invokes",
-      "export_hash": "0a02c6ba414b967bb139c3a8127e75ca295f1d9412273d1a640d723496d7a2d1",
+      "export_hash": "7e11689b594119f6794f374e0c13c0c7d38b685cb608af1a41cf1c29763f50dd",
       "exported_at": "2026-11-17"
     },
     {

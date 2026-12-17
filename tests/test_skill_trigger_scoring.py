@@ -72,6 +72,34 @@ def test_malformed_trigger_metadata_fails_open():
     assert len(names) <= 3
 
 
+def test_accented_prompt_words_tokenize_whole():
+    # Reproduced 2026-12-17: [a-z0-9]+ fragmented accented Portuguese words,
+    # 'código' became the spurious token 'digo' and 'segurança' became
+    # 'seguran', breaking recall and inviting collisions.
+    assert "seguranca" in picker._tokens("revisão de segurança")
+    assert "codigo" in picker._tokens("código")
+    assert "digo" not in picker._tokens("código")
+
+
+def test_accented_prompt_matches_unaccented_trigger():
+    skills = [
+        {"name": "security", "purpose": "Use when auditing code",
+         "trigger_phrases": ["seguranca"]},
+        {"name": "unrelated", "purpose": "Use when painting fences"},
+    ]
+    hits = picker.pick_skill_details("faz uma revisão de segurança", skills)
+    assert hits and hits[0]["name"] == "security"
+
+
+def test_unaccented_prompt_matches_accented_trigger():
+    skills = [
+        {"name": "security", "purpose": "Use when auditing code",
+         "trigger_phrases": ["revisão de segurança"]},
+    ]
+    hits = picker.pick_skill_details("revisao de seguranca no diff", skills)
+    assert hits and hits[0]["name"] == "security"
+
+
 def test_exact_trigger_wins_explicit_score_tie():
     collision_name = "browser-rendered-design-lint-alpha-beta-gamma-delta"
     skills = [
