@@ -1,6 +1,6 @@
 ---
 name: device-repurpose
-description: Use when repurposing an existing device (TV, Kindle, iPad, AC, router, printer, embedded board) into agent-driven use — strip vendor services, deploy a custom controller/UI, verify. Encodes the recon -> strip -> redeploy -> verify pipeline on top of firmware-probe, devin-integrate, and computer-use ADB.
+description: Use when repurposing a TV, Kindle, iPad, AC, router, printer, or embedded board for agent-driven use; recon, strip vendor services, deploy controller/UI, verify.
 triggers: [user, model]
 allowed-tools: [read, grep, find_file_by_name, write, edit, exec, webfetch, web_search]
 ---

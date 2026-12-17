@@ -1,6 +1,6 @@
 ---
 name: intake
-description: Use when SIZING a task or PR and deciding whether to split it, validating the "intent" field in tickets/specs/PRDs before implementation, or moving issues and external PRs through triage states (categorise, verify, grill, write agent-ready briefs). Feeds `planning`; does not author plans.
+description: Use when sizing a task or PR, deciding whether to split it, validating ticket/spec/PRD intent, or moving issues through triage into agent-ready briefs. Feeds planning.
 triggers: [user, model]
 ---
 

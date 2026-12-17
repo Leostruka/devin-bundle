@@ -78,8 +78,8 @@
     {
       "name": "agentic-rag",
       "source": "devin-bundle",
-      "purpose": "Use when implementing an agentic RAG product in a target project (support desk, knowledge assistant, evidence-gated Q&A). Playbook for the retrieve -> decision-gate -> answer-or-escalate architecture with multimodal index and human-review loop. Builds the system; does not answer questions with it.",
-      "export_hash": "015af7d2fd858f6d49626e5e373217820ea7899560c451cb16dcd590f68d3d74",
+      "purpose": "Use when implementing an agentic RAG product such as a support desk, knowledge assistant, or evidence-gated Q&A. Covers retrieve, decision gate, answer-or-escalate, multimodal index, and human review.",
+      "export_hash": "9553dc2fe7cf6e7eca5737ab028944dd4fcf14623c87ae76f05704b93ce5cf25",
       "maturity": "standard"
     },
     {
@@ -93,23 +93,23 @@
     {
       "name": "ai-tools",
       "source": "devin-bundle",
-      "purpose": "Use when running local, offline-first ML tooling (mechanistic interpretability PoCs like refusal-direction ablation on local safetensors or the HF cache), when adding self-contained model experiments that print JSON, or when post-training, distilling (s1K/R1-style), or RLVR/GRPO-tuning a reasoning or domain model.",
-      "export_hash": "9417c6ee5f4caa5e4943ece0eb5594ba5de1cd35e5e4d3ac140f7b080c02bfdc",
+      "purpose": "Use when running local offline ML tooling, mechanistic interpretability experiments, self-contained JSON model experiments, post-training, distillation, or RLVR/GRPO tuning of reasoning or domain models.",
+      "export_hash": "7a7f1d29f3596a8b93f61d1a91887dbba1813509e6ae7b81bc27d04779c6d9db",
       "exported_at": "2026-11-13T07:08:14.733703",
       "maturity": "standard"
     },
     {
       "name": "ai3d-gen",
       "source": "devin-bundle",
-      "purpose": "Use when the user asks for generative 3D assets (text-to-3D, image-to-3D, mesh synthesis) via self-hosted open models. Routes to extensions/comfyui-operator/wrapper.py against a local ComfyUI server, with direct-model fallbacks (TRELLIS, TripoSG, InstantMesh, Hunyuan3D). All free/open weights, no paid SaaS.",
-      "export_hash": "436f640f6ae56dc8c93f033b461c77b09dac43911fc315594db13d96c93fe747",
+      "purpose": "Use when generating 3D assets from text or images with self-hosted open models; local ComfyUI or direct TRELLIS, TripoSG, InstantMesh, Hunyuan3D fallbacks. No paid SaaS.",
+      "export_hash": "dd32e8d5db5c330cb06cab380cce8fa89c6a59e7fcbd47489e14d783d33d59f7",
       "maturity": "standard"
     },
     {
       "name": "animation-direction",
       "source": "devin-bundle",
-      "purpose": "Use when turning narrated video/audio into synced code-rendered motion graphics \u2014 narration -> timestamped transcript -> scene plan -> approval gate -> Remotion render -> ffmpeg composite. Covers the motion vocabulary, beat-to-visual mapping, scene-plan v2 schema, and the mandatory plan gate via extensions/asr + extensions/remotion-render.",
-      "export_hash": "c3ccd050e58bb8ac3ac91c183ba1e13c7f2d6aa6ecaeee5b4bd9d33ab378fd50",
+      "purpose": "Use when turning narrated video/audio into synced code-rendered motion graphics; transcript, scene plan, approval gate, Remotion render, ffmpeg composite.",
+      "export_hash": "2c0c5af36495822b72a07e2abe6604529f2cd7f078e2cf38857d171ac7c1bcf9",
       "maturity": "standard",
       "trigger_phrases": [
         "intentional motion",
@@ -203,9 +203,9 @@
     {
       "name": "ask-bundle",
       "source": "devin-bundle",
-      "purpose": "Use when deciding which skill or flow fits your situation \u2014 the meta-router entry point for this bundle (direct specialist skills, multi-skill flows, local AFK issues), or when the request is vague and needs the quick-start menu. Routes then defers to the chosen specialist \u2014 does not execute the work itself.",
+      "purpose": "Use when deciding which bundle skill or flow fits, especially vague requests. Routes to specialist skills, multi-skill flows, or local AFK issues; it does not execute the work itself.",
       "original_path": "%APPDATA%\\\\devin\\\\skills\\\\ask-bundle",
-      "export_hash": "4b9c1daf8f1f328c40390c6b9b48e51a57ae456737451a66291e0dea445c9a6d",
+      "export_hash": "cf0735983a50f5dd76a6bd30bdf7ab4cbe3a274156cb01bafdf146abbf2443e0",
       "exported_at": "2026-09-08T21:39:22.433086",
       "maturity": "standard"
     },
@@ -257,8 +257,8 @@
     {
       "name": "brag",
       "source": "devin-bundle",
-      "purpose": "Use when someone says /brag, let's brag about this, make a launch video, turn this into a video, or wants to share what they built. Turns the current project website into a short, polished, shareable launch video using Hyperframes, reading the project code directly with no live URL or screenshots needed.",
-      "export_hash": "49f74c376d1eda34eda16180a467f4e5766bae464d6d0fdef8d3c9283d47e79e",
+      "purpose": "Use when asked to /brag, make a launch video, turn a project into a video, or share what was built. Creates a polished short launch video from project code without a live URL.",
+      "export_hash": "fb53e175be168815b96c73e9d823821b763d7b77c7ff26538b3eb80e126b7911",
       "maturity": "standard"
     },
     {
@@ -270,8 +270,8 @@
     },
     {
       "name": "camera-blocking",
-      "purpose": "Use when turning a product or scene into a camera-directed hero video - blockout low-poly scene in headless Blender, keyframe a camera path, playblast to MP4, then hand a second-by-second prompt template to a video-repaint model (Seedance-class) and scaffold the result as a scroll-bound web hero.",
-      "export_hash": "287a8b856a038c1873041746f20ee9bc918f8bd905a9960e761496b7b7caf8e6",
+      "purpose": "Use when turning a product or scene into a camera-directed hero video; Blender blockout, camera path, playblast, video-repaint prompt template, and scroll-bound web hero scaffold.",
+      "export_hash": "2ae2f7598b59fb954f2e42fcd73febbdb1546e8d22d1e52620ac8d1cfa951009",
       "exported_at": "2026-11-06T11:47:27.072797",
       "path": "skills/camera-blocking/SKILL.md",
       "maturity": "standard"
@@ -354,9 +354,9 @@
     {
       "name": "context-window-hygiene",
       "source": "devin-bundle",
-      "purpose": "Use when a conversation is getting long and the agent seems to be forgetting earlier instructions, before adding MCP servers or rules files, when deciding whether to clear or compact the chat, or when context window budget feels tight. Covers lost-in-the-middle, clear-vs-compact, and lean-context hygiene.",
+      "purpose": "Use when a conversation grows long, instructions seem forgotten, context budget feels tight, or deciding clear versus compact. Covers lost-in-the-middle and lean-context hygiene.",
       "original_path": "%APPDATA%\\devin\\skills\\context-window-hygiene",
-      "export_hash": "2e8f1e0f293a761a5d3e130c1d14b81daf2b6cd36dc764292f2a91f3124387eb",
+      "export_hash": "d5d8615c6acb31caf1a2b0f519179f12c9d97bfa9e245e8be6c7177eafec96b3",
       "exported_at": "2026-11-02T20:52:47.097911",
       "maturity": "standard"
     },
@@ -440,8 +440,8 @@
     {
       "name": "data-analyst",
       "source": "devin-bundle (new, replicates cloud DANA agent)",
-      "purpose": "Use when the user asks to query a database, analyze data, create charts/visualizations, explore data patterns, or asks business questions about data. Replicates Devin cloud's Data Analyst Agent (DANA) for the CLI \u2014 SQL-first exploration, schema-aware querying, and seaborn-style visualizations via MCP data sources.",
-      "export_hash": "70d7b956b86a789387a5a7a931b0ba9718021543640e4ad13688add533e88f35",
+      "purpose": "Use when querying databases, analyzing data, creating charts/visualizations, exploring patterns, or answering business questions with SQL-first, schema-aware MCP data analysis.",
+      "export_hash": "4ecd6048767b4ecbdcde4e5640b4c7d77876117c88d87410ff20fe09debd147f",
       "exported_at": "2026-09-08T21:39:22.457280",
       "maturity": "standard"
     },
@@ -491,9 +491,9 @@
     {
       "name": "deep-mode",
       "source": "devin-bundle",
-      "purpose": "Use when the user says 'deep', 'deep search', 'deep research', 'research this thoroughly', or asks for exhaustive codebase exploration beyond a quick grep. Replicates Ask Devin's Deep Mode (!deep in Slack/Teams) for the CLI - multi-pass agentic search with citations, cross-file synthesis, and architecture mapping.",
+      "purpose": "Use when the user says deep, deep search, deep research, or asks for exhaustive multi-pass codebase exploration with citations, cross-file synthesis, and architecture mapping.",
       "original_path": "%APPDATA%\\devin\\skills\\deep-mode",
-      "export_hash": "8b35b13f6f11c4f8000d57c0f0d215dda5dcb859e5b75e5b69cfe78f434be839",
+      "export_hash": "1e75f47c61a57b053d2e027f71d91f4be78ff8035a9d01dfda75cde744ae74b2",
       "exported_at": "2026-11-02T20:52:47.097911",
       "maturity": "standard"
     },
@@ -509,9 +509,9 @@
     {
       "name": "device-repurpose",
       "source": "created:yt-batch2 #513",
-      "purpose": "Use when repurposing an existing device (TV, Kindle, iPad, AC, router, printer, embedded board) into agent-driven use \u2014 strip vendor services, deploy a custom controller/UI, verify. Encodes the recon -> strip -> redeploy -> verify pipeline on top of firmware-probe, devin-integrate, and computer-use ADB.",
+      "purpose": "Use when repurposing a TV, Kindle, iPad, AC, router, printer, or embedded board for agent-driven use; recon, strip vendor services, deploy controller/UI, verify.",
       "original_path": "%APPDATA%\\devin\\skills\\device-repurpose",
-      "export_hash": "e9c9c40e1b10d99bfa57610e7e4a5fe37e9d69b5179508c03627292abddaa70c",
+      "export_hash": "dbe2e65b6fa072fac7a15bf2487526d0aea3815207a6ef63f72b6cdd91d67806",
       "exported_at": "2026-11-11T13:25:38.996513",
       "maturity": "standard"
     },
@@ -638,8 +638,8 @@
     {
       "name": "fact-check",
       "source": "devin-bundle",
-      "purpose": "Use when the user asks to fact-check, tear apart, nitpick, or pre-publish-review an article, essay, blog post, or any markdown/text draft, verifying every checkable claim against online primary sources via adversarial checker subagents. Do not use for code review, security audits, or proofreading without factual verification.",
-      "export_hash": "e7eb6afde61ba4dcdde24ae5001dd8148faeb69c95d1e957953799c74560d0e0",
+      "purpose": "Use when fact-checking, nitpicking, or pre-publish reviewing articles, essays, posts, or markdown/text drafts by verifying checkable claims against primary sources. Not for code review or proofreading.",
+      "export_hash": "2956f23594425baf1c27989144a23234252f2343b7b8017c4e3875f197272cd5",
       "maturity": "standard"
     },
     {
@@ -758,9 +758,9 @@
     {
       "name": "github-actions",
       "source": "devin-bundle",
-      "purpose": "Use when writing or reviewing .github/workflows YAML files or debugging CI. GitHub Actions security and best practices - SHA-pinned actions, least-privilege permissions, script injection via PR context, pull_request_target dangers, secrets and OIDC, cache poisoning, matrix and artifacts.",
+      "purpose": "Use when writing or reviewing GitHub Actions workflows or debugging CI. Covers SHA pinning, least privilege, script injection, pull_request_target, secrets, OIDC, cache poisoning, matrix, artifacts.",
       "original_path": "%APPDATA%\\\\devin\\\\skills\\\\github-actions",
-      "export_hash": "3082063a636314bb6beb28e58f32250d850efe42e652a6c8454e2425cbce8bd4",
+      "export_hash": "3ac0f76daffc2af7f60cbc6ab7f99db4ae74dfa9b11ce648f67ee494ebab7cc5",
       "exported_at": "2026-10-30T14:43:55.745135",
       "maturity": "standard"
     },
@@ -873,8 +873,8 @@
     {
       "name": "intake",
       "source": "devin-bundle",
-      "purpose": "Use when SIZING a task or PR and deciding whether to split it, validating the \"intent\" field in tickets/specs/PRDs before implementation, or moving issues and external PRs through triage states (categorise, verify, grill, write agent-ready briefs). Feeds `planning`; does not author plans.",
-      "export_hash": "2a610fca6f6c246028ae403a5cc88cd0eba438677e3472a5e2a0375a66c6d420",
+      "purpose": "Use when sizing a task or PR, deciding whether to split it, validating ticket/spec/PRD intent, or moving issues through triage into agent-ready briefs. Feeds planning.",
+      "export_hash": "0b9c65e39b88a0d3db02df900038d0efce28ca032abae551e8e6f25388733812",
       "maturity": "standard"
     },
     {
@@ -905,8 +905,8 @@
     {
       "name": "knowledge-modeling",
       "source": "devin-bundle",
-      "purpose": "Use when building or refining a project's domain model, glossary, or bounded contexts, when validating tool outputs/data against a domain ontology before side effects, or when extracting entities, relations, evidence, and provenance from Markdown/plain text into a typed versioned knowledge graph under `.devin/`.",
-      "export_hash": "85e9587bde6a0d17ee1d92ac64f857eb1109bb6ec43f2a169baa08123cbc101d",
+      "purpose": "Use when building domain models, glossaries, bounded contexts, ontology validation, or extracting entities, relations, evidence, and provenance from text into a typed versioned knowledge graph.",
+      "export_hash": "3e4410f62ead051dcd8ac4d2d0ec3b1e15eac0a6601e61957ff9b19374b194af",
       "maturity": "standard"
     },
     {
@@ -1004,8 +1004,8 @@
     {
       "name": "mcp-governance",
       "source": "devin-bundle",
-      "purpose": "Use when considering adding an MCP server, when context feels bloated with tool definitions, when auditing which servers consume the most context budget, before committing mcp_config.json changes, or when deciding which servers to keep active per task. Estimates per-server tool-definition token cost and guides lazy enablement.",
-      "export_hash": "eb66664f06bdeb853dd685e11d12e278f2bce37608b6f812194546fcd79a9699",
+      "purpose": "Use when adding or auditing MCP servers, measuring tool-definition context cost, changing mcp_config.json, or deciding which servers stay active per task.",
+      "export_hash": "681745ad37ea91b4177e7c13b783d0e7c5dcc595303929c446100928b3114434",
       "maturity": "standard"
     },
     {
@@ -1081,16 +1081,16 @@
     {
       "name": "mobile-probe",
       "source": "devin-bundle",
-      "purpose": "Use when assessing a declared Android or iOS application under an engagement contract (static analysis, decompilation, runtime instrumentation on emulators/devices). Routes to extensions/offsec-tools/wrapper.py tools - jadx, apktool, mobsf, frida, objection. Methodology per OWASP MASVS/MASTG.",
-      "export_hash": "5a811812dcf933ac35dc0bdd114a769d26364cfada786f766a22ad04f03ae203",
+      "purpose": "Use when assessing declared Android or iOS apps under an engagement contract; static analysis, decompilation, runtime instrumentation, jadx, apktool, MobSF, Frida, objection, OWASP MASVS.",
+      "export_hash": "8736b316a598175670a51173a4b38150f13df2332c0f4c055e11976e2207dbbf",
       "maturity": "standard"
     },
     {
       "name": "montador-de-ideias",
       "source": "devin-bundle",
       "original_path": "%APPDATA%\\devin\\skills\\montador-de-ideias",
-      "purpose": "Use when assembling, expanding, or elevating a raw project idea or initial prompt into an ultra-detailed, first-principles dossier and compiled master prompt with journalistic OSINT market research, Tech Lead and Staff Architect justifications, atomic and modular hardening/optimization, and high-impact contact surfaces.",
-      "export_hash": "dd97beb0158d1a87f599703b7d6cfb57be80128d45abeed423eaf5507a45c313",
+      "purpose": "Use when assembling, expanding, or elevating a raw project idea or prompt into a detailed first-principles dossier and compiled master prompt with market research, architecture rationale, hardening, optimization, and impact surfaces.",
+      "export_hash": "c79644e6c8892f5955f7cdc337a4c626983b5cc6e9acad9ce2f67a3508cc2526",
       "exported_at": "2026-11-13T22:11:17.993979",
       "maturity": "standard"
     },
@@ -1106,8 +1106,8 @@
     {
       "name": "net-probe",
       "source": "devin-bundle",
-      "purpose": "Use when probing declared hosts or networks under an engagement contract (port/service scan, SMB/AD enumeration, TLS audit, vulnerability scan). Routes to extensions/offsec-tools/wrapper.py tools - nmap, masscan, netexec, enum4linux-ng, testssl.sh, openvas. Verify-not-exploit by default.",
-      "export_hash": "f49e0b709ce9b6ed3ffd2f9ecc406ddd9a202ab6ae63c2530826a5cf82cfa3b2",
+      "purpose": "Use when probing declared hosts or networks under an engagement contract; port/service scans, SMB/AD enumeration, TLS audit, vulnerability scans. Passive-first, verify not exploit.",
+      "export_hash": "28d40827b8ea2b5bcf0952f2568a1f1af1bdcca02b87c64779434d8fe8f55e35",
       "maturity": "standard"
     },
     {
@@ -1171,9 +1171,9 @@
     {
       "name": "phi-browser",
       "source": "external:Phi Browser 0.5.0.16 resources phi-browser-skill",
-      "purpose": "Use when the user needs browser automation or programmatic web interaction, especially Phi Browser; use for opening pages or URLs, filling forms, clicking, screenshots, extracting or scraping data, login flows, web-app testing, rendering checks, or exploratory QA. Prefer phi-browser when no browser is named; use another browser skill only when explicitly requested.",
+      "purpose": "Use when browser automation or programmatic web interaction is needed; opening pages, forms, clicks, screenshots, scraping, login flows, testing, rendering checks, or exploratory QA. Prefer Phi Browser by default.",
       "original_path": "%PROGRAMFILES%\\Phi Browser\resources\\phi-browser-skill",
-      "export_hash": "411f2c0ea54d71b7d2da26c2ec429a77a393a4ca946f41cbf1394a41dffafa8f",
+      "export_hash": "749f225d40e00c9b61b9724fde6d1849379219ec8b64a62eff1a964c094c4639",
       "exported_at": "2026-11-14",
       "maturity": "standard",
       "negative_triggers": [
@@ -1184,8 +1184,8 @@
     {
       "name": "planning",
       "source": "devin-bundle",
-      "purpose": "Use when AUTHORING a spec/PRD, implementation plan, or ticket breakdown from conversation \u2014 writing the artifacts, not running them. Hands off to `execution` once the plan exists. Also for decisions needing external input via questionnaire, or work too large for one session mapped as decision tickets (wayfinding).",
-      "export_hash": "8622234988d2c8b4f2c13f786c4b8ca96514c4bfd9a3b2b9f96a5b201de0241c",
+      "purpose": "Use when authoring a spec, PRD, implementation plan, ticket breakdown, questionnaire-dependent decision, or wayfinding map. Writes planning artifacts, then hands execution to execution.",
+      "export_hash": "14ef1845731c7edc2c095e47c7b04294bf9f1c0297bdff3342cfe44bd0cbad29",
       "maturity": "core"
     },
     {
@@ -1200,8 +1200,8 @@
     {
       "name": "playbook",
       "source": "devin-bundle (new, replicates cloud Playbook feature)",
-      "purpose": "Use when the user wants to create, refine, or use a reusable playbook for repeated tasks \u2014 a structured prompt template with Procedure, Specifications, Advice, Forbidden Actions, and Required-from-User sections. Replicates Devin cloud's Playbook feature (.devin.md files, macros, team/community library) for the CLI.",
-      "export_hash": "58d271b4d1414adefdf480bf85c8de11863e61eb74ca30cd3895027077c25b7e",
+      "purpose": "Use when creating, refining, or using a reusable playbook for repeated tasks; structured prompt templates with procedure, specifications, advice, forbidden actions, and required inputs.",
+      "export_hash": "03f36c76fc83e16167ff2cdeec80c1bf936012571a601a9174a155b11bc5391d",
       "exported_at": "2026-09-08T21:39:22.457423",
       "maturity": "standard"
     },
@@ -1233,10 +1233,10 @@
     {
       "name": "pre-publish-abuse-review",
       "source": "created:v3.24.x self-improvement",
-      "purpose": "Use when preparing to publish apps built with AI-generated code or vibecoded web apps and the owner wants dynamic abuse-path verification on their own local or staging deployment. Covers route probing, IDOR, cart/coupon/payment tampering, exposed keys/backends, prompt-shaped inputs, and self-hosted server exposure.",
+      "purpose": "Use when verifying abuse paths before publishing AI-built or vibecoded apps on owned local/staging deployments; route probing, IDOR, payment tampering, exposed keys, prompt-shaped inputs.",
       "exported_at": "2026-12-03",
       "maturity": "standard",
-      "export_hash": "2ad117f70a541dd9ce69d75a799886c94cfb316099a6f4f4ba62b3d0959f4dc3"
+      "export_hash": "68bcf7204220da94e9421c0d8f153e4a83c71b4a6c7003becc847d0aec0f49a1"
     },
     {
       "name": "primeagent-reference",
@@ -1250,16 +1250,16 @@
     {
       "name": "project-bootstrap",
       "source": "devin-bundle",
-      "purpose": "Use when starting work on a project that lacks a `.devin/` configuration, when the user wants to add skills/hooks/rules/local tools systematically, when configuring a repo's issue tracker + triage labels + domain docs for the engineering skills, or when setting up Husky pre-commit hooks with lint-staged/typecheck/tests.",
-      "export_hash": "bc97a94564c90f951a96898e3a571644ee5f320394401faef8cce85e428f126e",
+      "purpose": "Use when bootstrapping a project `.devin/` configuration, adding skills/hooks/rules/tools, configuring issue tracking and triage docs, or setting up pre-commit lint, typecheck, and tests.",
+      "export_hash": "38ee620166022e8da8b41cb7c2a481173f40657427095f5af2547858974c6719",
       "maturity": "standard"
     },
     {
       "name": "project-memory",
       "source": "devin-bundle",
-      "purpose": "Use when the session produces knowledge worth remembering across sessions, such as answered user questions, business rules, project conventions, failed approaches, reusable solutions, or decisions. Captures it with user approval and stores it as plain-text notes inside .devin/ for future retrieval.",
+      "purpose": "Use when session knowledge should persist across sessions; answered questions, business rules, conventions, failed approaches, reusable solutions, decisions. Captures with approval in `.devin/`.",
       "original_path": "%APPDATA%\\devin\\skills\\project-memory",
-      "export_hash": "fb782833f7ee39a497e83c7d07ca1a54b63bffb2d99f2148ff0a558ff6d064ea",
+      "export_hash": "e6e923f8ba1ba194dea9145993c2c19668922b8b77f0c5a7d7aaf56d6f3aad02",
       "exported_at": "2026-11-02T20:52:47.097911",
       "maturity": "standard",
       "trigger_phrases": [
@@ -1362,8 +1362,8 @@
     {
       "name": "retro",
       "source": "devin-bundle",
-      "purpose": "Use when conducting a retrospective on a coding session to improve the agent's environment for future runs \u2014 navigation pointers, automated guardrails, reviewer standards, rules-file hygiene, tool economy, information access. Lightweight per-session review; deeper self-improvement loops go to continuous-improvement.",
-      "export_hash": "4c634a066edf0690e931707fc99f004eca60ebf10b586f1f8b68148553d0d038",
+      "purpose": "Use when conducting a coding-session retrospective to improve future agent runs; navigation, guardrails, review standards, rules hygiene, tool economy, information access. Deep loops use continuous-improvement.",
+      "export_hash": "f84aa95ae726975247fbdefafef84b746342aaa8eaf9f6b3864212a58825814e",
       "maturity": "standard"
     },
     {
@@ -1484,9 +1484,9 @@
     {
       "name": "shell-safe",
       "source": "devin-bundle",
-      "purpose": "Use whenever running shell commands or writing .sh/.bash scripts. Prevents blanked files, wrong-directory deletes, and silent failures - same-file redirect truncation, empty-variable rm -rf, unquoted expansion, pipe exit-code swallowing, cd-then-delete traps, sed -i portability, tarbombs, verify-after-write discipline.",
+      "purpose": "Use when running shell commands or writing sh/bash scripts. Prevents blanked files, wrong-directory deletes, silent failures, redirect truncation, empty-variable rm, unquoted expansion, pipe exit loss, and tarbombs.",
       "original_path": "%APPDATA%\\\\devin\\\\skills\\\\shell-safe",
-      "export_hash": "8aec1af94e2ed15db2f9a0e3a7de6db34da3a593f50139e3999eaba3cf35f819",
+      "export_hash": "13d674d3bfa4bdf025d3f92ea4a67c1c1d1ec48b749de7d93556214c1cb33afd",
       "exported_at": "2026-10-30T14:43:55.745135",
       "maturity": "standard"
     },
@@ -1542,8 +1542,8 @@
     {
       "name": "system-control",
       "source": "devin-bundle",
-      "purpose": "Use when the task needs authorized OS-level control \u2014 process inventory, service status, bounded one-shot command execution, persistent owned sessions, event streams, or root-bound verified file copies \u2014 where native system APIs beat GUI computer-use. Routes to the system-control extension.",
-      "export_hash": "793f0db5e545eb67e19c2422c9123868b65fdc07e59cd1d0f1cbeb03ddc30988",
+      "purpose": "Use when authorized OS-level control is needed; process inventory, service status, bounded commands, persistent sessions, event streams, verified file copies, or native APIs instead of GUI automation.",
+      "export_hash": "ea6504b978f2d8473ee63cc20ef00856d7a814b21eefba48150f363802df45b6",
       "maturity": "standard"
     },
     {
@@ -1718,9 +1718,9 @@
     {
       "name": "vercel-react-best-practices",
       "source": "vendored:v3.19.0 vercel-labs/agent-skills (MIT)",
-      "purpose": "Use when writing, reviewing, or refactoring React/Next.js code for optimal performance. React and Next.js performance optimization guidelines from Vercel Engineering; triggers on tasks involving React components, Next.js pages, data fetching, bundle optimization, or performance improvements.",
+      "purpose": "Use when writing, reviewing, or refactoring React/Next.js for performance; components, pages, data fetching, bundle optimization, rendering, caching, or Core Web Vitals.",
       "original_path": "%APPDATA%\\devin\\skills\\vercel-react-best-practices",
-      "export_hash": "9d7f161f9e7ecdb93c338cef7d26807b66dd0d07bb15dc32de0a698fc1b9c492",
+      "export_hash": "3024f82bd5013aef3901e5f7e6fce91a38f4a0faf73a7fa12b645e964e6b1dd7",
       "exported_at": "2026-11-03T21:03:31.749175",
       "maturity": "standard"
     },
@@ -1763,8 +1763,8 @@
     {
       "name": "web-probe",
       "source": "devin-bundle",
-      "purpose": "Use when probing a declared web application or API for vulnerabilities under an engagement contract (OWASP-style checks, injection, auth, fuzzing, templated scans). Routes to extensions/offsec-tools/wrapper.py tools - zap-baseline, sqlmap, nuclei, ffuf. Passive-first; active scanning requires confirmation.",
-      "export_hash": "f51b52add4dec15fe7e0a58cd68657bd0dfc7dcc4f961cbc310b5a23879b8e5b",
+      "purpose": "Use when probing declared web applications or APIs under an engagement contract; OWASP checks, injection, auth, fuzzing, templated scans. Passive-first, active scanning requires confirmation.",
+      "export_hash": "7dd3572081c884c8ce4eff5070cad88cf0f32bd6d590a42debc22e3120487223",
       "maturity": "standard"
     },
     {

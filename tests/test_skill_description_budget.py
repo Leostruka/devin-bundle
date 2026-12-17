@@ -32,6 +32,22 @@ HIGH_COST_BATCH_3 = {
     "scan", "re-binary", "dead-wire", "binary-triage",
 }
 HIGH_COST_BATCH_3_MAX_CHARS = 2900
+HIGH_COST_BATCH_4 = {
+    "phi-browser", "animation-direction", "mcp-governance", "fact-check",
+    "project-bootstrap", "montador-de-ideias", "shell-safe", "retro",
+    "pre-publish-abuse-review", "playbook", "planning", "deep-mode",
+    "data-analyst", "ai-tools", "knowledge-modeling",
+}
+HIGH_COST_BATCH_4_MAX_CHARS = 2900
+HIGH_COST_BATCH_5 = {
+    "ask-bundle", "ai3d-gen", "web-probe", "context-window-hygiene",
+    "brag", "device-repurpose", "project-memory", "agentic-rag",
+    "camera-blocking", "mobile-probe", "vercel-react-best-practices",
+    "system-control", "intake", "net-probe", "github-actions",
+}
+HIGH_COST_BATCH_5_MAX_CHARS = 2900
+
+
 
 
 
@@ -76,3 +92,19 @@ def test_third_high_cost_description_batch_stays_compact():
     assert missing == []
     total = sum(len(descriptions[name]) for name in HIGH_COST_BATCH_3)
     assert total <= HIGH_COST_BATCH_3_MAX_CHARS
+
+
+def test_fourth_high_cost_description_batch_stays_compact():
+    descriptions = _descriptions()
+    missing = sorted(HIGH_COST_BATCH_4 - set(descriptions))
+    assert missing == []
+    total = sum(len(descriptions[name]) for name in HIGH_COST_BATCH_4)
+    assert total <= HIGH_COST_BATCH_4_MAX_CHARS
+
+
+def test_fifth_high_cost_description_batch_stays_compact():
+    descriptions = _descriptions()
+    missing = sorted(HIGH_COST_BATCH_5 - set(descriptions))
+    assert missing == []
+    total = sum(len(descriptions[name]) for name in HIGH_COST_BATCH_5)
+    assert total <= HIGH_COST_BATCH_5_MAX_CHARS

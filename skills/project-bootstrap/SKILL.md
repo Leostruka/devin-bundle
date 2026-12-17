@@ -1,6 +1,6 @@
 ---
 name: project-bootstrap
-description: Use when starting work on a project that lacks a `.devin/` configuration, when the user wants to add skills/hooks/rules/local tools systematically, when configuring a repo's issue tracker + triage labels + domain docs for the engineering skills, or when setting up Husky pre-commit hooks with lint-staged/typecheck/tests.
+description: Use when bootstrapping a project `.devin/` configuration, adding skills/hooks/rules/tools, configuring issue tracking and triage docs, or setting up pre-commit lint, typecheck, and tests.
 triggers: [user, model]
 ---
 

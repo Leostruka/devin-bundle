@@ -1,6 +1,6 @@
 ---
 name: data-analyst
-description: Use when the user asks to query a database, analyze data, create charts/visualizations, explore data patterns, or asks business questions about data. Replicates Devin cloud's Data Analyst Agent (DANA) for the CLI — SQL-first exploration, schema-aware querying, and seaborn-style visualizations via MCP data sources.
+description: Use when querying databases, analyzing data, creating charts/visualizations, exploring patterns, or answering business questions with SQL-first, schema-aware MCP data analysis.
 triggers: [user, model]
 ---
 

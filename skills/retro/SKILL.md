@@ -1,6 +1,6 @@
 ---
 name: retro
-description: Use when conducting a retrospective on a coding session to improve the agent's environment for future runs — navigation pointers, automated guardrails, reviewer standards, rules-file hygiene, tool economy, information access. Lightweight per-session review; deeper self-improvement loops go to continuous-improvement.
+description: Use when conducting a coding-session retrospective to improve future agent runs; navigation, guardrails, review standards, rules hygiene, tool economy, information access. Deep loops use continuous-improvement.
 triggers: [user]
 ---
 

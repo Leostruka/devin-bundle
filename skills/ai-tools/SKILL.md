@@ -1,6 +1,6 @@
 ---
 name: ai-tools
-description: Use when running local, offline-first ML tooling (mechanistic interpretability PoCs like refusal-direction ablation on local safetensors or the HF cache), when adding self-contained model experiments that print JSON, or when post-training, distilling (s1K/R1-style), or RLVR/GRPO-tuning a reasoning or domain model.
+description: Use when running local offline ML tooling, mechanistic interpretability experiments, self-contained JSON model experiments, post-training, distillation, or RLVR/GRPO tuning of reasoning or domain models.
 triggers: [user, model]
 ---
 

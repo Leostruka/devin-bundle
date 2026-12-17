@@ -1,6 +1,6 @@
 ---
 name: context-window-hygiene
-description: Use when a conversation is getting long and the agent seems to be forgetting earlier instructions, before adding MCP servers or rules files, when deciding whether to clear or compact the chat, or when context window budget feels tight. Covers lost-in-the-middle, clear-vs-compact, and lean-context hygiene.
+description: Use when a conversation grows long, instructions seem forgotten, context budget feels tight, or deciding clear versus compact. Covers lost-in-the-middle and lean-context hygiene.
 triggers: [user, model]
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: planning
-description: Use when AUTHORING a spec/PRD, implementation plan, or ticket breakdown from conversation — writing the artifacts, not running them. Hands off to `execution` once the plan exists. Also for decisions needing external input via questionnaire, or work too large for one session mapped as decision tickets (wayfinding).
+description: Use when authoring a spec, PRD, implementation plan, ticket breakdown, questionnaire-dependent decision, or wayfinding map. Writes planning artifacts, then hands execution to execution.
 triggers: [user, model]
 ---
 

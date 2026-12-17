@@ -1,6 +1,6 @@
 ---
 name: fact-check
-description: Use when the user asks to fact-check, tear apart, nitpick, or pre-publish-review an article, essay, blog post, or any markdown/text draft, verifying every checkable claim against online primary sources via adversarial checker subagents. Do not use for code review, security audits, or proofreading without factual verification.
+description: Use when fact-checking, nitpicking, or pre-publish reviewing articles, essays, posts, or markdown/text drafts by verifying checkable claims against primary sources. Not for code review or proofreading.
 triggers: [user, model]
 ---
 

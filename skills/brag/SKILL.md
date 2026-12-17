@@ -1,6 +1,6 @@
 ---
 name: brag
-description: Use when someone says /brag, let's brag about this, make a launch video, turn this into a video, or wants to share what they built. Turns the current project website into a short, polished, shareable launch video using Hyperframes, reading the project code directly with no live URL or screenshots needed.
+description: Use when asked to /brag, make a launch video, turn a project into a video, or share what was built. Creates a polished short launch video from project code without a live URL.
 
 triggers: [user]
 ---

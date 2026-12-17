@@ -1,6 +1,6 @@
 ---
 name: pre-publish-abuse-review
-description: Use when preparing to publish apps built with AI-generated code or vibecoded web apps and the owner wants dynamic abuse-path verification on their own local or staging deployment. Covers route probing, IDOR, cart/coupon/payment tampering, exposed keys/backends, prompt-shaped inputs, and self-hosted server exposure.
+description: Use when verifying abuse paths before publishing AI-built or vibecoded apps on owned local/staging deployments; route probing, IDOR, payment tampering, exposed keys, prompt-shaped inputs.
 preflight:
   runtime_deps:
     - curl

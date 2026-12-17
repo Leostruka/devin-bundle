@@ -1,6 +1,6 @@
 ---
 name: agentic-rag
-description: Use when implementing an agentic RAG product in a target project (support desk, knowledge assistant, evidence-gated Q&A). Playbook for the retrieve -> decision-gate -> answer-or-escalate architecture with multimodal index and human-review loop. Builds the system; does not answer questions with it.
+description: Use when implementing an agentic RAG product such as a support desk, knowledge assistant, or evidence-gated Q&A. Covers retrieve, decision gate, answer-or-escalate, multimodal index, and human review.
 triggers: [user, model]
 ---
 

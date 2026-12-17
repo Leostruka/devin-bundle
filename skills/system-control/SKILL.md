@@ -1,6 +1,6 @@
 ---
 name: system-control
-description: Use when the task needs authorized OS-level control — process inventory, service status, bounded one-shot command execution, persistent owned sessions, event streams, or root-bound verified file copies — where native system APIs beat GUI computer-use. Routes to the system-control extension.
+description: Use when authorized OS-level control is needed; process inventory, service status, bounded commands, persistent sessions, event streams, verified file copies, or native APIs instead of GUI automation.
 triggers: [user, model]
 ---
 

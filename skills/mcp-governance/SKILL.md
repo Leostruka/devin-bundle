@@ -1,6 +1,6 @@
 ---
 name: mcp-governance
-description: Use when considering adding an MCP server, when context feels bloated with tool definitions, when auditing which servers consume the most context budget, before committing mcp_config.json changes, or when deciding which servers to keep active per task. Estimates per-server tool-definition token cost and guides lazy enablement.
+description: Use when adding or auditing MCP servers, measuring tool-definition context cost, changing mcp_config.json, or deciding which servers stay active per task.
 triggers: [user, model]
 ---
 

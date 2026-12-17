@@ -1,6 +1,6 @@
 ---
 name: animation-direction
-description: Use when turning narrated video/audio into synced code-rendered motion graphics — narration -> timestamped transcript -> scene plan -> approval gate -> Remotion render -> ffmpeg composite. Covers the motion vocabulary, beat-to-visual mapping, scene-plan v2 schema, and the mandatory plan gate via extensions/asr + extensions/remotion-render.
+description: Use when turning narrated video/audio into synced code-rendered motion graphics; transcript, scene plan, approval gate, Remotion render, ffmpeg composite.
 ---
 
 # Animation Direction

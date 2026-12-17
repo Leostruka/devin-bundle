@@ -1,6 +1,6 @@
 ---
 name: project-memory
-description: Use when the session produces knowledge worth remembering across sessions, such as answered user questions, business rules, project conventions, failed approaches, reusable solutions, or decisions. Captures it with user approval and stores it as plain-text notes inside .devin/ for future retrieval.
+description: Use when session knowledge should persist across sessions; answered questions, business rules, conventions, failed approaches, reusable solutions, decisions. Captures with approval in `.devin/`.
 triggers: [user, model]
 ---
 

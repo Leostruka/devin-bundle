@@ -1,6 +1,6 @@
 ---
 name: montador-de-ideias
-description: Use when assembling, expanding, or elevating a raw project idea or initial prompt into an ultra-detailed, first-principles dossier and compiled master prompt with journalistic OSINT market research, Tech Lead and Staff Architect justifications, atomic and modular hardening/optimization, and high-impact contact surfaces.
+description: Use when assembling, expanding, or elevating a raw project idea or prompt into a detailed first-principles dossier and compiled master prompt with market research, architecture rationale, hardening, optimization, and impact surfaces.
 triggers: [user, model]
 ---
 

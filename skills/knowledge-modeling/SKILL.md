@@ -1,6 +1,6 @@
 ---
 name: knowledge-modeling
-description: Use when building or refining a project's domain model, glossary, or bounded contexts, when validating tool outputs/data against a domain ontology before side effects, or when extracting entities, relations, evidence, and provenance from Markdown/plain text into a typed versioned knowledge graph under `.devin/`.
+description: Use when building domain models, glossaries, bounded contexts, ontology validation, or extracting entities, relations, evidence, and provenance from text into a typed versioned knowledge graph.
 agent: architect
 triggers: [user, model]
 ---

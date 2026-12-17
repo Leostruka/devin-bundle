@@ -1,6 +1,6 @@
 ---
 name: ask-bundle
-description: Use when deciding which skill or flow fits your situation — the meta-router entry point for this bundle (direct specialist skills, multi-skill flows, local AFK issues), or when the request is vague and needs the quick-start menu. Routes then defers to the chosen specialist — does not execute the work itself.
+description: Use when deciding which bundle skill or flow fits, especially vague requests. Routes to specialist skills, multi-skill flows, or local AFK issues; it does not execute the work itself.
 triggers: [user, model]
 ---
 

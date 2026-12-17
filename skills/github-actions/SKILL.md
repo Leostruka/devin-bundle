@@ -1,6 +1,6 @@
 ---
 name: github-actions
-description: Use when writing or reviewing .github/workflows YAML files or debugging CI. GitHub Actions security and best practices - SHA-pinned actions, least-privilege permissions, script injection via PR context, pull_request_target dangers, secrets and OIDC, cache poisoning, matrix and artifacts.
+description: Use when writing or reviewing GitHub Actions workflows or debugging CI. Covers SHA pinning, least privilege, script injection, pull_request_target, secrets, OIDC, cache poisoning, matrix, artifacts.
 triggers: [user, model]
 allowed-tools: [read, exec, grep, edit]
 ---
