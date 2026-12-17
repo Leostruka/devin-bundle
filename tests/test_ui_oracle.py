@@ -206,15 +206,27 @@ def browser_endpoint(tmp_path_factory):
         # launcher tree, so tree-killing the launcher misses it.
         # whoever owns the debug port afterwards IS the browser.
         import re as _re
-        out = subprocess.run(["netstat", "-ano"], capture_output=True,
-                             text=True).stdout
-        for line in out.splitlines():
-            if "LISTENING" in line and _re.search(
-                    r":%d\s" % port, line):
-                owner = line.split()[-1]
-                subprocess.run(["taskkill", "/F", "/T", "/PID", owner],
-                               capture_output=True)
+        deadline = time.time() + 2
+        listening = False
+        while time.time() < deadline:
+            try:
+                with socket.create_connection(("127.0.0.1", port),
+                                              timeout=0.1):
+                    listening = True
+            except OSError:
+                listening = False
                 break
+            time.sleep(0.05)
+        if listening:
+            out = subprocess.run(["netstat", "-ano"], capture_output=True,
+                                 text=True).stdout
+            for line in out.splitlines():
+                if "LISTENING" in line and _re.search(
+                        r":%d\s" % port, line):
+                    owner = line.split()[-1]
+                    subprocess.run(["taskkill", "/F", "/T", "/PID", owner],
+                                   capture_output=True)
+                    break
     else:
         proc.kill()
     try:
@@ -230,12 +242,14 @@ def fixture_server():
     import threading
     handler = functools.partial(
         http.server.SimpleHTTPRequestHandler, directory=str(FIXTURES))
-    srv = http.server.HTTPServer(("127.0.0.1", 0), handler)
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    srv.daemon_threads = True
     port = srv.server_address[1]
     thread = threading.Thread(target=srv.serve_forever, daemon=True)
     thread.start()
     yield "http://127.0.0.1:%d" % port
     srv.shutdown()
+    srv.server_close()
 
 
 def run_cli(*argv, timeout=30):
@@ -275,21 +289,23 @@ def test_golden_suite_fp_fn(browser_endpoint, fixture_server, tmp_path):
         ["--expect-region-lit", "25,225,70,70,200,255"],
     ]
 
-    pos_pass = pos_total = 0
-    neg_pass = neg_total = 0
-    details = {"positive": [], "negative": []}
-    for spec in positives:
-        rc, out = run_cli("assert", "--endpoint", ep, *spec)
-        pos_total += 1
-        pos_pass += 1 if rc == 0 else 0
-        details["positive"].append(
-            {"spec": spec, "rc": rc, "verdict": out.get("verdict")})
-    for spec in negatives:
-        rc, out = run_cli("assert", "--endpoint", ep, *spec)
-        neg_total += 1
-        neg_pass += 1 if rc == 0 else 0
-        details["negative"].append(
-            {"spec": spec, "rc": rc, "verdict": out.get("verdict")})
+    pos_args = [item for spec in positives for item in spec]
+    neg_args = [item for spec in negatives for item in spec]
+    pos_rc, pos_out = run_cli("assert", "--endpoint", ep, *pos_args)
+    neg_rc, neg_out = run_cli("assert", "--endpoint", ep, *neg_args)
+    pos_results = pos_out.get("results") or []
+    neg_results = neg_out.get("results") or []
+    pos_total = len(pos_results)
+    pos_pass = sum(1 for r in pos_results if r.get("pass") is True)
+    neg_total = len(neg_results)
+    neg_pass = sum(1 for r in neg_results if r.get("pass") is True)
+    assert pos_total == len(positives), pos_out
+    assert neg_total == len(negatives), neg_out
+    assert pos_rc == 0, pos_out
+    details = {"positive": {"rc": pos_rc, "verdict": pos_out.get("verdict"),
+                            "results": pos_results},
+               "negative": {"rc": neg_rc, "verdict": neg_out.get("verdict"),
+                            "results": neg_results}}
 
     fp_rate = neg_pass / neg_total if neg_total else 0.0
     fn_rate = 1 - pos_pass / pos_total if pos_total else 0.0
