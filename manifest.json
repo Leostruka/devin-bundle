@@ -1926,7 +1926,7 @@
       "source": "devin-bundle",
       "purpose": "Use when creating, editing, or verifying skills before deployment, or agent-read rules, instructions, and pointer-driven docs.",
       "original_path": "%APPDATA%\\devin\\skills\\writing-skills",
-      "export_hash": "05856008a87e096d79a65b4c18502b06454d7bf9d13c15fefe9bc051c80e1924",
+      "export_hash": "a4ed96a396381a879a22cd10cbf661e583f5dbbe2c74ab3a86090851bddf2d46",
       "exported_at": "2026-09-08T21:39:22.452693",
       "maturity": "core"
     },
@@ -2090,7 +2090,7 @@
     {
       "name": "destructive-gate.py",
       "purpose": "PreToolUse hook \u2014 gates destructive operations",
-      "export_hash": "4c74f6378ed5a2d6ededed0d8984d606d658bbb359b9a6c454ed1e96ca899cfb",
+      "export_hash": "60d46d182c868cf6f951e2379fc86dd1a51a56e04c12eaefaab6da94e6038b07",
       "exported_at": "2026-11-17"
     },
     {
