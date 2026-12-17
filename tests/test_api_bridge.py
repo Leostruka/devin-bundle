@@ -923,3 +923,64 @@ def test_acp_mode_defaults_off_and_cli_reaches_serve(monkeypatch):
                         lambda args: captured.update(vars(args)))
     mod.main()
     assert captured["acp_mode"] == "smart"
+
+
+def test_acp_permission_request_fails_fast_without_command_echo():
+    """A client-routed permission request must not deadlock noninteractive bots."""
+
+    class PermissionWire(_FakeAcpWire):
+        def write(self, payload):
+            try:
+                msg = json.loads(payload)
+            except ValueError:
+                return
+            if msg.get("method") != "session/prompt":
+                return super().write(payload)
+            self.writes.append(payload)
+            self.lines.put(json.dumps({
+                "jsonrpc": "2.0", "id": "perm-1",
+                "method": "session/request_permission",
+                "params": {
+                    "sessionId": "s1",
+                    "toolCall": {
+                        "toolCallId": "call-1",
+                        "_meta": {
+                            "cognition.ai/editableCommand":
+                                "python -c print-secret",
+                            "cognition.ai/permissionRule": "Exec(python)",
+                        },
+                    },
+                    "options": [
+                        {"optionId": "allow_once", "name": "Allow",
+                         "kind": "allow_once"},
+                        {"optionId": "reject_once", "name": "Reject",
+                         "kind": "reject_once"},
+                    ],
+                },
+            }) + chr(10))
+
+    import tempfile
+    import time
+    fake = PermissionWire()
+    state = {"killed": False}
+
+    class Proc:
+        stdin = fake
+        def poll(self):
+            return None
+        def kill(self):
+            state["killed"] = True
+
+    b = mod.AcpBackend("devin", tempfile.gettempdir(), 5)
+    b._proc, b._q, b._seq = Proc(), fake.lines, 0
+    started = time.monotonic()
+    text, usage, err = b.prompt("run it", session_key="alpha")
+    elapsed = time.monotonic() - started
+    assert text == "" and usage is None
+    assert err and err[0] == "upstream"
+    assert "permission" in err[1] and "Exec(python)" in err[1]
+    assert "print-secret" not in err[1]
+    assert elapsed < 2.0
+    assert state["killed"] is True
+    assert b._proc is None
+    assert b.session_stats()["sessions"] == 0

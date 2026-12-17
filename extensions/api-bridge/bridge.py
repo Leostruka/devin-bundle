@@ -467,6 +467,23 @@ class AcpBackend:
                     "prompt": [{"type": "text", "text": text}]})
                 parts, usage, stop = [], None, "end_turn"
                 for m in self._read(self.timeout):
+                    if m.get("method") == "session/request_permission":
+                        params = m.get("params") or {}
+                        tool = params.get("toolCall") or {}
+                        meta = tool.get("_meta") or {}
+                        rule = str(meta.get("cognition.ai/permissionRule")
+                                   or tool.get("title") or "tool call")
+                        rule = " ".join(rule.split())[:120]
+                        try:
+                            self._proc.kill()
+                        except (AttributeError, OSError):
+                            pass
+                        self._proc = None
+                        self._sessions.clear()
+                        return "", None, (
+                            "upstream",
+                            "acp permission requested noninteractively for "
+                            f"{rule}; use --acp-mode smart or run interactively")
                     self._answer_fs(m)
                     upd = (m.get("params") or {}).get("update") or {}
                     if upd.get("sessionUpdate") == "agent_message_chunk":

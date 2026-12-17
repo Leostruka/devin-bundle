@@ -30,14 +30,17 @@ One process = serialized prompts; a fresh `session/new` per request
 keeps the OpenAI contract stateless.
 
 ACP sessions start in the CLI's current mode by default. In the observed
-default `accept-edits` mode, an exec request can wait for permission until
-the backend timeout because the bridge is non-interactive. For explicit
-bot operation, `--acp-mode smart` calls `session/set_mode` after every
-`session/new`; smart auto-approves actions the model judges safe. Live
-proof in a generated guardrails home: one harmless Python one-liner exec
-completed in 3.295s and returned `done` with real usage. `--acp-mode bypass`
-is available for high-risk operator-controlled automation and should not be
-exposed on a LAN without independent authorization controls.
+default `accept-edits` mode, an exec request emits a client-routed
+`session/request_permission` request. The noninteractive bridge now fails
+fast with an upstream permission error, terminates the poisoned ACP process,
+and never auto-approves or echoes the editable command. Live proof: the same
+harmless Python request returned the typed error in 2.624s instead of waiting
+for the backend timeout. For explicit bot operation, `--acp-mode smart` calls
+`session/set_mode` after every `session/new`; smart auto-approves actions the
+model judges safe. Live proof in a generated guardrails home: one harmless
+Python one-liner exec completed in 3.295s and returned `done` with real usage.
+`--acp-mode bypass` is available for high-risk operator-controlled automation
+and should not be exposed on a LAN without independent authorization controls.
 
 ### Lean config home
 
@@ -77,9 +80,9 @@ choosing this mode. The probe still authenticated through the existing user
 credential file; `--config-home` does not move or copy credentials.
 
 Hook loading evidence: a generated guardrails home was used in a live ACP
-probe that attempted one harmless exec. The call later timed out waiting for
-permission, but the copied `pre-exec-guard.py` hook fired first and wrote a
-real `hookrun` metric with exit code 0. This proves hook loading, not
+probe that attempted one harmless exec. The bridge failed the noninteractive
+permission flow fast, and the copied `pre-exec-guard.py` hook fired first and
+wrote a real `hookrun` metric with exit code 0. This proves hook loading, not
 autonomous exec completion.
 
 Keyed sessions (opt-in, ticket 05): clients that send only the current
