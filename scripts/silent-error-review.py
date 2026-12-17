@@ -113,7 +113,7 @@ def _line_may_contain_noise(line):
             or "advice" in lower or ("0" in lower and "fail" in lower))
 
 
-_SOURCE_STATEMENT_HINTS = ("import", "from", "except", "raise", "elif", "try", "finally")
+_SOURCE_STATEMENT_HINTS = ("import", "from", "except", "raise", "elif", "try", "finally", "def")
 _SOURCE_CONTEXT_HINTS = _SOURCE_STATEMENT_HINTS + (
     "def", "class", "assert", "re.compile", "#", "@pytest", "if")
 _SOURCE_PATH_HINTS = (".py:", ".js:", ".jsx:", ".ts:", ".tsx:", ".java:",
@@ -291,7 +291,8 @@ def _matching_error_indicators(text, indicator_pairs=None):
 # all shape-match error indicators when they are just code on screen.
 SOURCE_LINE_RE = _lazy_compile(
     r"^\s*(?:\d+[-:]\s*)?[+-]*\s*(?:import\s+\w+|from\s+\w+\s+import|except\b"
-    r"|raise\s+\w+|elif\s+.*:|try:|finally:|except\s+.*as\s+\w+)",
+    r"|raise\s+\w+|elif\s+.*:|try:|finally:|except\s+.*as\s+\w+"
+    r"|(?:async\s+)?def\s+\w+\s*\()",
     re.IGNORECASE)
 
 # Displayed source also carries error vocabulary inside comments, regex

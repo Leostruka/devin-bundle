@@ -1,0 +1,369 @@
+"""Behavioral tests for scripts/silent-error-review.py.
+
+Covers strong-error detection, source-display precision (grep/sed/cat
+output is data, not runtime failure), markdown/ledger history masking,
+meta-finding recursion guards, and overflow_path scanning. Migrated out
+of test_edge_y_gate_fixes.py when that file crossed the 800-line guard.
+"""
+import json
+import os
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SCRIPTS = os.path.join(ROOT, "scripts")
+
+
+def run_hook(script, payload, env_extra=None, timeout=20):
+    env = os.environ.copy()
+    env.update(env_extra or {})
+    return subprocess.run(
+        [sys.executable, os.path.join(SCRIPTS, script)],
+        input=json.dumps(payload), capture_output=True, text=True, encoding="utf-8", errors="replace",
+        timeout=timeout, env=env,
+    )
+
+
+def test_silent_error_failed_plus_warning_flagged(tmp_path):
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "pytest"},
+        "tool_response": {"success": True,
+                          "output": "==== 1 failed, 1 warning in 2.0s ====",
+                          "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert "additionalContext" in r.stdout
+    # finding recorded in the metrics sink (issues 67/68)
+    metrics = tmp_path / ".devin" / "ledgers" / "metrics.jsonl"
+    assert metrics.exists()
+    rec = json.loads(metrics.read_text(encoding="utf-8").splitlines()[-1])
+    assert rec["event"] == "silent-error-review"
+
+
+def test_silent_error_clean_output_silent(tmp_path):
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "ls"},
+        "tool_response": {"success": True, "output": "ok", "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert r.stdout.strip() == ""
+
+
+def test_silent_error_source_literals_not_flagged(tmp_path):
+    # Displayed Python source/test code contains error vocabulary as data;
+    # it must not be mistaken for runtime command failure output.
+    output = '''import re
+# exit code 1 is documented here
+ERROR = re.compile(r"exit code 1")
+def test_x():
+    "output": "==== 1 failed, 1 warning in 2.0s ===="
+    "ValueError: boom\\n", encoding="utf-8")
++# diff lines are source-shaped data too
++ERROR = re.compile(r"exit code 1")
++    "output": "==== 1 failed, 1 warning in 2.0s ===="
++        }, exit_code=2),
++++        }, exit_code=3),
++        traceback.print_exc(file=sys.stderr)
++        rc = 2 if blocked is not None or final_code == 2 else 0
++        a real error (e.g. "Warning: EACCES permission denied", "npm warn: npm ERR!").
+'''
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "sed -n '1,80p' x.py"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert r.stdout.strip() == ""
+
+
+def test_silent_error_markdown_history_not_flagged(tmp_path):
+    # Ledger/Markdown excerpts quote historical failures as evidence; the
+    # quoted examples are not failures in the command just executed.
+    output = ("- Evidence: experimental full suite `1 failed, 4189 passed`; restored.\n"
+              "| C41 | silent-error | cmd \"not recognized\", \"Access is denied\" | MELHOROU |\n"
+              ".devin/ledgers/RESUME-STATE.md:211:CI: original 2 failures FIXED by abc123 (confirmed gone).\n")
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "tail ledger.md"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert r.stdout.strip() == ""
+
+
+def test_silent_error_tdd_red_proof_history_not_flagged(tmp_path):
+    output = ("metric: initial red proof 7 failed and 44 passed; precision "
+              "hardening red proof 3 failed; final focused suite 53 passed "
+              "in 6.32s\n")
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "tail ledger.md"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert r.stdout.strip() == ""
+
+
+def test_silent_error_traceback_labels_and_references_not_flagged(tmp_path):
+    output = ("metric: benign-dense 1301.82ms and traceback-tail 852.18ms; "
+              "0 failed, 69 passed\n"
+              "scripts/silent-error-review.py:92:    literal hint. "
+              "Plain-error indicators require a colon, a raise/traceback\n"
+              "+        traceback.print_exc(file=sys.stderr)\n")
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "rg traceback scripts tests"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert r.stdout.strip() == ""
+
+
+def test_silent_error_traceback_prose_not_flagged(tmp_path):
+    output = ("metric: malformed input moved from traceback to explicit "
+              "JSON error; 0 failed, 9 passed\n"
+              "change: tightened traceback token boundaries for displayed "
+              "source precision\n"
+              "metric: traceback labels failed red before precision routing; "
+              "final suite passed\n")
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "tail ledger.md"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert r.stdout.strip() == ""
+
+
+def test_silent_error_grep_path_prefixed_python_source_not_flagged(tmp_path):
+    output = ("scripts/x.py:8:import traceback\n"
+              "scripts/x.py:20:def render():\n"
+              "scripts/x.py:42:    traceback.print_exc(file=sys.stderr)\n"
+              "scripts/x.py:92:    literal hint. Plain-error indicators "
+              "require a colon, a raise/traceback\n")
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "rg traceback scripts"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert r.stdout.strip() == ""
+
+
+def test_silent_error_single_grep_annotated_error_variable_not_flagged(tmp_path):
+    output = "scripts/x.py:42:    error: str = \"x\"\n"
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "rg 'error:' scripts/x.py"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert r.stdout.strip() == ""
+
+
+def test_silent_error_annotated_shape_from_build_still_flagged(tmp_path):
+    output = "scripts/x.py:42: error: str = \"x\" is not assignable\n"
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "python build.py"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert "additionalContext" in r.stdout
+
+
+def test_silent_error_path_prefixed_compiler_error_still_flagged(tmp_path):
+    output = ("scripts/x.py:8:import traceback\n"
+              "scripts/x.py:20:def render():\n"
+              "scripts/x.py:42: error: type mismatch in render\n")
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "python build.py"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert "additionalContext" in r.stdout
+
+
+def test_silent_error_grep_source_literals_not_flagged(tmp_path):
+    # ripgrep output prefixes displayed source with path:line:. Quoted error
+    # vocabulary in that source remains evidence/data, not runtime output.
+    output = ("tests/test_x.py:48:  code, out = run_silent_check(\"Process exited with code 255\")\n"
+              "tests/test_x.py:54:  code, out = run_silent_check(\"PermissionError: [Errno 13] EACCES\")\n"
+              "tests/test_x.py:78:  code, out = run_silent_check(\"npm ERR! code ELIFECYCLE\")\n")
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "rg silent tests"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert r.stdout.strip() == ""
+
+
+def test_silent_error_prior_review_findings_not_recursive(tmp_path):
+    """Quoted silent-error findings are telemetry/meta evidence, not a new
+    runtime failure; otherwise every investigation of hook noise re-triggers
+    the hook and amplifies the noise being measured."""
+    output = '''10:16:28 exec reported success but the output contains error indicators: re.compile(r"exit code 1")
+Silent-error review flagged this tool result:
+- exec reported success but the output contains error indicators: ==== 1 failed ====
+'''
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "python analyze_metrics.py"},
+        "tool_response": {"success": True, "output": output, "error": None},
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert r.stdout.strip() == ""
+
+
+def test_silent_error_def_default_rc_in_displayed_source_not_flagged(tmp_path):
+    # Reproduced live 2026-12-17: `sed -n` on store.py flagged
+    # `def _fail(message, rc=2, **extra):` because the default argument
+    # rc=2 shape-matches the non-zero exit-code indicator. A def line is
+    # unambiguous source, never runtime error output.
+    output = (
+        "import json\n"
+        "\n"
+        "def _fail(message, rc=2, **extra):\n"
+        "    result = {\"error\": message}\n"
+        "\n"
+        "\n"
+        "class X:\n"
+        "    pass\n")
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "sed -n '1,80p' extensions/output-evidence/store.py"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert r.stdout.strip() == ""
+
+
+def test_silent_error_async_def_default_exit_code_not_flagged(tmp_path):
+    output = (
+        "import asyncio\n"
+        "\n"
+        "async def fetch(rc=2, retries=3):\n"
+        "    return rc\n")
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "cat server.py"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert r.stdout.strip() == ""
+
+
+def test_silent_error_runtime_rc_line_still_flagged(tmp_path):
+    # Positive control: a genuine runtime line carrying a non-zero rc is
+    # not source-shaped and must still fire.
+    output = "worker finished\nprocess rc=2 after crash\n"
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "./run-worker"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert "additionalContext" in r.stdout
+
+
+def test_silent_error_traceback_with_def_frame_still_flagged(tmp_path):
+    # Positive control: filtering the def source line inside a traceback
+    # frame must never hide the canonical traceback/exception signal.
+    output = (
+        "Traceback (most recent call last):\n"
+        "  File \"x.py\", line 3, in <module>\n"
+        "    def f(x=1/0):\n"
+        "ZeroDivisionError: division by zero\n")
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "python x.py"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert "additionalContext" in r.stdout
+
+
+def test_silent_error_runtime_failure_still_flagged(tmp_path):
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "pytest"},
+        "tool_response": {"success": True,
+                          "output": "==== 1 failed, 1 warning in 2.0s ====",
+                          "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert "additionalContext" in r.stdout
+
+
+def test_silent_error_overflow_path_scanned(tmp_path):
+    # Truncated results carry overflow_path to the complete output (12.17+);
+    # the hook must scan that file so errors at the cut-off tail are caught.
+    overflow = tmp_path / "full.txt"
+    overflow.write_text(
+        "X" * 30000 + "\nTraceback (most recent call last):\n"
+        "ValueError: boom\n", encoding="utf-8")
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "big"},
+        "tool_response": {"success": True,
+                          "output": "X" * 20440,
+                          "error": None,
+                          "overflow_path": str(overflow)},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert "additionalContext" in r.stdout
+    assert "ValueError" in r.stdout
+
+
+def test_silent_error_missing_overflow_fails_soft(tmp_path):
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "ls"},
+        "tool_response": {"success": True, "output": "ok", "error": None,
+                          "overflow_path": str(tmp_path / "absent.txt")},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert r.stdout.strip() == ""
