@@ -1,6 +1,6 @@
 ---
 name: context-hygiene
-description: Use when context grows large, instructions are forgotten, or processing documents/logs over 50k tokens. Covers clear vs compact, lost-in-the-middle, context folding, token/compute/MCP cost guards, subagent fan-out, and effort choice.
+description: Use when context grows large, instructions are forgotten, or processing documents/logs over 50k tokens. Covers clear vs compact, lost-in-the-middle, context folding, MCP/token cost, and effort choice.
 triggers: [user, model]
 ---
 

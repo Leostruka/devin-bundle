@@ -1,6 +1,6 @@
 ---
 name: montador-de-ideias
-description: Use when assembling, expanding, or elevating a raw project idea or prompt into a detailed first-principles dossier and compiled master prompt with market research, architecture rationale, hardening, optimization, and impact surfaces.
+description: Use when assembling, expanding, or elevating a raw project idea into a first-principles dossier and compiled master prompt with research, architecture, hardening, optimization, and impact analysis.
 triggers: [user, model]
 ---
 

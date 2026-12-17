@@ -1,6 +1,6 @@
 ---
 name: pr-review
-description: Use when the user asks to review a Pull Request on GitHub with inline comments and code suggestions via the GitHub API. Enforces a repeatable cycle of check -> comment/suggest -> check next, with a gates ledger for evidence.
+description: Use when reviewing a GitHub Pull Request with inline comments and suggestions through the GitHub API, with repeatable check cycles and evidence gates.
 version: 1.0.0
 model: swe-2-1-max
 subagent: true

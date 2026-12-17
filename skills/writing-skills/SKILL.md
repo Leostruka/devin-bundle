@@ -1,6 +1,6 @@
 ---
 name: writing-skills
-description: Use when creating new skills, editing existing skills, verifying skills work before deployment, or when creating/editing any document an agent must read (`.devin/global_rules.md`, `.devin/rules/*.md`, docs reached by pointer).
+description: Use when creating, editing, or verifying skills before deployment, or agent-read rules, instructions, and pointer-driven docs.
 triggers: [user, model]
 ---
 

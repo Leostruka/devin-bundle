@@ -66,8 +66,8 @@
     {
       "name": "agent-reach",
       "source": "devin-bundle",
-      "purpose": "Use when researching trends or public sources across credential-free channels (YouTube transcripts/metadata, RSS/Atom feeds). Routes to extensions/agent-reach/wrapper.py, a whitelist passthrough to the agent-reach CLI (`get` grammar)",
-      "export_hash": "33cd3d8d2da2190b3bc5ca2ba42217d89374b9a8da9feef63038c2725f27a788",
+      "purpose": "Use when researching trends or public sources through credential-free channels such as YouTube transcripts/metadata or RSS/Atom feeds. Routes to the agent-reach CLI whitelist wrapper.",
+      "export_hash": "6435f72d1713f5afdc654b687a6a5208282979ce66ff39bf9c47a085b7cc4617",
       "maturity": "standard",
       "trigger_phrases": [
         "youtube metadata",
@@ -160,8 +160,8 @@
     {
       "name": "api-spec",
       "source": "devin-bundle",
-      "purpose": "Use when the user wants to design, review, or document an API (REST, OpenAPI, versioning, error models, contract testing, authentication), or when generating/maintaining OpenAPI specs as machine-readable context for AI agents.",
-      "export_hash": "c642f063070a1dc924cd1ce5f43534908aa7961f29ff799f272932cb9f5e57cf",
+      "purpose": "Use when designing, reviewing, documenting, or generating machine-readable API contracts, especially REST/OpenAPI with versioning, errors, testing, and authentication.",
+      "export_hash": "71da998a10fe4e7059cc18da3d727550e317d8153463ab5de21502bd03be817d",
       "maturity": "standard",
       "trigger_phrases": [
         "openapi spec",
@@ -347,8 +347,8 @@
     {
       "name": "context-hygiene",
       "source": "devin-bundle",
-      "purpose": "Use when context grows large, instructions are forgotten, or processing documents/logs over 50k tokens. Covers clear vs compact, lost-in-the-middle, context folding, token/compute/MCP cost guards, subagent fan-out, and effort choice.",
-      "export_hash": "ae18da368a3ceef9cc4190d59488312aab1d1e18b6fed1379fedeec3a395936c",
+      "purpose": "Use when context grows large, instructions are forgotten, or processing documents/logs over 50k tokens. Covers clear vs compact, lost-in-the-middle, context folding, MCP/token cost, and effort choice.",
+      "export_hash": "a0ecace7ff382c94c8f635406ec6a994db571ec915e4f47de6c2959f9c9ac7eb",
       "maturity": "core"
     },
     {
@@ -595,9 +595,9 @@
     {
       "name": "edge-cases",
       "source": "devin-bundle",
-      "purpose": "Use when implementing a feature or bugfix, and before declaring done. Enumerate inputs/states/failure modes before coding, defend boundaries while coding, adversarially self-review the diff after. Prevents happy-path-only code.",
+      "purpose": "Use when implementing features or bugfixes and before declaring done. Enumerate inputs, states, and failure modes; defend boundaries; adversarially review the diff.",
       "original_path": "%APPDATA%\\\\devin\\\\skills\\\\edge-cases",
-      "export_hash": "f9a00a1431d3fa2a19d134ef1d51a28990094633178c21d058d5bf3449236621",
+      "export_hash": "e1d90b6aeb39c530cdc20915799ea171912e3691d32cfbcf0dc1c1e900ad245e",
       "exported_at": "2026-10-30T14:43:55.745135",
       "maturity": "standard"
     },
@@ -814,8 +814,8 @@
     {
       "name": "image-forensics",
       "source": "devin-bundle",
-      "purpose": "Use when checking whether an image is a real camera capture or synthetic, tagging media provenance, verifying visual evidence, or validating ai3d-gen source photos. Covers PRNU noise residuals, EXIF/XMP/C2PA, and PCE scoring.",
-      "export_hash": "b74a5eeb62b53edddc5ebf2a7635ed049e9b448d7d60514a074b1b622b6c2c02",
+      "purpose": "Use when checking whether an image is a real camera capture or synthetic, verifying media provenance, or scoring PRNU, EXIF/XMP, C2PA, and PCE evidence.",
+      "export_hash": "9119bdd5a37db875ffd58a5f7f98292f7807bc8a61042eb305a86387046e537c",
       "maturity": "standard"
     },
     {
@@ -864,9 +864,9 @@
     {
       "name": "inference-optimisation",
       "source": "vendored:sybil-solutions/inference-optimisation-skill (MIT), adapted",
-      "purpose": "Use when optimizing or benchmarking a local LLM server (vLLM, SGLang, llama.cpp, ExLlama/TabbyAPI, MLX, TensorRT-LLM), including tok/s, speculative decoding, KV cache, TTFT, startup, memory caps, and full-context stability.",
+      "purpose": "Use when optimizing or benchmarking local LLM servers (vLLM, SGLang, llama.cpp, MLX); throughput, speculative decoding, KV cache, TTFT, startup, memory, or long-context stability.",
       "original_path": "%APPDATA%\\devin\\skills\\inference-optimisation",
-      "export_hash": "b35f01c7f63b2cd6b64474f11e91cad36fb4e0f80856f78558bd39e0808be89f",
+      "export_hash": "e0ce2a5ce120e9632b3c4e671d88fc74844d20e3241207991823a921395be376",
       "exported_at": "2026-11-26T10:49:46.330675+00:00",
       "maturity": "standard"
     },
@@ -1089,8 +1089,8 @@
       "name": "montador-de-ideias",
       "source": "devin-bundle",
       "original_path": "%APPDATA%\\devin\\skills\\montador-de-ideias",
-      "purpose": "Use when assembling, expanding, or elevating a raw project idea or prompt into a detailed first-principles dossier and compiled master prompt with market research, architecture rationale, hardening, optimization, and impact surfaces.",
-      "export_hash": "c79644e6c8892f5955f7cdc337a4c626983b5cc6e9acad9ce2f67a3508cc2526",
+      "purpose": "Use when assembling, expanding, or elevating a raw project idea into a first-principles dossier and compiled master prompt with research, architecture, hardening, optimization, and impact analysis.",
+      "export_hash": "b79e172be6097f421065ad13744d9fb5dae1e90677285fe29e3f3620bfc955c4",
       "exported_at": "2026-11-13T22:11:17.993979",
       "maturity": "standard"
     },
@@ -1148,15 +1148,15 @@
     {
       "name": "operate-blender",
       "source": "devin-bundle",
-      "purpose": "Use when creating, manipulating, rendering, animating, or exporting 3D content such as scenes, models, characters, environments, stylized art, or procedural geometry. Routes to headless Blender through extensions/blender-operator.",
-      "export_hash": "d9f920c0a5494050d79e09d32b23de903aa2d22612daa213e597f2c9f505e89f",
+      "purpose": "Use when creating, manipulating, rendering, animating, or exporting 3D scenes, models, characters, environments, stylized art, or procedural geometry through headless Blender.",
+      "export_hash": "cc521910ca98b2e465c4d3fc5d409bcf2eb17ce71e959400f44ba1e508186abf",
       "maturity": "standard"
     },
     {
       "name": "operate-godot",
       "source": "devin-bundle",
-      "purpose": "Use when the user asks to build, inspect, import assets into, or export a Godot 4 project headlessly (realtime 3D delivery, game scenes, interactive world execution). Uses godot --headless --script CLI; no GUI. Free/MIT engine.",
-      "export_hash": "8f4226fbab9efdcce01454984f0bdbecf4ef656dd292513290c973e1dda6f979",
+      "purpose": "Use when building, inspecting, importing assets into, or exporting Godot 4 game projects headlessly through the CLI; no GUI.",
+      "export_hash": "90ce4b30448f8da6a8efa6ebc7700fecfe67fabda3235ab0b853887129cbfecd",
       "maturity": "standard"
     },
     {
@@ -1224,9 +1224,9 @@
     {
       "name": "pr-review",
       "source": "devin-bundle",
-      "purpose": "Use when the user asks to review a Pull Request on GitHub with inline comments and code suggestions via the GitHub API. Enforces a repeatable cycle of check -> comment/suggest -> check next, with a gates ledger for evidence.",
+      "purpose": "Use when reviewing a GitHub Pull Request with inline comments and suggestions through the GitHub API, with repeatable check cycles and evidence gates.",
       "original_path": "%APPDATA%\\devin\\skills\\pr-review",
-      "export_hash": "c46e38c969e548b34a88b5bea81075d2168dd7139971d31faf86b80ef636e864",
+      "export_hash": "247df82f6ed379dc1a34e32f9428ac5ad282b218af40d5fd8002c9cc41d8ceb7",
       "exported_at": "2026-11-02T20:52:47.097911",
       "maturity": "standard"
     },
@@ -1477,8 +1477,8 @@
     {
       "name": "setup-pre-commit",
       "source": "devin-bundle",
-      "purpose": "Use when setting up Husky pre-commit hooks with lint-staged (Prettier), type checking, and tests in the current repo. Covers adding pre-commit hooks, configuring Husky, lint-staged, or commit-time formatting/typechecking/testing.",
-      "export_hash": "406e973badc6d89b4d2f336d4b18ec400866db9d33646db1416e71472314b7d1",
+      "purpose": "Use when setting up Husky pre-commit hooks, lint-staged Prettier, type checking, or commit-time tests in the current repository.",
+      "export_hash": "cc7c0414ad25e0d902d1856184bb641ed9cb29d33ba2ecaecfef642c745cb850",
       "maturity": "standard"
     },
     {
@@ -1502,8 +1502,8 @@
     {
       "name": "skill-discovery",
       "source": "devin-bundle",
-      "purpose": "Use when starting any non-trivial task, before taking any action a skill might apply to, when the user asks how to do something, when no skill seems to match, or when discovering, installing, or evaluating a new skill for Devin CLI.",
-      "export_hash": "42acd800d6884efa59745886ae02c7fa8ea6bf9bde258a4f8ce867608ca29c63",
+      "purpose": "Use when starting non-trivial work, before acting when a skill might apply, when unsure how to proceed, or when discovering, installing, or evaluating Devin CLI skills.",
+      "export_hash": "01be1c3435ae1315c53acfcb9af9f1405d62578c387b6f76d292c1ff76d0e9f4",
       "exported_at": "2026-11-13T09:25:17.324362",
       "maturity": "core",
       "trigger_phrases": [
@@ -1526,8 +1526,8 @@
     {
       "name": "social-midia",
       "source": "devin-bundle",
-      "purpose": "Use when drafting, posting, scheduling, or analyzing LinkedIn, X/Twitter, Instagram, Facebook, TikTok, YouTube, Threads, or Reddit content, or when using official APIs or cross-network publishing. Routes to per-network skills.",
-      "export_hash": "9f3002f9bae48fb430967296a6eea11ab86ff1755aa7991684f70795dcb659c6",
+      "purpose": "Use when drafting, posting, scheduling, or analyzing social content across LinkedIn, X/Twitter, Instagram, Facebook, TikTok, YouTube, Threads, or Reddit.",
+      "export_hash": "ab8933597d4054291f5792105ac758381edd77898e6302d8713b86725013d86e",
       "maturity": "standard"
     },
     {
@@ -1643,8 +1643,8 @@
     {
       "name": "tts",
       "source": "devin-bundle",
-      "purpose": "Use when generating speech, narration, voiceover, or any text-to-speech audio locally. Routes to extensions/voicebox/wrapper.py, an HTTP client for a user-started voicebox backend (jamiepine/voicebox, FastAPI on 127.0.0.1:17493).",
-      "export_hash": "d1384f0e857d47dc95e78f23ec7b144ae7cffe85e3582adebf7c5d7cabf86b40",
+      "purpose": "Use when generating local speech, narration, voiceover, or text-to-speech audio through a user-started voicebox backend.",
+      "export_hash": "28df93b7652ab6e75b729d33e517d33e40619bbe8e814eb4a49cf2c530f33c76",
       "maturity": "standard"
     },
     {
@@ -1813,9 +1813,9 @@
     {
       "name": "writing-skills",
       "source": "devin-bundle",
-      "purpose": "Use when creating new skills, editing existing skills, verifying skills work before deployment, or when creating/editing any document an agent must read (`.devin/global_rules.md`, `.devin/rules/*.md`, docs reached by pointer).",
+      "purpose": "Use when creating, editing, or verifying skills before deployment, or agent-read rules, instructions, and pointer-driven docs.",
       "original_path": "%APPDATA%\\devin\\skills\\writing-skills",
-      "export_hash": "f2115d5dee4a1a2542558266e788500f2037f932fd77826c787cb54bff7a891d",
+      "export_hash": "05856008a87e096d79a65b4c18502b06454d7bf9d13c15fefe9bc051c80e1924",
       "exported_at": "2026-09-08T21:39:22.452693",
       "maturity": "core"
     },

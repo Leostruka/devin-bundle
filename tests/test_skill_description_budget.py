@@ -74,6 +74,15 @@ HIGH_COST_BATCH_8 = {
 HIGH_COST_BATCH_8_MAX_CHARS = 2900
 
 
+HIGH_COST_BATCH_9 = {
+    "montador-de-ideias", "context-hygiene", "agent-reach",
+    "skill-discovery", "operate-blender", "tts", "setup-pre-commit",
+    "operate-godot", "edge-cases", "writing-skills", "social-midia",
+    "api-spec", "image-forensics", "pr-review", "inference-optimisation",
+}
+HIGH_COST_BATCH_9_MAX_CHARS = 2500
+
+
 def _descriptions():
     rows = {}
     for path in sorted((ROOT / "skills").glob("*/SKILL.md")):
@@ -155,3 +164,11 @@ def test_eighth_high_cost_description_batch_stays_compact():
     assert missing == []
     total = sum(len(descriptions[name]) for name in HIGH_COST_BATCH_8)
     assert total <= HIGH_COST_BATCH_8_MAX_CHARS
+
+
+def test_ninth_high_cost_description_batch_stays_compact():
+    descriptions = _descriptions()
+    missing = sorted(HIGH_COST_BATCH_9 - set(descriptions))
+    assert missing == []
+    total = sum(len(descriptions[name]) for name in HIGH_COST_BATCH_9)
+    assert total <= HIGH_COST_BATCH_9_MAX_CHARS

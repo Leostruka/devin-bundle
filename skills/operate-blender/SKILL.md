@@ -1,6 +1,6 @@
 ---
 name: operate-blender
-description: Use when creating, manipulating, rendering, animating, or exporting 3D content such as scenes, models, characters, environments, stylized art, or procedural geometry. Routes to headless Blender through extensions/blender-operator.
+description: Use when creating, manipulating, rendering, animating, or exporting 3D scenes, models, characters, environments, stylized art, or procedural geometry through headless Blender.
 ---
 
 # Operate Blender

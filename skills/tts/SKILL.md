@@ -1,6 +1,6 @@
 ---
 name: tts
-description: Use when generating speech, narration, voiceover, or any text-to-speech audio locally. Routes to extensions/voicebox/wrapper.py, an HTTP client for a user-started voicebox backend (jamiepine/voicebox, FastAPI on 127.0.0.1:17493).
+description: Use when generating local speech, narration, voiceover, or text-to-speech audio through a user-started voicebox backend.
 triggers: [user, model]
 ---
 

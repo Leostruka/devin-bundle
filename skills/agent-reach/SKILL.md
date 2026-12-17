@@ -1,6 +1,6 @@
 ---
 name: agent-reach
-description: Use when researching trends or public sources across credential-free channels (YouTube transcripts/metadata, RSS/Atom feeds). Routes to extensions/agent-reach/wrapper.py, a whitelist passthrough to the agent-reach CLI (`get` grammar)
+description: Use when researching trends or public sources through credential-free channels such as YouTube transcripts/metadata or RSS/Atom feeds. Routes to the agent-reach CLI whitelist wrapper.
 preflight:
   runtime_deps:
     - agent-reach CLI on PATH or uv tool run agent-reach

@@ -1,6 +1,6 @@
 ---
 name: operate-godot
-description: Use when the user asks to build, inspect, import assets into, or export a Godot 4 project headlessly (realtime 3D delivery, game scenes, interactive world execution). Uses godot --headless --script CLI; no GUI. Free/MIT engine.
+description: Use when building, inspecting, importing assets into, or exporting Godot 4 game projects headlessly through the CLI; no GUI.
 ---
 
 # Operate Godot (headless)

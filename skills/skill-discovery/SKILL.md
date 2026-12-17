@@ -1,6 +1,6 @@
 ---
 name: skill-discovery
-description: Use when starting any non-trivial task, before taking any action a skill might apply to, when the user asks how to do something, when no skill seems to match, or when discovering, installing, or evaluating a new skill for Devin CLI.
+description: Use when starting non-trivial work, before acting when a skill might apply, when unsure how to proceed, or when discovering, installing, or evaluating Devin CLI skills.
 triggers: [user, model]
 ---
 

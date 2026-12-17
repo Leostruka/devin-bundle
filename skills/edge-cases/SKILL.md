@@ -1,6 +1,6 @@
 ---
 name: edge-cases
-description: Use when implementing a feature or bugfix, and before declaring done. Enumerate inputs/states/failure modes before coding, defend boundaries while coding, adversarially self-review the diff after. Prevents happy-path-only code.
+description: Use when implementing features or bugfixes and before declaring done. Enumerate inputs, states, and failure modes; defend boundaries; adversarially review the diff.
 triggers: [user, model]
 allowed-tools: [read, grep, find_file_by_name, exec, edit]
 ---

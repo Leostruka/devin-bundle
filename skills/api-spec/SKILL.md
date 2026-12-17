@@ -1,6 +1,6 @@
 ---
 name: api-spec
-description: Use when the user wants to design, review, or document an API (REST, OpenAPI, versioning, error models, contract testing, authentication), or when generating/maintaining OpenAPI specs as machine-readable context for AI agents.
+description: Use when designing, reviewing, documenting, or generating machine-readable API contracts, especially REST/OpenAPI with versioning, errors, testing, and authentication.
 triggers: [user, model]
 ---
 
