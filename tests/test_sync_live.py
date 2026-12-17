@@ -168,3 +168,78 @@ def test_repo_only_evals_are_rejected(tmp_path):
     payload = json.loads(proc.stdout)
     assert "repo-only" in json.dumps(payload)
     assert not (live / ".devin" / "evals" / "codegraph" / "scorecard-20261209.json").exists()
+
+
+def _repo_with(repo, rel, content):
+    path = repo / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8")
+    return path
+
+
+def test_corrupt_skill_frontmatter_never_reaches_live(tmp_path):
+    # Incident 2026-12-17: a batch edit concatenated the description tail
+    # with the following preflight key, producing invalid YAML; reconcile
+    # byte-copied it to the live install and the skill loader dropped the
+    # skill until the next sync. Content validation must refuse the copy.
+    live = tmp_path / "live"
+    live.mkdir()
+    repo = tmp_path / "repo"
+    _repo_with(repo, "skills/sk-x/SKILL.md",
+               "---\nname: sk-x\n"
+               "description: Use when x ends here.reflight:\n"
+               "  runtime_deps: []\ntriggers: [user, model]\n---\nbody\n")
+    proc = _run(["skills/sk-x/SKILL.md", "--live", str(live),
+                 "--repo", str(repo), "--no-record"])
+    assert proc.returncode != 0
+    payload = json.loads(proc.stdout)
+    assert not payload["ok"]
+    assert "skills/sk-x/SKILL.md" in json.dumps(payload)
+    assert not (live / "skills" / "sk-x" / "SKILL.md").exists()
+
+
+def test_valid_skill_frontmatter_still_syncs(tmp_path):
+    live = tmp_path / "live"
+    live.mkdir()
+    repo = tmp_path / "repo"
+    _repo_with(repo, "skills/sk-x/SKILL.md",
+               "---\nname: sk-x\ndescription: Use when x.\n"
+               "triggers: [user, model]\n---\nbody\n")
+    proc = _run(["skills/sk-x/SKILL.md", "--live", str(live),
+                 "--repo", str(repo), "--no-record"])
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert (live / "skills" / "sk-x" / "SKILL.md").is_file()
+
+
+def test_python_syntax_error_never_reaches_live(tmp_path):
+    live = tmp_path / "live"
+    live.mkdir()
+    repo = tmp_path / "repo"
+    _repo_with(repo, "scripts/broken.py", "def broken(:\n    pass\n")
+    proc = _run(["scripts/broken.py", "--live", str(live),
+                 "--repo", str(repo), "--no-record"])
+    assert proc.returncode != 0
+    assert not (live / "scripts" / "broken.py").exists()
+
+
+def test_invalid_json_never_reaches_live(tmp_path):
+    live = tmp_path / "live"
+    live.mkdir()
+    repo = tmp_path / "repo"
+    _repo_with(repo, "manifest.json", "{not valid json\n")
+    proc = _run(["manifest.json", "--live", str(live),
+                 "--repo", str(repo), "--no-record"])
+    assert proc.returncode != 0
+    assert not (live / "manifest.json").exists()
+
+
+def test_plain_markdown_passes_without_validation(tmp_path):
+    # Non-structural content stays out of scope: docs are free prose.
+    live = tmp_path / "live"
+    live.mkdir()
+    repo = tmp_path / "repo"
+    _repo_with(repo, ".devin/docs/FREE.md", "any: [weird\ncontent\n")
+    proc = _run([".devin/docs/FREE.md", "--live", str(live),
+                 "--repo", str(repo), "--no-record"])
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert (live / "docs" / "FREE.md").is_file()

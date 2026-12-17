@@ -60,6 +60,72 @@ def _live_rel(repo_rel):
     return norm
 
 
+def _content_problem(src, norm):
+    """Structural validation before copy: corrupt managed content must
+    never reach the live install.
+
+    Incident 2026-12-17: a batch edit concatenated a SKILL.md description
+    tail with the following preflight key, producing invalid YAML, and the
+    sync propagated it live where the skill loader dropped the skill until
+    the next repair. Byte-copying is only safe when the structural types
+    that machines parse are proven parseable first. Prose documents are
+    deliberately out of scope.
+    """
+    try:
+        raw = src.read_bytes()
+    except OSError:
+        return None  # copy-path errors are reported downstream
+    if norm.endswith(".json"):
+        try:
+            json.loads(raw.decode("utf-8-sig"))
+        except (ValueError, UnicodeDecodeError) as exc:
+            return "invalid JSON: " + str(exc).split("\n")[0][:120]
+    elif norm.endswith(".py"):
+        try:
+            compile(raw, norm, "exec")
+        except (SyntaxError, ValueError) as exc:
+            return "python syntax error: " + str(exc).split("\n")[0][:120]
+    elif "/SKILL.md" in norm.replace("\\", "/"):
+        text = raw.decode("utf-8", errors="replace")
+        if not text.startswith("---"):
+            return "SKILL.md missing frontmatter fence"
+        end = text.find("\n---", 3)
+        if end < 0:
+            return "SKILL.md frontmatter not terminated"
+        frontmatter = text[3:end]
+        fmt = _skill_format_module()
+        if fmt is None:
+            return None  # validator unavailable: fail open, audit catches drift
+        try:
+            issues = fmt.frontmatter_yaml_issues(frontmatter)
+        except Exception as exc:
+            return "frontmatter validation error: " + str(exc)[:80]
+        if issues:
+            return "; ".join(issues)[:160]
+    return None
+
+
+_FMT_MODULE = "unloaded"
+
+
+def _skill_format_module():
+    """Lazy cached import of validate-skill-format by file path; the dashed
+    filename is not importable through the normal module system."""
+    global _FMT_MODULE
+    if _FMT_MODULE != "unloaded":
+        return _FMT_MODULE
+    import importlib.util
+    path = Path(__file__).with_name("validate-skill-format.py")
+    try:
+        spec = importlib.util.spec_from_file_location("validate_skill_format", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _FMT_MODULE = mod
+    except (OSError, ImportError, AttributeError, ValueError):
+        _FMT_MODULE = None
+    return _FMT_MODULE
+
+
 def _default_live():
     if sys.platform == "win32":
         return str(Path.home() / "AppData" / "Roaming" / "devin")
@@ -106,6 +172,10 @@ def main(argv=None):
             continue
         if not src.is_file():
             errors.append(f"{rel}: not found in repo")
+            continue
+        problem = _content_problem(src, norm_probe)
+        if problem:
+            errors.append(f"{rel}: content validation refused sync: {problem}")
             continue
         dst = live / _live_rel(rel)
         try:
