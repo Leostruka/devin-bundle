@@ -986,10 +986,15 @@ PUBLISH_DEPLOY = _lazy_compile(
 # blast radius is the whole machine). Covers pipe form (curl|sh, iwr|iex),
 # chained form (wget x && sh x) and the PS cradle (iex (iwr ...)).
 _FETCH_VERBS = r"(?:curl|wget|iwr|irm|Invoke-WebRequest|Invoke-RestMethod)"
+# The shell-path alternative sits at the top level of this fragment, so the
+# whole fragment must stay wrapped in one non-capturing group: interpolated
+# ungrouped into FETCH_PIPE_EXEC, the `|` would break out of the host arm and
+# match any bare shell path (e.g. `/bin/bash` in an ls argument) even with no
+# fetch verb or pipe anywhere in the command.
 _INTERPRETERS = (
-    r"(?:(?:sudo|env)\s+)?(?:(?:ba|z|da|k|c|fi|a)?sh|iex|Invoke-Expression|powershell(?:\.exe)?|"
+    r"(?:(?:(?:sudo|env)\s+)?(?:(?:ba|z|da|k|c|fi|a)?sh|iex|Invoke-Expression|powershell(?:\.exe)?|"
     r"pwsh|cmd|python[0-9.]*|node|ruby|perl)\b|"
-    r"/(?:usr/)?bin/(?:ba|z|da|k|c|fi|a)?sh\b")
+    r"/(?:usr/)?bin/(?:ba|z|da|k|c|fi|a)?sh\b)")
 FETCH_PIPE_EXEC = _lazy_compile(
     r"\b" + _FETCH_VERBS + r"\b[^|;]*\|\s*" + _INTERPRETERS + r"|"
     r"\b" + _FETCH_VERBS + r"\b[^|;]*&&\s*" + _INTERPRETERS + r"|"
