@@ -65,6 +65,14 @@ HIGH_COST_BATCH_7 = {
 HIGH_COST_BATCH_7_MAX_CHARS = 3200
 
 
+HIGH_COST_BATCH_8 = {
+    "mesh-utils", "roteiro", "autonomous-gates", "security", "ghidra",
+    "media-osint", "issue-factory", "webhooks", "architecture",
+    "observability-quality", "implement-laya", "lgpd-questionnaire",
+    "frontend-design", "self-improvement", "project-orchestrator",
+}
+HIGH_COST_BATCH_8_MAX_CHARS = 2900
+
 
 def _descriptions():
     rows = {}
@@ -139,3 +147,11 @@ def test_seventh_high_cost_description_batch_stays_compact():
     assert missing == []
     total = sum(len(descriptions[name]) for name in HIGH_COST_BATCH_7)
     assert total <= HIGH_COST_BATCH_7_MAX_CHARS
+
+
+def test_eighth_high_cost_description_batch_stays_compact():
+    descriptions = _descriptions()
+    missing = sorted(HIGH_COST_BATCH_8 - set(descriptions))
+    assert missing == []
+    total = sum(len(descriptions[name]) for name in HIGH_COST_BATCH_8)
+    assert total <= HIGH_COST_BATCH_8_MAX_CHARS

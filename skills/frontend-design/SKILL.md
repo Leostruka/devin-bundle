@@ -1,6 +1,6 @@
 ---
 name: frontend-design
-description: Use when building new UI or reshaping an existing one and the result must look distinctive and intentional, not templated. Guides aesthetic direction, typography, layout, and copy so the page has a specific point of view for this brief.
+description: Use when building or reshaping UI that must look distinctive and intentional rather than templated. Guides aesthetic direction, typography, layout, copy, and point of view.
 triggers: [user, model]
 ---
 

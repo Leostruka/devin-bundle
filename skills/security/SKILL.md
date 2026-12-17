@@ -1,6 +1,6 @@
 ---
 name: security
-description: Use when auditing code, dependencies, or infrastructure for security issues (SAST, dependency scanning, secret leak detection, OWASP-style checks), or when checking that a project or change follows secure defaults before committing or deploying.
+description: Use when auditing code, dependencies, or infrastructure for vulnerabilities, secret leaks, OWASP issues, or secure defaults before commit or deploy.
 triggers: [user, model]
 ---
 

@@ -173,8 +173,8 @@
     {
       "name": "architecture",
       "source": "devin-bundle",
-      "purpose": "Use when designing modules, seams, and adapters, when evaluating module depth and identifying deepening opportunities in a codebase, or when modernizing legacy code incrementally (strangler-fig, seams, characterization tests, safe extraction).",
-      "export_hash": "6ec05c955b639f933a76062c025c200526918100baaeda3b97dd5d29d5db0738",
+      "purpose": "Use when designing modules, seams, or adapters, evaluating module depth, or modernizing legacy code incrementally with strangler-fig, characterization tests, and safe extraction.",
+      "export_hash": "0a270fb4c6557eb0d0cb327aedf9004329f5244db038b356251e962d58832bc9",
       "maturity": "standard"
     },
     {
@@ -212,9 +212,9 @@
     {
       "name": "autonomous-gates",
       "source": "devin-bundle",
-      "purpose": "Use when running long-horizon or multi-step tasks where quality must be verified before proceeding, when the user asks for \"autonomous mode\" or \"run unattended\", or when a task has explicit acceptance criteria that must pass before declaring done.",
+      "purpose": "Use when running long-horizon or multi-step work needing verified quality gates, autonomous/unattended runs, or explicit acceptance criteria before declaring done.",
       "original_path": "%APPDATA%\\devin\\skills\\autonomous-gates",
-      "export_hash": "a4829267f99217357b4032b2ea69d1dd65a4f426b66e05fbb1ce30fd8b267d03",
+      "export_hash": "3c44675cd02489d47f067090532c11b27a9a9ed436604946baffba6fb692fa7c",
       "exported_at": "2026-11-02T20:52:47.097911",
       "maturity": "standard"
     },
@@ -690,8 +690,8 @@
     {
       "name": "frontend-design",
       "source": "devin-bundle",
-      "purpose": "Use when building new UI or reshaping an existing one and the result must look distinctive and intentional, not templated. Guides aesthetic direction, typography, layout, and copy so the page has a specific point of view for this brief.",
-      "export_hash": "4dfb4f46dca06afbab3a80fbb0100b83924d04efa40e176ef4b747f3c98490db",
+      "purpose": "Use when building or reshaping UI that must look distinctive and intentional rather than templated. Guides aesthetic direction, typography, layout, copy, and point of view.",
+      "export_hash": "06be09992e684c99c2db4ac14bd9fdf12d225209f9682f8c452a4a289a528db6",
       "exported_at": "2026-11-13T08:50:22.026078",
       "maturity": "standard",
       "trigger_phrases": [
@@ -724,9 +724,9 @@
     {
       "name": "ghidra",
       "source": "devin-bundle",
-      "purpose": "Use when analyzing raw firmware images (ARM/Thumb embedded), dumped flash, or binaries without symbols - importing at a custom base address, seeding function discovery, and dumping decompiled output + xrefs for offline study via Ghidra headless.",
+      "purpose": "Use when analyzing raw ARM/Thumb firmware, dumped flash, or symbol-less binaries with Ghidra headless; import, seed function discovery, and dump decompilation plus xrefs.",
       "original_path": "%APPDATA%\\\\devin\\\\skills\\\\ghidra",
-      "export_hash": "85adb85681e9ff0e072d5f295e3e64e0db13a16734ced17169e6118fa2d74f50",
+      "export_hash": "915a33a724416e3f7fcefffad472ff2a9cf2e0c60ea23e9c6be29c1e58deefbd",
       "exported_at": "2026-10-30T14:43:55.745135",
       "maturity": "standard"
     },
@@ -848,8 +848,8 @@
     {
       "name": "implement-laya",
       "source": "devin-bundle",
-      "purpose": "Use when a task needs fast typed decisions \u2014 classification, triage, scoring, guardrails, moderation, or model routing \u2014 over text/JSON states, or when integrating the `laya` engine (non-autoregressive decision model) into a user's codebase.",
-      "export_hash": "4df2dd3986f77d7902e97a8215f01177033b3ccd64e113107d69913c576e3d80",
+      "purpose": "Use when fast typed decisions such as classification, triage, scoring, guardrails, moderation, or model routing are needed over text/JSON, or when integrating the laya engine.",
+      "export_hash": "42d730e30cee64ef677d9ef6f7b2f19dd1b38177c101c7f19c07bc5ab810a8c6",
       "maturity": "standard"
     },
     {
@@ -889,8 +889,8 @@
     {
       "name": "issue-factory",
       "source": "devin-bundle",
-      "purpose": "Use when running a batch of ready implementation issues through one factory pipeline; intake, risk tiering, parallel implementers in worktrees, graded gates, risk-tiered review, and one PR per issue. Use afk-loop for sequential unattended work.",
-      "export_hash": "9212e92b7a5c1136fa94ebc23e280f02ae319a4c0fd20ed91da54dcee7fb6bb1",
+      "purpose": "Use when running ready implementation issues through one factory pipeline with intake, risk tiering, parallel worktrees, graded gates/review, and one PR per issue. Use afk-loop for sequential unattended work.",
+      "export_hash": "7a43683e8450ad858053cd4edea22b9f5da34e55cbfc643b2d7a48d3b3d4e0f0",
       "maturity": "standard"
     },
     {
@@ -959,9 +959,9 @@
     {
       "name": "lgpd-questionnaire",
       "source": "created:reels-7-eval #448",
-      "purpose": "Use when the user asks for an LGPD/data-protection compliance review of an app or service - data inventory, legal basis, third-party sharing, subject rights, breach response. Produces an evidence-cited compliance matrix, not legal advice.",
+      "purpose": "Use when reviewing LGPD/data-protection compliance for apps or services; data inventory, legal basis, sharing, subject rights, breach response. Produces an evidence-cited matrix, not legal advice.",
       "original_path": "%APPDATA%\\devin\\skills\\lgpd-questionnaire",
-      "export_hash": "63da1c7b1610f9e35e26afee3c2e159ea8b3ad211dfdb4ab68bab250a1e0a706",
+      "export_hash": "1c44a9cf6b4fc844ba598a380cc3109588b1db14e93ccfd4cc298035a5df34cc",
       "exported_at": "2026-11-10T07:33:38.105749",
       "maturity": "standard"
     },
@@ -1020,8 +1020,8 @@
     {
       "name": "media-osint",
       "source": "devin-bundle",
-      "purpose": "Use when extracting multimodal evidence from supported public YouTube or Instagram URLs; caption digests, bounded ffmpeg contact sheets, local ASR transcripts, evidence cards, verification tables, OSINT, competitor teardown, or bundle analysis.",
-      "export_hash": "8576f22f6f6a982f1f5c28ae1018a249d05f17afb71e97c60f7c8002d3bf93eb",
+      "purpose": "Use when extracting multimodal evidence from public YouTube or Instagram URLs; captions, bounded ffmpeg contact sheets, local ASR, evidence cards, verification tables, OSINT, or teardown.",
+      "export_hash": "1e4883805bf951ac3700280b703e7230b5d7b0dc0587e516fb0b626812e5d7de",
       "maturity": "standard",
       "trigger_phrases": [
         "media osint",
@@ -1074,8 +1074,8 @@
     {
       "name": "mesh-utils",
       "source": "devin-bundle",
-      "purpose": "Use when the user asks to inspect, convert, clean, or validate mesh/3D scene files (OBJ, STL, GLB, FBX, USD) via trimesh, PyMeshLab, or pxr. Routes to extensions/mesh-utils/meshops.py. Lightweight stdlib CLI; deps are pip-installed only when needed.",
-      "export_hash": "fa6b2fcca33fd6bea04e90d7d31b7762d7b0e6238a8a2a0d6f38b3acfc0380c7",
+      "purpose": "Use when inspecting, converting, cleaning, or validating mesh/3D files (OBJ, STL, GLB, FBX, USD) with trimesh, PyMeshLab, or pxr. Routes to extensions/mesh-utils/meshops.py.",
+      "export_hash": "15bc7c85f26892d15d4c4e4b139dfbd2b1bd733d9798ac08c98c9a22590cf7ac",
       "maturity": "standard"
     },
     {
@@ -1122,10 +1122,10 @@
     {
       "name": "observability-quality",
       "source": "created:Devin bundle",
-      "purpose": "Use when adding logging, metrics, tracing, error monitoring, linting, architecture testing, or test infrastructure. Covers OpenTelemetry, Sentry, Datadog, Grafana, Biome, ESLint, ArchUnit, commitlint, Knip, Playwright, and coverage strategy.",
+      "purpose": "Use when adding logging, metrics, tracing, error monitoring, linting, architecture testing, or test infrastructure. Covers OpenTelemetry, Sentry, Grafana, Biome, ESLint, Playwright, and coverage.",
       "original_path": "%APPDATA%\\devin\\skills\\observability-quality",
       "exported_at": "2026-09-08T21:39:22.442248",
-      "export_hash": "d199774e5da1f45a05c14ef52d74b5fd04a94dc8caf7e54e4595e0d12575f0cb",
+      "export_hash": "701f7aaba6df315ef584c095aee5876c6c9d8712a63ba0bc3535d277de945516",
       "maturity": "standard"
     },
     {
@@ -1272,8 +1272,8 @@
     {
       "name": "project-orchestrator",
       "source": "devin-bundle",
-      "purpose": "Use when driving a project from an empty folder or fuzzy idea to a delivered product with CI/CD, specialist subagents, delegation contracts, methodology documentation, verified research, and an excellence gate over the real user path.",
-      "export_hash": "898d8f8e6a090c2eedf9800a4285dd77bb59a1674d53bc0df87ea0e980689af0",
+      "purpose": "Use when driving an empty folder or fuzzy idea to a delivered product with CI/CD, specialist subagents, delegation contracts, verified research, and an excellence gate over the real user path.",
+      "export_hash": "2c87f06e1fd933182fcd9d3a7ce0fb80b1226b819bf164138d396f26a2b7d70f",
       "maturity": "standard"
     },
     {
@@ -1378,9 +1378,9 @@
     {
       "name": "roteiro",
       "source": "created:issue-345 agenda-roteiro A-03",
-      "purpose": "Use when planning a day against a real calendar - pack tasks into actual free slots, re-plan when meetings move, and flag what fits vs. what slips. Composes with extensions/gcal for free/busy data and scheduled-turns for the recurring morning run.",
+      "purpose": "Use when planning a day against a real calendar; pack tasks into free slots, re-plan moved meetings, and flag what fits or slips. Uses extensions/gcal free/busy data.",
       "original_path": "%APPDATA%\\devin\\skills\\roteiro",
-      "export_hash": "c5e98a67840814e580a0702534d555db969052c31dfb1c21743dbfa3e1875151",
+      "export_hash": "29998b757e012cf0b7552c0de72b52ff9fc193691e97b5abebcbbf33a9463f04",
       "exported_at": "2026-11-06T00:00:00",
       "maturity": "standard"
     },
@@ -1427,8 +1427,8 @@
     {
       "name": "security",
       "source": "devin-bundle",
-      "purpose": "Use when auditing code, dependencies, or infrastructure for security issues (SAST, dependency scanning, secret leak detection, OWASP-style checks), or when checking that a project or change follows secure defaults before committing or deploying.",
-      "export_hash": "64502f1f8e6dfb0a541513726ac9240048628710d234b066bef0b1e6fa3fd84d",
+      "purpose": "Use when auditing code, dependencies, or infrastructure for vulnerabilities, secret leaks, OWASP issues, or secure defaults before commit or deploy.",
+      "export_hash": "80481b1c953a36579a3d061155e54eca28b1dfda57959fd9edf6fe8cbe9e3211",
       "maturity": "standard"
     },
     {
@@ -1461,8 +1461,8 @@
     {
       "name": "self-improvement",
       "source": "devin-bundle",
-      "purpose": "Use when improving the agent/bundle itself; use for validated self-improvement loops, recurring failure capture as skills/rules/hooks, harness research, subagent A2A or dispatch decisions. Use memory-management for user/project facts.",
-      "export_hash": "d8149b51475b577b6468324d4fafd7e4ecdee48c168103bf1ea3a9def1a5dbff",
+      "purpose": "Use when improving the agent/bundle itself through validated loops, recurring-failure capture as skills/rules/hooks, harness research, or subagent dispatch decisions. Use memory-management for user/project facts.",
+      "export_hash": "96d89be4840bd347c59432b59554f680dca4c15c2f5acd1ec663e66c795bf105",
       "maturity": "standard"
     },
     {
@@ -1770,9 +1770,9 @@
     {
       "name": "webhooks",
       "source": "devin-bundle",
-      "purpose": "Use when building or debugging endpoints that receive third-party callbacks (payments, GitHub, ERP). Webhook receiver discipline - signature verification, idempotency by event id, fast acknowledge with background processing, replay protection.",
+      "purpose": "Use when building or debugging webhook endpoints for third-party callbacks; signature verification, event-id idempotency, fast acknowledge/background work, replay protection.",
       "original_path": "%APPDATA%\\\\devin\\\\skills\\\\webhooks",
-      "export_hash": "87989b7bd81accd3e019fb548ff2dc5f95743fe9ebb2c09590bc0b6e915c0924",
+      "export_hash": "858ef9dbac5c8956b9acd8fe5221eb29905275fcb3a2afe5556b6db8e3d8ca80",
       "exported_at": "2026-10-30T14:43:55.745135",
       "maturity": "standard"
     },

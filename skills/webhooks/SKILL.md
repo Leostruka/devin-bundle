@@ -1,6 +1,6 @@
 ---
 name: webhooks
-description: Use when building or debugging endpoints that receive third-party callbacks (payments, GitHub, ERP). Webhook receiver discipline - signature verification, idempotency by event id, fast acknowledge with background processing, replay protection.
+description: Use when building or debugging webhook endpoints for third-party callbacks; signature verification, event-id idempotency, fast acknowledge/background work, replay protection.
 triggers: [user, model]
 allowed-tools: [read, grep, find_file_by_name, write, edit, exec]
 ---

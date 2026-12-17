@@ -1,6 +1,6 @@
 ---
 name: ghidra
-description: Use when analyzing raw firmware images (ARM/Thumb embedded), dumped flash, or binaries without symbols - importing at a custom base address, seeding function discovery, and dumping decompiled output + xrefs for offline study via Ghidra headless.
+description: Use when analyzing raw ARM/Thumb firmware, dumped flash, or symbol-less binaries with Ghidra headless; import, seed function discovery, and dump decompilation plus xrefs.
 triggers: [user, model]
 allowed-tools: [read, exec, write, edit]
 ---

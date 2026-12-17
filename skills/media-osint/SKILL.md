@@ -1,6 +1,6 @@
 ---
 name: media-osint
-description: Use when extracting multimodal evidence from supported public YouTube or Instagram URLs; caption digests, bounded ffmpeg contact sheets, local ASR transcripts, evidence cards, verification tables, OSINT, competitor teardown, or bundle analysis.
+description: Use when extracting multimodal evidence from public YouTube or Instagram URLs; captions, bounded ffmpeg contact sheets, local ASR, evidence cards, verification tables, OSINT, or teardown.
 preflight:
   runtime_deps:
     - yt-dlp

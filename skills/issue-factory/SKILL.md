@@ -1,6 +1,6 @@
 ---
 name: issue-factory
-description: Use when running a batch of ready implementation issues through one factory pipeline; intake, risk tiering, parallel implementers in worktrees, graded gates, risk-tiered review, and one PR per issue. Use afk-loop for sequential unattended work.
+description: Use when running ready implementation issues through one factory pipeline with intake, risk tiering, parallel worktrees, graded gates/review, and one PR per issue. Use afk-loop for sequential unattended work.
 triggers: [user, model]
 ---
 

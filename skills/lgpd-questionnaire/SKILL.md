@@ -1,6 +1,6 @@
 ---
 name: lgpd-questionnaire
-description: Use when the user asks for an LGPD/data-protection compliance review of an app or service - data inventory, legal basis, third-party sharing, subject rights, breach response. Produces an evidence-cited compliance matrix, not legal advice.
+description: Use when reviewing LGPD/data-protection compliance for apps or services; data inventory, legal basis, sharing, subject rights, breach response. Produces an evidence-cited matrix, not legal advice.
 triggers: [user, model]
 ---
 

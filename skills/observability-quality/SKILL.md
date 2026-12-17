@@ -1,6 +1,6 @@
 ---
 name: observability-quality
-description: Use when adding logging, metrics, tracing, error monitoring, linting, architecture testing, or test infrastructure. Covers OpenTelemetry, Sentry, Datadog, Grafana, Biome, ESLint, ArchUnit, commitlint, Knip, Playwright, and coverage strategy.
+description: Use when adding logging, metrics, tracing, error monitoring, linting, architecture testing, or test infrastructure. Covers OpenTelemetry, Sentry, Grafana, Biome, ESLint, Playwright, and coverage.
 triggers: [user, model]
 allowed-tools: [read, grep, glob, find_file_by_name, edit, write, exec]
 ---

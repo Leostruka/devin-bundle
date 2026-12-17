@@ -1,6 +1,6 @@
 ---
 name: architecture
-description: Use when designing modules, seams, and adapters, when evaluating module depth and identifying deepening opportunities in a codebase, or when modernizing legacy code incrementally (strangler-fig, seams, characterization tests, safe extraction).
+description: Use when designing modules, seams, or adapters, evaluating module depth, or modernizing legacy code incrementally with strangler-fig, characterization tests, and safe extraction.
 agent: architect
 triggers: [user, model]
 ---

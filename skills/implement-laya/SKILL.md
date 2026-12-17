@@ -1,6 +1,6 @@
 ---
 name: implement-laya
-description: Use when a task needs fast typed decisions — classification, triage, scoring, guardrails, moderation, or model routing — over text/JSON states, or when integrating the `laya` engine (non-autoregressive decision model) into a user's codebase.
+description: Use when fast typed decisions such as classification, triage, scoring, guardrails, moderation, or model routing are needed over text/JSON, or when integrating the laya engine.
 argument-hint: What decision should the engine make?
 triggers: [user, model]
 ---
