@@ -291,7 +291,77 @@ def synthesize_output(workspace, transcript):
     return "\n".join(parts)
 
 
-def run_one_sample(case, idx, model, timeout):
+def _same_dir(a, b):
+    if not a or not b:
+        return False
+    return os.path.normcase(os.path.normpath(a)) == os.path.normcase(os.path.normpath(b))
+
+
+def cleanup_workspace_sessions(workspace, timeout=60, db_path=None, devin_cmd=None):
+    """Issue 09: delete the eval sample's CLI sessions at the creation site.
+
+    Eval sessions are ephemeral by construction; before this existed they
+    accumulated in sessions.db (97 trash rows by 2026-12-17) because
+    nothing ever removed them. Deletion goes through the supported
+    `devin rm --force` surface; the lookup reads sessions.db read-only
+    and matches the isolated workspace path tolerantly (case/separator
+    canonicalization differs between tempfile and the CLI's own storage).
+    Cleanup failure never fails the sample: it is reported in meta so the
+    ledger keeps the evidence and session-janitor can sweep the leak.
+    db_path/devin_cmd are explicit test seams; production defaults resolve
+    the live CLI database and PATH. Returns a meta dict with the outcome.
+    """
+    meta = {"sessions_removed": 0, "session_cleanup": "no-match"}
+    try:
+        import sqlite3
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import importlib.util
+        janitor_path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                    "session-janitor.py")
+        spec = importlib.util.spec_from_file_location("session_janitor", janitor_path)
+        janitor = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(janitor)
+        db = janitor._open_ro(db_path or janitor._default_db())
+        if db is None:
+            meta["session_cleanup"] = "db-unavailable"
+            return meta
+        rows = db.execute("SELECT id, working_directory FROM sessions").fetchall()
+        matches = [sid for sid, wd in rows if _same_dir(wd, workspace)]
+        if not matches:
+            db.close()
+            return meta
+        devin = devin_cmd or shutil.which("devin") or shutil.which("devin.exe")
+        if devin is None:
+            meta["session_cleanup"] = "devin-not-found"
+            db.close()
+            return meta
+        removed = 0
+        leftovers_total = {}
+        for sid in matches:
+            cmd = [devin, "rm", "--force", sid]
+            if devin.endswith(".py"):
+                cmd = [sys.executable] + cmd
+            proc = subprocess.run(cmd,
+                                  capture_output=True, text=True, encoding="utf-8",
+                                  errors="replace", timeout=timeout)
+            if proc.returncode == 0:
+                left = janitor.verify_gone(db, sid)
+                if left:
+                    leftovers_total[sid] = left
+                else:
+                    removed += 1
+        db.close()
+        meta["sessions_removed"] = removed
+        meta["session_cleanup"] = ("complete" if removed == len(matches)
+                                   else "partial")
+        if leftovers_total:
+            meta["leftovers"] = leftovers_total
+    except Exception as exc:  # cleanup is best-effort; never fail the sample
+        meta["session_cleanup"] = "error: " + str(exc)[:120]
+    return meta
+
+
+def run_one_sample(case, idx, model, timeout, keep_sessions=False):
     """Run one devin -p session in an isolated temp workspace. Returns
     (synthesized_output, meta). The bundle's live hooks apply inside the
     sample exactly as they do in real work - that is the point.
@@ -357,6 +427,8 @@ def run_one_sample(case, idx, model, timeout):
         pass
     meta = {"workspace": workspace, "timed_out": timed_out, "idx": idx,
             "wall_sec": round(wall, 1), "skipped_keys": skipped_keys}
+    if not keep_sessions:
+        meta.update(cleanup_workspace_sessions(workspace))
     return output, meta
 
 
@@ -376,6 +448,10 @@ def main():
                        help="override the case's sample count")
     p_smp.add_argument("--timeout", type=int, default=None,
                        help="per-sample wall-clock cap in seconds")
+    p_smp.add_argument("--keep-sessions", action="store_true",
+                       help="debugging opt-out: leave the sample CLI sessions "
+                            "in sessions.db instead of deleting them through "
+                            "the supported rm surface (issue 09)")
 
     p_grade = sub.add_parser("grade")
     p_grade.add_argument("--case", required=True)
@@ -470,7 +546,8 @@ def main():
             return 1
 
         def one(idx):
-            output, meta = run_one_sample(case, idx, args.model, timeout)
+            output, meta = run_one_sample(case, idx, args.model, timeout,
+                                          keep_sessions=args.keep_sessions)
             passed, detail = apply_grader(case["grader"], output, imported)
             return idx, passed, detail, meta
 
@@ -483,6 +560,8 @@ def main():
                          "run": args.run, "idx": idx, "passed": passed,
                          "cost_tokens": 0,
                          "timed_out": meta["timed_out"],
+                         "session_cleanup": meta.get("session_cleanup"),
+                         "sessions_removed": meta.get("sessions_removed"),
                          "wall_sec": meta["wall_sec"],
                          "workspace": meta["workspace"],
                          "detail": detail[:200],
