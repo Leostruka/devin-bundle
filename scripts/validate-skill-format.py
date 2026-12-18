@@ -113,14 +113,18 @@ def frontmatter_yaml_issues(frontmatter_text):
             stripped = line.strip()
             naive[last_key] = (naive[last_key] + " " + stripped).strip()
             # YAML-verified rule: a continuation line carrying a mapping key
-            # shape (`word: ...`) after a key with a non-empty inline scalar
-            # is invalid YAML - strict parsers reject it with "mapping values
-            # are not allowed here", since plain block scalars may not contain
-            # ': ' and a nested mapping cannot follow an inline value. Batch
-            # corruption that eats a newline and concatenates two keys lands
-            # exactly here (2026-12-18 CI gap: the zero-dependency fallback
-            # missed this shape when PyYAML was absent).
-            if inline[last_key] and re.match(r"^[A-Za-z][A-Za-z0-9_-]*:\s", stripped):
+            # shape (`word: ...`) after a PLAIN inline scalar is invalid YAML -
+            # strict parsers reject it with "mapping values are not allowed
+            # here", since plain block scalars may not contain ': ' and a
+            # nested mapping cannot follow an inline value. Batch corruption
+            # that eats a newline and concatenates two keys lands exactly here
+            # (2026-12-18 CI gap: the zero-dependency fallback missed this
+            # shape when PyYAML was absent). Quoted, block ('>', '|'), and
+            # flow scalars are exempt: their continuations are literal
+            # content where colons are legal.
+            cur = inline[last_key]
+            if cur and cur[0] not in "\"'[{>|" and re.match(
+                    r"^[A-Za-z][A-Za-z0-9_-]*:\s", stripped):
                 continuation_key_lines.append((last_key, stripped))
     try:
         import yaml
