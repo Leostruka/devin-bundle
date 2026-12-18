@@ -100,6 +100,7 @@ def frontmatter_yaml_issues(frontmatter_text):
     naive = {}
     inline = {}
     last_key = None
+    continuation_key_lines = []
     for line in frontmatter_text.split("\n"):
         if not line.strip():
             continue
@@ -109,7 +110,18 @@ def frontmatter_yaml_issues(frontmatter_text):
             naive[last_key] = m.group(2).strip()
             inline[last_key] = m.group(2).strip()
         elif last_key is not None:
-            naive[last_key] = (naive[last_key] + " " + line.strip()).strip()
+            stripped = line.strip()
+            naive[last_key] = (naive[last_key] + " " + stripped).strip()
+            # YAML-verified rule: a continuation line carrying a mapping key
+            # shape (`word: ...`) after a key with a non-empty inline scalar
+            # is invalid YAML - strict parsers reject it with "mapping values
+            # are not allowed here", since plain block scalars may not contain
+            # ': ' and a nested mapping cannot follow an inline value. Batch
+            # corruption that eats a newline and concatenates two keys lands
+            # exactly here (2026-12-18 CI gap: the zero-dependency fallback
+            # missed this shape when PyYAML was absent).
+            if inline[last_key] and re.match(r"^[A-Za-z][A-Za-z0-9_-]*:\s", stripped):
+                continuation_key_lines.append((last_key, stripped))
     try:
         import yaml
     except ImportError:
@@ -129,8 +141,15 @@ def frontmatter_yaml_issues(frontmatter_text):
         return issues
     # Check breakers on the inline scalar only: indented continuations are
     # legal YAML (block sequences, nested maps, folded text) whose contents
-    # must not be folded into the value being checked.
+    # must not be folded into the value being checked. Exception: key-like
+    # continuations after a non-empty inline scalar are invalid YAML outright
+    # (verified against PyYAML "mapping values are not allowed here"), so the
+    # fallback must flag them rather than folding them away.
     issues = []
+    for key, stripped in continuation_key_lines:
+        issues.append(
+            f"'{key}': indented key-like continuation '{stripped[:60]}' is invalid YAML "
+            "(strict YAML loader drops the skill)")
     for key, value in inline.items():
         if not value or value[0] in "\"'[{>|":
             continue

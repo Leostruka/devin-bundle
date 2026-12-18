@@ -2,6 +2,8 @@
 import os
 import sys
 
+import pytest
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
@@ -88,8 +90,11 @@ def test_py_walk_matches_stdlib_breadth_first_order():
     assert shape == expected_shape
 
 
+@pytest.mark.skipif(sys.version_info < (3, 12),
+                    reason="PEP 695 syntax parses in no grammar on runtimes below 3.12; "
+                           "the normal-grammar fallback is only exercisable when the "
+                           "interpreter itself supports the newer construct")
 def test_py_ast_newer_syntax_falls_back_for_normal_grammar(tmp_path):
-    import pytest
     path = tmp_path / "newer.py"
     path.write_text("type X = int\n", encoding="utf-8")
     ctx = Ctx()
