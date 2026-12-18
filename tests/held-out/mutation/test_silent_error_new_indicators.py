@@ -21,7 +21,16 @@ SILENT_SCRIPT = os.path.join(SCRIPTS_DIR, "silent-error-review.py")
 
 
 def run_silent_check(output: str, tool: str = "exec", success: bool = True) -> tuple[int, str]:
-    """Run silent-error-review.py with a simulated PostToolUse payload."""
+    """Run silent-error-review.py with a simulated PostToolUse payload.
+
+    DEVIN_PROJECT_DIR is pointed at a fresh per-call temp dir: the hook's
+    alert throttle persists fingerprints under .devin/memory/ with a 900s
+    cooldown, so sharing the repository working copy made every rerun
+    within the window suppress findings and turn this file red after any
+    prior full-suite pass. Assertions are unchanged; only state isolation
+    is added, mirroring tests/test_silent_error_review.py (tmp_path).
+    """
+    import tempfile
     payload = json.dumps({
         "hook_event_name": "PostToolUse",
         "tool_name": tool,
@@ -29,10 +38,13 @@ def run_silent_check(output: str, tool: str = "exec", success: bool = True) -> t
         "tool_response": {"success": success, "output": output, "error": None},
         "session_id": "test",
     })
-    result = subprocess.run(
-        [sys.executable, SILENT_SCRIPT],
-        input=payload, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30,
-    )
+    with tempfile.TemporaryDirectory() as isolated:
+        env = dict(os.environ, DEVIN_PROJECT_DIR=isolated)
+        result = subprocess.run(
+            [sys.executable, SILENT_SCRIPT],
+            input=payload, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30,
+            env=env,
+        )
     return result.returncode, result.stdout.strip()
 
 
