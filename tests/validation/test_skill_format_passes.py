@@ -80,8 +80,30 @@ def test_frontmatter_yaml_gate_fixtures():
         ("name: x\ndescription: >\n  folded: still fine", False),
         ("name: x\ntriggers:\n  - user\n  - model", False),
         ("name: x\nmetadata:\n  author: me\n  version: \"1.0\"", False),
+        # concatenated-key corruption shape (sync-live incident 2026-12-17):
+        # strict YAML rejects it; the zero-dependency fallback must too
+        ("name: x\ndescription: ends here.reflight:\n  runtime_deps: []\ntriggers: [user]", True),
     ]
     for gate in (script_gate, audit_gate):
         for text, expect_issues in cases:
             issues = gate(text)
             assert bool(issues) == expect_issues, f"{gate.__module__} {text!r} -> {issues}"
+
+    # forced-fallback pass: dev machines carry PyYAML, so the ambient loop
+    # above never exercises the zero-dependency path here - the exact hole
+    # that let the 2026-12-18 corruption-shape miss ship green locally and
+    # fail only on CI runners without PyYAML. sys.modules["yaml"] = None
+    # makes `import yaml` raise ImportError, simulating the CI environment.
+    sentinel = sys.modules.get("yaml", "absent")
+    sys.modules["yaml"] = None
+    try:
+        for gate in (script_gate, audit_gate):
+            for text, expect_issues in cases:
+                issues = gate(text)
+                assert bool(issues) == expect_issues, \
+                    f"fallback {gate.__module__} {text!r} -> {issues}"
+    finally:
+        if sentinel == "absent":
+            sys.modules.pop("yaml", None)
+        else:
+            sys.modules["yaml"] = sentinel
