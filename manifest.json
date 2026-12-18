@@ -186,7 +186,7 @@
     {
       "name": "architecture-diagrams",
       "source": "devin-bundle",
-      "purpose": "Use when the deliverable is a physical diagram artifact (.svg/.png) \u2014 C4 models, dense class diagrams, network topology rendered via PlantUML. Not for diagrams embedded in Markdown (use Mermaid there).",
+      "purpose": "Use when the deliverable is a physical diagram artifact (.svg/.png) — C4 models, dense class diagrams, network topology rendered via PlantUML. Not for diagrams embedded in Markdown (use Mermaid there).",
       "export_hash": "8c276259849ac83f1462fb19534df03389e68f0d8d93141bd6d793762d25b99c",
       "maturity": "standard",
       "user_only": true
@@ -1106,7 +1106,7 @@
     {
       "name": "media-tools",
       "source": "devin-bundle",
-      "purpose": "Use when generating visual artifacts \u2014 ASCII art, halftone, dithering, matrix-rain, VHS, pixel-sort, voronoi, and other image/video FX \u2014 from images, GIFs, videos, GLB models, or webcam input. Local, offline-first.",
+      "purpose": "Use when generating visual artifacts — ASCII art, halftone, dithering, matrix-rain, VHS, pixel-sort, voronoi, and other image/video FX — from images, GIFs, videos, GLB models, or webcam input. Local, offline-first.",
       "export_hash": "37d431feacda63eaf0fb14e7f5ee73378af862895d44afe2309b7e31db320c66",
       "maturity": "standard",
       "user_only": true
@@ -1957,7 +1957,7 @@
     },
     {
       "name": "_hookrun.py",
-      "purpose": "Shared in-process hook runner \u2014 merges N hook checks into one spawn",
+      "purpose": "Shared in-process hook runner — merges N hook checks into one spawn",
       "export_hash": "bd8f681cd3102d4a0b876647e9e657f2a9946fc7533a06e708a1f9f1cea5f4e7",
       "exported_at": "2026-11-17"
     },
@@ -1969,7 +1969,7 @@
     },
     {
       "name": "architecture-gate.py",
-      "purpose": "PreToolUse hook \u2014 blocks source edits in projects lacking .devin/ARCHITECTURE_MANIFEST.md",
+      "purpose": "PreToolUse hook — blocks source edits in projects lacking .devin/ARCHITECTURE_MANIFEST.md",
       "export_hash": "DAF11667A81E19728CB6832AA36D559CC80FBC8B6CF9078BA893F92E8586AA18",
       "exported_at": "2026-11-25"
     },
@@ -1982,12 +1982,12 @@
     {
       "name": "behavioral-eval.py",
       "purpose": "Behavioral tool-use eval harness - deterministic grading, append-only ledger, same-model baseline compare (never calls models; T3 evals pattern)",
-      "export_hash": "898c7d426532d5d4acdfb4c68ed5e38d1e6d067195daa5869581731ab3b431fb",
+      "export_hash": "0350b8bc7359f526de2145955100157d1244cf980ce6c91cccf76416835feab9",
       "exported_at": "2026-11-26"
     },
     {
       "name": "behavioral-nudge.py",
-      "purpose": "PostToolUse hook \u2014 injects behavioral reminders",
+      "purpose": "PostToolUse hook — injects behavioral reminders",
       "export_hash": "221d1575f087c8bc5e09f671476ebf04df9c0729689cd0ce1f8ef73493a94e6c",
       "exported_at": "2026-11-17"
     },
@@ -2005,7 +2005,7 @@
     },
     {
       "name": "check-ai-signature.py",
-      "purpose": "PreCommit hook \u2014 blocks AI signatures in commits",
+      "purpose": "PreCommit hook — blocks AI signatures in commits",
       "export_hash": "56765d91dfba73d170d8a12e344c5e7b586499ce54ee00e8d354802b66fabdc3",
       "exported_at": "2026-11-17"
     },
@@ -2016,7 +2016,7 @@
     },
     {
       "name": "check-push-green.py",
-      "purpose": "PrePush hook \u2014 blocks push when held-out tests fail",
+      "purpose": "PrePush hook — blocks push when held-out tests fail",
       "export_hash": "E36FFE97E255D08095BADBF6362C491D4E19ABFDDE6C6AD413CD2A0F5E245BD9",
       "exported_at": "2026-11-17"
     },
@@ -2039,19 +2039,19 @@
     },
     {
       "name": "constraint-pinning.py",
-      "purpose": "PostCompaction/UserPromptSubmit hook \u2014 re-injects pinned constraints",
+      "purpose": "PostCompaction/UserPromptSubmit hook — re-injects pinned constraints",
       "export_hash": "dfb1695bbe8fe20f0c013e13f9f47dbfd5f7577ebd8a7a85246d00ecf4d6c0d2",
       "exported_at": "2026-11-17"
     },
     {
       "name": "context-budget.py",
-      "purpose": "SessionStart hook \u2014 reports AGENTS.md token cost",
+      "purpose": "SessionStart hook — reports AGENTS.md token cost",
       "export_hash": "d0354c51ef7ed65480aee176eb92764d8fa5158adb3defd56b34a9b4a1fa19a3",
       "exported_at": "2026-11-17"
     },
     {
       "name": "context-pressure.py",
-      "purpose": "PostToolUse hook \u2014 estimates cumulative context-window pressure and warns at thresholds",
+      "purpose": "PostToolUse hook — estimates cumulative context-window pressure and warns at thresholds",
       "export_hash": "0626a38f54c232a908e2216f19e25b39ef2b39c5ff0ea87152ae84d9d336fa12",
       "exported_at": "2026-11-25"
     },
@@ -2089,7 +2089,7 @@
     },
     {
       "name": "destructive-gate.py",
-      "purpose": "PreToolUse hook \u2014 gates destructive operations",
+      "purpose": "PreToolUse hook — gates destructive operations",
       "export_hash": "60d46d182c868cf6f951e2379fc86dd1a51a56e04c12eaefaab6da94e6038b07",
       "exported_at": "2026-11-17"
     },
@@ -2132,7 +2132,7 @@
     },
     {
       "name": "gh-pr-assignee.py",
-      "purpose": "PostToolUse hook \u2014 auto-assigns PRs created via `gh pr create` (gh pr edit --add-assignee)",
+      "purpose": "PostToolUse hook — auto-assigns PRs created via `gh pr create` (gh pr edit --add-assignee)",
       "export_hash": "16BC297E74421DECDB13A84386E673F76DF26FF441B793D347F6B64C06229694",
       "exported_at": "2026-11-17"
     },
@@ -2198,31 +2198,31 @@
     },
     {
       "name": "memory-post-edit.py",
-      "purpose": "PostToolUse hook \u2014 injects .devin/memory/ notes after write/edit based on cues.path",
+      "purpose": "PostToolUse hook — injects .devin/memory/ notes after write/edit based on cues.path",
       "export_hash": "1d8c06819dca0ca83f7fcf12b6b3614a3077ee6b3045539254978550ab211bd2",
       "exported_at": "2026-11-17"
     },
     {
       "name": "memory-post-exec.py",
-      "purpose": "PostToolUse hook \u2014 injects .devin/memory/ notes after exec based on cues.symbol/keyword",
+      "purpose": "PostToolUse hook — injects .devin/memory/ notes after exec based on cues.symbol/keyword",
       "export_hash": "41a4b0277b7bbbc12ab8b20df2a015d4af9745ee04ce4c748bb1198c127bdad5",
       "exported_at": "2026-11-17"
     },
     {
       "name": "memory-retrieval.py",
-      "purpose": "UserPromptSubmit hook \u2014 cue-anchored retrieval from .devin/memory/ notes",
+      "purpose": "UserPromptSubmit hook — cue-anchored retrieval from .devin/memory/ notes",
       "export_hash": "bfc6153bd7e7552db081cf075dac370575342c872c3e21f8b2e9e9ff19cee3f4",
       "exported_at": "2026-11-17"
     },
     {
       "name": "memory-stop.py",
-      "purpose": "Stop hook \u2014 logs .devin/memory/ state and prompts session capture review",
+      "purpose": "Stop hook — logs .devin/memory/ state and prompts session capture review",
       "export_hash": "ab00397a8da1d3837261be82d19e551a0195a249f77a0fc8a0cdd7f005b8da90",
       "exported_at": "2026-11-17"
     },
     {
       "name": "mermaid-parse-check.js",
-      "purpose": "Validator \u2014 Node.js Mermaid parser for syntax validation (helper, not counted in script_count)",
+      "purpose": "Validator — Node.js Mermaid parser for syntax validation (helper, not counted in script_count)",
       "export_hash": "5D566D752F74BBC5713A953C21C10AD45F570EA0619E1F58B071EC164A7D4E56",
       "exported_at": "2026-11-17"
     },
@@ -2307,13 +2307,13 @@
     },
     {
       "name": "refine-review-prompt.py",
-      "purpose": "Refine mode \u2014 generates review prompts for self-improvement",
+      "purpose": "Refine mode — generates review prompts for self-improvement",
       "export_hash": "d925bf9f84435fd2dae9823927db48c1ee1dbacaf27cd919f067d064027dfd0b",
       "exported_at": "2026-11-17"
     },
     {
       "name": "render-user-hooks.py",
-      "purpose": "Install-time renderer \u2014 expands hooks.v1.json into user-level config.json hooks",
+      "purpose": "Install-time renderer — expands hooks.v1.json into user-level config.json hooks",
       "export_hash": "ef8ea66ef264e05a8dc588a4adb6da9dffc67739b87b592074368ffdb6885d08",
       "exported_at": "2026-11-17"
     },
@@ -2356,6 +2356,12 @@
       "exported_at": "2026-12-02"
     },
     {
+      "export_hash": "5B506C7D289002D1150CA4710129F452A1E24FDCE7DB761B8F27ECE5E094ADEC",
+      "exported_at": null,
+      "name": "session-janitor.py",
+      "purpose": "Inventory and clean ephemeral automation sessions in the CLI sessions.db - ownership classification, supported rm-only deletion, completeness verification, audit ledger (issue 09)"
+    },
+    {
       "name": "session-start.py",
       "purpose": "SessionStart consolidated hook (constraint-pinning+context-budget)",
       "export_hash": "A639139D33BEC10833F9AEBDED277330057464F40E36E1B69F15B0CC0F1AD916",
@@ -2363,13 +2369,13 @@
     },
     {
       "name": "ship-metrics.py",
-      "purpose": "DORA lead-time log \u2014 .devin/metrics/ships.jsonl + report (#486)",
+      "purpose": "DORA lead-time log — .devin/metrics/ships.jsonl + report (#486)",
       "export_hash": "3499e31ac53758a083d9486b86807bb1f7ddfe6aa8f2d448e8fd1bca70c9cac7",
       "exported_at": "2026-11-17"
     },
     {
       "name": "silent-error-review.py",
-      "purpose": "PostToolUse hook \u2014 detects silent errors in tool output",
+      "purpose": "PostToolUse hook — detects silent errors in tool output",
       "export_hash": "bdf0a61380ea8595248bc26b02bd7ad2453d6c4e6bc5fe972925d99ad9f37afb",
       "exported_at": "2026-11-17"
     },
@@ -2381,7 +2387,7 @@
     },
     {
       "name": "skill-picker.py",
-      "purpose": "UserPromptSubmit child (JEV-2) \u2014 lexical manifest skill hints, max 3 read-hints, stdlib-only, no network, never auto-invokes",
+      "purpose": "UserPromptSubmit child (JEV-2) — lexical manifest skill hints, max 3 read-hints, stdlib-only, no network, never auto-invokes",
       "export_hash": "7d1492c147da93483a0247f2c45006eaaf50098d3af628b8676e68ee7d1ca233",
       "exported_at": "2026-11-17"
     },
@@ -2453,7 +2459,7 @@
     },
     {
       "name": "validate-mermaid.py",
-      "purpose": "Validator \u2014 checks Mermaid syntax in wiki diagrams",
+      "purpose": "Validator — checks Mermaid syntax in wiki diagrams",
       "export_hash": "efc45f71ca13b36a52f99209f501c7517a2f5811e299d1a661cea1f3b638f915",
       "exported_at": "2026-11-17"
     },
@@ -2465,8 +2471,8 @@
     },
     {
       "name": "validate-skill-format.py",
-      "purpose": "Validator \u2014 checks SKILL.md frontmatter and format",
-      "export_hash": "69dac26bc2d78fd24bc30516322833f8a8035cbf71f8322349230fca1a884913",
+      "purpose": "Validator — checks SKILL.md frontmatter and format",
+      "export_hash": "841ab0c45244828bef6f29fb9bbc071336e2a7546a06ef3e85eef382b1c29a3d",
       "exported_at": "2026-11-17"
     },
     {
@@ -2476,7 +2482,7 @@
     },
     {
       "name": "validate-tool-args.py",
-      "purpose": "Validator \u2014 checks tool argument schemas",
+      "purpose": "Validator — checks tool argument schemas",
       "export_hash": "03ee4b3d49d489530ed349a44f88ec9e16ad31ef9b10c80b2045015482df179b",
       "exported_at": "2026-11-17"
     },
@@ -2512,7 +2518,7 @@
       "export_hash": "aa1426c384e27f24850c4444e4e2443419bf78e28ff7dae0654f28ce024361d4"
     }
   ],
-  "script_count": 93,
+  "script_count": 94,
   "mcp_count": 1,
   "agent_count": 22,
   "tool_count": 28,

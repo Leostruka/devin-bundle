@@ -183,6 +183,10 @@ missing registry, a deterministic stamped error path with no writes.
 read-only and offline by default because network probing is explicit opt-in.
 `scripts/cli-release-probe.py` is probed through its invalid version-label
 error path, which emits stamped JSON before creating probe artifacts.
+`scripts/session-janitor.py` is probed through `inventory` on a missing
+database, a deterministic stamped error path; deletion flows only run
+behind explicit `--apply` and are exercised in `tests/test_session_janitor.py`
+against fixture databases and a fake `devin` binary, never the live CLI db.
 `tests/held-out/test_envelope_completeness.py`
 now scans every CLI in extensions/scripts/skills: stamped files must be
 in PROBES or explicitly excluded; unmarked JSON emitters must be

@@ -41,6 +41,8 @@ PROBES = [
      ["pending", "--registry", "nonexistent-probe.json"],
      "tool-category-curation"),
     ("scripts/sync-live.py", ["x", "--dry-run", "--live", "z"], "sync-live"),
+    ("scripts/session-janitor.py", ["inventory", "--db", "nonexistent-probe.db"],
+     "session-janitor"),
     ("scripts/hook-cost-report.py",
      ["--metrics", "nonexistent-metrics.jsonl", "--json"],
      "hook-cost-report"),
