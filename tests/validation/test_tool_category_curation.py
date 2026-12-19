@@ -240,7 +240,7 @@ def test_arbitrate_records_self_contained_decision_and_reindexes_queue(tmp_path)
 
     pending = _run("pending", "--registry", str(reg))
     assert pending.returncode == 0
-    assert _payload(pending)["result"]["arbitration_count"] == 5
+    assert _payload(pending)["result"]["arbitration_count"] == 6  # +1: raea rejection decision record 2026-12-19
 
 
 def test_arbitrate_is_write_once_by_stable_id(tmp_path):

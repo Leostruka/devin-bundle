@@ -132,9 +132,13 @@ def test_raea_scorecard_and_registry_keep_probe_deferred():
     raea = next(item for item in category["alternatives"] if item["id"] == "raea")
     assert "Not adopted or integrated" in raea["notes"]
     assert ".devin/evals/video-render/raea-probe-20261210.json" in raea["evidence"]
-    details = category["human_arbitration"]["pending_details"]
-    pending = next(
-        item for item in details
+    # user rejected raea 2026-12-19: the arbitration left pending_details
+    # and lives as a write-once decision record with the same blocks.
+    decisions = category["human_arbitration"]["decisions"]
+    decision = next(
+        item for item in decisions
         if item["id"] == "raea-reference-or-optional-backend-after-local-probe")
-    assert "integration" in pending["blocks"]
-    assert "remotion_replacement" in pending["blocks"]
+    assert decision["decision"] == "reject"
+    assert decision["decided_by"] == "user"
+    assert "integration" in decision["blocks"]
+    assert "remotion_replacement" in decision["blocks"]

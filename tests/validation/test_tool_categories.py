@@ -243,7 +243,14 @@ def test_video_render_second_pilot_has_reproducible_structural_benchmark():
     assert data["review_cadence_days"] == 180
     assert data["verdict"] == "incumbent-pending-review"
     assert any(alt.get("id") == "raea" for alt in data["alternatives"])
-    assert any("optional-backend implementation spike" in item for item in data["human_arbitration"]["pending"])
+    # user rejected raea 2026-12-19 after the local probe (footprint ~992MB,
+    # init cost, license/visual-equivalence unresolved): the arbitration is
+    # no longer pending - the write-once rejection decision is the pin now.
+    raea_reject = next(
+        item for item in data["human_arbitration"]["decisions"]
+        if item["id"] == "raea-reference-or-optional-backend-after-local-probe")
+    assert raea_reject["decision"] == "reject"
+    assert raea_reject["decided_by"] == "user"
     raea_decision = next(
         item for item in data["human_arbitration"]["decisions"]
         if item["id"] == "raea-constraint-pinning-before-probe")
