@@ -459,9 +459,7 @@
       "next_review_at": "2027-06-08",
       "verdict": "incumbent-pending-review",
       "human_arbitration": {
-        "pending": [
-          "User must arbitrate whether raea is rejected, kept as a non-adopted reference, or advanced to an optional-backend implementation spike after the offline local probe proved feasibility but exposed a roughly 992MB footprint, render initialization cost, checker sensitivity, and unresolved license/visual-equivalence constraints."
-        ],
+        "pending": [],
         "criterion_lessons": [],
         "decisions": [
           {
@@ -510,12 +508,12 @@
             "decided_at": "2026-12-09",
             "decision_evidence": "decisão do usuário em conversa de 2026-12-09",
             "user_notes": "usuário aceitou a recomendação documentada em .devin/evals/raea-vs-remotion/README.md: híbrido, Remotion default, raea como backend opcional gated em probe de toolchain; pinar licença/telemetria/toolchain/equivalência antes do probe"
-          }
-        ],
-        "pending_details": [
+          },
           {
             "id": "raea-reference-or-optional-backend-after-local-probe",
-            "pending_index": 0,
+            "pending_index_at_decision": 0,
+            "pending_text": "User must arbitrate whether raea is rejected, kept as a non-adopted reference, or advanced to an optional-backend implementation spike after the offline local probe proved feasibility but exposed a roughly 992MB footprint, render initialization cost, checker sensitivity, and unresolved license/visual-equivalence constraints.",
+            "decision": "reject",
             "decision_options": [
               "reject",
               "keep_non_adopted_reference",
@@ -526,14 +524,19 @@
               "integration",
               "remotion_replacement"
             ],
-            "evidence": [
+            "supporting_evidence": [
               ".devin/evals/video-render/raea-constraints-20261210.json",
               ".devin/evals/video-render/raea-probe-20261210.json",
               ".devin/evals/video-render/scorecard-20261210.json",
               ".devin/evals/video-render/report-20261209.json"
-            ]
+            ],
+            "decided_by": "user",
+            "decided_at": "2026-12-19",
+            "decision_evidence": ".devin/evals/video-render/raea-constraints-20261210.json,.devin/evals/video-render/raea-probe-20261210.json",
+            "user_notes": "Usuario decidiu 2026-12-19: reject. Probe offline provou viabilidade mas expôs limitações; não vale spike de backend opcional."
           }
-        ]
+        ],
+        "pending_details": []
       }
     },
     "misc-pending": {
