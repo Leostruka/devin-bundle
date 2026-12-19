@@ -13,7 +13,8 @@ machine. It owns two synced temporal layers and the cognitive pipeline
 that feeds them; executor skills do the actual work.
 
 - **Macro calendar**: weeks, sprints, releases. Milestones, deadlines,
-  and review points persisted through `extensions/gcal/wrapper.py`.
+  and review points persisted under `.devin/agendas/` (read/plan
+  availability comes from `extensions/gcal/wrapper.py` offline ICS).
 - **Micro agenda**: the day, cut into strict `HH:MM`-`HH:MM`
   time-blocks. Each block declares its start/end, the active routine
   profile, the expected inputs, and the handoff output artifact it must
@@ -53,10 +54,11 @@ profiles switch at block boundaries, never mid-block.
 
 ## Temporal flow
 
-1. **Macro planning**: `wrapper.py free-busy` + `plan` pack macro
-   milestones into real free slots; `apply`/`add` write the approved
-   roteiro (always preview `confirm-required` first; `--confirm` to
-   write). Commands in `reference/temporal-architecture.md`.
+1. **Macro planning**: `wrapper.py free-busy --ics/--ics-url` + `plan`
+   pack macro milestones into real free slots; the approved roteiro
+   persists under `.devin/agendas/` (calendar writes are out of scope
+   since 2026-12-19 - `add`/`apply` report `status: removed`).
+   Commands in `reference/temporal-architecture.md`.
 2. **Micro unfolding**: each macro milestone expands into
    `HH:MM`-`HH:MM` blocks; each block carries profile + inputs +
    handoff artifact.
@@ -82,11 +84,10 @@ The engine orchestrates; these skills execute:
 
 ## Boundaries
 
-- `extensions/gcal/wrapper.py` is the mechanical calendar backend:
-  referenced here, never modified by this skill. Writes need
-  `--confirm`; always run the preview first.
-- Destructive calendar operations need explicit per-action
-  confirmation.
+- `extensions/gcal/wrapper.py` is the mechanical calendar backend
+  (offline ICS read/plan since 2026-12-19): referenced here, never
+  modified by this skill. Writes are out of scope - `add`/`apply`
+  report `status: removed`; agendas persist as files.
 - The engine decides what runs and in which order; it does not bypass
   executor skills' own contracts.
 - The engine schedules and sequences work; git/GitHub delivery mechanics

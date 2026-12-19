@@ -26,7 +26,7 @@
       "source": "devin-bundle",
       "purpose": "Use when planning or executing work across hours, days, weeks, or sprints with strict time-blocked agendas, routine profiles, workbench manifests, cycle loops, and close/Open-Minded Scrum handoffs.",
       "original_path": "%APPDATA%\\devin\\skills\\adaptive-agenda-calendar-routine-engine",
-      "export_hash": "48e1dccf7eb34a701922c545bd2df6d816beec80379b3a137f6fb91c13aad45c",
+      "export_hash": "81ab3e35bfadfb600d8d50ec72ac6e7d64d9e30ea3436cd9da7df232508e3b44",
       "exported_at": "2026-11-14T00:35:55.371037",
       "maturity": "standard"
     },
@@ -568,7 +568,7 @@
       "source": "created:link-eval #490 (huwprosser Busy Bar reel)",
       "purpose": "Use when embedding Devin into an external device, LLM harness, service, IDE, cron, or bidirectional integration. Covers direction, transports, verified surfaces, and the integration contract checklist.",
       "original_path": "%APPDATA%\\devin\\skills\\devin-integrate",
-      "export_hash": "8990f2470118cf74737097adc8b158defb9273148b3af3ca06ce49082c6f5cbc",
+      "export_hash": "a2017e9bc88ea729e3a126261afb5cd24d610c313547fc2f422e2f22ba7ff179",
       "exported_at": "2026-11-11T06:36:31.795",
       "maturity": "standard"
     },
@@ -1463,9 +1463,9 @@
     {
       "name": "roteiro",
       "source": "created:issue-345 agenda-roteiro A-03",
-      "purpose": "Use when planning a day against a real calendar; pack tasks into free slots, re-plan moved meetings, and flag what fits or slips. Uses extensions/gcal free/busy data.",
+      "purpose": "Use when planning a day against a real calendar; pack tasks into free slots, re-plan moved meetings, and flag what fits or slips. Uses extensions/gcal free/busy data (offline ICS).",
       "original_path": "%APPDATA%\\devin\\skills\\roteiro",
-      "export_hash": "29998b757e012cf0b7552c0de72b52ff9fc193691e97b5abebcbbf33a9463f04",
+      "export_hash": "51897f4b6a9a452b263b95fcf368563edd9fda32e77fa37881f584c32d91f553",
       "exported_at": "2026-11-06T00:00:00",
       "maturity": "standard",
       "user_only": true

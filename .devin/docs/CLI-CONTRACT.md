@@ -81,7 +81,7 @@ api-bridge, workflow-packs).
 
 ## Covered entry points
 
-Dedicated wrappers: agent-reach, voicebox, hyperframes, gcal,
+Dedicated wrappers: agent-reach, voicebox, hyperframes, gcal (offline ICS-only since 2026-12-19),
 offsec-tools, rea-ops, rz-ops, stock-footage, blender-operator,
 comfyui-operator, laya-tools.
 
@@ -165,9 +165,8 @@ crash on JSON-array artifacts),
 `knowledge-modeling/search.py`, `grilling/scripts/stop-server.py`,
 `scripts/review-provenance.py`, and `scripts/review-findings.py`.
 `grilling/start-server.py` relays the spawned server's first line
-verbatim (passthrough, deliberately unstamped); `gcal/oauth_setup.py`
-carries the stamp machinery but is excluded from PROBES (interactive
-OAuth flow, no offline argv). `scripts/untrusted-content-gate.py` is a
+verbatim (passthrough, deliberately unstamped).
+`scripts/untrusted-content-gate.py` is a
 hybrid hook/probe surface: hook output remains hook-protocol JSON, while
 its offline `--probe webfetch --json` self-test is the stamped PROBES
 contract row. `scripts/worktree-registry.py` is probed through its

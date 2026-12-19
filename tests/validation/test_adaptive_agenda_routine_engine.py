@@ -110,8 +110,12 @@ def test_reference_playbooks_cover_engine_surface():
     profiles = _read(REFERENCE_DIR / "profiles.md")
     stages = _read(REFERENCE_DIR / "five-stages.md")
     # Temporal layer: HH:MM blocks, handoff rite, gcal wrapper commands.
-    for token in ("HH:MM", "handoff", "free-busy", "plan", "apply",
-                  "add", "--confirm", "confirm-required", "AGdevin"):
+    # ICS-only surface since 2026-12-19 (owner-approved removal of the
+    # Google OAuth/CalDAV network backends): free-busy/plan plus the
+    # source flags and the removed-write sentinel replace the write-side
+    # tokens (add/apply/--confirm/AGdevin) that left with the backends.
+    for token in ("HH:MM", "handoff", "free-busy", "plan", "--ics",
+                  "--ics-url", "status: removed"):
         assert token in temporal, \
             f"temporal-architecture.md missing: {token}"
     # Profiles: all four names + combination rules + Jobs/hardware axes.

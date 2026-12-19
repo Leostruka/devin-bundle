@@ -265,7 +265,7 @@ Ferramentas locais em `extensions/`, invocadas pelas skills homônimas:
 | `design-intelligence` | Motor BM25 local (stdlib) sobre corpus de design: 34 domínios CSV + 22 stacks + frontend-rules vercel; search.py auto-detect, design_system.py fan-out MASTER.md/pages, validate_csv.py |
 | `laya-compactor` | CLI de pruning de transcript dirigido pelo laya |
 | `ppisp-prep` | Pré-check fotométrico barato em sets de imagem |
-| `gcal` | Google Calendar free/busy + roteiro planner + event write (`add`/`apply` gated by `--confirm`, dedicated `AGdevin` calendar find-or-create, needs `calendar.events` scope) + `--ics` dev mode (OAuth refresh via urllib, sem deps) |
+| `gcal` | free/busy offline ICS (`--ics FILE` / `--ics-url URL`) + roteiro planner deterministico (sem deps; backends de rede Google OAuth/CalDAV removidos em 2026-12-19) |
 
 ### 8. Atlas público (GitHub Pages)
 

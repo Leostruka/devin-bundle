@@ -89,8 +89,6 @@ EXCLUDE = {
     "extensions/computer-use/cu_session.py",
     # network bootstrap - every path fetches, no offline argv
     "extensions/media-tools/jxl_bootstrap.py",
-    # interactive OAuth flow - browser + callback server, no offline argv
-    "extensions/gcal/oauth_setup.py",
     # spawns a real node server process on every success path
     "skills/grilling/scripts/start-server.py",
     # dedicated probe that cannot ride the shared runner (stdin+tmpdir)
