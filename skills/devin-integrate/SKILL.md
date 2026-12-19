@@ -54,7 +54,7 @@ and builds. This skill is that loop, codified.
    (`bridge.py setup opencode|codex|hermes|generic` prints harness stanzas).
 2. `extensions/busybar/push.py` — minimal caller: 2 endpoints, fail-soft.
 3. `extensions/busybar/listen.py` — bidir: stdlib ws client, event->action map.
-4. `extensions/gcal/wrapper.py` — service adapter, ok-envelope contract.
+4. `extensions/gcal/wrapper.py` - offline ICS service adapter, ok-envelope contract.
 5. `.devin/scratch/acp-spike/client.py` — bidirectional session client.
 6. `scripts/focus.py` — ledger emitter, zero-dep integration surface.
 

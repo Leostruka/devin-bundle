@@ -63,15 +63,19 @@ emit JSON envelopes (`api_version: 2`) and exit 0 on `ok`.
 ### Read availability
 
 ```sh
-python extensions/gcal/wrapper.py free-busy \
+python extensions/gcal/wrapper.py free-busy --ics cal.ics \
   --from 2026-11-16T08:00:00Z --to 2026-11-16T20:00:00Z
+python extensions/gcal/wrapper.py free-busy \
+  --ics-url https://example.com/feed/basic.ics
 ```
 
-Returns `{status, source, busy, free_slots, all_day?}`. Backends:
-default Google Calendar, `--caldav` for CalDAV servers, `--ics FILE` /
-`--ics-url URL` for offline iCal feeds. `status: missing` means no
-credentials on any backend: report it, offer the `--ics` path, never
-invent free time.
+Returns `{status, source, busy, free_slots, all_day?}`. The extension
+is offline ICS-only since 2026-12-19 (the Google OAuth and CalDAV
+network backends were removed): a source flag is mandatory - `--ics
+FILE` for a local export or `--ics-url URL` for an unauthenticated
+iCal feed (Google Calendar "secret address in iCal format" works
+read-only). `status: missing` means no source was given: report it,
+ask for an export or feed URL, never invent free time.
 
 ### Pack tasks into slots
 
@@ -85,28 +89,14 @@ end}], unscheduled, slack_min, overcommit}`. `overcommit` is a finding
 to report, not a failure to hide; atomic blocks only, never hand-split
 tasks to make the plan look fuller.
 
-### Write events (preview first, always)
+### Writes are out of scope
 
-```sh
-python extensions/gcal/wrapper.py add \
-  --summary "foco-interno: 32-cycle loop" \
-  --start 2026-11-16T13:00:00Z --end 2026-11-16T17:00:00Z \
-  --tz America/Sao_Paulo --confirm
-```
-
-Without `--confirm` the CLI prints the payload and exits
-`confirm-required`; nothing is sent. Re-run with `--confirm` only on
-explicit approval. Writes default to the dedicated `AGdevin` calendar
-(find-or-create, isolated from personal calendars); `--calendar
-primary` or a raw id overrides. `apply` batch-writes a roteiro:
-
-```sh
-python extensions/gcal/wrapper.py apply --roteiro file.json --prefix "agenda: " --confirm
-```
-
-`apply` dedupes by content key (`skipped_existing` in output) and
-reports `created`/`failed` per block; `partial` means some blocks
-failed and must be reported honestly.
+The wrapper is read/plan-only since the network backends were removed
+(2026-12-19): `add`/`apply` report `status: removed`. Agenda blocks
+live in `.devin/agendas/` files; putting them on a real calendar is a
+manual user step. If a write path is ever needed again it must arrive
+as a new reviewed backend, not a revival of the removed OAuth
+machinery.
 
 ## Unfolding macro into micro
 
