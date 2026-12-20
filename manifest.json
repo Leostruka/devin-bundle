@@ -586,7 +586,7 @@
       "source": "devin-bundle",
       "purpose": "Use when facing two or more independent tasks with no shared state or ordering, OR when executing a multi-task plan by dispatching a fresh subagent per task.",
       "original_path": "%APPDATA%\\devin\\skills\\dispatching-parallel-agents",
-      "export_hash": "58bb006b8633192deecf4a0a71a0bd759940aa3c9308c68fc1618b1b698fa6f3",
+      "export_hash": "f20bd39ba78562e8a0aaf66e7355640d533021fed3d430e5044e3deeb38cc0a7",
       "exported_at": "2026-09-08T21:39:22.437929",
       "maturity": "core"
     },

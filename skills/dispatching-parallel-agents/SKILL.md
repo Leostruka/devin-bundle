@@ -151,9 +151,9 @@ sensitivity:
 |---|---|---|
 | Codebase research, doc lookup | `researcher` (`swe-2-1-max`) | Read-only, free, fast |
 | Code review, spec compliance | `reviewer` (`swe-2-1-max`) | Needs judgment, free |
-| Bounded implementation | `implementer` (`swe-2-flash-high`) | Needs full tools + coding strength; fast lane suffices for spec'd work |
+| Bounded implementation | `implementer` (`swe-2-1-high`) | Needs full tools + coding strength; high lane for spec'd work |
 | Architecture, trade-offs | `architect` (`swe-2-1-max`) | Needs judgment, read-only, free |
-| Debugging, root cause | `debugger` (`swe-2-flash-high`) | Needs exec + iterative hypothesis testing |
+| Debugging, root cause | `debugger` (`swe-2-1-high`) | Needs exec + iterative hypothesis testing |
 | Complex reasoning, context isolation | `subagent_general` (parent model) | Inherits parent model (`BUNDLE_DEFAULT_MODEL` / `data/bundle-models.json`), free, for tasks needing the parent model's reasoning mode |
 
 Don't dispatch `implementer` for a research task — `researcher` is 10x cheaper
@@ -524,8 +524,8 @@ In Devin CLI, a `subagent_general` subagent inherits the parent session's model 
 
 **Use custom profiles (free, context per `data/bundle-models.json`) for:**
 - `researcher`: codebase research and fact-finding (read-only, `swe-2-1-max`).
-- `implementer`: bounded coding tasks (`swe-2-flash-high`).
-- `debugger`: root cause analysis and debugging (`swe-2-flash-high`).
+- `implementer`: bounded coding tasks (`swe-2-1-high`).
+- `debugger`: root cause analysis and debugging (`swe-2-1-high`).
 - `architect`: routine architecture and trade-off analysis (read-only, `swe-2-1-max`).
 - `reviewer`: code review and spec compliance (read-only + exec for tests, `swe-2-1-max`).
 
