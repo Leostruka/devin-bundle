@@ -247,7 +247,7 @@ Execucao AFK (goal autonomo ate 13:00 machine-local). Todas as expansoes ficam `
 
 ## 1. Missao, Filosofia Inegociavel e Dor a Sanar
 
-Executar o refinamento evidence-first do devin-bundle a partir do batch media-osint-20261220-visualcited (75 fontes, 71+ cards, 8 dossies externos). Filosofia: nada entra por hype, stars ou demo; toda proposta nasce de dor medida, declara evidencia versus inferencia, termina em teste reproduzivel. North Star: >= 90% das afirmacoes aceitas verdes em held-out independente. Counter-metric: custo por tarefa verificada e retrabalho <= 5%. Non-goals: stealth browser, cloud perception, harness2-style recursion sem controle, reuso de codigo shoulder/AiSOC, predictor de quota, jurisdicao hard-coded, tratamento de PL 2338/2023 como lei vigente.
+Executar o refinamento evidence-first do devin-bundle a partir do batch media-osint-20261220-visualcited (75 fontes media + 4 artigos, 79/79 cards verificados mecanicamente, 8 dossies externos). Filosofia: nada entra por hype, stars ou demo; toda proposta nasce de dor medida, declara evidencia versus inferencia, termina em teste reproduzivel. North Star: >= 90% das afirmacoes aceitas verdes em held-out independente. Counter-metric: custo por tarefa verificada e retrabalho <= 5%. Non-goals: stealth browser, cloud perception, harness2-style recursion sem controle, reuso de codigo shoulder/AiSOC, predictor de quota, jurisdicao hard-coded, tratamento de PL 2338/2023 como lei vigente.
 
 ## 2. Superioridade de Mercado e Evidencia OSINT
 

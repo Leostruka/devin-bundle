@@ -451,3 +451,10 @@ ESTADO: validada
   168 self-reported / 64 unverified claim tags.
 - Cards tardios (DhG40, DhG4w, DhG8M, DhGH23) reforcam temas do dossier
   sem contradicao; dossier e count-agnostic, nenhuma emenda necessaria.
+
+## INPUT_REGISTER additions (final sweep 11:52)
+
+| id | source | signal | status |
+|---|---|---|---|
+| C52F | coverage --require-notes strict run, batch real | tensao de contrato: 55/75 ids sem frames/<id>.notes.md, MAS cards contem secoes VISUAL densas citando frames especificos. SKILL.md linha 301 admite "(ou o draft da secao VISUAL do card)" como alternativa de persistencia, mas o gate estrito exige o arquivo notes. Relaxar o gate para passar seria moving-the-goalposts; backfill derivado dos cards seria teatro invertido. Decisao de design real: notes-first obrigatorio vs card-VISUAL como evidencia suficiente. USER-DEPENDENT, registrado para handoff, NAO alterado unilateralmente | open |
+| C52G | theme coverage audit dossier vs aggregate | inference-optimisation (7 cards) representado tematicamente na linha small-typed-decision-workers de 2.2 mas sem F-item no backlog; ausencia pode ser priorizacao legitima (RICE) ou gap silencioso. candidato a pergunta na rodada de aprovacao PENDING-APPROVAL | open |
