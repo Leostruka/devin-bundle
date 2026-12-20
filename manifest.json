@@ -586,7 +586,7 @@
       "source": "devin-bundle",
       "purpose": "Use when facing two or more independent tasks with no shared state or ordering, OR when executing a multi-task plan by dispatching a fresh subagent per task.",
       "original_path": "%APPDATA%\\devin\\skills\\dispatching-parallel-agents",
-      "export_hash": "95be6d4d14f867cbb4ca324191bede04fe18968d20741942b35379dcc3906f83",
+      "export_hash": "58bb006b8633192deecf4a0a71a0bd759940aa3c9308c68fc1618b1b698fa6f3",
       "exported_at": "2026-09-08T21:39:22.437929",
       "maturity": "core"
     },
@@ -1082,7 +1082,7 @@
       "name": "media-osint",
       "source": "devin-bundle",
       "purpose": "Use when extracting multimodal evidence from public YouTube or Instagram URLs; captions, bounded ffmpeg contact sheets, local ASR, evidence cards, verification tables, OSINT, or teardown.",
-      "export_hash": "944223d3b88997949c6c565067b64c656a9f21d0b80653553df971fcd83561a7",
+      "export_hash": "bfc220d7e5d1fb3fcf3dd6bcc18c17c8d8582d0fbb71d3338e7bb7ceb30e4d90",
       "maturity": "standard",
       "trigger_phrases": [
         "media osint",
