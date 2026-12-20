@@ -214,6 +214,20 @@ the bar checkable. Persona sets posture, process sets the done-line.
 **❌ Vague output:** "Fix it" - you don't know what changed
 **✅ Specific:** "Return summary of root cause and changes"
 
+**❌ Payload-return for file deliverables:** agent returns large artifacts
+(card batches, generated docs, datasets) inside its completion report.
+Completion notifications are a lossy transport: they truncate around
+~21.5k chars, and if the agent dies mid-run (rate limit, abort) every
+unpersisted artifact is lost with it (both loss modes confirmed
+2026-12-20, media-osint fan-out).
+**✅ Incremental file persistence:** for any deliverable that is a file,
+dispatch a write-capable profile (`implementer`, not read-only
+`researcher`) and instruct it to write each artifact to its final path
+immediately after finishing it, before starting the next unit of work.
+The completion report then carries only a compact per-item status list.
+A killed agent's finished work survives on disk, and the controller
+verifies files per ID instead of trusting self-report (Rule 12).
+
 ## When NOT to Use
 
 **Related failures:** Fixing one might fix others - investigate together first

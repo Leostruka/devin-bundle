@@ -62,3 +62,15 @@ def test_skill_documents_raw_id_namespace_residual_gap():
     assert "Raw-ID namespace boundary" in skill
     assert "Remaining gap" in skill
     assert "fresh cache" in skill
+
+
+def test_skill_fanout_requires_write_capable_incremental_persistence():
+    """2026-12-20 evidence: completion-notification truncation (~21.5k chars)
+    destroyed two card payloads irrecoverably, and rate-limit death wiped
+    three agents' unpersisted work. The fan-out contract must require
+    write-capable profiles persisting each card before starting the next."""
+    skill = SKILL.read_text(encoding="utf-8")
+    fanout = skill.split("### 5. Source cards", 1)[1].split("### 6.", 1)[0]
+    assert "implementer" in fanout
+    assert "write" in fanout and "immediately" in fanout.lower()
+    assert "truncat" in fanout.lower()

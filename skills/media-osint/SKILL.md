@@ -350,25 +350,32 @@ python extensions/asr/transcribe.py "media/<id>.<ext>" --model small --lang auto
 - The wrapper enforces its own fetch/inference timeouts; do not wrap it in
   another download path.
 
-### 5. Source cards (parallel researchers)
+### 5. Source cards (parallel write-capable fan-out)
 
-Fan out `researcher` subagents, max 3 concurrent, each with a disjoint
+Fan out `implementer` subagents, max 3 concurrent, each with a disjoint
 slice of source IDs. Each card is one file `cards/<id>.md` (~15-25 lines)
 citing the artifacts it actually read (`meta/<id>.info.json`,
 `captions.md#<id>`, `frames/<id>_NN.jpg`, `transcripts/<id>.json`):
 
-**Payload-return contract (hard requirement):** the `researcher` profile
-is READ-ONLY and cannot write `cards/` or `frames/*.notes.md` itself
-(verified 2026-11-27: all 3 fanout researchers hit the write wall and
-reported "WRITE STATUS: BLOCKED"). Therefore the dispatch prompt must
-instruct each researcher to return every card as a verbatim markdown
-payload inside its completion report, plus a compact per-sheet visual
-digest. The controller then writes the payload files verbatim (normalizing
-only characters the write gates reject, and recording any normalization
-in `verify.md`). A run whose researchers were told to write files
-themselves has silently lost cards before; never trust fanout self-report,
-check `cards/` exists per ID (Rule 12). The same contract applies to
-`frames/<id>.notes.md`: researchers return the digest, controller persists.
+**Incremental-persistence contract (hard requirement since 2026-12-20):**
+the dispatch prompt must instruct each agent to **write each
+`cards/<id>.md` file immediately after finishing it, before starting the
+next card**, and to keep the completion report to a compact per-ID status
+list, never the card contents. Two independent loss modes are on record
+against the alternatives: the `researcher` profile is READ-ONLY and cannot
+write `cards/` itself (verified 2026-11-27: all 3 fanout researchers hit
+the write wall), and the payload-return transport it forced is lossy -
+completion notifications truncate at ~21.5k chars, which destroyed two
+card payloads irrecoverably on 2026-12-20, while free-model rate-limit
+death wiped three agents' entire unpersisted batches the same day.
+Incremental file writes make progress durable against both truncation and
+agent death: a killed agent's finished cards survive on disk. `implementer`
+is write-capable, free-tier (`swe-2-1-high`), and carries the same
+web_search/webfetch tools card verification needs. Never trust fanout
+self-report regardless: check `cards/` exists per ID (Rule 12). The same
+contract applies to `frames/<id>.notes.md`: write each notes file before
+moving to the next source. Pure reconnaissance with no deliverable files
+remains a `researcher` use case.
 
 ```markdown
 # Card: <id> - <title>
