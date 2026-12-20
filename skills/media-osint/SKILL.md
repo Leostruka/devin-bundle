@@ -298,9 +298,11 @@ operator-chosen `--max-pages <n>`; the report records both capped and uncapped
 page counts. The proven run emitted `<id>_NN.jpg` per sheet. A 0-duration/empty
 video yields 0 sheets without crashing; record it as `visual: empty`.
 
-**Persist visual observations incrementally.** Write `frames/<id>.notes.md`
-(or the VISUAL card section draft) after each sheet batch is read, not at
-the end of the run. On the yt2 run the sheets were read but no notes were
+**Persist visual observations incrementally (notes-first mandatory, user
+decision 2026-12-20).** Write `frames/<id>.notes.md` after each sheet batch
+is read, not at the end of the run. A dense VISUAL card section does not
+substitute the notes file: `--require-notes` coverage is the enforced
+contract and fails closed without it. On the yt2 run the sheets were read but no notes were
 written before a context compaction; the entire visual pass had to be
 redone from disk. Visual reads that exist only in conversation context are
 not evidence.

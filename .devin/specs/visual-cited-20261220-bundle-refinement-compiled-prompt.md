@@ -3,7 +3,7 @@ schema_version: 1
 artifact: .devin/specs/visual-cited-20261220-bundle-refinement-compiled-prompt.md
 dossier_ref: .devin/specs/visual-cited-20261220-bundle-refinement-idea-dossier.md
 original_prompt_sha256: 4a4776e2cbe7f1f1e2018d9bb3f6948274cc7397174e1a7141edbfd63faa93c9
-status: DRAFT-AUTO
+status: APPROVED
 date: 2026-12-20
 ---
 
@@ -229,14 +229,14 @@ https://daily.dev/posts/rag-explained-how-ai-can-answer-questions-from-your-own-
 
 ## 2. Registro de Mudancas Aprovadas pelo Usuario
 
-Execucao AFK (goal autonomo ate 13:00 machine-local). Todas as expansoes ficam `PENDING-APPROVAL` ate a proxima rodada interativa. Nenhum requisito do prompt original foi alterado, diluido ou removido; os deltas abaixo sao aditivos.
+Execucao AFK (goal autonomo ate 13:00 machine-local). Todas as expansoes foram aprovadas pelo usuario em 2026-12-20 (rodada unica). Nenhum requisito do prompt original foi alterado, diluido ou removido; os deltas abaixo sao aditivos.
 
 | ID | Trecho / Ideia Original | Expansao / Refinamento Proposto | Opcao (ou PENDING-APPROVAL) | Justificativa |
 |---|---|---|---|---|
-| D1 | "analise de tudo contra o devin-bundle" | Analise ancora em evidencia medida local (frame-redundancy, ASR bench, cost-quota verification) alem de leitura dos cards | PENDING-APPROVAL | Medicao local reproduzivel vale mais que inferencia de card (filosofia evidence-first do proprio seed) |
-| D2 | "pesquisa profunda de tudo que aparece visualmente ou e citado" | Citacoes externas verificadas com fonte primaria quando numerica/legal (Kitesurf, PL 2338, GPT-6.2 metering, repos) | PENDING-APPROVAL | Rule 12: deducao proibida; claims fortes exigem fonte primaria |
-| D3 | gerar "insights, ideias de melhoria e refinamento" | Refinamentos que ja viraram ciclos validados no proprio dia (C52A dub-aware audit, C52B chain, C52D fan-out persistence) sao marcados done em vez de propostos | PENDING-APPROVAL | Honestidade de estado: propor o que ja esta implementado seria fraudulento; o dossier distingue backlog de entregue |
-| D4 | formato de entrega livre | Dois artefatos MACRO do montador-de-ideias (dossier + compiled prompt) com status DRAFT-AUTO | PENDING-APPROVAL | O seed invoca o proprio skill montador-de-ideias como envelope de execucao |
+| D1 | "analise de tudo contra o devin-bundle" | Analise ancora em evidencia medida local (frame-redundancy, ASR bench, cost-quota verification) alem de leitura dos cards | APPROVED 2026-12-20 | Medicao local reproduzivel vale mais que inferencia de card (filosofia evidence-first do proprio seed) |
+| D2 | "pesquisa profunda de tudo que aparece visualmente ou e citado" | Citacoes externas verificadas com fonte primaria quando numerica/legal (Kitesurf, PL 2338, GPT-6.2 metering, repos) | APPROVED 2026-12-20 | Rule 12: deducao proibida; claims fortes exigem fonte primaria |
+| D3 | gerar "insights, ideias de melhoria e refinamento" | Refinamentos que ja viraram ciclos validados no proprio dia (C52A dub-aware audit, C52B chain, C52D fan-out persistence) sao marcados done em vez de propostos | APPROVED 2026-12-20 | Honestidade de estado: propor o que ja esta implementado seria fraudulento; o dossier distingue backlog de entregue |
+| D4 | formato de entrega livre | Dois artefatos MACRO do montador-de-ideias (dossier + compiled prompt) com status DRAFT-AUTO | APPROVED 2026-12-20 | O seed invoca o proprio skill montador-de-ideias como envelope de execucao |
 
 ## 3. Super-Prompt Compilado (Pronto para Execucao)
 

@@ -562,3 +562,22 @@ ESTADO: validada
 - Passo 9: baseline = full-suite false-red sob carga normal de CI local;
   pos-estado = assercao imune a scheduling com evidencia artifact-based.
 CLASSIFICACAO: MELHOROU (flake eliminado por construcao, evidencia mais precisa)
+
+## User decisions round (13:04-13:10, interactive)
+
+- R1 sync-live executado: 7 arquivos sincronizados repo->live, reconcile
+  Outdated 0, errors 0. Runtime live agora tem chain, fan-out contract,
+  numeric gate e model pins corrigidos.
+- R2 dossier APROVADO pelo usuario (inclui R4: backlog aceito como esta).
+  status flipado para APPROVED em ambos artefatos, 4 deltas convertidos
+  para APPROVED 2026-12-20. Gates re-verificados: seed hash, verbatim
+  block, frontmatter, zero placeholders reais. Residuo PENDING-APPROVAL
+  analisado: 5 hits todos no frozen seed block (imutavel) ou schema do
+  template, zero pendencias reais.
+- R3 C52F decidido: opcao (a) notes-first OBRIGATORIO. SKILL.md media-osint
+  atualizado: card VISUAL denso NAO substitui frames/<id>.notes.md;
+  --require-notes e o contrato enforced e falha fechado sem notes.
+  sync-manifest applied. Batch corrente permanece com notes 20/75 como
+  estado historico documentado (backfill nao solicitado).
+- R5 push autorizado. R6 rebase+merge dependabot autorizado conforme
+  adequado. C52G fechado via aprovacao integral.

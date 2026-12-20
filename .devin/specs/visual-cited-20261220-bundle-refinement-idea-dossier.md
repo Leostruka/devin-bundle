@@ -5,7 +5,7 @@ skill: montador-de-ideias
 slug: visual-cited-20261220-bundle-refinement
 original_prompt_sha256: 4a4776e2cbe7f1f1e2018d9bb3f6948274cc7397174e1a7141edbfd63faa93c9
 seed_file: .devin/specs/visual-cited-20261220-bundle-refinement-seed.txt
-status: DRAFT-AUTO
+status: APPROVED
 date: 2026-12-20
 ---
 
