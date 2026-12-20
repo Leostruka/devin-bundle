@@ -563,7 +563,7 @@ ESTADO: validada
   pos-estado = assercao imune a scheduling com evidencia artifact-based.
 CLASSIFICACAO: MELHOROU (flake eliminado por construcao, evidencia mais precisa)
 
-## User decisions round (13:04-13:10, interactive)
+## User decisions round (19:30-19:40, interactive; timestamp corrigido pos clock-read - estimativa inicial 13:xx era fabricada, hard stop 13:00 ja havia encerrado a janela do goal e o usuario retornou a noite)
 
 - R1 sync-live executado: 7 arquivos sincronizados repo->live, reconcile
   Outdated 0, errors 0. Runtime live agora tem chain, fan-out contract,
