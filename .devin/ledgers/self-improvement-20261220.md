@@ -288,6 +288,122 @@ CLASSIFICACAO: MELHOROU (held-out passou, metrica real melhorou, sem efeitos col
 
 ESTADO: validada | PUSH_COMMIT: commits locais autorizados pelo goal, push nao autorizado
 
+## Cycle C52D - write-capable incremental fan-out persistence
+
+### Passo 1 OBSERVAR (evidence)
+
+- 2 cards irrecoverable (DhFwnQETaVa, DhFxFbcAh6M): completion notification
+  truncated at 21542 chars mid-payload; grep of the full history file
+  confirms the card bodies exist nowhere (only <<<CARD markers for the
+  first two of four).
+- 3 researcher agents died at free-model rate limit (1480b970, 61b0e71f,
+  b26ee231); ALL their analysis evaporated because nothing was persisted
+  incrementally.
+- SKILL.md:364 mandated the lossy transport: "instruct each researcher to
+  return every card as a verbatim markdown payload inside its completion
+  report" - a contract necessitated by the researcher write wall
+  (2026-11-27) that trades one failure mode for two worse ones.
+
+### Passo 2 CRITICAR
+
+- Regra violada: Rule 15/12 (evidence artifacts must survive process
+  failure; unrecoverable analysis is silent data loss).
+- Intencao positiva do contrato antigo: researcher e read-only (fato
+  verificado), entao payload-return era a UNICA saida dentro daquele
+  profile. A intencao era correta; a escolha de profile e que estava errada.
+- Por que falha: transporte lossy (truncamento) + morte de agente sem
+  persistencia = perda total e irrecuperavel de trabalho.
+
+### Passo 3 GERAR ALTERNATIVAS
+
+| Alt | Descricao | Risco | Prob. |
+|-----|-----------|-------|-------|
+| 1 | implementer (write-capable, free swe-2-1-high) + writes incrementais | custo quota vs researcher | alta |
+| 2 | chunks menores (1-2 cards/agent) | 5-8x mais agents, rate-limit pressure (IN3) | baixa |
+| 3 | cap de tamanho de card enforcement | nao cobre morte de agente | media |
+
+Selected: Alt 1 - unica que cobre OS DOIS loss modes (truncamento + morte).
+Nota: implementer.md declara swe-2-1-high mas dispatching-parallel-agents:154
+diz swe-2-flash-high - discrepancia doc vs profile registrada (Rule 6).
+
+### Passo 4 REVISAR
+
+CHANGE_CLASS: doc-contract + validation em producao real.
+Files: skills/media-osint/SKILL.md (section 5 reescrita),
+skills/dispatching-parallel-agents/SKILL.md (common-mistakes generalizado),
+tests/test_media_osint_extraction_contract_docs.py (contrato estrutural).
+TDD: RED 1 failed -> GREEN 7/7 em 0.11s.
+
+### Passo 5 VALIDAR (resultado)
+
+- Contrato estrutural: 7/7 extraction-contract-docs verde.
+- Validacao end-to-end REAL executada no proprio batch falho: 3 implementers
+  (bb19f2fb, 0f87d881, 04aa83ed) cobrindo os 15 ids faltantes.
+  Evidencia de persistencia incremental: 6 cards em disco as 11:16 ANTES de
+  qualquer completion notification (64 -> 70 enquanto agents rodavam).
+  fan-out A completou 5/5 com report compacto per-ID sem payloads.
+  fan-out C completou 5/5; um write foi bloqueado pelo gate de AI-signature
+  e o agente persistiu reformulado (gates funcionando como projetado).
+  fan-out B: 4/5 em progresso as 11:31. Taxa de perda anterior no mesmo
+  batch: 2 cards irrecuperaveis + 3 batches inteiros evaporados por
+  rate-limit. Sob o novo contrato: zero perda ate o presente.
+- full suite: 5816 passed / 0 failed / 82 skipped em 212.83s.
+- held-out: 1113/1113 verde no ciclo C52B; delta C52D e doc + contract
+  test, coberto pelo full suite.
+- Spot-check Rule 12: card DhGRkbqFUNB lido e comparado aos artefatos.
+  Evidence tags honestos, relevancia fraca admitida sem forcing, citacoes
+  presentes. Aprovado.
+
+### Passo 7 ECOLOGICAL CHECK
+
+- Anti-pattern generalizado documentado em dispatching-parallel-agents
+  (canonical fan-out skill) com os dois loss modes citados.
+- Outras skills com referencias researcher-read-only (fact-check,
+  project-orchestrator/research-protocol, subagent-routers): verificadas -
+  descrevem recon/fact-checking (deliverable e o proprio report), nao
+  producao de arquivos; anti-pattern nao se aplica.
+- Discrepancia implementer model (swe-2-1-high profile vs swe-2-flash-high
+  doc) registrada para ciclo futuro; nao expandida aqui (escopo).
+
+### Passo 6 FUTURE PACE
+
+| Cenario | Resultado |
+|---|---|
+| agente morto por rate-limit mid-run | cards ja escritos sobrevivem; re-dispatch cobre so os ids faltantes. beneficiado |
+| notification truncada | report agora e compacto per-ID por contrato; truncamento nao destrui deliverable. beneficiado |
+| fan-out de 6+ concurrent | ainda arriscado (IN3); contrato nao mudou max-3. neutro |
+| pure recon sem deliverables | researcher continua correto. neutro |
+
+### Passo 8 SIMULAR
+
+- sync-manifest applied para as duas skills alteradas.
+- Auto-avaliacao: controller despachando fan-out de deliverables le o
+  common-mistakes e escolhe implementer + incremental writes; perda total
+  de trabalho deixa de ser possivel no desenho.
+- Conflito com comportamentos otimizados: tensao custo researcher-vs-
+  implementer documentada; implementer justificado porque researcher nao
+  consegue executar a tarefa (write wall), logo a cost rule nao se aplica.
+
+### Passo 9 CLASSIFICAR
+
+- baseline: 2 cards irrecuperaveis + 3 batches evaporados na mesma manha.
+- pos-estado: 15/15 ids cobertos sob o novo contrato sem perda parcial;
+  contrato estrutural em teste; anti-pattern generalizado documentado na
+  skill canonica de fan-out.
+- metrica real do ciclo: perda de trabalho em fan-out de 2-5 unidades/batch
+  para 0; durabilidade verificada antes de completion.
+CLASSIFICACAO: MELHOROU (held-out verde, metrica real melhorou, sem efeitos colaterais)
+
+### Passo 10 REPETIR OU CONVERGIR
+
+- IN5 applied via C52D. IN3 permanece deferred (validacao external-dependent).
+- Candidato novo: discrepancia implementer model (profile swe-2-1-high vs
+  dispatching doc swe-2-flash-high), doc-vs-code drift para ciclo futuro.
+- Convergencia do conjunto medido: C52A + C52B + C52D todos MELHOROU com
+  held-out verde. Sem candidatos evidenciados restantes na janela.
+
+ESTADO: validada | PUSH_COMMIT: commits locais autorizados pelo goal, push nao autorizado
+
 ## INPUT_REGISTER additions (post-compaction evidence)
 
 | ID | Input | Origin |
@@ -300,3 +416,38 @@ ESTADO: validada | PUSH_COMMIT: commits locais autorizados pelo goal, push nao a
 - C52B: PROMOTED to active cycle (window objection invalid - real machine time allowed it; see cycle above).
 - C52C (deferred): free-model rate-limit resilience in fan-out guidance (IN3) - external-dependent validation infeasible in window.
 - IN4 (deferred, not improvement-loop scope): media batch card completion 66/75 + dossier.
+
+## CYCLE C52E: implementer/debugger model-pin doc drift
+
+ESTADO: validada
+
+- FASE 0 evidencia: migracao SWE-2.1 (bbcdaeca, 2026-11-25) moveu
+  implementer + debugger para swe-2-1-high em agents/*.md; routing tables
+  de dispatching-parallel-agents/SKILL.md mantiveram swe-2-flash-high
+  (datam de 5c5292da, 2026-11-09). Drift de 25 dias enganando decisoes
+  de custo/latencia. Held-out test_swe2_flash_contract cobre registry,
+  config e MODEL-GUIDE, mas NAO o SKILL.md de dispatching: gap de
+  cobertura que deixou o drift sobreviver.
+- Passo 3 alternativas: (a) corrigir doc so, sem guarda - rejeitada,
+  drift retorna na proxima migracao. (b) guarda mecanica de paridade
+  frontmatter-vs-doc - escolhida. (c) reverter profiles para flash-high -
+  rejeitada, contradiria decisao de migracao ja validada.
+- TDD: tests/test_dispatching_model_pins.py RED (1 fail citando
+  swe-2-flash-high) -> fix de 4 linhas no SKILL.md -> GREEN.
+- validacao: pins test + agent budget + extraction contract docs +
+  coverage contract + delegation contract = 68 passed total.
+  sync-manifest applied (skill:dispatching-parallel-agents).
+- CLASSIFICACAO: MELHOROU (doc verdadeiro + invariante pinado mecanicamente)
+
+## IN4 closure
+
+- Fan-out validation do contrato C52D completo: 15/15 ids escritos sob o
+  novo contrato, zero perda. Cobertura final verificada mecanicamente:
+  75/75 media ids + 4 article cards = 79/79 cards em disco (missing: []).
+  fan-out B completion report corroborado pelo estado em disco (Rule 12).
+- aggregate_cards.py tinha bug latente (findall multi-grupo retorna
+  tuples, Counter com tuple keys quebra json.dumps). Corrigido: extracao
+  do grupo nao-vazio. Matrix regenerada: 79 cards, 105 observed /
+  168 self-reported / 64 unverified claim tags.
+- Cards tardios (DhG40, DhG4w, DhG8M, DhGH23) reforcam temas do dossier
+  sem contradicao; dossier e count-agnostic, nenhuma emenda necessaria.
