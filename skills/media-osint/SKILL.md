@@ -140,6 +140,19 @@ Notes:
   expected language, write a small JSON map such as `{"<id>":"pt"}` and
   pass `--lang-map <file>`. The audit never decides semantics alone; it
   surfaces `needs-review` rows for transcript-description coherence review.
+  Since 2026-12-20 the heuristic input is the inventory title plus
+  description (URL-heavy descriptions alone are too weak), and the audit
+  reads the platform `language`/`audio_language` fields from
+  `meta/<id>.info.json`: when YouTube's own audio-language metadata agrees
+  with the ASR detection but conflicts with the metadata heuristic, the
+  row is `dub-suspect` - the served audio really is in the detected
+  language (auto-dub or genuine), so forced re-ASR in the expected
+  language would transcribe dub audio into garbage and overwrite a valid
+  transcript. `dub-suspect` rows keep the auto transcript canonical, write
+  no re-ASR plan row, do not fail the audit, and mean cards must treat
+  quotes as dub translations, never verbatim original voice. When the
+  platform language field disagrees with the detection or is absent, the
+  legacy `needs-review` plus forced re-ASR plan behavior is unchanged.
 - `reasr` consumes `asr-language-plan.json` and writes
   `transcripts/<id>.<lang>.json`. An empty plan is an explicit successful
   no-op. The canonical sequence then runs `language-audit` a second time

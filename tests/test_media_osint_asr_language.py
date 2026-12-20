@@ -533,3 +533,78 @@ def test_language_audit_pt_metadata_does_not_plan_from_untrusted_echo_en(tmp_pat
     assert row["status"] == "untrusted-auto-language"
     plan = _json(out / "asr-language-plan.json")
     assert plan["rows"] == []
+
+
+def test_language_audit_dub_signature_yields_dub_suspect_without_plan(tmp_path):
+    out, _ = _language_batch(tmp_path)
+    _write_json(out / "meta" / "Pt12345.info.json", {
+        "id": "Pt12345", "language": "en-US",
+        "webpage_url": "https://example.test"})
+    proc = _run(["language-audit", "--out", str(out), "--write-plan"])
+    assert proc.returncode == 0
+    payload = json.loads(proc.stdout)
+    result = payload["result"]
+    row = result["rows"][0]
+    assert row["status"] == "dub-suspect"
+    assert row["info_language"] == "en-US"
+    assert row["canonical_transcript"] == "transcripts/Pt12345.json"
+    assert result["dub_suspect_count"] == 1
+    assert result["needs_review_count"] == 0
+    plan = _json(out / "asr-language-plan.json")
+    assert plan["rows"] == []
+
+
+def test_language_audit_info_language_disagreeing_keeps_needs_review(tmp_path):
+    out, _ = _language_batch(
+        tmp_path, desc="English video about the harness", auto_lang="fr")
+    _write_json(out / "meta" / "Pt12345.info.json", {
+        "id": "Pt12345", "language": "en"})
+    proc = _run(["language-audit", "--out", str(out), "--write-plan"])
+    assert proc.returncode != 0
+    row = json.loads(proc.stdout)["result"]["rows"][0]
+    assert row["status"] == "needs-review"
+    plan = _json(out / "asr-language-plan.json")
+    assert plan["rows"][0]["lang"] == "en"
+
+
+def test_language_audit_without_info_language_keeps_legacy_mismatch(tmp_path):
+    out, _ = _language_batch(tmp_path)
+    _write_json(out / "meta" / "Pt12345.info.json", {"id": "Pt12345"})
+    proc = _run(["language-audit", "--out", str(out), "--write-plan"])
+    assert proc.returncode != 0
+    row = json.loads(proc.stdout)["result"]["rows"][0]
+    assert row["status"] == "needs-review"
+    assert row["info_language"] == ""
+
+
+def test_language_audit_title_strengthens_metadata_heuristic(tmp_path):
+    desc = ("MIGUEL NICOLELIS - Flow #684 https://youtu.be/PJL9FWYUaD4 "
+            "SEJA MEMBRO: https://www.youtube.com/channel/UC4ncvgh5hFr5O83MH7/join")
+    out, _ = _language_batch(tmp_path, desc=desc)
+    inv = _json(out / "inventory.json")
+    inv["rows"][0]["title"] = "O MAIOR ESCÂNDALO DA HISTÓRIA PRESTER A EXPLODIR"
+    _write_json(out / "inventory.json", inv)
+    proc = _run(["language-audit", "--out", str(out), "--write-plan"])
+    row = json.loads(proc.stdout)["result"]["rows"][0]
+    assert row["expected_lang"] == "pt"
+
+
+def test_language_audit_dub_real_batch_signature_end_to_end(tmp_path):
+    desc = ("MIGUEL NICOLELIS - Flow #684 https://youtu.be/PJL9FWYUaD4 "
+            "SEJA MEMBRO: https://www.youtube.com/channel/UC4ncvgh5hFr5O83MH7/join")
+    out, _ = _language_batch(tmp_path, desc=desc, auto_lang="en")
+    inv = _json(out / "inventory.json")
+    inv["rows"][0]["title"] = "O MAIOR ESCÂNDALO DA HISTÓRIA PRESTER A EXPLODIR"
+    _write_json(out / "inventory.json", inv)
+    _write_json(out / "meta" / "Pt12345.info.json", {
+        "id": "Pt12345", "language": "en-US"})
+    proc = _run(["language-audit", "--out", str(out), "--write-plan"])
+    assert proc.returncode == 0
+    result = json.loads(proc.stdout)["result"]
+    row = result["rows"][0]
+    assert row["status"] == "dub-suspect"
+    assert row["expected_lang"] == "pt"
+    assert row["detected_lang"] == "en"
+    assert result["dub_suspect_count"] == 1
+    plan = _json(out / "asr-language-plan.json")
+    assert plan["rows"] == []

@@ -196,6 +196,10 @@ def auto_language_trusted(data):
     return False
 
 
+def base_language(value):
+    return (value or "").lower().split("-", 1)[0]
+
+
 def cmd_language_audit(args):
     out = Path(args.out)
     inventory, err = read_json(out / "inventory.json")
@@ -215,7 +219,15 @@ def cmd_language_audit(args):
         auto_path = transcripts / f"{sid}.json"
         auto, auto_err = read_json(auto_path)
         desc = inv.get("description") or ""
-        heuristic, scores = metadata_language(desc)
+        title = inv.get("title") or ""
+        heuristic, scores = metadata_language((title + " " + desc).strip())
+        info_language = ""
+        meta_path = out / "meta" / f"{sid}.info.json"
+        if meta_path.is_file():
+            meta_info, _meta_err = read_json(meta_path)
+            if isinstance(meta_info, dict):
+                info_language = str(
+                    meta_info.get("language") or meta_info.get("audio_language") or "")
         expected = overrides.get(sid, heuristic)
         language_source = "override" if sid in overrides else "metadata-heuristic"
         if auto is None:
@@ -278,12 +290,17 @@ def cmd_language_audit(args):
             status = "untrusted-auto-language"
             canonical = posix_rel(auto_path, out)
         elif mismatch:
-            status = "needs-review"
-            canonical = posix_rel(auto_path, out)
-            needs_plan.append({
-                "id": sid, "lang": expected, "reason":
-                f"metadata suggests {expected} but auto ASR detected {detected}",
-            })
+            if (info_language and detected != "unknown"
+                    and base_language(info_language) == base_language(detected)):
+                status = "dub-suspect"
+                canonical = posix_rel(auto_path, out)
+            else:
+                status = "needs-review"
+                canonical = posix_rel(auto_path, out)
+                needs_plan.append({
+                    "id": sid, "lang": expected, "reason":
+                    f"metadata suggests {expected} but auto ASR detected {detected}",
+                })
         else:
             status = "auto-ok"
             canonical = posix_rel(auto_path, out)
@@ -292,6 +309,7 @@ def cmd_language_audit(args):
             "status": status,
             "expected_lang": expected,
             "detected_lang": detected,
+            "info_language": info_language,
             "language_source": language_source,
             "scores": scores,
             "description_excerpt": transcript_excerpt(desc),
@@ -317,6 +335,7 @@ def cmd_language_audit(args):
         "count": len(rows),
         "needs_review_count": needs_review_count,
         "corrected_count": sum(1 for row in rows if row["status"] == "corrected"),
+        "dub_suspect_count": sum(1 for row in rows if row["status"] == "dub-suspect"),
         "low_signal_count": sum(1 for row in rows if row["status"] == "low-signal"),
         "invalid_transcript_count": invalid_transcript_count,
         "invalid_forced_count": invalid_forced_count,
