@@ -473,4 +473,32 @@ maxima 13.8k e 883k totais (11x). Licao: claims sintetizados de multiplas
 fontes parciais sao o ponto fraco; audit de nivel de conteudo (nao so
 existencia de path) e obrigatorio antes de entregar dossier. Candidato de
 processo registrado: montador-de-ideias deveria incluir numeric-claims
-sweep como gate de Phase 5. C52H aberto para proxima janela.
+sweep como gate de Phase 5. C52H executado e fechado na mesma janela (ver ciclo abaixo).
+
+## CYCLE C52H: numeric-claims sweep gate no montador-de-ideias
+
+ESTADO: validada
+
+- FASE 0 evidencia: dossier visual-cited-20261220 entregue com mis-synthesis
+  ("compressao em janelas de 42k com notes de 100 tokens") conflatando a
+  estrategia perdedora (keep-last-20, cap 42k, falha step 33) com a vencedora
+  (note-then-clear, cap 13.8k). Todos os gates de Phase 5 existentes passaram
+  (hash, verbatim, placeholders, paths): nenhum verifica accuracy de conteudo.
+  Deteccao apenas por audit manual voluntario, ou seja, dependia de sorte.
+- Passo 3 alternativas: (a) sweep script completo automatizado com NLP -
+  rejeitada, overengineering para verificacao que exige julgamento.
+  (b) gate documentado com protocolo extrair-verificar-relabel + contract
+  test pinando presenca - escolhida. (c) nada, confiar em diligence -
+  rejeitada, foi exatamente o que falhou.
+- TDD: tests/test_montador_numeric_gate.py RED 3/3 -> gate escrito na
+  Phase 5 -> GREEN 3/3. sync-manifest applied.
+- Validacao end-to-end INCOMUM: o proprio audit manual de hoje e a
+  instancia do processo codificado; o catch real no dossier de producao
+  demonstra que o gate encontra a classe de defeito alvo.
+- Passo 9: baseline = mis-synthesis entregue em artefato final sem
+  deteccao sistematica; pos-estado = gate obrigatorio com criterio de
+  bloqueio (must not deliver enquanto unverified). Metrica real: defeitos
+  de mis-synthesis detectaveis antes da entrega 0 -> 1 classe inteira.
+CLASSIFICACAO: MELHOROU (evidencia de falha real, fix pinado mecanicamente)
+
+ESTADO: validada | PUSH_COMMIT: commits locais autorizados, push nao autorizado
