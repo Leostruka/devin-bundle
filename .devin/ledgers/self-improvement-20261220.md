@@ -502,3 +502,61 @@ ESTADO: validada
 CLASSIFICACAO: MELHOROU (evidencia de falha real, fix pinado mecanicamente)
 
 ESTADO: validada | PUSH_COMMIT: commits locais autorizados, push nao autorizado
+
+## Open-Minded Scrum close (12:10-12:20, clock-verified)
+
+1. O bloco produziu o artefato prometido? SIM em todos: agenda (escrita,
+   actuals), ciclos validados (5 MELHOROU com commits), pipeline midia
+   (79/79 cards, chain 10/10 verde, dossier+compiled prompt verificados),
+   versionamento density-committed. Evidencia: hashes de commit b77c453b
+   23e50441 9e7b2fdb b768bdc0 e7dfbb99 e802563c + dois commits de audit-fix.
+2. Estagio com mais tempo relativo ao valor: recuperacao do fan-out de
+   cards (perda matinal por truncamento + rate-limit). Friccao: falta de
+   contrato de persistencia, hoje pinado mecanicamente em C52D.
+3. Tarefas secundarias deslocaram o objetivo primario? NAO desta vez: os
+   ciclos de melhoria SAO a trilha mandatada pelo goal, e o pipeline de
+   midia avancou em paralelo via fan-out background. Aprendizado confirmado:
+   despachar fan-out write-capable no INICIO da janela, ciclos na frente.
+4. Ferramentas abaixo do esperado: completion notification truncation
+   (arquitetural, contornado por contrato). Faltando: visibilidade de
+   progresso per-ID sem polling manual.
+5. O que o radar perdeu: a tensao strict-coverage notes (C52F) so apareceu
+   no run estrito final. Fonte adjacente que teria catchado: rodar coverage
+   --require-notes como baseline no INICIO do batch, nao como auditoria do
+   final. Mis-synthesis do dossier idem: so o audit de nivel de conteudo
+   catchou; agora pinado como gate C52H.
+6. Uma mudanca de rotina para a proxima janela: strict-mode verification
+   gates no inicio do batch como baseline, nao no fim; falhas moldam o
+   trabalho em vez de auditar o resultado.
+7. Ciclos reais ou padded? REAIS: C52A (4 dub-suspect corrigidos, held-out
+   verde), C52B (batch real 10/10 stages), C52D (zero perda vs baseline de
+   5+ unidades perdidas no MESMO batch), C52E (drift de 25 dias + guarda
+   mecanica), C52H (mis-synthesis em producao catchado por audit instanciando
+   o proprio gate). Evidencia por ciclo neste ledger com hashes.
+
+## CYCLE C52I: timeout-probe flake sob xdist
+
+ESTADO: validada
+
+- FASE 0 evidencia: full suite final falhou 1/5902 em
+  test_timeout_is_recorded_as_probe_evidence com elapsed 2.575s vs
+  threshold 2.5s. Mesmo teste verde no run anterior e isolado em 0.97s.
+  Causa: wall-clock externo inclui startup de dois interpretadores sob
+  xdist -n 12; o que o teste precisa provar (kill antes dos 3s de sleep
+  natural) ja e medido com precisao pelo artefato duration_ms dentro do
+  processo probe, imune a scheduling externo.
+- Passo 3 alternativas: (a) bump para 2.9s - rejeitada, ainda flake sob
+  carga maior e prova fraca (margem 0.1s). (b) assercao artifact-based
+  duration_ms < 3000 + wall-clock como hang-sanity generoso - escolhida.
+  (c) remover assercao de tempo - rejeitada Rule 25 adjacente e perda de
+  hang-sanity.
+- TDD adaptado: flake e load-dependent, nao reproduzivel deterministicamente;
+  evidencia RED = a falha observada no run real (2.575s registrado no
+  output da suite). GREEN: 7/7 no arquivo pos-fix.
+- Raciocinio de integridade: NAO e moving-goalposts. A assercao semantica
+  forte (timeout recorded + returncode None + duration_ms < 3000) ficou
+  mais precisa, nao mais fraca; o wall-clock passa a testar apenas o que
+  pode testar honestamente (nao-hang).
+- Passo 9: baseline = full-suite false-red sob carga normal de CI local;
+  pos-estado = assercao imune a scheduling com evidencia artifact-based.
+CLASSIFICACAO: MELHOROU (flake eliminado por construcao, evidencia mais precisa)
