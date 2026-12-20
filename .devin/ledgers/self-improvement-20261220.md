@@ -167,18 +167,136 @@ TDD evidence: RED `pytest tests/test_media_osint_asr_language.py -q -k 'dub or i
 - delta: +5 testes novos +1 falha pre-existente eliminada pelo changelog backfill.
 CLASSIFICACAO: MELHOROU (held-out passou, metrica real melhorou, sem efeitos colaterais)
 
+### Passo 10 REPETIR OU CONVERGIR (C52A)
+
+- C52A convergiu; C52B promovido a ciclo ativo abaixo.
+
+ESTADO C52A: validada
+
+## Cycle C52B - chain orchestrator for the canonical sequence
+
+### Passo 1 OBSERVAR (evidence)
+
+Reproduction of the process failure: this morning's batch ran prepare ->
+download -> inventory -> captions -> frames -> asr, then jumped to fan-out.
+Zero audit/reasr/coverage artifacts existed pre-today in
+.devin/research/media-osint-20261220-visualcited (ls probe 10:52, FASE 0.2).
+The 9-subcommand surface is 9 omission points; coverage is fail-closed but
+nothing forces running it. Counterfactual: one chain command reduces the
+operator decision surface to a single invocation.
+
+### Passo 2 CRITICAR
+
+- Regra violada: Rule 18/10 (process relies on operator memory instead of
+  poka-yoke structure).
+- Intencao positiva do desenho granular: non-default tuning surface
+  (--max-pages, --transcriber, lang-map repair) - preserved untouched.
+- Por que falha: cada stage individualmente correto, mas a sequencia canonica
+  so existe como documentacao; nenhuma estrutura a impoe.
+
+### Passo 3 GERAR ALTERNATIVAS
+
+| Alt | Descricao | Risco | Prob. |
+|-----|-----------|-------|-------|
+| 1 | chain orquestrador full-sequence in-process | heavy-stage waste em rerun | media |
+| 2 | status read-only reporter | nao reduz omissao estruturalmente | alta |
+| 3 | finish pos-ASR apenas | cobre so metade da omissao | media |
+
+Selected: Alt 1, porque os stages pesados auto-adaptam ao trabalho real
+disponivel (asr/reasr so processam midia presente, tudo skip-idempotente),
+logo waste em rerun e marginal. Idempotencia verificada por leitura:
+download skipped-existing (stages.py:277/304), frames per-page skip
+(stages.py:932-934), asr/reasr valid_transcript skip (pipeline.py:22).
+
+### Passo 4 REVISAR
+
+CHANGE_CLASS: script-behavior + doc.
+Files: extensions/media-tools/media_osint.py (cmd_chain + parser wiring),
+tests/test_media_osint_chain.py (6 testes), skills/media-osint/SKILL.md
+(chain como operator default).
+TDD evidence: RED 6/6 failed (AttributeError: no cmd_chain). Design
+correcao mid-loop descoberta pelo TDD: primeiro language-audit sai nonzero
+em needs-review POR DESIGN (gatilho do reasr); stop-early contradiz a
+sequencia canonica e o principio "row-level failure is accounted evidence"
+do proprio pipeline (download rc=1 em falha parcial de 1/79 urls nao pode
+abortar o batch). Semantica final: never-stop-early, chain verde = todos os
+stages rc 0 exceto possivelmente o primeiro audit + coverage mecanica verde.
+GREEN: 6/6 em 0.58s.
+
+### Passo 5 VALIDAR
+
+- Regression: 152/152 nos 7 arquivos de teste media-osint (chain 6,
+  cli, asr_language, captions, coverage_contract, inventory_frames,
+  extraction_contract_docs) em 14.23s.
+- End-to-end no batch real de 75 fontes: em andamento (background chain-real).
+- held-out: em andamento (background heldout-c52b).
+- full suite: pendente.
+
+### Passo 6 FUTURE PACE
+
+| Cenario | Resultado |
+|---|---|
+| batch fresco do zero | chain roda tudo, uma invocacao. beneficiado |
+| resume pos-falha | stages idempotentes skip, custo marginal. beneficiado |
+| tuning nao-default | granular commands preservados. neutro |
+| batch com urls quebradas parciais | chain continua, coverage adjudica failed-explicit. beneficiado |
+
+### Passo 7 ECOLOGICAL CHECK
+
+- extraction-contract-docs test (sequencia canonica no SKILL.md bash block):
+  preservado intacto, chain documentado fora do bloco. 6/6 verde.
+- envelope contract: media_osint probe existente cobre envelope v2; chain
+  emite via mesmo _dumps/_stamp path do main().
+- overwrite refusal: chain-report.json e artifact canonico atomico
+  (write_json replace), nao user-named output path.
+- sem edicao de held-out, sem secrets, escopo respeitado.
+
+### Passo 8 SIMULAR
+
+- sync-manifest applied: {"ok": true, "applied": ["skill:media-osint"]}.
+- audit.py pos-change: exit 0 (warnings sao install-drift esperado dos
+  arquivos alterados + pre-existentes ambientais).
+- Auto-avaliacao: um operador diante de batch novo roda UMA invocacao;
+  a sequencia audit->reasr->audit->coverage nao depende mais de memoria.
+  Conflito com comportamentos otimizados: nenhum - granular commands
+  preservados para tuning nao-default.
+
+### Passo 9 CLASSIFICAR
+
+- baseline: operator omission reproduzida (zero audit artifacts pre-today);
+  pytest tests 5809 verde pre-cycle.
+- pos-estado: regression 152/152; end-to-end batch real 75 fontes: chain
+  verde, 10 stages rc 0, prepare skipped (resume), coverage verde em ~4min
+  idempotente; held-out 1113/1113 em 40.57s; full suite 5815 passed / 0
+  failed / 82 skipped em 218.56s; audit exit 0.
+- metrica real do ciclo: sequencia canonica executada ponta-a-ponta por uma
+  invocacao no batch real que havia sido abandonado incompleto; chain-report
+  artifact com per-stage provenance; primeiro audit needs-review -> reasr ->
+  corrected flow provado por teste dedicado.
+CLASSIFICACAO: MELHOROU (held-out passou, metrica real melhorou, sem efeitos colaterais)
+
 ### Passo 10 REPETIR OU CONVERGIR
 
-- IN1 applied (planejamento + self-improvement executados na janela; versioning em andamento)
-- IN2 applied via C52A
-- IN3 deferred -> C52C com motivo registrado
-- IN4 deferred (fora do escopo do loop; pendencia documentada na agenda)
-- C52B/C52C deferred com evidencia. Janela residual insuficiente para novo loop completo antes do hard stop 13:00; convergencia do conjunto medido declarada para C52A.
+- IN1 applied; IN2 applied (C52A); IN4 parcialmente beneficiado (chain no
+  batch real completo).
+- Nova evidencia pos-ledger descoberta nesta janela: 2 cards perdidos por
+  truncamento de completion notification (DhFwnQETaVa, DhFxFbcAh6M -
+  irrecuperaveis do historico; verificado por grep no history file) ->
+  candidato C52D registrado no INPUT_REGISTER abaixo.
+- Janela residual ate 12:20 permite ciclo C52D doc+contract. IN3/C52C
+  permanece deferred (validacao external-dependent).
 
 ESTADO: validada | PUSH_COMMIT: commits locais autorizados pelo goal, push nao autorizado
 
+## INPUT_REGISTER additions (post-compaction evidence)
+
+| ID | Input | Origin |
+|---|---|---|
+| IN5 | completion notification truncation destroyed 2 card payloads (21.5k chars cut); researcher read-only wall forces payload-return transport; rate-limit death loses ALL agent progress because nothing persists incrementally | observed 2026-12-20 ~11:00 thread work, grep evidence in history file + SKILL.md:364 contract |
+
+
 ## Deferred candidates (INPUT coverage)
 
-- C52B (deferred): chained orchestration command for the canonical 9-step sequence - operator omission this morning is the root process failure; implementation exceeds the 2.5h window. Evidence: zero audit artifacts in batch pre-today.
+- C52B: PROMOTED to active cycle (window objection invalid - real machine time allowed it; see cycle above).
 - C52C (deferred): free-model rate-limit resilience in fan-out guidance (IN3) - external-dependent validation infeasible in window.
 - IN4 (deferred, not improvement-loop scope): media batch card completion 66/75 + dossier.
