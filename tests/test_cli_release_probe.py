@@ -116,11 +116,19 @@ print('done')
                      "--devin", devin_command(fake), "--timeout", "0.2")
     elapsed = time.monotonic() - started
     assert proc.returncode == 0, proc.stderr
-    assert elapsed < 2.5
+    # Wall-clock is hang-sanity only: under xdist load the outer elapsed
+    # includes two interpreter startups and flakes past 2.5s (observed
+    # 2.575s on 2026-12-20 full-suite while passing isolated at 0.97s).
+    assert elapsed < 10
     summary = json.loads((out / "surface-probe-summary.json").read_text(encoding="utf-8"))
     row = [r for r in summary["probes"] if r["name"] == "models-list"][0]
     assert row["timeout"] is True
     assert row["returncode"] is None
+    # Artifact-measured precision: the probe records duration_ms around the
+    # probed command itself, immune to outer-process scheduling. The fake
+    # devin sleeps 3s on natural completion, so anything below 3000ms proves
+    # the kill fired before completion.
+    assert row["duration_ms"] < 3000
     env = json.loads(proc.stdout)
     assert "models-list" in env["result"]["timeouts"]
 
