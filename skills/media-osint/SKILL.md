@@ -90,6 +90,27 @@ python extensions/media-tools/media_osint.py language-audit --out "$OUT"
 python extensions/media-tools/media_osint.py coverage --out "$OUT"
 ```
 
+**Operator default since 2026-12-20: run the whole mechanical sequence as
+one command.** Nine separate invocations are nine omission points, and the
+post-ASR stages were dropped in practice (ledger 2026-12-20):
+
+```bash
+python extensions/media-tools/media_osint.py chain --links links.txt --out "$OUT" --media-cache "$CACHE"
+```
+
+`chain` runs exactly the block above in order (prepare is skipped when
+`source_map.json` already exists, so `--links` is only required for a fresh
+batch) and writes `chain-report.json` with one row per stage. It never
+stops early: row-level failures are accounted evidence that coverage
+adjudicates, the first `language-audit` is allowed to exit non-zero because
+`needs-review` rows are the designed reasr trigger, and heavy stages
+self-adapt to actually-present media. A green chain means every stage
+exited zero except possibly the first audit, plus green mechanical
+coverage. The granular commands remain the surface for non-default tuning
+(`--max-pages`, `--transcriber`, `--expect-count`, caption/lang-map repair
+iterations) and for final research coverage with `--require-notes
+--require-cards` after model-written artifacts exist.
+
 Notes:
 
 - `prepare` accepts HTTPS YouTube/Instagram media URLs only. Plaintext

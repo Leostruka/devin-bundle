@@ -1082,7 +1082,7 @@
       "name": "media-osint",
       "source": "devin-bundle",
       "purpose": "Use when extracting multimodal evidence from public YouTube or Instagram URLs; captions, bounded ffmpeg contact sheets, local ASR, evidence cards, verification tables, OSINT, or teardown.",
-      "export_hash": "c0027eae65897a3dde1af4ac5530f4d58a6b7a4f5a6dc187dd29e53ecdbebaa2",
+      "export_hash": "944223d3b88997949c6c565067b64c656a9f21d0b80653553df971fcd83561a7",
       "maturity": "standard",
       "trigger_phrases": [
         "media osint",

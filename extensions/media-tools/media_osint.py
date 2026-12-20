@@ -13,9 +13,12 @@ from __future__ import annotations
 import argparse
 import sys
 
+from argparse import Namespace
+from pathlib import Path
+
 from media_envelope import _dumps, _stamp
 from media_osint_common import (
-    failure, metadata_language, sheet_name, source_id,
+    envelope, failure, metadata_language, sheet_name, source_id, write_json,
 )
 from media_osint_pipeline import (
     cmd_asr, cmd_coverage, cmd_language_audit, cmd_reasr,
@@ -23,6 +26,109 @@ from media_osint_pipeline import (
 from media_osint_stages import (
     cmd_captions, cmd_download, cmd_frames, cmd_inventory, cmd_prepare,
 )
+
+
+def cmd_chain(args):
+    """Run the canonical mechanical sequence as one fail-closed command.
+
+    Exists because the post-ASR stages (language-audit -> reasr ->
+    language-audit -> coverage) were operator-dropped in practice: nine
+    separate commands are nine omission points. Every stage is internally
+    idempotent (download skips existing media, frames skips existing sheets,
+    asr/reasr skip valid transcripts), so a rerun after fixing a failure
+    resumes instead of restarting. Coverage here is mechanical only; final
+    research coverage with --require-notes/--require-cards remains a
+    separate operator step after model-written artifacts exist.
+
+    Stages never stop the chain early: row-level failures are accounted
+    evidence that coverage adjudicates, the first language-audit is
+    DESIGNED to exit non-zero on needs-review rows because they trigger
+    reasr, and heavy stages self-adapt to actually-present media so no
+    wasted work accumulates. A green chain means every stage exited zero
+    except possibly the first language-audit, plus green final coverage.
+    """
+    out = Path(args.out)
+    prepared = (out / "source_map.json").is_file()
+    if not prepared and not args.links:
+        return failure(
+            "chain requires --links when the batch directory has no "
+            "source_map.json (nothing prepared to resume)",
+            status="rejected")
+
+    def stage_ns(**kw):
+        return Namespace(**kw)
+
+    steps = [
+        ("prepare", cmd_prepare, stage_ns(
+            links=args.links, out=args.out,
+            research_root=".devin/research", force=False)),
+        ("download", cmd_download, stage_ns(
+            out=args.out, media_cache=args.media_cache, timeout=240,
+            socket_timeout=30, format="worst[ext=mp4]/worst/best",
+            dry_run=False)),
+        ("inventory", cmd_inventory, stage_ns(
+            out=args.out, media_cache=args.media_cache, expect_count=None)),
+        ("captions", cmd_captions, stage_ns(
+            out=args.out, media_cache=args.media_cache)),
+        ("frames", cmd_frames, stage_ns(
+            out=args.out, media_cache=args.media_cache, timeout=90,
+            max_pages=40)),
+        ("asr", cmd_asr, stage_ns(
+            out=args.out, media_cache=args.media_cache, model=args.model,
+            workers=args.workers, timeout=720, transcriber=None)),
+        ("language-audit", cmd_language_audit, stage_ns(
+            out=args.out, lang_map=args.lang_map, write_plan=True)),
+        ("reasr", cmd_reasr, stage_ns(
+            out=args.out, media_cache=args.media_cache, model=args.model,
+            workers=args.workers, timeout=420, transcriber=None)),
+        ("language-audit-post-reasr", cmd_language_audit, stage_ns(
+            out=args.out, lang_map=args.lang_map, write_plan=False)),
+        ("coverage", cmd_coverage, stage_ns(
+            out=args.out, require_notes=False, require_cards=False,
+            detail="brief")),
+    ]
+
+    rows = []
+    for name, func, ns in steps:
+        if name == "prepare" and prepared:
+            rows.append({"stage": name, "rc": 0, "ok": True, "skipped": True})
+            continue
+        try:
+            _payload, rc = func(ns)
+        except Exception as exc:  # stage boundary: record, never silent
+            rc = 1
+            rows.append({
+                "stage": name, "rc": rc, "ok": False, "skipped": False,
+                "error": f"{type(exc).__name__}: {exc}"})
+            continue
+        rows.append({
+            "stage": name, "rc": rc, "ok": rc == 0, "skipped": False})
+
+    # The first language-audit is allowed to exit non-zero: needs-review
+    # rows are the designed reasr trigger. Every other non-zero stage is a
+    # chain failure, as is red final coverage.
+    failing = [
+        row["stage"] for row in rows
+        if row["rc"] != 0 and row["stage"] != "language-audit"]
+    coverage_rows = [row for row in rows if row["stage"] == "coverage"]
+    coverage_ok = bool(coverage_rows and coverage_rows[-1]["rc"] == 0)
+    ok = not failing and coverage_ok
+    payload = {
+        "ok": ok,
+        "stages": rows,
+        "completed": sum(1 for row in rows if row["ok"]),
+        "failing_stages": failing,
+        "coverage_ok": coverage_ok,
+        "note": ("mechanical coverage only; run coverage --require-notes "
+                 "--require-cards after model-written notes and cards exist"),
+    }
+    if prepared or (out / "source_map.json").is_file() or rows:
+        try:
+            out.mkdir(parents=True, exist_ok=True)
+            write_json(out / "chain-report.json", payload)
+        except OSError:
+            pass
+    return envelope(dict(payload), ok=ok), 0 if ok else 1
 
 def build_parser():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -95,6 +201,19 @@ def build_parser():
                    default="brief",
                    help="stdout row detail; coverage-report.json always stays full")
     p.set_defaults(func=cmd_coverage)
+
+    p = sub.add_parser(
+        "chain",
+        help="run the canonical mechanical sequence as one fail-closed command")
+    p.add_argument("--out", required=True)
+    p.add_argument("--media-cache", required=True)
+    p.add_argument("--links", default=None,
+                   help="links file for prepare; required only when the batch "
+                        "directory has no source_map.json to resume")
+    p.add_argument("--lang-map", default=None)
+    p.add_argument("--model", default="small")
+    p.add_argument("--workers", type=int, default=3)
+    p.set_defaults(func=cmd_chain)
     return parser
 
 
