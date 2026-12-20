@@ -1158,7 +1158,7 @@
       "source": "devin-bundle",
       "original_path": "%APPDATA%\\devin\\skills\\montador-de-ideias",
       "purpose": "Use when assembling, expanding, or elevating a raw project idea into a first-principles dossier and compiled master prompt with research, architecture, hardening, optimization, and impact analysis.",
-      "export_hash": "b79e172be6097f421065ad13744d9fb5dae1e90677285fe29e3f3620bfc955c4",
+      "export_hash": "50d9748f65a84cbcfdb265c663c10f8042737f3eb8040c62280ff84a4414ac56",
       "exported_at": "2026-11-13T22:11:17.993979",
       "maturity": "standard"
     },

@@ -128,6 +128,7 @@ Read `reference/contact-surfaces-excellence.md`. Enumerate every surface where a
      must equal `original_prompt_sha256` in both artifact frontmatters.
    - `rg -n "TBD|TODO|<[A-Z_]+>" .devin/specs/<slug>-*.md` must return nothing outside the frozen original prompt block.
    - Both files exist and are non-empty; `status:` reflects reality (`APPROVED` only after user approval; `DRAFT-AUTO` if AFK).
+   - **Numeric-claims sweep (content-level, mandatory)**: extract every sentence in the dossier containing a number with a factual unit (%, x, s, stars, tokens, MB, commits, PRs, issues, minutes) and verify each one against its cited primary source (card, evidence file, transcript). Design targets and kill-criterion thresholds are exempt; factual claims are not. Failure mode this catches: mis-synthesis across partial sources, correct numbers attached to the wrong strategy/entity (2026-12-20 incident: the 42k window of the losing keep-last-20 strategy was attributed to the winning note-then-clear one; path/hash/placeholder gates all passed). You must not deliver the artifacts while any factual numeric claim remains unverified or mis-attributed; fix the claim or re-label it `unverified` first.
 5. Offer the downstream handoff (`project-orchestrator`, `planning`, or `grilling`).
 
 ## Cross-Skills
