@@ -6,6 +6,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- chore(categories): record user arbitration - raea rejected (video-render) (#772)
+- refactor(gcal): offline ICS-only - remove Google OAuth + CalDAV backends (#771)
+- chore(deps): bump scrapling from 0.5.2 to 0.5.4 in /extensions/scrape-tools (#769)
+- chore(deps): bump laya from 0.5.10 to 0.6.0 in /extensions/laya-tools (#768)
+- feat(scripts): session janitor + creation-site eval cleanup (issue 09 partial) (#763)
+- fix(ci): close matrix-only gaps in yaml fallback and ast fallback test (#762)
 - docs(research): watchlist spike verdicts 2026-12-14 (#761)
 - docs(git-github-adaptive-engineering): flow 6 multi-branch program integration evidence (#760)
 - docs(ledgers): self-improvement session evidence 2026-12-14 (#759)
