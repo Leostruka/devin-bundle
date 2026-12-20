@@ -458,3 +458,19 @@ ESTADO: validada
 |---|---|---|---|
 | C52F | coverage --require-notes strict run, batch real | tensao de contrato: 55/75 ids sem frames/<id>.notes.md, MAS cards contem secoes VISUAL densas citando frames especificos. SKILL.md linha 301 admite "(ou o draft da secao VISUAL do card)" como alternativa de persistencia, mas o gate estrito exige o arquivo notes. Relaxar o gate para passar seria moving-the-goalposts; backfill derivado dos cards seria teatro invertido. Decisao de design real: notes-first obrigatorio vs card-VISUAL como evidencia suficiente. USER-DEPENDENT, registrado para handoff, NAO alterado unilateralmente | open |
 | C52G | theme coverage audit dossier vs aggregate | inference-optimisation (7 cards) representado tematicamente na linha small-typed-decision-workers de 2.2 mas sem F-item no backlog; ausencia pode ser priorizacao legitima (RICE) ou gap silencioso. candidato a pergunta na rodada de aprovacao PENDING-APPROVAL | open |
+
+## Dossier content-level audit (11:45-11:52, pre-handoff)
+
+Sweep de 44 claims numericos do dossier contra fontes primarias. Metodo:
+extracao automatica de sentencas com numeros + verificacao individual.
+Resultado: 42/44 exatos ou design-targets; 1 citacao imprecisa corrigida
+(freefall ratio numbers moram em github-project-evidence.md, nao no arquivo
+citado); 1 mis-synthesis REAL corrigido: "compressao em janelas de 42k com
+notes de 100 tokens" conflatava duas estrategias do video DhB3nGBCPIt. No
+transcript, 42k e o cap da estrategia PERDEDORA keep-last-20 (esquece no
+step 33); a vencedora note-then-clear usa notas de ~100 tokens com janela
+maxima 13.8k e 883k totais (11x). Licao: claims sintetizados de multiplas
+fontes parciais sao o ponto fraco; audit de nivel de conteudo (nao so
+existencia de path) e obrigatorio antes de entregar dossier. Candidato de
+processo registrado: montador-de-ideias deveria incluir numeric-claims
+sweep como gate de Phase 5. C52H aberto para proxima janela.
