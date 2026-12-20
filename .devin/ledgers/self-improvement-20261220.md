@@ -506,7 +506,7 @@ ESTADO: validada | PUSH_COMMIT: commits locais autorizados, push nao autorizado
 ## Open-Minded Scrum close (12:10-12:20, clock-verified)
 
 1. O bloco produziu o artefato prometido? SIM em todos: agenda (escrita,
-   actuals), ciclos validados (5 MELHOROU com commits), pipeline midia
+   actuals), ciclos validados (6 MELHOROU com commits, C52I pos-close), pipeline midia
    (79/79 cards, chain 10/10 verde, dossier+compiled prompt verificados),
    versionamento density-committed. Evidencia: hashes de commit b77c453b
    23e50441 9e7b2fdb b768bdc0 e7dfbb99 e802563c + dois commits de audit-fix.
@@ -532,7 +532,9 @@ ESTADO: validada | PUSH_COMMIT: commits locais autorizados, push nao autorizado
    verde), C52B (batch real 10/10 stages), C52D (zero perda vs baseline de
    5+ unidades perdidas no MESMO batch), C52E (drift de 25 dias + guarda
    mecanica), C52H (mis-synthesis em producao catchado por audit instanciando
-   o proprio gate). Evidencia por ciclo neste ledger com hashes.
+   o proprio gate), C52I (flake timing-probe endurecido com assercao
+   artifact-based; nota: C52I fechou apos o scrum close, registrado aqui
+   por precisao). Evidencia por ciclo neste ledger com hashes.
 
 ## CYCLE C52I: timeout-probe flake sob xdist
 
