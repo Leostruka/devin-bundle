@@ -1,14 +1,14 @@
 # Devin CLI compatibility
 
-validated_by: tests/validation/test_cli_3000_17_20_compatibility.py, tests/validation/test_cli_3000_17_16_compatibility.py, tests/validation/test_cli_3000_16_16_compatibility.py, tests/validation/test_cli_3000_16_11_compatibility.py, tests/validation/test_cli_contract_doc.py
+validated_by: tests/validation/test_cli_3000_17_27_compatibility.py, tests/validation/test_cli_3000_17_20_compatibility.py, tests/validation/test_cli_3000_17_16_compatibility.py, tests/validation/test_cli_3000_16_16_compatibility.py, tests/validation/test_cli_3000_16_11_compatibility.py, tests/validation/test_cli_contract_doc.py
 
 ## Validated release (verified 2026-12-15, CLI 3000.17.20)
 
-The bundle is validated against Devin CLI `3000.17.20` (see `data/bundle-identity.json`).
+The bundle is validated against Devin CLI `3000.17.27` (see `data/bundle-identity.json`).
 
 `data/bundle-identity.json` carries only the validated version; release notes for that version and intermediate CLI versions come from the Devin CLI changelog, with binary probes used when the packaged changelog lags.
 
-## Verification cadence (verified 2026-12-15, CLI 3000.17.20)
+## Verification cadence (verified 2026-12-21, CLI 3000.17.27)
 
 This doc tracks `validated_cli_version` in `data/bundle-identity.json`.
 Every section header is stamped with the CLI version it was checked
@@ -35,6 +35,31 @@ Capabilities added since 3000.6.x that interact with bundle surfaces, with the b
 | `agent.codex_tools` | not adopted | GPT-specific tool set; irrelevant under the SWE-2 model policy. |
 | `shell.exec_shell` (beta) | not adopted | Bundle hook scripts are `python` invocations, shell-agnostic. |
 | `DEVIN_REFUSAL_FALLBACK` env var | not adopted | Env var, not a `config.json` key; cannot be shipped via the config template. |
+
+## 3000.17.27 capabilities (verified 2026-12-21, CLI 3000.17.27)
+
+Capabilities and runtime contracts verified in `3000.17.27` (`42de450d5a72`) since `3000.17.20`. The stable changelog documents `3000.17.27` (2026-12-20) with two Windows fixes and no feature entries: empty console windows no longer flash while background telemetry runs, and exiting or unloading an idle session no longer overwrites recent sessions' last-active timestamps. No `3000.17.21` through `3000.17.26` stable sections exist; as in the `3000.17.20` episode, intermediate build numbers are not tagged stable releases, so binary probes are the contract evidence.
+
+| Capability | Decision | Rationale |
+|---|---|---|
+| Windows console-flash fix | adopted (passive) | Telemetry no longer flashes console windows on Windows. No config surface; host-level behavior improvement. |
+| Session last-active timestamp fix | adopted (passive) | Exiting or unloading idle sessions no longer clobbers `last_activity_at` in the session list. Relevant to session-janitor accuracy but requires no bundle change. |
+| Plugin manifest `hooks` field (three shapes: string, list, exclusive-paths object) | not adopted | New in packaged `extensibility/plugins/overview.mdx`. The bundle distributes through install/export scripts, not the plugin system; the isolated `devin-plugin-prototype` fixture declares no hooks. Revisit if the bundle ever ships as a plugin. |
+| `creating-skills.mdx` subagent-nesting notes removed | documented | The two `Note` blocks about subagent skills not spawning nested subagents were dropped from the packaged docs (-6 lines, no replacement text). The dispatching-parallel-agents contract does not depend on those notes; skill `subagent: true` semantics are unchanged in practice. |
+| `otel.mdx` token-attribute reduction | not applicable | The `devin.token.usage` metric row and the `input_tokens`/`output_tokens`/`cache_read_tokens` attributes on `api_request` were removed from the packaged telemetry reference. The bundle has no OTLP consumer (verified 2026-12-21: no otel/opentelemetry reference in config.json, hooks.v1.json, scripts/, data/). |
+| Hook event and payload contract | adopted (passive) | Live capture probes on the installed binary fired `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PermissionRequest`, `PostToolUse`, `Stop`, `SessionEnd`, and `SessionTitle` with field sets byte-identical to the `3000.17.20` baseline (including `tool_use_id` on tool events and `tool_response` = `success`/`output`/`error`). `PreCompact`/`PostCompaction` did not fire because short probes do not compact, same caveat as the `3000.17.20` round. Hook lifecycle/overview docs are byte-identical between the two packaged trees. |
+| CLI command surface | adopted (passive) | `devin doctor`, `devin mcp list --json`, `devin rules list`, and `devin sandbox setup` outputs are byte-identical across the two installed binaries. `devin --help` and `devin completion --help` differ only in the executable-name case artifact (`devin.exe` vs `devin.EXE`). `devin ls --format json` preserves the exact object shape (`id`, `short_id`, `state`, `title`, `working_directory`, `working_directory_display`, `last_activity_at`, `last_activity_ago`). `skills list`/`ls` differences are environmental (bundle/session state changed since 2026-12-15), not CLI drift. |
+| Free-primary model policy | adopted (passive) | `devin models list` on the same account still marks all six bundle-pinned models (`swe-2-1-max/high/medium/low`, `swe-2-flash-high/medium`) as `Free` with 262K context. Server-dynamic inventory; compatibility evidence, not a release feature. |
+| `devin -p` piped stdin + smart-mode approval | adopted (passive) | `printf 'Reply exactly: OK' | devin -p --respect-workspace-trust false --model swe-2-1-low` exited 0 printing exactly `OK`. With explicit `--permission-mode smart`, a bounded `printf` exec probe was auto-approved and executed, output `OK`. Without the flag, non-interactive default mode emitted `PermissionRequest` and rejected the command, matching the `3000.17.20` normal-mode baseline. |
+| Sandbox and autonomous mode guard | adopted (passive) | `--permission-mode autonomous` without `--sandbox` exits 1 before session start with `Error: --permission-mode autonomous requires --sandbox`, unchanged. `--permission-mode` possible values unchanged: normal, accept-edits, smart, dangerous, autonomous. |
+
+Empirical compatibility evidence 2026-12-21 on the installed `3000.17.27` binary:
+
+- Probe artifact root: `.devin/scratch/cli-3000.17.27-probe/`. Surface summary `surface-probe-summary.json` (12 probes; the single `autonomous-no-sandbox` nonzero exit is the designed guard, rc=1 with the exact expected error message).
+- Packaged docs diff: `packaged-share-diff-17.20-vs-17.27.txt` — 248 files per tree, 237 byte-identical, 11 changed; `packaged-docs-diff-detail-17.20-vs-17.27.txt` records content diffs. Hook, sandbox, subagent, permissions contract docs byte-identical (the `permissions.mdx` change is a title-case edit only).
+- Binary hashes: `binary-sha256.txt` — `3000.17.20` sha256 `5172006297ef...` (matches the value recorded in the `3000.17.20` round, confirming the `_versions` trees are the genuine installed binaries), `3000.17.27` sha256 `78934ca8f2d1...`, sizes 260999864 vs 261057208 bytes.
+- Hook stdin capture: `project/.devin/captures.jsonl` (snapshot `all-captures.jsonl`); per-run stdout/stderr preserved as `print-3000.17.27.*`, `smart-tool-3000.17.27.*`, `smart2-3000.17.27.*` in the probe project directory.
+- Both prior-version install trees were preserved by the CLI under `%LOCALAPPDATA%\devin\cli\_versions\` (`3000.17.16`, `3000.17.20`, `3000.17.27`), which made the byte-diff methodology exact rather than comparative-across-hosts.
 
 ## 3000.17.20 capabilities (verified 2026-12-15, CLI 3000.17.20)
 

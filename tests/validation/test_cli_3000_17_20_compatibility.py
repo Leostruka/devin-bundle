@@ -90,9 +90,17 @@ def test_validator_accepts_discovered_project_profiles():
         assert result.returncode == 0, result.stdout
 
 
-def test_validated_pin_is_3000_17_20():
+def test_validated_pin_never_regresses_below_3000_17_20():
+    # The original equality assert (pin == 3000.17.20) was time-bombed: any
+    # later alignment bump breaks it even though 3000.17.20 compatibility
+    # remains validated. Converted 2026-12-21 to the invariant the ladder
+    # actually needs - the validated pin never moves backward - preserving
+    # regression value without blocking forward alignment. The versioned
+    # per-release invariants above are unchanged.
     identity = json.loads((ROOT / "data" / "bundle-identity.json").read_text(encoding="utf-8-sig"))
-    assert identity["validated_cli_version"] == "3000.17.20"
+    def key(v):
+        return tuple(int(x) for x in v.split("."))
+    assert key(identity["validated_cli_version"]) >= key("3000.17.20")
 
 
 def test_compatibility_doc_covers_3000_17_20():
