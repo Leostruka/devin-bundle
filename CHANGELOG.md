@@ -6,6 +6,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- chore(deps): bump winrt-windows-foundation-collections in /extensions/computer-use (#766)
+- chore(deps): bump winrt-windows-foundation in /extensions/computer-use (#767)
+- chore(deps): bump winrt-windows-storage in /extensions/computer-use (#765)
 - chore(categories): record user arbitration - raea rejected (video-render) (#772)
 - refactor(gcal): offline ICS-only - remove Google OAuth + CalDAV backends (#771)
 - chore(deps): bump scrapling from 0.5.2 to 0.5.4 in /extensions/scrape-tools (#769)

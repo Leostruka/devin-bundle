@@ -503,7 +503,7 @@ CLASSIFICACAO: MELHOROU (evidencia de falha real, fix pinado mecanicamente)
 
 ESTADO: validada | PUSH_COMMIT: commits locais autorizados, push nao autorizado
 
-## Open-Minded Scrum close (12:10-12:20, clock-verified)
+## Open-Minded Scrum close (12:10-12:20, clock-verified via pwsh Get-Date)
 
 1. O bloco produziu o artefato prometido? SIM em todos: agenda (escrita,
    actuals), ciclos validados (6 MELHOROU com commits, C52I pos-close), pipeline midia
