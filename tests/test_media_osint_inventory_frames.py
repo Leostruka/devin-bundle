@@ -259,7 +259,7 @@ def test_frames_writes_report_and_validates_postcondition(tmp_path, monkeypatch)
         return types.SimpleNamespace(returncode=0, stdout="", stderr="")
 
     monkeypatch.setattr(subprocess, "run", fake_run)
-    args = _ns(out=str(out), media_cache=str(cache), timeout=5)
+    args = _ns(out=str(out), media_cache=str(cache), timeout=5, fixed_rate=True)
     payload, rc = mod.cmd_frames(args)
     assert rc == 0
     report = _json(out / "frames-report.json")
@@ -317,7 +317,7 @@ def test_frames_failed_ffmpeg_removes_partial_output(tmp_path, monkeypatch):
         return types.SimpleNamespace(returncode=1, stdout="", stderr="encode failed")
 
     monkeypatch.setattr(subprocess, "run", fake_run)
-    args = _ns(out=str(out), media_cache=str(cache), timeout=5)
+    args = _ns(out=str(out), media_cache=str(cache), timeout=5, fixed_rate=True)
     payload, rc = mod.cmd_frames(args)
     assert rc != 0
     assert not (out / "frames" / "Abc123_01.jpg").exists()
@@ -515,7 +515,7 @@ def test_frames_caps_huge_finite_duration_at_documented_default(tmp_path, monkey
         return types.SimpleNamespace(returncode=0, stdout="", stderr="")
 
     monkeypatch.setattr(subprocess, "run", fake_run)
-    payload, rc = mod.cmd_frames(_ns(out=str(out), media_cache=str(cache), timeout=5))
+    payload, rc = mod.cmd_frames(_ns(out=str(out), media_cache=str(cache), timeout=5, fixed_rate=True))
     assert rc == 0
     assert len(calls) == 40
     row = payload["result"]["results"][0]
@@ -541,7 +541,7 @@ def test_frames_max_pages_cli_override_controls_fanout(tmp_path, monkeypatch):
 
     monkeypatch.setattr(subprocess, "run", fake_run)
     payload, rc = mod.cmd_frames(_ns(
-        out=str(out), media_cache=str(cache), timeout=5, max_pages=2))
+        out=str(out), media_cache=str(cache), timeout=5, max_pages=2, fixed_rate=True))
     assert rc == 0
     assert len(calls) == 2
     assert payload["result"]["results"][0]["max_pages"] == 2
@@ -562,7 +562,7 @@ def test_frames_fractional_terminal_page_does_not_probe_past_last_full_sheet(tmp
         return types.SimpleNamespace(returncode=0, stdout="", stderr="")
 
     monkeypatch.setattr(subprocess, "run", fake_run)
-    payload, rc = mod.cmd_frames(_ns(out=str(out), media_cache=str(cache), timeout=5))
+    payload, rc = mod.cmd_frames(_ns(out=str(out), media_cache=str(cache), timeout=5, fixed_rate=True))
     assert rc == 0
     row = payload["result"]["results"][0]
     assert row["pages"] == 10

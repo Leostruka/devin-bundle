@@ -72,7 +72,7 @@ def cmd_chain(args):
             out=args.out, media_cache=args.media_cache)),
         ("frames", cmd_frames, stage_ns(
             out=args.out, media_cache=args.media_cache, timeout=90,
-            max_pages=40)),
+            max_pages=40, fixed_rate=bool(getattr(args, "fixed_rate", False)))),
         ("asr", cmd_asr, stage_ns(
             out=args.out, media_cache=args.media_cache, model=args.model,
             workers=args.workers, timeout=720, transcriber=None,
@@ -168,6 +168,8 @@ def build_parser():
     p.add_argument("--timeout", type=int, default=90)
     p.add_argument("--max-pages", type=int, default=40,
                    help="maximum contact-sheet pages per source (default: 40)")
+    p.add_argument("--fixed-rate", action="store_true",
+                   help="opt out of adaptive sampling; legacy fixed-grid tiling")
     p.set_defaults(func=cmd_frames)
 
     p = sub.add_parser("asr", help="run bounded local auto-language ASR")
@@ -217,6 +219,8 @@ def build_parser():
     p.add_argument("--lang-map", default=None)
     p.add_argument("--model", default="small")
     p.add_argument("--workers", type=int, default=3)
+    p.add_argument("--fixed-rate", action="store_true",
+                   help="opt out of adaptive frame sampling batch-wide")
     p.set_defaults(func=cmd_chain)
     return parser
 

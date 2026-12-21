@@ -6,9 +6,25 @@ coverage. Operator omission of the post-ASR stages was the evidenced root
 process failure (ledger 2026-12-20, C52B): the chain subcommand exists so
 there is one command, not nine decisions.
 """
+import base64
 import json
 import types
 from pathlib import Path
+
+# Valid 8x8 JPEG (solid color) so the adaptive visual sampler's PIL stage
+# can decode fake frames; identical bytes emulate a static video, which
+# correctly collapses to a single deduped tile.
+FAKE_JPEG = base64.b64decode(
+    "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsj"
+    "HBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgo"
+    "KCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAIAAgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEA"
+    "AAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEI"
+    "I0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4"
+    "eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo"
+    "6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQA"
+    "AQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNE"
+    "RUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3"
+    "uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDziiiivCPpT//Z")
 
 from media_osint_helpers import (
     _json, _links, _load, _ns, _write_json,
@@ -40,7 +56,16 @@ def _fake_subprocess(cache, transcribed=None, fail_ffmpeg=False):
                 return types.SimpleNamespace(returncode=1, stdout="", stderr="boom")
             target = Path(cmd[-1])
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(b"jpg")
+            if "%" in target.name:
+                # probe-pass printf pattern: emit a handful of identical
+                # frames (static content -> zero scene cuts)
+                stem = target.name.split("%")[0]
+                for n in range(1, 5):
+                    (target.parent / f"{stem}{n:05d}.jpg").write_bytes(FAKE_JPEG)
+            elif target.suffix == "-":
+                pass  # null-muxer invocations write nothing
+            else:
+                target.write_bytes(FAKE_JPEG)
             return types.SimpleNamespace(returncode=0, stdout="", stderr="")
         if kw.get("stdout") is not None and hasattr(kw["stdout"], "write"):
             # transcriber invocation: stdout is an open file handle
@@ -188,7 +213,14 @@ def test_chain_write_plan_reasr_second_audit_flow(tmp_path, monkeypatch):
         if "ffmpeg" in exe or "ffmpeg" in joined.split()[0]:
             target = Path(cmd[-1])
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(b"jpg")
+            if "%" in target.name:
+                stem = target.name.split("%")[0]
+                for n in range(1, 5):
+                    (target.parent / f"{stem}{n:05d}.jpg").write_bytes(FAKE_JPEG)
+            elif target.suffix == "-":
+                pass
+            else:
+                target.write_bytes(FAKE_JPEG)
             return types.SimpleNamespace(returncode=0, stdout="", stderr="")
         if kw.get("stdout") is not None and hasattr(kw["stdout"], "write"):
             lang = "en"

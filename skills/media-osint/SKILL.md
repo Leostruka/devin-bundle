@@ -291,24 +291,28 @@ on the yt2 run ASR both degenerated (repeated placeholder text on a short EN
 video) and timed out (360s on a 31min video) while captions were complete.
 Record which evidence is primary per source in the verify table.
 
-### 3. Contact sheets (ffmpeg)
+### 3. Contact sheets (adaptive visual sampler)
 
-One ffmpeg pass per video, argv-list (never shell-string concat; paths may
-contain spaces/unicode):
+Since 2026-12-21 the default is scene-aware adaptive sampling
+(`media_osint_visual.sample_video`, dossier ADR-02): one scaled-down probe
+pass detects scene cuts by mean-RGB distance (chroma-sensitive; ffmpeg's
+luma-only `select=gt(scene,X)` measurably misses hard cuts), timestamps are
+selected cut-first with uniform fallback inside a hard budget, consecutive
+near-duplicates collapse via per-source global ahash+color dedupe (exact repeats are dropped wherever they recur), and sheets are composed
+exact-fit (padding is never emitted - grid dimensions always match tile
+count exactly). Every source gets `frames/<id>.tiles.json`: machine-readable
+per-tile timestamps, sheet layout, ahash, dedupe accounting. Batch evidence
+2026-12-20: fixed-rate tiling wasted 13.35% padding + 13.03% duplicate
+tiles; the adaptive contract targets < 3% both.
 
-```bash
-ffmpeg -y -v error -i "media/<id>.<ext>" \
-  -vf "fps=1/3,scale=360:-1,tile=4x4" -frames:v 1 "frames/<id>_01.jpg"
-```
-
-Repeat with `-ss <offset>` page offsets (or filter `select`/`tile` paging)
-until the sheet count covers duration/3s / 16 frames per sheet, subject to the
-explicit work bound. The deterministic CLI default is `--max-pages 40` (about
-32 minutes/source at 48 seconds/page). Duration is untrusted input: finite but
-huge values must not fan out unbounded ffmpeg processes. Override only with an
-operator-chosen `--max-pages <n>`; the report records both capped and uncapped
-page counts. The proven run emitted `<id>_NN.jpg` per sheet. A 0-duration/empty
-video yields 0 sheets without crashing; record it as `visual: empty`.
+Operator flags: `frames --fixed-rate` (or `chain --fixed-rate`) opts back
+into the legacy fixed grid (`fps=1/3,tile=4x4`, one 48s page per sheet).
+The deterministic work bound is unchanged: `--max-pages 40` caps the tile
+budget at pages x 16 tiles. Duration is untrusted input in both modes.
+A 0-duration/empty video yields 0 sheets without crashing; record it as
+`visual: empty`. Re-runs are idempotent: a source with a valid manifest
+and present sheets is skipped (`skipped_existing`). Extraction is argv-list
+only, never shell-string concat; paths may contain spaces/unicode.
 
 **Persist visual observations incrementally (notes-first mandatory, user
 decision 2026-12-20).** Write `frames/<id>.notes.md` after each sheet batch

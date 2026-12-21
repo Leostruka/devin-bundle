@@ -12,6 +12,7 @@ from media_osint_common import (
     envelope, failure, find_visual_media, media_kind_for_path,
     read_json, sheet_name, source_id, posix_rel, valid_media_id, write_json,
 )
+from media_osint_visual import sample_video
 
 DEFAULT_MAX_PAGES = 40
 CAPTION_SUFFIXES = (".vtt", ".srt", ".json3")
@@ -1054,7 +1055,8 @@ def cmd_captions(args):
     return envelope(dict(payload), ok=ok), 0 if ok else 1
 
 
-def frame_one(row, out, cache, timeout, max_pages=DEFAULT_MAX_PAGES):
+def frame_one(row, out, cache, timeout, max_pages=DEFAULT_MAX_PAGES,
+              fixed_rate=False):
     sid = row["id"]
     media_value = row.get("media_path")
     media = Path(media_value) if media_value else find_visual_media(cache, sid)
@@ -1101,6 +1103,44 @@ def frame_one(row, out, cache, timeout, max_pages=DEFAULT_MAX_PAGES):
         frames_dir.mkdir(parents=True, exist_ok=True)
     except OSError as exc:
         result["errors"].append({"error": str(exc)})
+        return result
+    if (not image_media and not duration_unknown
+            and not visual_empty and not fixed_rate):
+        manifest_path = frames_dir / f"{sid}.tiles.json"
+        if manifest_path.is_file():
+            try:
+                prior = json.loads(
+                    manifest_path.read_text(encoding="utf-8"))
+                sheets_ok = all(
+                    (Path(out) / s["file"]).is_file()
+                    and (Path(out) / s["file"]).stat().st_size > 0
+                    for s in prior.get("sheets", []))
+            except (ValueError, OSError):
+                sheets_ok = False
+            if sheets_ok and prior.get("sheets"):
+                result["adaptive"] = True
+                result["skipped_existing"] = True
+                result["sheets"] = [s["file"] for s in prior["sheets"]]
+                result["tiles_emitted"] = sum(
+                    len(s["tiles"]) for s in prior["sheets"])
+                result["tiles_deduped"] = prior.get(
+                    "dedupe", {}).get("dropped", 0)
+                result["padding_tiles"] = 0
+                result["scene_cuts"] = prior.get("scene_cuts", 0)
+                result["manifest"] = posix_rel(manifest_path, out)
+                return result
+        adaptive_result = sample_video(
+            str(media), sid, out, duration=duration, timeout=timeout,
+            max_pages=max_pages)
+        for key in ("adaptive", "tiles_emitted", "tiles_deduped",
+                    "padding_tiles", "scene_cuts", "budget"):
+            if key in adaptive_result:
+                result[key] = adaptive_result[key]
+        result["sheets"] = adaptive_result.get("sheets", [])
+        if adaptive_result.get("manifest"):
+            result["manifest"] = adaptive_result["manifest"]
+        for err in adaptive_result.get("errors", []):
+            result["errors"].append(err)
         return result
     ffmpeg = shutil.which("ffmpeg") or "ffmpeg"
     for page in range(1, pages + 1):
@@ -1157,8 +1197,10 @@ def cmd_frames(args):
     inventory, err = read_json(out / "inventory.json")
     if inventory is None:
         return failure(err, status="missing")
+    fixed_rate = bool(getattr(args, "fixed_rate", False))
     results = [
-        frame_one(row, out, Path(args.media_cache), args.timeout, max_pages)
+        frame_one(row, out, Path(args.media_cache), args.timeout, max_pages,
+                  fixed_rate=fixed_rate)
         for row in inventory.get("rows", [])
     ]
     no_download_needed = (
