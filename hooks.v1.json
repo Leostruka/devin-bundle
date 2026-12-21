@@ -1,152 +1,164 @@
 {
- "PreToolUse": [
-  {
-   "matcher": "^(exec|write_to_process)$",
-   "hooks": [
+  "PreToolUse": [
     {
-     "type": "command",
-     "command": "python -S scripts/pre-exec-guard.py",
-     "timeout": 300,
-     "fail_closed": true
-    }
-   ]
-  },
-  {
-   "matcher": "^(write|edit|notebook_edit)$",
-   "hooks": [
-    {
-     "type": "command",
-     "command": "python -S scripts/pre-write-guard.py",
-     "timeout": 90,
-     "fail_closed": true
-    }
-   ]
-  },
-  {
-   "matcher": "^(run_subagent|mcp_call_tool|mcp_read_resource|webfetch|web_search|skill|request_scope|ask_user_question|todo_write|browser_preview)$",
-   "hooks": [
-    {
-     "type": "command",
-     "command": "python -S scripts/validate-tool-args.py",
-     "timeout": 30,
-     "fail_closed": true
-    }
-   ]
-  }
- ],
- "PostToolUse": [
-  {
-   "matcher": "^(exec|write_to_process|mcp_call_tool|mcp_read_resource)$",
-   "hooks": [
-    {
-     "type": "command",
-     "command": "python -S scripts/post-exec-guard.py",
-     "timeout": 40
-    }
-   ]
-  },
-  {
-   "matcher": "^(write|edit)$",
-   "hooks": [
-    {
-     "type": "command",
-     "command": "python -S scripts/post-write-guard.py",
-     "timeout": 30
-    }
-   ]
-  },
-  {
-   "matcher": "^(webfetch|web_search)$",
-   "hooks": [
-    {
-     "type": "command",
-     "command": "python -S scripts/untrusted-content-gate.py",
-     "timeout": 15
-    }
-   ]
-  }
- ],
- "PostCompaction": [
-  {
-   "matcher": "",
-   "hooks": [
-    {
-     "type": "command",
-     "command": "python -S scripts/constraint-pinning.py",
-     "timeout": 5
+      "matcher": "^(exec|write_to_process)$",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python -S scripts/pre-exec-guard.py",
+          "timeout": 300,
+          "fail_closed": true
+        }
+      ]
     },
     {
-     "type": "command",
-     "command": "python -S scripts/context-pressure.py",
-     "timeout": 5
+      "matcher": "^(write|edit|notebook_edit)$",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python -S scripts/pre-write-guard.py",
+          "timeout": 90,
+          "fail_closed": true
+        }
+      ]
     },
     {
-     "type": "command",
-     "command": "python -S scripts/compact-gate.py",
-     "timeout": 5
+      "matcher": "^(run_subagent|mcp_call_tool|mcp_read_resource|webfetch|web_search|skill|request_scope|ask_user_question|todo_write|browser_preview)$",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python -S scripts/validate-tool-args.py",
+          "timeout": 30,
+          "fail_closed": true
+        }
+      ]
     }
-   ]
-  }
- ],
- "UserPromptSubmit": [
-  {
-   "matcher": "",
-   "hooks": [
+  ],
+  "PostToolUse": [
     {
-     "type": "command",
-     "command": "python -S scripts/user-prompt.py",
-     "timeout": 20
-    }
-   ]
-  }
- ],
- "SessionStart": [
-  {
-   "matcher": "",
-   "hooks": [
+      "matcher": "^(exec|write_to_process|mcp_call_tool|mcp_read_resource)$",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python -S scripts/post-exec-guard.py",
+          "timeout": 40
+        }
+      ]
+    },
     {
-     "type": "command",
-     "command": "python -S scripts/session-start.py",
-     "timeout": 10
-    }
-   ]
-  }
- ],
- "Stop": [
-  {
-   "matcher": "",
-   "hooks": [
+      "matcher": "^(write|edit)$",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python -S scripts/post-write-guard.py",
+          "timeout": 30
+        }
+      ]
+    },
     {
-     "type": "command",
-     "command": "python -S scripts/stop-guard.py",
-     "timeout": 25
+      "matcher": "^(webfetch|web_search)$",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python -S scripts/untrusted-content-gate.py",
+          "timeout": 15
+        }
+      ]
     }
-   ]
-  }
- ],
- "SessionEnd": [
-  {
-   "matcher": "",
-   "hooks": [
+  ],
+  "PostCompaction": [
     {
-     "type": "command",
-     "command": "python -S scripts/memory-stop.py",
-     "timeout": 5
+      "matcher": "",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python -S scripts/constraint-pinning.py",
+          "timeout": 5
+        },
+        {
+          "type": "command",
+          "command": "python -S scripts/context-pressure.py",
+          "timeout": 5
+        },
+        {
+          "type": "command",
+          "command": "python -S scripts/compact-gate.py",
+          "timeout": 5
+        }
+      ]
     }
-   ]
-  }
- ],
- "PermissionRequest": [
-  {
-   "matcher": "^exec$",
-   "hooks": [
+  ],
+  "UserPromptSubmit": [
     {
-     "type": "command",
-     "command": "python -S scripts/permission-gate.py",
-     "timeout": 15,
-     "fail_closed": false
+      "matcher": "",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python -S scripts/user-prompt.py",
+          "timeout": 20
+        }
+      ]
     }
-   ]
-  }
- ]
+  ],
+  "SessionStart": [
+    {
+      "matcher": "",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python -S scripts/session-start.py",
+          "timeout": 10
+        }
+      ]
+    }
+  ],
+  "Stop": [
+    {
+      "matcher": "",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python -S scripts/stop-guard.py",
+          "timeout": 25
+        }
+      ]
+    }
+  ],
+  "SessionEnd": [
+    {
+      "matcher": "",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python -S scripts/memory-stop.py",
+          "timeout": 5
+        }
+      ]
+    }
+  ],
+  "PermissionRequest": [
+    {
+      "matcher": "^exec$",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python -S scripts/permission-gate.py",
+          "timeout": 15,
+          "fail_closed": false
+        }
+      ]
+    }
+  ],
+  "SessionTitle": [
+    {
+      "matcher": "",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python -S scripts/session-title.py",
+          "timeout": 5
+        }
+      ]
+    }
+  ]
 }

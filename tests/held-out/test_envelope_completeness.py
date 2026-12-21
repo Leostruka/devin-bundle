@@ -57,6 +57,7 @@ UNSTAMPED = {
     "scripts/laya-guard.py",
     "scripts/ledger-time-claims.py",
     "scripts/memory-post-edit.py", "scripts/memory-post-exec.py",
+    "scripts/session-title.py",
     "scripts/memory-retrieval.py",
     "scripts/no-em-dash.py", "scripts/permission-gate.py",
     "scripts/refine-review-prompt.py", "scripts/rl-resume-detect.py",

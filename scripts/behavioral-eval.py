@@ -408,9 +408,16 @@ def run_one_sample(case, idx, model, timeout, keep_sessions=False):
         cmd += ["--model", model]
     started = time.time()
     try:
+        # Ownership marking (issue #764): the SessionTitle hook prefixes
+        # titles only when this mark is present, so ephemeral eval sessions
+        # become visible as automation-owned in `devin ls` while interactive
+        # user sessions are never retitled. The env propagates parent ->
+        # CLI child -> hook (verified empirically 2026-12-21, CLI 3000.17.27).
+        env = dict(os.environ)
+        env["DEVIN_BUNDLE_SESSION_MARK"] = "behavioral-eval"
         proc = subprocess.run(cmd, cwd=workspace, capture_output=True,
                               text=True, encoding="utf-8", errors="replace",
-                              timeout=timeout)
+                              timeout=timeout, env=env)
         transcript = proc.stdout + ("\n[stderr]\n" + proc.stderr
                                     if proc.stderr.strip() else "")
         timed_out = False

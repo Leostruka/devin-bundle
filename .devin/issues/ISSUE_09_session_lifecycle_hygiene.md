@@ -105,3 +105,25 @@ Pendente para amanhã (não iniciado ou incompleto):
 4. Perguntas de design do ticket: evento confiável de encerramento -
    resolvido por construção para eval (cleanup pós-síntese); demais rotas
    em aberto.
+
+## Progresso 2026-12-21 (title-prefix via SessionTitle hook)
+
+Implementado e validado end-to-end:
+
+- `scripts/session-title.py` (novo): hook SessionTitle prefixa titulo com
+  `[devin-{workspace}]` apenas quando `DEVIN_BUNDLE_SESSION_MARK` esta no
+  ambiente. Ownership por env-mark exportada pelo criador (req 1, 4, 7 por
+  construcao, sem heuristica de prompt). O blocker "no CLI title flag
+  exists" foi removido pelo CLI 3000.17.16 (evento SessionTitle, respeita
+  /rename, nunca dispara em resume); o fallback SQLite transacional nao e
+  mais necessario para titulos.
+- `behavioral-eval.py`: exporta a mark ao criar sessoes efemeras de amostra
+  (maior criador confirmado do inventario).
+- Validacao e2e: `[devin-devin-bundle] Run printf OK and reply with OK`
+  observado em `devin ls`; sessoes sem mark intactas. Limitacao de
+  plataforma documentada: SessionTitle nao dispara em sessoes quickie
+  (~4s, texto puro) porque a geracao de titulo nao completa a tempo -
+  cobertura de prefixo e proporcional a sessoes com trabalho real, que e
+  exatamente o corpus relevante para triagem.
+- Restam de fora deste ciclo: api-bridge integration, hidden-tombstone
+  removal (follow-ups independentes).

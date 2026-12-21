@@ -75,7 +75,8 @@ def cmd_chain(args):
             max_pages=40)),
         ("asr", cmd_asr, stage_ns(
             out=args.out, media_cache=args.media_cache, model=args.model,
-            workers=args.workers, timeout=720, transcriber=None)),
+            workers=args.workers, timeout=720, transcriber=None,
+            captions_first=True)),
         ("language-audit", cmd_language_audit, stage_ns(
             out=args.out, lang_map=args.lang_map, write_plan=True)),
         ("reasr", cmd_reasr, stage_ns(
@@ -176,7 +177,10 @@ def build_parser():
     p.add_argument("--workers", type=int, default=3)
     p.add_argument("--timeout", type=int, default=720)
     p.add_argument("--transcriber", default=None)
-    p.set_defaults(func=cmd_asr)
+    p.add_argument("--no-captions-first", dest="captions_first",
+                   action="store_false",
+                   help="disable caption-derived transcripts for original tracks")
+    p.set_defaults(func=cmd_asr, captions_first=True)
 
     p = sub.add_parser("language-audit", help="audit auto ASR language against metadata")
     p.add_argument("--out", required=True)

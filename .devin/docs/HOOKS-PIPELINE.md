@@ -36,6 +36,7 @@ of truth for wiring: `hooks.v1.json` (ADR 005). Aggregation mechanics:
 | `stop-guard.py` | Stop | check-ai-signature, refine-review-prompt, memory-stop, no-em-dash, rl-resume-detect, decision-queue |
 | `memory-stop.py` | SessionEnd | direct |
 | `permission-gate.py` | PermissionRequest `^exec$` | direct (approve-only; silent = human decides) |
+| `session-title.py` | SessionTitle | direct (workspace-prefixes automation-owned titles; no-op without DEVIN_BUNDLE_SESSION_MARK) |
 
 ## Merge rules (`_hookrun.run`)
 

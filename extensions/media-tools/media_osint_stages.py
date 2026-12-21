@@ -748,6 +748,183 @@ def parse_timed_captions(text):
     return [(stamp, text) for stamp, text in rows if text]
 
 
+def caption_ts_seconds(value):
+    """Parse a VTT/SRT timestamp into seconds; None when unparseable."""
+    parts = (value or "").strip().replace(",", ".").split(":")
+    try:
+        if len(parts) == 3:
+            hours, minutes, secs = parts
+            return int(hours) * 3600 + int(minutes) * 60 + float(secs)
+        if len(parts) == 2:
+            minutes, secs = parts
+            return int(minutes) * 60 + float(secs)
+    except (TypeError, ValueError):
+        return None
+    return None
+
+
+def parse_caption_cues(text):
+    """Parse VTT/SRT/json3 into cue dicts with numeric start/end seconds.
+
+    Companion to parse_timed_captions (which keeps only the start-stamp
+    string for digest rendering). End times come from the cue itself;
+    json3 uses tStartMs + dDurationMs. Cues without a parseable end keep
+    end equal to start rather than inventing durations.
+    """
+    json3_rows = parse_json3_caption_cues(text)
+    if json3_rows is not None:
+        return json3_rows
+    raw_cues = []
+    start = end = None
+    buf = []
+
+    def flush():
+        if start is not None and buf:
+            raw_cues.append({
+                "start": start,
+                "end": end if end is not None else start,
+                "lines": [clean_caption_text(line) for line in buf],
+            })
+
+    for raw in text.replace("﻿", "").splitlines():
+        line = raw.strip()
+        if "-->" in line:
+            flush()
+            left, right = line.split("-->", 1)
+            start = caption_ts_seconds(left)
+            # VTT allows positioning settings after the end timestamp
+            end = caption_ts_seconds(right.strip().split()[0] if right.strip() else "")
+            buf = []
+            continue
+        if start is None:
+            continue
+        if not line:
+            flush()
+            start = end = None
+            buf = []
+            continue
+        if line.isdigit() or line.upper().startswith(("WEBVTT", "NOTE")):
+            continue
+        buf.append(line)
+    flush()
+    return dedupe_rolling_cues(raw_cues)
+
+
+def dedupe_rolling_cues(raw_cues):
+    """Collapse YouTube rolling-caption duplication at line level.
+
+    YouTube automatic-caption VTTs emit karaoke-timed cues whose first
+    line(s) repeat the tail of the previous cue, plus ~10ms clearing cues
+    that repeat content verbatim. Left uncleaned the transcript doubles or
+    triples text (observed 2026-12-21: 1355 inflated vs 471 clean chars on
+    a real batch source). The rule: drop any line identical to the most
+    recently emitted line, globally across cue order. Exact-adjacent
+    repetition of a full line in natural speech is rare enough that the
+    trade favors dedupe; partial repetition inside a line is not touched.
+    """
+    rows = []
+    emitted = []
+    for cue in raw_cues:
+        kept = []
+        for line in cue["lines"]:
+            if not line:
+                continue
+            if emitted and line == emitted[-1]:
+                continue
+            kept.append(line)
+            emitted.append(line)
+        if kept:
+            rows.append({
+                "start": cue["start"],
+                "end": cue["end"],
+                "text": " ".join(kept),
+            })
+    return rows
+
+
+def parse_json3_caption_cues(text):
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return None
+    if not isinstance(data, dict) or not isinstance(data.get("events"), list):
+        return None
+    rows = []
+    for event in data["events"]:
+        if not isinstance(event, dict):
+            continue
+        segments = event.get("segs")
+        if not isinstance(segments, list):
+            continue
+        text_value = clean_caption_text("".join(
+            str(part.get("utf8") or "") for part in segments
+            if isinstance(part, dict)))
+        if not text_value:
+            continue
+        try:
+            start_s = max(0, int(event.get("tStartMs") or 0)) / 1000.0
+        except (TypeError, ValueError):
+            start_s = 0.0
+        try:
+            dur_s = max(0, int(event.get("dDurationMs") or 0)) / 1000.0
+        except (TypeError, ValueError):
+            dur_s = 0.0
+        rows.append({"start": start_s, "end": start_s + dur_s, "text": text_value})
+    return rows
+
+
+def caption_is_original(data, track, kind):
+    """Whether the caption track is the original-speech lane for the video.
+
+    Same rule as the captions digest: manual track matching the info-json
+    language, or automatic -orig track whose base language matches. The
+    metadata language field is mandatory - without it originality is
+    unknowable and the safe answer is False.
+    """
+    metadata_lang = str((data or {}).get("language") or "")
+    if not metadata_lang or not track:
+        return False
+    if kind == "manual":
+        return language_matches(track, metadata_lang)
+    if kind == "automatic" and track.lower().endswith("-orig"):
+        return language_matches(track[:-5], metadata_lang)
+    return False
+
+
+def original_caption_candidate(cache, meta_dir, sid):
+    """Load the original-language caption payload for one source, or None.
+
+    Returns a dict with track/kind/language/cues/caption_file when the
+    metadata advertises an original track AND a local parseable payload
+    with at least one cue exists. Any deviation (no meta, no track, not
+    original, missing payload, zero cues) returns None so callers fall
+    back to GPU ASR instead of degrading evidence silently.
+    """
+    info_path = Path(meta_dir) / f"{sid}.info.json"
+    data, err = read_json(info_path)
+    if data is None or not isinstance(data, dict):
+        return None
+    track, kind = select_caption_track(data)
+    if not track or not caption_is_original(data, track, kind):
+        return None
+    formats = ((data.get("subtitles") or {}).get(track)
+               if kind == "manual" else (data.get("automatic_captions") or {}).get(track))
+    text, caption_path = local_caption_payload(cache, sid, track, formats)
+    if text is None:
+        return None
+    cues = parse_caption_cues(text)
+    if not cues:
+        return None
+    return {
+        "track": track,
+        "kind": kind,
+        "language": str(data.get("language") or ""),
+        "cues": cues,
+        "caption_file": posix_rel(caption_path, cache) if caption_path else "inline",
+        "webpage_url": str(data.get("webpage_url") or ""),
+    }
+
+
 def inline_caption_payload(formats):
     if not isinstance(formats, list):
         return None

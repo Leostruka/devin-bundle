@@ -72,11 +72,11 @@ def c24(ctx):
     doc_checks = [
         ('TOOLS-MAP.md skills count', str(ctx.skill_count) + ' skills', str(ctx.skill_count) + ' skills' in toolsmap),
         ('TOOLS-MAP.md scripts count', str(len(ctx.script_files)) + ' scripts', str(len(ctx.script_files)) + ' scripts' in toolsmap),
-        ('TOOLS-MAP.md hook events (8)', '8 eventos', '8 eventos' in toolsmap),
+        ('TOOLS-MAP.md hook events (9)', '9 eventos', '9 eventos' in toolsmap),
         ('TOOLS-MAP.md tool count (28)', '28 in TOOLS-MAP', ('28 ferramentas' in toolsmap or '19/28' in toolsmap)),
         ('TOOLS-MAP.md excluded tools (9)', '9 in TOOLS-MAP', '9 excluídas' in toolsmap),
         ('README.md diagram skills count', str(ctx.skill_count) + ' skills', str(ctx.skill_count) + ' skills' in ctx.readme),
-        ('README.md diagram hook events (8)', '8 events', '8 events' in ctx.readme),
+        ('README.md diagram hook events (9)', '9 events', '9 events' in ctx.readme),
     ]
     # skill_count is dynamic (from disk), so these checks auto-adjust to 46 after legacy cleanup
     for label, expected, ok in doc_checks:

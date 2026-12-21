@@ -90,6 +90,18 @@ python extensions/media-tools/media_osint.py language-audit --out "$OUT"
 python extensions/media-tools/media_osint.py coverage --out "$OUT"
 ```
 
+**Captions-first evidence lane (since 2026-12-21, dossier F1).** The `asr`
+stage (and therefore `chain`) materializes transcripts directly from
+original-language caption tracks when they exist: manual tracks matching the
+info-json language, or automatic `-orig` tracks whose base language matches.
+Caption-derived transcripts carry `backend: captions-first`, zero GPU seconds,
+real cue timestamps, and `language_provenance`, so language-audit/reasr treat
+them as first-class evidence; a dub-suspect or low-signal audit verdict still
+triggers GPU re-ASR exactly as before. YouTube rolling-caption duplication
+(karaoke cues + 10ms clearing cues) is collapsed at line level during parsing.
+`asr-batch-report.json` accounts `captions_first_count` and `gpu_seconds_total`
+so batch cost evidence is machine-readable. Opt out with `--no-captions-first`.
+
 **Operator default since 2026-12-20: run the whole mechanical sequence as
 one command.** Nine separate invocations are nine omission points, and the
 post-ASR stages were dropped in practice (ledger 2026-12-20):

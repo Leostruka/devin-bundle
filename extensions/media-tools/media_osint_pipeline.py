@@ -14,6 +14,7 @@ from media_osint_common import (
     metadata_language, posix_rel, read_json, valid_language_code,
     valid_media_id, valid_transcript, write_json,
 )
+from media_osint_stages import original_caption_candidate
 
 def transcribe_one(sid, media, target, err_target, transcriber, model, lang, timeout):
     if valid_transcript(target):
@@ -126,7 +127,35 @@ def cmd_asr(args):
                 "error": "inventory media path missing or empty",
             })
             continue
-        jobs.append((sid, media, out / "transcripts" / f"{sid}.json",
+        target = out / "transcripts" / f"{sid}.json"
+        if getattr(args, "captions_first", False) and not valid_transcript(target):
+            candidate = original_caption_candidate(
+                Path(args.media_cache), out / "meta", sid)
+            if candidate is not None:
+                transcript = {
+                    "ok": True,
+                    "backend": "captions-first",
+                    "device": "none",
+                    "gpu_seconds": 0.0,
+                    "model": None,
+                    "detected_lang": candidate["language"],
+                    "language_provenance": (
+                        f"caption-track:{candidate['track']}({candidate['kind']})"),
+                    "caption_track": candidate["track"],
+                    "caption_kind": candidate["kind"],
+                    "caption_file": candidate["caption_file"],
+                    "source": candidate["webpage_url"] or str(media),
+                    "segments": candidate["cues"],
+                    "text": " ".join(cue["text"] for cue in candidate["cues"]),
+                }
+                target.parent.mkdir(parents=True, exist_ok=True)
+                write_json(target, transcript)
+                results.append({
+                    "id": sid, "status": "captions-first", "seconds": 0.0,
+                    "rc": 0, "caption_track": candidate["track"],
+                })
+                continue
+        jobs.append((sid, media, target,
                      out / "transcripts" / f"{sid}.stderr"))
     transcriber_needed = any(not valid_transcript(target) for _, _, target, _ in jobs)
     if transcriber_needed and not transcriber.is_file():
@@ -142,6 +171,7 @@ def cmd_asr(args):
     results.sort(key=lambda row: row["id"])
     ok = (no_download_needed or image_only
           or (bool(results) and all(row["rc"] == 0 for row in results)))
+    gpu_statuses = {"ok", "error", "timeout", "invalid-output", "os-error"}
     payload = {
         "ok": ok,
         "count": len(results),
@@ -149,6 +179,11 @@ def cmd_asr(args):
         "ok_count": sum(1 for row in results if row["rc"] == 0),
         "skipped_count": sum(1 for row in results if row["status"] == "skipped-existing"),
         "timeout_count": sum(1 for row in results if row["status"] == "timeout"),
+        "captions_first_count": sum(
+            1 for row in results if row["status"] == "captions-first"),
+        "gpu_seconds_total": round(sum(
+            row.get("seconds", 0.0) for row in results
+            if row["status"] in gpu_statuses), 3),
         "results": results,
     }
     write_json(out / "asr-batch-report.json", payload)

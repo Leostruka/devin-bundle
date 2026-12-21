@@ -58,7 +58,7 @@ def test_render_user_hooks_expands_paths():
         capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert out.returncode == 0
     rendered = json.loads(out.stdout)
-    assert len(rendered) == 8
+    assert len(rendered) == 9
     for entries in rendered.values():
         for entry in entries:
             for h in entry['hooks']:
@@ -88,7 +88,7 @@ def test_hooks_v1_entrypoints_boot_without_site():
                 script = h.get('command', '').split('scripts/', 1)[-1]
                 if script and script not in scripts:
                     scripts.append(script)
-    assert len(scripts) == 14
+    assert len(scripts) == 15
     for script in scripts:
         proc = subprocess.run(
             [sys.executable, '-S', os.path.join(REPO_ROOT, 'scripts', script)],

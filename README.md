@@ -106,7 +106,7 @@ flowchart TD
     D --> W[Workflow especializado]
     W --> T[Ferramentas e MCP]
     W --> A[Subagentes especializados]
-    T --> H[Hooks de ciclo de vida<br/>8 events]
+    T --> H[Hooks de ciclo de vida<br/>9 events]
     A --> H
     H --> V[Verificação e evidências]
     V --> M[Memória e artefatos do projeto]
@@ -214,7 +214,7 @@ Os hooks são controles determinísticos ao redor do modelo. Eles recebem JSON p
 | `SessionEnd` | Salva artefatos e registra o estado da memória |
 | `PermissionRequest` | Evento suportado, atualmente sem handler ativo |
 
-Há 94 scripts Python em `scripts/`: 14 entry points de hooks (6 consolidados que executam módulos de check in-process via `_hookrun`, 8 diretos), mais utilitários (`render-user-hooks.py`, `validate-*`, `spec-consistency.py`, `audit.py` auxiliares) e 1 helper JavaScript para Mermaid.
+Há 95 scripts Python em `scripts/`: 15 entry points de hooks (6 consolidados que executam módulos de check in-process via `_hookrun`, 9 diretos), mais utilitários (`render-user-hooks.py`, `validate-*`, `spec-consistency.py`, `audit.py` auxiliares) e 1 helper JavaScript para Mermaid.
 
 ### 6. Configuração e distribuição
 
