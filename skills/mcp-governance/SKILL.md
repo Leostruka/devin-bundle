@@ -20,6 +20,17 @@ accuracy above 90% (arXiv:2606.30317). A 5-tool server with huge descriptions
 can still cost more than a 15-tool terse one — measure token cost, not just
 count.
 
+Tool-count tax evidence, extreme case: a WordPress MCP demo (media-osint
+2026-12-20 card NmNaphX84vk) exposed a 117-tool menu on-screen ("the site's
+menu": create-menu, update-menu, delete-menu, list-forms, create-cf7-form,
+...). The exact count is unverified - externally the same product documents
+41 tools (47 with WPML) - but even the conservative floor is ~3x the
+accuracy threshold. Treat any menu above ~40 tools as a hard adoption
+blocker regardless of feature appeal: every definition ships in the prompt
+of every conversation, and selection accuracy degrades with menu size per
+the same arXiv evidence. Narrow CRUD verb menus at this scale are a sign
+the server was written for marketing demos, not for agent context budgets.
+
 ## Audit workflow
 
 1. **List configured servers:**

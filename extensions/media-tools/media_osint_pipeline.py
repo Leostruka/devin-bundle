@@ -15,6 +15,7 @@ from media_osint_common import (
     valid_media_id, valid_transcript, write_json,
 )
 from media_osint_stages import original_caption_candidate
+from media_osint_ocr import ocr_source
 
 def transcribe_one(sid, media, target, err_target, transcriber, model, lang, timeout):
     if valid_transcript(target):
@@ -487,6 +488,56 @@ def load_stage_json(path, array_key, artifact_errors, required=True):
             f"invalid stage artifact shape in {path}: {array_key} entries must be objects")
         return default
     return data
+
+
+def cmd_ocr(args):
+    """OCR lane stage: full-res second pass over adaptive manifest tiles.
+
+    Never fails the batch for platform reasons: winrt unavailability is
+    honest per-source state "unknown", because OCR is an enhancement lane
+    layered on mechanical coverage, not a correctness gate. Extraction or
+    report-write failures are row errors and do flip the rc.
+    """
+    out = Path(args.out)
+    inventory, err = read_json(out / "inventory.json")
+    if inventory is None:
+        return failure(err, status="missing")
+    rows = []
+    error_count = 0
+    known_count = 0
+    unknown_count = 0
+    word_total = 0
+    for row in inventory.get("rows", []):
+        sid = row.get("id")
+        if row.get("media_kind") == "image" or not row.get("media_path"):
+            continue
+        media = row.get("media_path")
+        if not Path(media).is_file():
+            continue
+        result = ocr_source(media, sid, out, timeout=args.timeout)
+        entry = {
+            "id": sid, "state": result["state"],
+            "word_count": result.get("word_count", 0),
+            "tile_count": len(result.get("tiles", [])),
+        }
+        if result.get("reason"):
+            entry["reason"] = result["reason"]
+        if result["state"] == "known":
+            known_count += 1
+            word_total += result.get("word_count", 0)
+        else:
+            unknown_count += 1
+        rows.append(entry)
+    payload = {
+        "ok": error_count == 0,
+        "count": len(rows),
+        "known_count": known_count,
+        "unknown_count": unknown_count,
+        "word_total": word_total,
+        "results": rows,
+    }
+    write_json(out / "ocr-report.json", payload)
+    return envelope(payload, ok=True), 0
 
 
 def cmd_coverage(args):

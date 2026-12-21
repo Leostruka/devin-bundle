@@ -3,7 +3,7 @@
 
 Canonical replacement for dated scratch drivers. The CLI owns only the
 mechanical stages: input normalization, credential-free download, inventory,
-captions digest, bounded contact-sheet extraction, local ASR batching,
+captions digest, bounded contact-sheet extraction, OCR lane, local ASR batching,
 language-mismatch audit, forced re-ASR, and artifact coverage. Research
 judgment, source cards, and external
 verification remain agent/model work.
@@ -11,7 +11,9 @@ verification remain agent/model work.
 from __future__ import annotations
 
 import argparse
+import json
 import sys
+import time
 
 from argparse import Namespace
 from pathlib import Path
@@ -21,7 +23,7 @@ from media_osint_common import (
     envelope, failure, metadata_language, sheet_name, source_id, write_json,
 )
 from media_osint_pipeline import (
-    cmd_asr, cmd_coverage, cmd_language_audit, cmd_reasr,
+    cmd_asr, cmd_coverage, cmd_language_audit, cmd_ocr, cmd_reasr,
 )
 from media_osint_stages import (
     cmd_captions, cmd_download, cmd_frames, cmd_inventory, cmd_prepare,
@@ -73,6 +75,8 @@ def cmd_chain(args):
         ("frames", cmd_frames, stage_ns(
             out=args.out, media_cache=args.media_cache, timeout=90,
             max_pages=40, fixed_rate=bool(getattr(args, "fixed_rate", False)))),
+        ("ocr", cmd_ocr, stage_ns(
+            out=args.out, timeout=60)),
         ("asr", cmd_asr, stage_ns(
             out=args.out, media_cache=args.media_cache, model=args.model,
             workers=args.workers, timeout=720, transcriber=None,
@@ -92,18 +96,22 @@ def cmd_chain(args):
     rows = []
     for name, func, ns in steps:
         if name == "prepare" and prepared:
-            rows.append({"stage": name, "rc": 0, "ok": True, "skipped": True})
+            rows.append({"stage": name, "rc": 0, "ok": True, "skipped": True,
+                         "wall_seconds": 0.0})
             continue
+        started = time.monotonic()
         try:
             _payload, rc = func(ns)
         except Exception as exc:  # stage boundary: record, never silent
             rc = 1
             rows.append({
                 "stage": name, "rc": rc, "ok": False, "skipped": False,
+                "wall_seconds": round(time.monotonic() - started, 3),
                 "error": f"{type(exc).__name__}: {exc}"})
             continue
         rows.append({
-            "stage": name, "rc": rc, "ok": rc == 0, "skipped": False})
+            "stage": name, "rc": rc, "ok": rc == 0, "skipped": False,
+            "wall_seconds": round(time.monotonic() - started, 3)})
 
     # The first language-audit is allowed to exit non-zero: needs-review
     # rows are the designed reasr trigger. Every other non-zero stage is a
@@ -114,12 +122,69 @@ def cmd_chain(args):
     coverage_rows = [row for row in rows if row["stage"] == "coverage"]
     coverage_ok = bool(coverage_rows and coverage_rows[-1]["rc"] == 0)
     ok = not failing and coverage_ok
+    wall_total = round(sum(row.get("wall_seconds", 0.0) for row in rows), 3)
+    verified_tasks = 0
+    coverage_report, _cov_err = (None, None)
+    try:
+        coverage_report = json.loads(
+            (out / "coverage-report.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        coverage_report = None
+    if coverage_report:
+        for crow in coverage_report.get("rows", []):
+            acquired = crow.get("acquisition") == "acquired"
+            visual = bool(crow.get("sheets")) or crow.get("media_kind") == "image"
+            transcript = str(crow.get("transcript") or "")
+            transcribed = transcript.endswith(".json") or transcript == "not-applicable"
+            if acquired and visual and transcribed:
+                verified_tasks += 1
+    gpu_seconds = None
+    try:
+        asr_report = json.loads(
+            (out / "asr-batch-report.json").read_text(encoding="utf-8"))
+        gpu_seconds = asr_report.get("gpu_seconds_total")
+    except (OSError, ValueError):
+        asr_report = None
+    machine = {
+        "state": "known",
+        "wall_seconds_total": wall_total,
+        "basis": "time.monotonic measured at every stage boundary",
+    }
+    if gpu_seconds is not None:
+        machine["gpu_seconds_total"] = gpu_seconds
+    cost = {
+        "machine": machine,
+        "per_stage": [
+            {"stage": row["stage"],
+             "wall_seconds": row.get("wall_seconds", 0.0)}
+            for row in rows
+        ],
+        "tokens": {
+            "state": "unknown",
+            "tokens_total": None,
+            "reason": ("no session telemetry boundary in pipeline v1; "
+                       "devin ls exposes no usage fields (verified "
+                       "3000.17.27) and notes/cards are authored by "
+                       "sessions outside this process"),
+        },
+        "per_verified_task": {
+            "state": "known" if verified_tasks else "unknown",
+            "verified_tasks": verified_tasks,
+            "wall_seconds_per_task": (
+                round(wall_total / verified_tasks, 3)
+                if verified_tasks else None),
+            "denominator": ("coverage rows acquired + visual evidence + "
+                            "valid-or-na transcript (mechanical scope; "
+                            "notes/cards are post-chain model work)"),
+        },
+    }
     payload = {
         "ok": ok,
         "stages": rows,
         "completed": sum(1 for row in rows if row["ok"]),
         "failing_stages": failing,
         "coverage_ok": coverage_ok,
+        "cost": cost,
         "note": ("mechanical coverage only; run coverage --require-notes "
                  "--require-cards after model-written notes and cards exist"),
     }
@@ -207,6 +272,13 @@ def build_parser():
                    default="brief",
                    help="stdout row detail; coverage-report.json always stays full")
     p.set_defaults(func=cmd_coverage)
+
+    p = sub.add_parser(
+        "ocr",
+        help="full-res OCR second pass over adaptive manifest tiles")
+    p.add_argument("--out", required=True)
+    p.add_argument("--timeout", type=int, default=60)
+    p.set_defaults(func=cmd_ocr)
 
     p = sub.add_parser(
         "chain",

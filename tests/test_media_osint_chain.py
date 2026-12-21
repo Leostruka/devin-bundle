@@ -1,7 +1,7 @@
 """Chain orchestrator regression tests for media-osint.
 
 The canonical mechanical sequence is prepare -> download -> inventory ->
-captions -> frames -> asr -> language-audit -> reasr -> language-audit ->
+captions -> frames -> ocr -> asr -> language-audit -> reasr -> language-audit ->
 coverage. Operator omission of the post-ASR stages was the evidenced root
 process failure (ledger 2026-12-20, C52B): the chain subcommand exists so
 there is one command, not nine decisions.
@@ -108,13 +108,15 @@ def test_chain_runs_canonical_sequence_end_to_end(tmp_path, monkeypatch):
     assert payload["ok"] is True
     names = [row["stage"] for row in payload["result"]["stages"]]
     assert names == [
-        "prepare", "download", "inventory", "captions", "frames", "asr",
-        "language-audit", "reasr", "language-audit-post-reasr", "coverage"]
+        "prepare", "download", "inventory", "captions", "frames", "ocr",
+        "asr", "language-audit", "reasr", "language-audit-post-reasr",
+        "coverage"]
     assert all(row["rc"] == 0 for row in payload["result"]["stages"])
     for artifact in (
             "source_map.json", "acquisition-report.json", "inventory.json",
             "captions-report.json", "frames-report.json",
-            "asr-batch-report.json", "asr-language-audit.json",
+            "ocr-report.json", "asr-batch-report.json",
+            "asr-language-audit.json",
             "asr-reasr-report.json", "coverage-report.json",
             "chain-report.json"):
         assert (out / artifact).is_file(), artifact
@@ -139,8 +141,9 @@ def test_chain_continues_and_reports_all_stage_failures(tmp_path, monkeypatch):
     assert payload["ok"] is False
     names = [row["stage"] for row in payload["result"]["stages"]]
     assert names == [
-        "prepare", "download", "inventory", "captions", "frames", "asr",
-        "language-audit", "reasr", "language-audit-post-reasr", "coverage"]
+        "prepare", "download", "inventory", "captions", "frames", "ocr",
+        "asr", "language-audit", "reasr", "language-audit-post-reasr",
+        "coverage"]
     assert payload["result"]["failing_stages"] == ["frames", "coverage"]
     assert payload["result"]["coverage_ok"] is False
     report = _json(out / "chain-report.json")

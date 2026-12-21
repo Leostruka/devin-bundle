@@ -102,6 +102,17 @@ triggers GPU re-ASR exactly as before. YouTube rolling-caption duplication
 `asr-batch-report.json` accounts `captions_first_count` and `gpu_seconds_total`
 so batch cost evidence is machine-readable. Opt out with `--no-captions-first`.
 
+**OCR lane (since 2026-12-21, dossier F3).** The `ocr` stage (and therefore
+`chain`) re-extracts every adaptive-manifest tile timestamp at NATIVE
+resolution and reads it with Windows.Media.Ocr - never the 360px tile, where
+dense numbers are illegible by construction. Per-source output
+`frames/<id>.ocr.json` carries words with bounding boxes keyed by manifest
+timestamp, so a cited number traces to video time. Graceful degradation is
+contractual: non-Windows or missing winrt yields per-source state `unknown`
+with a named reason, never a batch failure (OCR is an enhancement lane, not
+a correctness gate). Engine cost measured in cu_ocr: ~48ms first call, ~8ms
+steady-state per image plus one ffmpeg seek per tile.
+
 **Operator default since 2026-12-20: run the whole mechanical sequence as
 one command.** Nine separate invocations are nine omission points, and the
 post-ASR stages were dropped in practice (ledger 2026-12-20):
@@ -122,6 +133,17 @@ coverage. The granular commands remain the surface for non-default tuning
 (`--max-pages`, `--transcriber`, `--expect-count`, caption/lang-map repair
 iterations) and for final research coverage with `--require-notes
 --require-cards` after model-written artifacts exist.
+
+Since 2026-12-21 `chain-report.json` carries a `cost` block (F4): machine
+cost is `known` (per-stage `time.monotonic` wall seconds plus
+`gpu_seconds_total` from the ASR report when present), token cost is
+honestly `unknown` (no session telemetry boundary exists; `devin ls`
+exposes no usage fields) and never reported as zero or as a number, and
+`per_verified_task` divides wall time by coverage-verified rows
+(acquired + visual evidence + valid-or-na transcript, mechanical scope).
+Adoption decisions must cite these three states explicitly - a saving
+claim without the paired baseline is the exact failure the block exists
+to prevent.
 
 Notes:
 
