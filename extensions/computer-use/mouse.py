@@ -301,6 +301,8 @@ def main():
                              "(.devin/computer-use/envs); absent = local host")
         sp.add_argument("--observation", default=None,
                         help="observation id issued for that env")
+        sp.add_argument("--approval-token", default=None,
+                        help="confirm-substrate token for the mouse:input-synthesis class")
         if name in ("move", "click"):
             sp.add_argument("x", type=int, nargs="?")
             sp.add_argument("y", type=int, nargs="?")
@@ -378,6 +380,22 @@ def main():
             extra = (f" candidates={matches}" if matches else "")
             fail(f"--name {args.name!r} rejected: {r}{extra}", 2)
         args._hint_entry = e  # freeze: single resolution per invocation
+    # confirm substrate: local physical input synthesis acts outside any
+    # bound scope -> privileged. Class-level action string: one physical
+    # approval authorizes synthesis for the token TTL window. Scoped-channel
+    # delivery is exempt (binding is the authorization act); dry-run and
+    # read-only position dispatch no input and are exempt. Gate runs after
+    # all argument validation so malformed invocations reject without
+    # consuming an approval.
+    if not getattr(args, "dry_run", False) and args.cmd != "position":
+        import cu_confirm
+        r = cu_confirm.gate(
+            "mouse:input-synthesis",
+            token=getattr(args, "approval_token", None),
+            description=f"mouse {args.cmd} physical input synthesis")
+        if not r["allowed"]:
+            fail(f"confirm-gate:{r['reason']} local input synthesis requires "
+                 "physical approval (cu_confirm.py daemon)")
     set_dpi_awareness()
 
     try:

@@ -29,6 +29,17 @@ def fail(msg, code=1):
     sys.exit(code)
 
 
+def _gate_or_fail(action, token=None):
+    """Privileged-terminalPrimitive enforcement: physical approval evidence
+    required (confirm substrate). Fail-closed when the daemon is absent."""
+    import cu_confirm
+    r = cu_confirm.gate(action, token=token, description=action)
+    if not r["allowed"]:
+        fail(f"confirm-gate:{r['reason']} privileged terminal action requires "
+             "physical approval (cu_confirm.py daemon); see computer-use docs")
+    return r
+
+
 # -- sessions daemon client ----------------------------------------------------
 
 def _daemon_info():
@@ -141,11 +152,13 @@ def main():
 
     tp = sub.add_parser("type")
     tp.add_argument("text")
+    tp.add_argument("--approval-token", default=None)
 
     k = sub.add_parser("key")
     k.add_argument("name",
                    choices=["enter", "tab", "esc", "up", "down", "left",
                             "right", "ctrl+c"])
+    k.add_argument("--approval-token", default=None)
 
     sc = sub.add_parser("scroll")
     sc.add_argument("direction", choices=["up", "down"])
@@ -156,6 +169,7 @@ def main():
     s.add_argument("--shell", default=None)
     s.add_argument("--timeout", type=float, default=10.0)
     s.add_argument("--confirm", action="store_true")
+    s.add_argument("--approval-token", default=None)
 
     e = sub.add_parser("exec")
     e.add_argument("text")
@@ -163,15 +177,18 @@ def main():
                    choices=["cmd", "powershell", "pwsh", "bash", "wsl"])
     e.add_argument("--wait", default=None, help="regex to wait for")
     e.add_argument("--timeout", type=float, default=10.0)
+    e.add_argument("--approval-token", default=None)
 
     sp = sub.add_parser("spawn")
     sp.add_argument("--shell", default="cmd")
     sp.add_argument("--cols", type=int, default=120)
     sp.add_argument("--rows", type=int, default=30)
+    sp.add_argument("--approval-token", default=None)
 
     st = sub.add_parser("send-to")
     st.add_argument("session")
     st.add_argument("text")
+    st.add_argument("--approval-token", default=None)
 
     rv = sub.add_parser("recv")
     rv.add_argument("session")
@@ -225,20 +242,25 @@ def main():
         print(_dumps(cu_terminal.read(tail=args.tail, find=args.find)))
         return
     if args.cmd == "type":
+        _gate_or_fail(f"terminal:type:{args.text}", token=args.approval_token)
         print(_dumps(cu_terminal.type_text(args.text)))
         return
     if args.cmd == "key":
+        _gate_or_fail(f"terminal:key:{args.name}", token=args.approval_token)
         print(_dumps(cu_terminal.key(args.name)))
         return
     if args.cmd == "scroll":
         print(_dumps(cu_terminal.scroll(args.direction, args.n)))
         return
     if args.cmd == "send":
+        _gate_or_fail(f"terminal:send:{args.text}", token=args.approval_token)
         print(_dumps(cu_terminal.send(args.text, shell=args.shell,
                                           timeout=args.timeout,
                                           confirm=args.confirm)))
         return
     if args.cmd == "exec":
+        _gate_or_fail(f"terminal:exec:{args.shell}:{args.text}",
+                      token=args.approval_token)
         r = cu_terminal.spawn(shell=args.shell)
         if not r.get("ok"):
             print(_dumps(r))
@@ -267,10 +289,14 @@ def main():
                 print(_dumps(r))
                 return
         if args.cmd == "spawn":
+            _gate_or_fail(f"terminal:spawn:{args.shell}",
+                          token=args.approval_token)
             out = _daemon_call("spawn", {"shell": args.shell,
                                          "cols": args.cols,
                                          "rows": args.rows})
         elif args.cmd == "send-to":
+            _gate_or_fail(f"terminal:send-to:{args.session}:{args.text}",
+                          token=args.approval_token)
             out = _daemon_call("send", {"sid": args.session,
                                         "text": args.text})
         elif args.cmd == "recv":

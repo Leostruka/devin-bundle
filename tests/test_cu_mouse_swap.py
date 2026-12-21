@@ -73,6 +73,9 @@ def test_click_dispatches_swapped_button(monkeypatch, capsys):
     monkeypatch.setitem(sys.modules, "pynput.keyboard", kb_mod)
     monkeypatch.setattr(cu_actions, "_swap_state", True)
     monkeypatch.delenv("CU_SESSION", raising=False)
+    fake_confirm = types.ModuleType("cu_confirm")
+    fake_confirm.gate = lambda *a, **k: {"allowed": True, "reason": "test", "token": None}
+    monkeypatch.setitem(sys.modules, "cu_confirm", fake_confirm)
     mouse = load("mouse")
     monkeypatch.setattr(sys, "argv",
                         ["mouse.py", "click", "10", "20", "--button", "left",

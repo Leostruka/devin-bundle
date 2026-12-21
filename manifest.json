@@ -344,7 +344,7 @@
       "source": "devin-bundle",
       "purpose": "Use when seeing or controlling the local screen, screenshots, clicks, typing, hotkeys, or terminal control. GUI automation for desktop apps and browsers.",
       "original_path": "%APPDATA%\\devin\\skills\\computer-use",
-      "export_hash": "7f14fef1c889fc1ca5425fc778f19d209d2d1fe30e568e04780b8eb8cc6b320c",
+      "export_hash": "97fdd8a3c5730e280727b78236f82b81bbaea6232367dd5d407518efc64243bb",
       "exported_at": "2026-09-15T23:29:25.416194",
       "maturity": "standard",
       "trigger_phrases": [

@@ -125,6 +125,9 @@ PROBES = [
     # __main__-only utility CLIs (wave-7 sweep of the same extension):
     # daemon-absent error path is deterministic on any host.
     ("extensions/computer-use/cu_events.py", ["drain"], "computer-use"),
+    # cu_confirm status is deterministic offline: daemon-absent stamped
+    # JSON on any host (F8 confirm substrate).
+    ("extensions/computer-use/cu_confirm.py", ["status"], "computer-use"),
     # wave-8 skill-referenced extension CLIs (#604): every argv below is
     # an offline deterministic path - usage error, missing input, or a
     # self-test/validate mode. jxl_bootstrap is excluded from probes

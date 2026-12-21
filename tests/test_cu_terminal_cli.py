@@ -78,6 +78,7 @@ def test_cli_spawn_routes_to_daemon(capsys, monkeypatch):
     monkeypatch.setattr(cli_mod, "_daemon_info",
                         lambda: {"pid": 1, "port": 1, "session": "x"})
     monkeypatch.setattr(cli_mod, "_daemon_call", fake_call)
+    monkeypatch.setattr(cli_mod, "_gate_or_fail", lambda *a, **k: {"allowed": True})
     r = _run(["spawn", "--shell", "cmd"], capsys)
     assert r["ok"] is True and r["sid"] == "s1"
     assert r["api_version"] == 2

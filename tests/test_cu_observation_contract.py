@@ -140,6 +140,11 @@ def fake_pynput(monkeypatch):
 
 def _run_mouse(monkeypatch, capsys, argv):
     mouse = load("mouse")
+    # observation-contract tests exercise dispatch mechanics, not the confirm
+    # substrate; the gate has dedicated coverage in test_cu_input_confirm_gate
+    fake_confirm = types.ModuleType("cu_confirm")
+    fake_confirm.gate = lambda *a, **k: {"allowed": True, "reason": "test", "token": None}
+    monkeypatch.setitem(sys.modules, "cu_confirm", fake_confirm)
     monkeypatch.setattr(sys, "argv", argv)
     try:
         mouse.main()

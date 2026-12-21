@@ -247,6 +247,8 @@ def main():
                         "(.devin/computer-use/envs); absent = local host")
     p.add_argument("--observation", default=None,
                    help="observation id issued for that env")
+    p.add_argument("--approval-token", default=None,
+                   help="confirm-substrate token for the keyboard:input-synthesis class")
     cu_scope.add_channel_args(p)
     args = p.parse_args()
     channel = cu_scope.check_channel_args(args, fail)
@@ -269,6 +271,20 @@ def main():
                  "rerun screenshot.py --hints")
         args._hint_entry = e  # freeze: single resolution per invocation
 
+    # confirm substrate: local physical input synthesis acts outside any
+    # bound scope -> privileged. Class-level action string; scoped-channel
+    # delivery exempt; dry-run dispatches no input and is exempt. Gate runs
+    # after argument validation so malformed invocations reject without
+    # consuming an approval.
+    if not getattr(args, "dry_run", False):
+        import cu_confirm
+        r = cu_confirm.gate(
+            "keyboard:input-synthesis",
+            token=getattr(args, "approval_token", None),
+            description="keyboard physical input synthesis")
+        if not r["allowed"]:
+            fail(f"confirm-gate:{r['reason']} local input synthesis requires "
+                 "physical approval (cu_confirm.py daemon)")
     set_dpi_awareness()
     try:
         from pynput.keyboard import Controller, Key, KeyCode

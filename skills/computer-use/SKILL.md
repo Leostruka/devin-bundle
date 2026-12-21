@@ -30,6 +30,25 @@ this skill — this file is only the router pointer.
   `~/.config/devin/extensions/computer-use/` (POSIX)
 - **Full docs: `USAGE.md` inside that directory** — read it first.
 
+## Confirm substrate (privileged actions)
+
+Physical approval is enforced outside prompt space for privileged actions:
+
+- terminal write paths (`type`/`key`/`send`/`exec`/`spawn`/`send-to`): per-exact-command approval
+- local mouse/keyboard physical synthesis (not scoped channels, not dry-run): class-level approval (`mouse:input-synthesis` / `keyboard:input-synthesis`, TTL window)
+
+```bash
+PY cu_confirm.py daemon            # operator starts once; pops dialogs on requests
+```
+
+Approval requires physical human input: low-level hooks reject injected events
+(SendInput/pynput/MCP cannot approve; canary-tested). Daemon absent = fail-closed
+refusal. Unattended/test contexts: mint a token with the daemon secret and pass
+`--approval-token` or `CU_APPROVAL_TOKEN`; `CU_CONFIRM_INTERACTIVE=0` disables the
+interactive dialog fallback. Token TTL defaults 60s (approve op accepts `ttl_s` up
+to 300). Positive-path validation is inherently interactive: start the daemon, run
+a gated command, physically press Y.
+
 ## Quick start
 
 At session start, ask the user which action profile to use
