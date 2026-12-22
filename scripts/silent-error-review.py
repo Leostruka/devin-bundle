@@ -324,11 +324,11 @@ SOURCE_LITERAL_LINE_RE = _lazy_compile(
     r"|^\s*(?:\d+[-:]\s*)?[+-]*\s*\w+\s*=\s*[^=].*$"
     r"|^\s*(?:\d+[-:]\s*)?[+-]*\s*[\"'].*[\"']\s*[,)]?\s*$",
     re.IGNORECASE)
-ANNOTATED_ASSIGNMENT_RE = _lazy_compile(
-    r"^\s*(?:\d+[-:]\s*)?[+-]*\s*\w+\s*:\s*[\w.\[\], |]+\s*=\s*.*$",
-    re.IGNORECASE)
 SOURCE_INSPECTION_COMMANDS = {"rg", "grep", "sed", "cat", "head", "tail", "type", "get-content"}
 SOURCE_INSPECTION_GIT_SUBCOMMANDS = {"diff", "show"}
+INSPECTION_OPERATIONAL_RE = _lazy_compile(
+    r"^\s*(?:(?:rg|grep|sed|cat|head|tail|type|get-content|git)(?:\.exe)?\s*:\s)",
+    re.IGNORECASE)
 
 INLINE_CODE_RE = _lazy_compile(r"`[^`\n]*`")
 DOUBLE_QUOTED_RE = _lazy_compile(r'"(?:\\.|[^"\\\n])*"')
@@ -385,16 +385,16 @@ def strip_source_path_prefix(line):
     return SOURCE_PATH_PREFIX_RE.sub("", line, count=1)
 
 
-def is_source_inspection_command(command):
+def source_inspection_mode(command):
     if not isinstance(command, str):
-        return False
+        return ""
     try:
         from _shellmask import _lex
         tokens = _lex(command)
     except Exception:
-        return False
+        return ""
     if not tokens:
-        return False
+        return ""
     segments = []
     words = []
     for kind, value, _start, _end in tokens:
@@ -407,15 +407,17 @@ def is_source_inspection_command(command):
     if words:
         segments.append(words)
     if not segments:
-        return False
+        return ""
+    saw_git = False
     for segment in segments:
         if segment[0] in SOURCE_INSPECTION_COMMANDS:
             continue
         if (len(segment) > 1 and segment[0] == "git"
                 and segment[1] in SOURCE_INSPECTION_GIT_SUBCOMMANDS):
+            saw_git = True
             continue
-        return False
-    return True
+        return ""
+    return "git" if saw_git else "plain"
 
 
 def looks_like_source(text):
@@ -493,14 +495,14 @@ def signal_lines(text, source_inspection=False, indicator_pairs=None):
         if (_line_may_be_source_statement(scan_ln)
                 and SOURCE_LINE_RE.match(scan_ln)):
             continue  # source code on screen, not a runtime error
-        if ((source_inspection and (path_prefixed or MARKDOWN_PATH_RE.match(ln)
-                                    or ln.startswith(("+", "-"))))
-                or ((sourceish or path_prefixed)
-                    and SOURCE_LITERAL_LINE_RE.match(scan_ln))):
-            continue  # displayed search/source data, not a runtime error
-        if (source_inspection and path_prefixed
-                and ANNOTATED_ASSIGNMENT_RE.match(scan_ln)):
-            continue
+        if source_inspection:
+            if (not INSPECTION_OPERATIONAL_RE.match(ln)
+                    and not (source_inspection == "git"
+                             and ln.lstrip().lower().startswith("fatal:"))):
+                continue  # displayed search/source data, not a runtime error
+        elif ((sourceish or path_prefixed)
+              and SOURCE_LITERAL_LINE_RE.match(scan_ln)):
+            continue  # source-shaped data, not a runtime error
         may_have_noise = _line_may_contain_noise(scan_ln)
         may_have_error = _line_may_contain_error(scan_ln)
         is_noise = (may_have_noise
@@ -771,7 +773,7 @@ def main():
                 output_hint_occurrences)
             signal = error_signal(
                 output,
-                source_inspection=is_source_inspection_command(command),
+                source_inspection=source_inspection_mode(command),
                 indicator_pairs=indicator_pairs,
                 hint_occurrences=output_hint_occurrences)
             if signal:

@@ -286,12 +286,64 @@ def test_silent_error_git_diff_composite_compiler_still_flagged(tmp_path):
     assert "additionalContext" in r.stdout
 
 
+def test_silent_error_pure_inspection_prose_data_not_flagged(tmp_path):
+    output = "  exit code 2 propagates to the CLI.\n"
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "sed -n \"80,90p\" docs/HOOKS-PIPELINE.md"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert r.stdout.strip() == ""
+
+
+def test_silent_error_cat_log_content_is_displayed_data_not_flagged(tmp_path):
+    output = "worker reported rc=1\n"
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "cat error.log"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert r.stdout.strip() == ""
+
+
+def test_silent_error_cat_fatal_log_content_is_displayed_data_not_flagged(tmp_path):
+    output = "fatal: worker daemon exited\n"
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "cat error.log"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert r.stdout.strip() == ""
+
+
+def test_silent_error_inspection_operational_error_still_flagged(tmp_path):
+    output = "rg: missing-dir: No such file or directory (os error 2)\n"
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "rg pattern missing-dir"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert "additionalContext" in r.stdout
+
+
 def test_silent_error_inline_markdown_reference_does_not_hide_runtime_rc(tmp_path):
     output = "worker reported rc=1; see .devin/docs/x.md:12: for details\n"
     r = run_hook("silent-error-review.py", {
         "hook_event_name": "PostToolUse",
         "tool_name": "exec",
-        "tool_input": {"command": "cat error.log"},
+        "tool_input": {"command": "python worker.py"},
         "tool_response": {"success": True, "output": output, "error": None},
         "session_id": "s",
     }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
