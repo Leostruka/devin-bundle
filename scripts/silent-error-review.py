@@ -255,6 +255,15 @@ _ERROR_INDICATOR_PAIRS = tuple(
     (pattern, hints if isinstance(hints, tuple) else (hints,))
     for pattern, hints in zip(ERROR_INDICATORS, _ERROR_INDICATOR_HINTS))
 
+# Strong-noise survivors are unambiguous failures even on lines that also
+# carry noise words. The second group keeps non-zero failure counts and exit
+# codes strong; the third keeps Windows/runner failures strong.
+_STRONG_ERROR_INDEXES = (
+    0, 1, 2, 3, 4, 5, 15, 16, 7, 8, 20,
+    9, 10, 11, 12, 13, 14, 22,
+    24, 25, 26, 27, 28, 29, 30,
+)
+
 
 def _error_hint_occurrences(lower):
     """Map each present lowercase hint to all offsets in the output."""
@@ -318,9 +327,7 @@ SOURCE_LITERAL_LINE_RE = _lazy_compile(
 ANNOTATED_ASSIGNMENT_RE = _lazy_compile(
     r"^\s*(?:\d+[-:]\s*)?[+-]*\s*\w+\s*:\s*[\w.\[\], |]+\s*=\s*.*$",
     re.IGNORECASE)
-SOURCE_INSPECTION_COMMAND_RE = _lazy_compile(
-    r"^\s*(?:rg|grep|sed|cat|head|tail|type|get-content)\b",
-    re.IGNORECASE)
+SOURCE_INSPECTION_COMMANDS = {"rg", "grep", "sed", "cat", "head", "tail", "type", "get-content"}
 
 INLINE_CODE_RE = _lazy_compile(r"`[^`\n]*`")
 DOUBLE_QUOTED_RE = _lazy_compile(r'"(?:\\.|[^"\\\n])*"')
@@ -380,7 +387,23 @@ def strip_source_path_prefix(line):
 def is_source_inspection_command(command):
     if not isinstance(command, str):
         return False
-    return bool(SOURCE_INSPECTION_COMMAND_RE.match(command))
+    try:
+        from _shellmask import _lex
+        tokens = _lex(command)
+    except Exception:
+        return False
+    if not tokens:
+        return False
+    commands = []
+    at_command_start = True
+    for kind, value, _start, _end in tokens:
+        if kind in ("pipe", "term"):
+            at_command_start = True
+        elif kind == "word" and at_command_start:
+            commands.append(value.lower())
+            at_command_start = False
+    return bool(commands) and all(cmd in SOURCE_INSPECTION_COMMANDS
+                                  for cmd in commands)
 
 
 def looks_like_source(text):
@@ -431,46 +454,7 @@ def signal_lines(text, source_inspection=False, indicator_pairs=None):
     a real error (e.g. "Warning: EACCES permission denied", "npm warn: npm ERR!").
     """
     kept = []
-    strong_errors = {_lazy_compile(r"(?<![\w./-])traceback(?=\s+\(most recent call last\):)(?![\w./-])", re.IGNORECASE),
-                     _lazy_compile(r"\bfatal(?:\s+error)?\b", re.IGNORECASE),
-                     _lazy_compile(r"\bunhandled exception\b", re.IGNORECASE),
-                     _lazy_compile(r"\bsegmentation fault\b", re.IGNORECASE),
-                     _lazy_compile(r"\bcore dumped\b", re.IGNORECASE),
-                     _lazy_compile(r"\bpanic:", re.IGNORECASE),
-                     _lazy_compile(r"\bEACCES\b|\bECONNREFUSED\b|\bECONNRESET\b|\bETIMEDOUT\b|\bENOENT\b"),
-                     _lazy_compile(r"\b(?:ValueError|TypeError|KeyError|IndexError|AttributeError|RuntimeError|ImportError|ModuleNotFoundError|OSError|IOError|FileNotFoundError|NotImplementedError|ZeroDivisionError)\b\s*:", re.IGNORECASE),
-                     _lazy_compile(r"\b(?:command not found|no such file or directory)\b", re.IGNORECASE),
-                     _lazy_compile(r"\bpermission denied\b", re.IGNORECASE),
-                     _lazy_compile(r"\bnpm\s+ERR!", re.IGNORECASE),
-                     # Non-zero failure counts and exit codes are strong even
-                     # on lines that also match noise (e.g. "1 failed, 1 warning").
-                     _lazy_compile(r"\b[1-9]\d*\s+(?:tests?\s+)?fail(?:ed|ures?)?\b", re.IGNORECASE),
-                     _lazy_compile(r"\bexit[\s_]?code\s*[:=]?\s*[1-9]\d*\b",
-                                re.IGNORECASE),
-                     _lazy_compile(r"\bexited\s+with\s+(?:code\s+)?[1-9]\d*\b",
-                                re.IGNORECASE),
-                     _lazy_compile(r"\berrorlevel\s*[:=]?\s*[1-9]\d*\b",
-                                re.IGNORECASE),
-                     _lazy_compile(r"\breturn\s+code\s*[:=]?\s*[1-9]\d*\b",
-                                re.IGNORECASE),
-                     _lazy_compile(r"\brc\s*=\s*[1-9]\d*\b", re.IGNORECASE),
-                     _lazy_compile(r"\bBUILD\s+FAILED\b", re.IGNORECASE),
-                     # Windows/runner strings are unambiguous failures even
-                     # on lines that also carry noise words.
-                     _lazy_compile(r"is not recognized as (?:an internal or "
-                                r"external command|the name of a cmdlet)",
-                                re.IGNORECASE),
-                     _lazy_compile(r"\baccess is denied\b", re.IGNORECASE),
-                     _lazy_compile(r"the system cannot find the (?:file|path) "
-                                r"specified", re.IGNORECASE),
-                     _lazy_compile(r"\bCommandNotFoundException\b",
-                                re.IGNORECASE),
-                     _lazy_compile(r"cannot be loaded because running scripts "
-                                r"is disabled", re.IGNORECASE),
-                     _lazy_compile(r"\berror response from daemon\b",
-                                re.IGNORECASE),
-                     _lazy_compile(r"\bauthentication failed\b",
-                                re.IGNORECASE)}
+    strong_errors = {ERROR_INDICATORS[i] for i in _STRONG_ERROR_INDEXES}
     sourceish = looks_like_source(text)
     for ln in text.split("\n"):
         if _line_may_be_meta_finding(ln) and META_FINDING_RE.search(ln):
@@ -497,9 +481,10 @@ def signal_lines(text, source_inspection=False, indicator_pairs=None):
         if (_line_may_be_source_statement(scan_ln)
                 and SOURCE_LINE_RE.match(scan_ln)):
             continue  # source code on screen, not a runtime error
-        if ((sourceish or path_prefixed)
-                and SOURCE_LITERAL_LINE_RE.match(scan_ln)):
-            continue  # source literal/comment/docstring text, not a runtime error
+        if ((source_inspection and (path_prefixed or MARKDOWN_PATH_RE.match(ln)))
+                or ((sourceish or path_prefixed)
+                    and SOURCE_LITERAL_LINE_RE.match(scan_ln))):
+            continue  # displayed search/source data, not a runtime error
         if (source_inspection and path_prefixed
                 and ANNOTATED_ASSIGNMENT_RE.match(scan_ln)):
             continue

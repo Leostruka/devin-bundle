@@ -226,6 +226,47 @@ def test_silent_error_grep_source_literals_not_flagged(tmp_path):
     assert r.stdout.strip() == ""
 
 
+def test_silent_error_grep_path_prefixed_data_lines_not_flagged(tmp_path):
+    output = ("tests/test_distill_mine.py:14:Exit code: 1\n"
+              ".devin/docs/DEVIN-CLI-COMPATIBILITY.md:58:- Probe artifact root: "
+              "surface summary records rc=1\n")
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "rg \"Exit code|rc=1\" tests .devin"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert r.stdout.strip() == ""
+
+
+def test_silent_error_inline_markdown_reference_does_not_hide_runtime_rc(tmp_path):
+    output = "worker reported rc=1; see .devin/docs/x.md:12: for details\n"
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "cat error.log"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert "additionalContext" in r.stdout
+
+
+def test_silent_error_composite_search_command_does_not_hide_compiler_error(tmp_path):
+    output = "scripts/x.py:42: error: type mismatch in render\n"
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "rg traceback scripts/x.py ; python build.py"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert "additionalContext" in r.stdout
+
+
 def test_silent_error_prior_review_findings_not_recursive(tmp_path):
     """Quoted silent-error findings are telemetry/meta evidence, not a new
     runtime failure; otherwise every investigation of hook noise re-triggers
