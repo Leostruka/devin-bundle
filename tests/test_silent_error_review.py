@@ -385,6 +385,38 @@ def test_silent_error_error_before_annotation_still_flagged(tmp_path):
     assert "additionalContext" in r.stdout
 
 
+def test_silent_error_pytest_count_with_nonzero_exit_annotation_not_flagged(tmp_path):
+    output = (
+        "==================== 1 failed, 11 passed in 0.63s ====================\n"
+        "\n"
+        "Exit code: 1\n")
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "python -m pytest tests/x.py -q"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert r.stdout.strip() == ""
+
+
+def test_silent_error_pytest_count_with_zero_exit_annotation_still_flagged(tmp_path):
+    output = (
+        "==================== 1 failed, 11 passed in 0.63s ====================\n"
+        "\n"
+        "Exit code: 0\n")
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "python -m pytest tests/x.py -q"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert "additionalContext" in r.stdout
+
+
 def test_silent_error_mimicked_annotation_line_still_flagged(tmp_path):
     # Only ONE trailing annotation is stripped. A program echoing the same
     # shape leaves its own line as evidence once the runtime appends its own.

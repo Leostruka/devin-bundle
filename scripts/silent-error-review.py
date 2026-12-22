@@ -153,6 +153,8 @@ except Exception:
 # High-signal error indicators. Tightened to reduce false positives:
 # - "error" requires a colon (avoids "error handling", "error recovery")
 # - test-failure pattern requires a non-zero count (0 failures is noise)
+TEST_FAILURE_COUNT_RE = _lazy_compile(
+    r"\b[1-9]\d*\s+(?:tests?\s+)?fail(?:ed|ures?)?\b", re.IGNORECASE)
 ERROR_INDICATORS = (
     _lazy_compile(r"(?<![\w./-])traceback(?=\s+\(most recent call last\):)(?![\w./-])", re.IGNORECASE),
     _lazy_compile(r"\bfatal(?:\s+error)?\b", re.IGNORECASE),
@@ -163,7 +165,7 @@ ERROR_INDICATORS = (
     _lazy_compile(r"^\s*error\s*:", re.IGNORECASE | re.MULTILINE),
     _lazy_compile(r"\b(?:command not found|no such file or directory)\b", re.IGNORECASE),
     _lazy_compile(r"\bpermission denied\b", re.IGNORECASE),
-    _lazy_compile(r"\b[1-9]\d*\s+(?:tests?\s+)?fail(?:ed|ures?)?\b", re.IGNORECASE),
+    TEST_FAILURE_COUNT_RE,
     # Non-zero exit codes — all common renderings (exit code 1,
     # exit_code=2, exitcode: 3, rc=4, errorlevel 5, return code 7).
     _lazy_compile(r"\bexit[\s_]?code\s*[:=]?\s*[1-9]\d*\b", re.IGNORECASE),
@@ -333,8 +335,6 @@ SOURCE_PATH_PREFIX_RE = _lazy_compile(
 RESOLVED_HISTORY_RE = _lazy_compile(
     r"\b(?:fixed|resolved|corrected|restored|passed|green|complete|closed"
     r"|confirmed\s+gone)\b", re.IGNORECASE)
-FAILURE_COUNT_RE = _lazy_compile(
-    r"\b[1-9]\d*\s+(?:tests?\s+)?fail(?:ed|ures?)?\b", re.IGNORECASE)
 META_FINDING_RE = _lazy_compile(
     r"silent-error review flagged this tool result"
     r"|(?:^|\s)exec reported success but the output contains error indicators:",
@@ -346,7 +346,12 @@ RESOLVED_TEST_HISTORY_RE = _lazy_compile(
 # That annotation is always visible in the tool result envelope, so it can
 # never be silent evidence - yet it shape-matches the exit-code indicator
 # family and fired on every nonzero exit (grep no-match, TDD red phases).
-EXIT_ANNOTATION_RE = _lazy_compile(r"^Exit code: \d+\r?$")
+EXIT_ANNOTATION_RE = _lazy_compile(r"^Exit code: (\d+)\r?$")
+
+
+def trailing_exit_code(text):
+    match = EXIT_ANNOTATION_RE.match(text.rstrip("\n").split("\n")[-1])
+    return int(match.group(1)) if match else None
 
 
 def strip_exit_annotation(text):
@@ -475,11 +480,11 @@ def signal_lines(text, source_inspection=False, indicator_pairs=None):
         path_prefixed = scan_ln != ln
         if (_line_may_have_markdown_path(ln) and MARKDOWN_PATH_RE.search(ln)
                 and RESOLVED_HISTORY_RE.search(ln)):
-            without_counts = FAILURE_COUNT_RE.sub(" ", ln)
+            without_counts = TEST_FAILURE_COUNT_RE.sub(" ", ln)
             if not any(p.search(without_counts) for p in ERROR_INDICATORS):
                 continue  # resolved ledger history, not a current failure
         if RESOLVED_TEST_HISTORY_RE.search(scan_ln):
-            without_counts = FAILURE_COUNT_RE.sub(" ", scan_ln)
+            without_counts = TEST_FAILURE_COUNT_RE.sub(" ", scan_ln)
             if not any(p.search(without_counts)
                        for p in _matching_error_indicators(
                            without_counts, indicator_pairs)):
@@ -577,6 +582,7 @@ def error_signal(text, source_inspection=False, indicator_pairs=None,
     # annotation is caller-visible chrome, not program output evidence.
     # Hint occurrences computed upstream on unstripped text over-approximate
     # only, so passed-in indicator pairs stay correct (never under-active).
+    explicit_nonzero_exit = trailing_exit_code(text) not in (None, 0)
     text = strip_exit_annotation(text)
     lower = text.lower()
     if hint_occurrences is None:
@@ -585,6 +591,10 @@ def error_signal(text, source_inspection=False, indicator_pairs=None,
         return ""
     if indicator_pairs is None:
         indicator_pairs = _active_error_indicator_pairs(hint_occurrences)
+    if explicit_nonzero_exit:
+        indicator_pairs = tuple(
+            (pattern, hints) for pattern, hints in indicator_pairs
+            if getattr(pattern, "pattern", None) != TEST_FAILURE_COUNT_RE.pattern)
     if not _raw_error_indicator_lines(
             text, hint_occurrences, indicator_pairs):
         return ""
