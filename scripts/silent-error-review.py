@@ -386,15 +386,12 @@ def strip_source_path_prefix(line):
 
 
 def source_inspection_mode(command):
-    if not isinstance(command, str):
-        return ""
+    if not isinstance(command, str): return ""
     try:
         from _shellmask import _lex
         tokens = _lex(command)
-    except Exception:
-        return ""
-    if not tokens:
-        return ""
+    except Exception: return ""
+    if not tokens: return ""
     segments = []
     words = []
     for kind, value, _start, _end in tokens:
@@ -406,8 +403,7 @@ def source_inspection_mode(command):
             words.append(value.lower())
     if words:
         segments.append(words)
-    if not segments:
-        return ""
+    if not segments: return ""
     saw_git = False
     for segment in segments:
         if segment[0] in SOURCE_INSPECTION_COMMANDS:
@@ -460,7 +456,7 @@ NOISE_PATTERNS = (
 )
 
 
-def signal_lines(text, source_inspection=False, indicator_pairs=None):
+def signal_lines(text, source_inspection=False, indicator_pairs=None, explicit_nonzero_exit=False):
     """Strip routine-noise lines, returning the remaining signal.
 
     A line is only stripped as noise if it does NOT also contain a real error
@@ -470,12 +466,15 @@ def signal_lines(text, source_inspection=False, indicator_pairs=None):
     kept = []
     strong_errors = {ERROR_INDICATORS[i] for i in _STRONG_ERROR_INDEXES}
     sourceish = looks_like_source(text)
+    pytest_report = explicit_nonzero_exit and bool(TEST_FAILURE_COUNT_RE.search(text))
     for ln in text.split("\n"):
         if _line_may_be_meta_finding(ln) and META_FINDING_RE.search(ln):
             continue  # quoted review findings are telemetry, not a new failure
         ln = mask_document_literals(ln)
         scan_ln = strip_source_path_prefix(ln)
         path_prefixed = scan_ln != ln
+        if pytest_report and scan_ln.startswith(("E ", "FAILED ")):
+            continue  # pytest report data bounded by the visible nonzero exit
         if (_line_may_have_markdown_path(ln) and MARKDOWN_PATH_RE.search(ln)
                 and RESOLVED_HISTORY_RE.search(ln)):
             without_counts = TEST_FAILURE_COUNT_RE.sub(" ", ln)
@@ -599,7 +598,8 @@ def error_signal(text, source_inspection=False, indicator_pairs=None,
             text, hint_occurrences, indicator_pairs):
         return ""
     signal = signal_lines(text, source_inspection=source_inspection,
-                          indicator_pairs=indicator_pairs)
+                          indicator_pairs=indicator_pairs,
+                          explicit_nonzero_exit=explicit_nonzero_exit)
     if not signal:
         return ""
     for line in signal.split(chr(10)):
