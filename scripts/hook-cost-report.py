@@ -543,8 +543,9 @@ def _text_report(report):
     if report["data_status"] == "empty":
         return "hook-cost-report: empty ({})\n".format(report["empty_reason"])
     lines = [
-        "hook-cost-report: {} rows ({} entry, {} nested), boot timing excluded".format(
-            report["rows_used"], report["entry_rows"], report["nested_rows"]),
+        "hook-cost-report: {} rows ({} entry, {} nested), since={}, boot timing excluded".format(
+            report["rows_used"], report["entry_rows"], report["nested_rows"],
+            report["since"]),
         "",
         "entry points:",
     ]

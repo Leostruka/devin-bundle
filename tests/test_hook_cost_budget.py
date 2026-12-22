@@ -313,6 +313,20 @@ def _row(duration, stats, entry="pre-write-guard.py", exit_code=0, t=None):
     }
 
 
+def test_report_text_output_names_since_window(tmp_path):
+    metrics = tmp_path / "metrics.jsonl"
+    _write_rows(metrics, [_row(10, {"fast.py": _script_stat(4)})])
+
+    proc = subprocess.run(
+        [PY, str(REPORT), "--metrics", str(metrics), "--since", "1h"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        cwd=str(ROOT), timeout=20)
+
+    assert proc.returncode == 0, proc.stderr
+    first = (proc.stdout.splitlines() or [""])[0]
+    assert "since=1h" in first
+
+
 def test_report_aggregates_entry_and_inner_script_metrics(tmp_path):
     metrics = tmp_path / "metrics.jsonl"
     rows = [
