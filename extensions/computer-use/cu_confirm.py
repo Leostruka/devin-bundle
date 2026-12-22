@@ -132,7 +132,7 @@ def evaluate_denied(events) -> bool:
 class _KBDLLHOOKSTRUCT(ctypes.Structure):
     _fields_ = [("vkCode", wt.DWORD), ("scanCode", wt.DWORD),
                 ("flags", wt.DWORD), ("time", wt.DWORD),
-                ("dwExtraInfo", ctypes.POINTER(ctypes.c_ulong))]
+                ("dwExtraInfo", ctypes.c_size_t)]
 
 
 class _MSLLHOOKSTRUCT(ctypes.Structure):
@@ -184,6 +184,8 @@ class HookCapture:
                 kb = ctypes.cast(lParam, ctypes.POINTER(_KBDLLHOOKSTRUCT)).contents
                 self._record({
                     "kind": "key", "vk": kb.vkCode,
+                    "scan": kb.scanCode,
+                    "extra": int(kb.dwExtraInfo or 0),
                     "injected": not is_physical_key(kb.flags),
                     "t": time.time(),
                 })
