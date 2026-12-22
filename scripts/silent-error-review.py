@@ -328,6 +328,7 @@ ANNOTATED_ASSIGNMENT_RE = _lazy_compile(
     r"^\s*(?:\d+[-:]\s*)?[+-]*\s*\w+\s*:\s*[\w.\[\], |]+\s*=\s*.*$",
     re.IGNORECASE)
 SOURCE_INSPECTION_COMMANDS = {"rg", "grep", "sed", "cat", "head", "tail", "type", "get-content"}
+SOURCE_INSPECTION_GIT_SUBCOMMANDS = {"diff", "show"}
 
 INLINE_CODE_RE = _lazy_compile(r"`[^`\n]*`")
 DOUBLE_QUOTED_RE = _lazy_compile(r'"(?:\\.|[^"\\\n])*"')
@@ -394,16 +395,27 @@ def is_source_inspection_command(command):
         return False
     if not tokens:
         return False
-    commands = []
-    at_command_start = True
+    segments = []
+    words = []
     for kind, value, _start, _end in tokens:
         if kind in ("pipe", "term"):
-            at_command_start = True
-        elif kind == "word" and at_command_start:
-            commands.append(value.lower())
-            at_command_start = False
-    return bool(commands) and all(cmd in SOURCE_INSPECTION_COMMANDS
-                                  for cmd in commands)
+            if words:
+                segments.append(words)
+                words = []
+        elif kind == "word":
+            words.append(value.lower())
+    if words:
+        segments.append(words)
+    if not segments:
+        return False
+    for segment in segments:
+        if segment[0] in SOURCE_INSPECTION_COMMANDS:
+            continue
+        if (len(segment) > 1 and segment[0] == "git"
+                and segment[1] in SOURCE_INSPECTION_GIT_SUBCOMMANDS):
+            continue
+        return False
+    return True
 
 
 def looks_like_source(text):
@@ -481,7 +493,8 @@ def signal_lines(text, source_inspection=False, indicator_pairs=None):
         if (_line_may_be_source_statement(scan_ln)
                 and SOURCE_LINE_RE.match(scan_ln)):
             continue  # source code on screen, not a runtime error
-        if ((source_inspection and (path_prefixed or MARKDOWN_PATH_RE.match(ln)))
+        if ((source_inspection and (path_prefixed or MARKDOWN_PATH_RE.match(ln)
+                                    or ln.startswith(("+", "-"))))
                 or ((sourceish or path_prefixed)
                     and SOURCE_LITERAL_LINE_RE.match(scan_ln))):
             continue  # displayed search/source data, not a runtime error

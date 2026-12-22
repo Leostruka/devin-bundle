@@ -241,6 +241,51 @@ def test_silent_error_grep_path_prefixed_data_lines_not_flagged(tmp_path):
     assert r.stdout.strip() == ""
 
 
+def test_silent_error_git_diff_patch_data_not_flagged(tmp_path):
+    output = ("diff --git a/x.md b/x.md\n"
+              "index 1111111..2222222 100644\n"
+              "--- a/x.md\n"
+              "+++ b/x.md\n"
+              "@@ -1,1 +1,1 @@\n"
+              "+- Probe artifact root: surface summary records rc=1\n")
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "git diff -- x.md"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert r.stdout.strip() == ""
+
+
+def test_silent_error_git_fatal_still_flagged(tmp_path):
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "git diff -- x.md"},
+        "tool_response": {"success": True,
+                          "output": "fatal: bad revision 'HEAD'\n",
+                          "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert "additionalContext" in r.stdout
+
+
+def test_silent_error_git_diff_composite_compiler_still_flagged(tmp_path):
+    output = "scripts/x.py:42: error: type mismatch in render\n"
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "git diff -- x.md ; python build.py"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert "additionalContext" in r.stdout
+
+
 def test_silent_error_inline_markdown_reference_does_not_hide_runtime_rc(tmp_path):
     output = "worker reported rc=1; see .devin/docs/x.md:12: for details\n"
     r = run_hook("silent-error-review.py", {
