@@ -12,7 +12,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 SCRIPT = ROOT / "scripts" / "session-title.py"
+
+from audit_checks._ctx import Ctx  # noqa: E402
+from audit_checks import m_lifecycle  # noqa: E402
 
 
 def run_hook(payload, env_mark=None, project_dir="D:/x/devin-bundle"):
@@ -89,3 +93,10 @@ def test_session_title_hook_is_registered():
     assert "SessionTitle" in hooks, "SessionTitle event not wired"
     entries = hooks["SessionTitle"][0]["hooks"]
     assert any("session-title.py" in hook["command"] for hook in entries)
+
+
+def test_audit_c30_recognizes_session_title_hook_surface():
+    ctx = Ctx()
+    m_lifecycle.c30(ctx)
+    assert not any("unknown events" in warning for warning in ctx.warnings), ctx.warnings
+    assert not any("missing Devin CLI events" in error for error in ctx.errors), ctx.errors

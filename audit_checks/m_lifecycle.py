@@ -31,17 +31,18 @@ def c29(ctx):
 
 
 def c30(ctx):
-    # Runtime supports 11 events since CLI 3000.17.16; the bundle intentionally does
-    # not hook PreCompact/PostCompact/SessionTitle (see DEVIN-CLI-COMPATIBILITY.md).
-    devin_events = {'PreToolUse', 'PostToolUse', 'PermissionRequest', 'UserPromptSubmit',
-                    'Stop', 'PostCompaction', 'SessionStart', 'SessionEnd'}
+    # c30 pins the bundle's required hook surface, not every upstream-supported
+    # event. PreCompact/PostCompact remain intentionally unhooked; SessionTitle
+    # has been part of the bundle surface since CLI 3000.17.16.
+    required_events = {'PreToolUse', 'PostToolUse', 'PermissionRequest', 'UserPromptSubmit',
+                       'Stop', 'PostCompaction', 'SessionStart', 'SessionTitle', 'SessionEnd'}
 
     missing_any = False
     with open('hooks.v1.json', encoding='utf-8-sig') as fh:
         hooks_data = json.load(fh)
     bundle_events = set(hooks_data.keys())
-    missing = devin_events - bundle_events
-    extra = bundle_events - devin_events
+    missing = required_events - bundle_events
+    extra = bundle_events - required_events
     if missing:
         missing_any = True
         ctx.errors.append('hooks.v1.json missing Devin CLI events: ' + ', '.join(sorted(missing)))
