@@ -1,14 +1,14 @@
 # Devin CLI compatibility
 
-validated_by: tests/validation/test_cli_3000_17_27_compatibility.py, tests/validation/test_cli_3000_17_20_compatibility.py, tests/validation/test_cli_3000_17_16_compatibility.py, tests/validation/test_cli_3000_16_16_compatibility.py, tests/validation/test_cli_3000_16_11_compatibility.py, tests/validation/test_cli_contract_doc.py
+validated_by: tests/validation/test_cli_3000_18_2_compatibility.py, tests/validation/test_cli_3000_17_27_compatibility.py, tests/validation/test_cli_3000_17_20_compatibility.py, tests/validation/test_cli_3000_17_16_compatibility.py, tests/validation/test_cli_3000_16_16_compatibility.py, tests/validation/test_cli_3000_16_11_compatibility.py, tests/validation/test_cli_contract_doc.py
 
-## Validated release (verified 2026-12-15, CLI 3000.17.20)
+## Validated release (verified 2026-12-22, CLI 3000.18.2)
 
-The bundle is validated against Devin CLI `3000.17.27` (see `data/bundle-identity.json`).
+The bundle is validated against Devin CLI `3000.18.2` (see `data/bundle-identity.json`).
 
 `data/bundle-identity.json` carries only the validated version; release notes for that version and intermediate CLI versions come from the Devin CLI changelog, with binary probes used when the packaged changelog lags.
 
-## Verification cadence (verified 2026-12-21, CLI 3000.17.27)
+## Verification cadence (verified 2026-12-22, CLI 3000.18.2)
 
 This doc tracks `validated_cli_version` in `data/bundle-identity.json`.
 Every section header is stamped with the CLI version it was checked
@@ -35,6 +35,51 @@ Capabilities added since 3000.6.x that interact with bundle surfaces, with the b
 | `agent.codex_tools` | not adopted | GPT-specific tool set; irrelevant under the SWE-2 model policy. |
 | `shell.exec_shell` (beta) | not adopted | Bundle hook scripts are `python` invocations, shell-agnostic. |
 | `DEVIN_REFUSAL_FALLBACK` env var | not adopted | Env var, not a `config.json` key; cannot be shipped via the config template. |
+
+## 3000.18.2 capabilities (verified 2026-12-22, CLI 3000.18.2)
+
+Capabilities and runtime contracts verified in `3000.18.2` (`b22fc24837bd`) since `3000.17.27`. The live stable changelog lists `v3000.18.2` (2026-12-22) immediately above `v3000.17.27`, so there are no intermediate stable release sections to cover. Feature statements come from the live stable changelog; contract statements are grounded in packaged-tree diffs and probes of the installed binary. The packaged changelog inside the installed `3000.18.2` distribution still only adds the `3000.17.27` notes, another instance of packaged changelog lag.
+
+| Capability | Decision | Rationale |
+|---|---|---|
+| `computer` tool on macOS, Windows, and Linux | documented | New cross-platform built-in desktop-control surface. Every action except capabilities requires approval under `Computer(*)`; terminal text also needs the matching `Exec(...)` rule. `devin computer-use setup` exited 0 on this Windows host: 12 visible windows, 1920x1080 display, elevated process. The bundle's existing computer-use extension is not migrated or retired by this alignment. |
+| `devin daemon autostart enable` and daemon restart man pages | not applicable | Autostart is documented for macOS and Linux only. On this Windows host `devin daemon autostart --help` exits 2 with `unrecognized subcommand`; the bundle has no daemon-autostart consumer. |
+| `/handoff` push offer | documented | Cloud handoff can offer to push a branch when local work is not fully represented in the diff. This is a user-controlled prompt, not a bundle auto-push path; the no-push authorization boundary is unchanged. |
+| Prompt timestamps and `show_timestamps` | adopted (passive) | Prompt rows now show local send time by default. `show_timestamps` is user-only and defaults true, so the bundle does not pin it; temporal auditability improves without config drift. |
+| Full-screen image thumbnails with mouse capture | not applicable | Terminal UX behavior with no bundle hook, config, or migration surface. |
+| Plugin manifest `hooks` field | not adopted | Now changelog-visible, but the bundle still distributes through install/export scripts rather than the plugin system. The isolated plugin fixture remains hook-free. |
+| `optionalPlugins` glob strings | not adopted | Plugin requirement governance is outside the bundle distribution model. |
+| `plugins uninstall` alias and `ls` aliases | documented | `devin mcp ls --help` exited 0 and canonicalized to `devin mcp list`; `devin plugins remove --help` exited 0. Aliases require no bundle migration because scripts use canonical subcommands. |
+| `devin worker start` on Windows ARM64 | not applicable | Hidden worker/cloud surface with no bundle consumer. |
+| Long-session `Request payload is too large` fix | adopted (passive) | Directly relevant to long-horizon loop reliability. No config or hook change. |
+| Question persistence, background-command wake, mid-task message, and queued slash-command fixes | adopted (passive) | Long-horizon interaction reliability fixes. No config or hook change. |
+| Faster reopening of long sessions and very large diffs | adopted (passive) | Memory and latency improvement for resumed sessions. No bundle surface. |
+| Improved `deny` rules in Bypass and Autonomous modes | adopted (passive) | Safety semantics improved upstream. The local autonomous guard remains unchanged: `--permission-mode autonomous` without `--sandbox` exits 1 with `Error: --permission-mode autonomous requires --sandbox`. |
+| Enterprise proxy precedence over user proxy | not applicable | No enterprise `system.json` proxy is part of the validated surface. |
+| `.claude/CLAUDE.md` loaded as an always-on rule | documented | Upstream rule-loading change. This repository has no `.claude/CLAUDE.md`, and the bundle still ships `read_config_from.claude` as `false`; no foreign-config adoption decision changed. |
+| External editor save fix | adopted (passive) | `Ctrl+G` text returns to the prompt instead of sending. UX correctness only. |
+| macOS idle-sleep prevention during turns | not applicable | This validated host is Windows; no bundle surface. |
+| `@` completion depth fix | adopted (passive) | File completion now reaches below ten folder levels after typing the containing folder. UX correctness only. |
+| `devin rm ""` no-session match fix | adopted (passive) | Removes a dangerous match-every-session edge. The bundle does not script empty session ids. |
+| `devin setup` preserves configured `theme_mode` | adopted (passive) | Config-preservation fix aligned with the bundle's pinned `theme_mode`. |
+| `devin --continue --resume <id>` usage error | adopted (passive) | Invalid flag combinations now fail instead of silently ignoring `--resume`. |
+| `SessionTitle` in print mode and `devin -p` transcript restoration | adopted (passive) | Empirically confirmed: SessionTitle fired in print, normal, and smart probes. Print-mode transcripts matter to non-interactive callee evidence. |
+| List code-block rendering, non-Latin terminal titles, and unified help layout | adopted (passive) | Rendering and help-surface correctness. `devin --help` now groups commands by category and includes `computer-use`; machine consumers continue to use JSON outputs. |
+| Hook event and payload contract | adopted (passive) | Live capture probes fired `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PermissionRequest`, `PostToolUse`, `Stop`, `SessionEnd`, and `SessionTitle` with the same field sets as the `3000.17.27` baseline, including `tool_use_id` on tool events and `tool_response` = `success`/`output`/`error`. `SessionTitle` carries `title` plus `prompt`, `session_id`, and `prompt_id`. `PreCompact`/`PostCompaction` did not fire because the short probes do not compact. Hook lifecycle and overview docs are byte-identical between the packaged trees. |
+| CLI command surface | adopted (passive) | `devin doctor` exited 0; `devin mcp list --json` remained `[]`; `devin ls --format json` preserved the exact object keys `id`, `short_id`, `state`, `title`, `working_directory`, `working_directory_display`, `last_activity_at`, and `last_activity_ago`; `--permission-mode auto version` still exits 0; `devin sandbox setup` still prints the native-Windows WSL 2 prerequisite. Help layout changed by design, but command semantics probed here did not. |
+| Free-primary model policy | adopted (passive) | `devin models list` on the same account still marks all six bundle-pinned models (`swe-2-1-max/high/medium/low`, `swe-2-flash-high/medium`) as `Free` with 262K context. Server-dynamic inventory; compatibility evidence, not a release feature. |
+
+Empirical compatibility evidence 2026-12-22 on the installed `3000.18.2` binary:
+
+- Probe artifact root: `.devin/scratch/cli-3000.18.2-probe/`. Surface summary `surface-probe-summary.json` records 12 probes, no timeouts, and the single expected `autonomous-no-sandbox` rc=1 with the exact designed guard error.
+- Additional surface probes: `3000.18.2-computer-use-setup.stdout.txt` records rc=0 readiness with 12 windows on a 1920x1080 display and an elevated process; `3000.18.2-daemon_autostart_--help.stderr.txt` records rc=2 on Windows; `3000.18.2-mcp_ls_--help.stdout.txt` records the `ls` alias help as `devin mcp list`.
+- Packaged docs diff: `packaged-share-diff-17.27-vs-18.2.txt` records 248 files in the `3000.17.27` tree, 268 in the `3000.18.2` tree, 231 byte-identical, 17 changed, 20 added, and 0 removed. Hook, sandbox, subagent, permissions contract docs byte-identical. The changed files are the packaged changelog and man pages; added files are daemon autostart/restart man pages.
+- Binary hashes: `binary-sha256.txt` records `3000.17.27` sha256 `78934ca8f2d1c69a3ca72fda9e0190dde395fba9c7e96965788bf19e11e2f9e6` size 261057208 and `3000.18.2` sha256 `78fe0870b2388bc1d8931a599b3e55611ba4acf1c47d309797fc40d242db1750` size 266906296.
+- Hook stdin capture: `all-captures.jsonl` contains 19 capture records across three non-interactive runs. Counts: `SessionStart` 3, `UserPromptSubmit` 3, `Stop` 3, `SessionTitle` 3, `SessionEnd` 3, `PreToolUse` 2, `PermissionRequest` 1, `PostToolUse` 1. SessionTitle fired in print, normal, and smart probes. Run outputs `print-3000.18.2.stdout.txt`, `normal-tool-3000.18.2.stdout.txt`, and `smart-tool-3000.18.2.stdout.txt` all ended with `OK`; normal mode produced the expected non-interactive PermissionRequest rejection before answering.
+- Validation after the alignment edit: the new versioned test first failed 4/12 before the doc/pin work and 1/12 on the pin invariant after the doc edit. After the pin bump, `python -m pytest tests/validation/test_cli_3000_18_2_compatibility.py tests/validation/test_cli_3000_17_27_compatibility.py tests/validation/test_cli_contract_doc.py -q` passed 27/27; `python -m pytest tests/test_session_title_hook.py -q` passed 8/8; `python -m pytest tests -q -n auto --dist loadfile` passed 5958 with 83 skipped; `python -m pytest tests/held-out -q -n auto --dist loadfile` passed 1113; `python audit.py` finished with 0 errors and 0 warnings; `python scripts/managed-reconcile.py` synced the five drifted managed files and ended with zero residual drift; `pwsh -File export.ps1 -DryRun` exited 0 with only the expected dirty-work regression hazard for uncommitted compatibility files.
+- Prior-version install trees remain available under `%LOCALAPPDATA%\devin\cli\_versions\`, so the `3000.17.27` to `3000.18.2` comparison is a byte comparison of installed trees rather than a cross-host inference.
+
+Prior adoption decisions were re-reviewed against the byte-identical hook, sandbox, permissions, configuration, plugin, and subagent packaged docs plus the probes above. No carried decision required reversal in this alignment.
 
 ## 3000.17.27 capabilities (verified 2026-12-21, CLI 3000.17.27)
 
