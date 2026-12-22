@@ -79,6 +79,7 @@ class TestTerminalGateNoDaemon(unittest.TestCase):
         self.assertTrue(out.get("ok"))
 
 
+@unittest.skipUnless(sys.platform == "win32", "Windows low-level hooks required")
 class TestTerminalGateWithToken(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

@@ -87,6 +87,7 @@ class TestTypeGate(unittest.TestCase):
         self.assertFalse(out.get("ok", True))
 
 
+@unittest.skipUnless(sys.platform == "win32", "Windows low-level hooks required")
 class TestInputGateWithToken(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

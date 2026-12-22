@@ -165,6 +165,7 @@ def _start_daemon(state_dir):
     raise RuntimeError("daemon did not start")
 
 
+@unittest.skipUnless(sys.platform == "win32", "Windows low-level hooks required")
 class TestCanaryInjection(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

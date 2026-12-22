@@ -30,6 +30,7 @@ def _start_daemon(state_dir):
     raise RuntimeError("daemon did not start")
 
 
+@unittest.skipUnless(sys.platform == "win32", "Windows low-level hooks required")
 class TestDaemonLifecycle(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
