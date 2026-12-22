@@ -324,10 +324,10 @@ SOURCE_LITERAL_LINE_RE = _lazy_compile(
     r"|^\s*(?:\d+[-:]\s*)?[+-]*\s*\w+\s*=\s*[^=].*$"
     r"|^\s*(?:\d+[-:]\s*)?[+-]*\s*[\"'].*[\"']\s*[,)]?\s*$",
     re.IGNORECASE)
-SOURCE_INSPECTION_COMMANDS = {"rg", "grep", "sed", "cat", "head", "tail", "type", "get-content"}
+SOURCE_INSPECTION_COMMANDS = {"rg", "grep", "sed", "cat", "head", "tail", "type", "get-content", "wc"}
 SOURCE_INSPECTION_GIT_SUBCOMMANDS = {"diff", "show"}
 INSPECTION_OPERATIONAL_RE = _lazy_compile(
-    r"^\s*(?:(?:rg|grep|sed|cat|head|tail|type|get-content|git)(?:\.exe)?\s*:\s)",
+    r"^\s*(?:(?:rg|grep|sed|cat|head|tail|type|get-content|wc|git)(?:\.exe)?\s*:\s)",
     re.IGNORECASE)
 
 INLINE_CODE_RE = _lazy_compile(r"`[^`\n]*`")

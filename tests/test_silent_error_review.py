@@ -325,6 +325,46 @@ def test_silent_error_cat_fatal_log_content_is_displayed_data_not_flagged(tmp_pa
     assert r.stdout.strip() == ""
 
 
+def test_silent_error_wc_sed_tail_data_not_flagged(tmp_path):
+    output = "fatal: worker daemon exited\nworker reported rc=1\n"
+    command = "wc -l ledger.md; sed -n \"1,20p\" ledger.md | tail -5"
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": command},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert r.stdout.strip() == ""
+
+
+def test_silent_error_wc_operational_error_still_flagged(tmp_path):
+    output = "wc: missing-file: No such file or directory\n"
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "wc missing-file"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert "additionalContext" in r.stdout
+
+
+def test_silent_error_wc_composite_compiler_still_flagged(tmp_path):
+    output = "scripts/x.py:42: error: type mismatch in render\n"
+    r = run_hook("silent-error-review.py", {
+        "hook_event_name": "PostToolUse",
+        "tool_name": "exec",
+        "tool_input": {"command": "wc -l scripts/x.py ; python build.py"},
+        "tool_response": {"success": True, "output": output, "error": None},
+        "session_id": "s",
+    }, env_extra={"DEVIN_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == 0
+    assert "additionalContext" in r.stdout
+
+
 def test_silent_error_inspection_operational_error_still_flagged(tmp_path):
     output = "rg: missing-dir: No such file or directory (os error 2)\n"
     r = run_hook("silent-error-review.py", {
