@@ -83,3 +83,8 @@ def test_audit_failure_never_raises(monkeypatch, tmp_path):
                         lambda: str(tmp_path / "x\x00bad.jsonl"))
     r = ca.result("dispatched", "physical")  # must not raise
     assert r["status"] == "dispatched"
+
+
+def test_pytest_suite_isolates_default_audit_path():
+    path = os.environ.get("CU_AUDIT_PATH", "")
+    assert "devin-cu-audit-pytest-" in os.path.basename(path)
