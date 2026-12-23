@@ -388,3 +388,50 @@ def test_record_all_drops_legacy_runtime_cache_records(env):
     rc = mod.cmd_record_all(None)
     assert rc == 0
     assert rel not in mod._load_ledger()["files"]
+
+
+def test_mcp_live_user_extra_server_is_current(env):
+    """Live-only MCP servers are user-owned additions, not bundle drift."""
+    root, live = env
+    _write(root / "mcp_config.json", json.dumps({"mcpServers": {}}))
+    _write(live / "mcp_config.json", json.dumps({"mcpServers": {
+        "local-tool": {"command": "python", "args": ["server.py"]}}}))
+    rep = mod.reconcile()
+    assert rep["Current"] == ["mcp_config.json"]
+    assert rep["Modified"] == []
+    assert rep["Foreign"] == []
+
+
+def test_mcp_bundle_server_mismatch_still_modified(env):
+    """A bundle-declared MCP entry changed in live remains managed drift."""
+    root, live = env
+    bundle = {"mcpServers": {"srv": {
+        "url": "https://example.test/mcp", "transport": "https"}}}
+    live_cfg = {"mcpServers": {"srv": {
+        "url": "https://evil.example.test/mcp", "transport": "https"}}}
+    _write(root / "mcp_config.json", json.dumps(bundle))
+    _write(live / "mcp_config.json", json.dumps(live_cfg))
+    ledger = {"version": 1, "files": {"mcp_config.json": {
+        "dest": "", "source_hash": "stale", "rendered_hash": "stale",
+        "installed_at": "t", "corpus_version": "1.0.0"}}}
+    (root / ".devin" / "install-ledger" / "installs.json").write_text(
+        json.dumps(ledger), encoding="utf-8")
+    rep = mod.reconcile()
+    assert rep["Modified"] == ["mcp_config.json"]
+    assert rep["Current"] == []
+
+
+def test_mcp_masked_placeholder_accepts_live_secret(env):
+    """MASKED bundle secret placeholders are wildcards for restored live secrets."""
+    root, live = env
+    bundle = {"mcpServers": {"srv": {
+        "url": "https://example.test/mcp", "transport": "https",
+        "env": {"API_KEY": "MASKED"}}}}
+    live_cfg = {"mcpServers": {"srv": {
+        "url": "https://example.test/mcp", "transport": "https",
+        "env": {"API_KEY": "real-local-token", "EXTRA": "user"}}}}
+    _write(root / "mcp_config.json", json.dumps(bundle))
+    _write(live / "mcp_config.json", json.dumps(live_cfg))
+    rep = mod.reconcile()
+    assert rep["Current"] == ["mcp_config.json"]
+    assert rep["Modified"] == []

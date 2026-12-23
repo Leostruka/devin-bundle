@@ -138,3 +138,32 @@ def test_versioned_regression_ladder_is_additive():
     assert (ROOT / "tests/validation/test_cli_3000_17_16_compatibility.py").is_file()
     assert (ROOT / "tests/validation/test_cli_3000_16_16_compatibility.py").is_file()
     assert (ROOT / "tests/validation/test_cli_3000_16_11_compatibility.py").is_file()
+
+
+def test_compatibility_doc_records_builtin_computer_overlap_audit():
+    doc = (ROOT / ".devin" / "docs" / "DEVIN-CLI-COMPATIBILITY.md").read_text(encoding="utf-8")
+    section = doc.split("## 3000.18.2 capabilities", 1)[1]
+    assert "### Built-in/bundle overlap audit" in section
+    for text in (
+        "integrate: built-in `computer` first",
+        "host desktop observe/screenshot/act",
+        "terminal PTY/session links",
+        "external browser CDP/BiDi",
+        "recording/contact sheets",
+        "output-evidence remains justified",
+        "system-control remains a structured/consent boundary",
+    ):
+        assert text in section
+
+
+def test_computer_use_skills_route_native_computer_first():
+    cu = (ROOT / "skills" / "computer-use" / "SKILL.md").read_text(encoding="utf-8")
+    assert "Use the built-in `computer` tool first" in cu
+    assert "Use the extension only when a named differential is required" in cu
+    assert "terminal PTY/session links" in cu
+    assert "external browser CDP/BiDi" in cu
+    rt = (ROOT / "skills" / "cu-realtime" / "SKILL.md").read_text(encoding="utf-8")
+    rt_flat = " ".join(rt.split())
+    assert "built-in `computer` cannot satisfy the latency or deterministic-wait requirement" in rt_flat
+    sc = (ROOT / "skills" / "system-control" / "SKILL.md").read_text(encoding="utf-8")
+    assert "Use the native `exec` tool for ordinary shell work" in sc

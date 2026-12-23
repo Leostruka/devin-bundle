@@ -23,6 +23,27 @@ triggers: [user, model]
 Local GUI automation. The scripts live in the `computer-use` extension, not in
 this skill — this file is only the router pointer.
 
+## Native-first routing (CLI 3000.18.2+)
+
+Use the built-in `computer` tool first for host desktop inspection or control
+when it can do the job: capabilities, inspect/query/diff, screenshot,
+accessibility actions, pointer input, typing, keys, scroll, and drag. Do not
+shell out to this extension for those basic operations.
+
+Use the extension only when a named differential is required:
+
+- terminal PTY/session links, owned PTY waits, or control of an existing terminal window;
+- external browser CDP/BiDi binding, cookies/storage/network/console access, or browser event streams;
+- recording/contact sheets for transient or animated behavior;
+- OCR text-to-coordinates, WGC occluded-window capture, hint overlays, or scoped/background channels;
+- QEMU/container isolation or ADB/Android targets;
+- reproducible motion/typing profiles, JSON CLI/MCP composition, or the physical confirm substrate described below.
+
+If the built-in tool can perform the host action but fails for a concrete
+reason, record that reason and use the smallest extension command that completes
+the task. This is a routing fallback, not a migration or deprecation of the
+extension.
+
 ## Where it is
 
 - Bundle source: `extensions/computer-use/`
@@ -51,8 +72,9 @@ a gated command, physically press Y.
 
 ## Quick start
 
-At session start, ask the user which action profile to use
-(`ask_user_question`: `fast` / `smooth` / `human`), then persist it:
+Before invoking the extension for physical input, ask the user which action
+profile to use (`ask_user_question`: `fast` / `smooth` / `human`),
+then persist it:
 
 ```bash
 PY profile.py --set human              # writes session file in OS temp dir
@@ -91,7 +113,8 @@ fallback for non-Phi browsers and raw CDP/BiDi endpoints.
 Terminal/browser details (read paths, send/exec/recv, events daemon) are in
 `USAGE.md` - same directory.
 
-Workflow: `screenshot.py --hints` → pick the target by `name`/`type` from the
+Extension workflow, after a differential justifies it:
+`screenshot.py --hints` → pick the target by `name`/`type` from the
 JSON (or the badge letters in the PNG) → `mouse.py click --hint <id>` →
 re-screenshot to verify. For visual checks (images, canvas, rendered content)
 use plain `screenshot.py`; hints only cover interactive elements.

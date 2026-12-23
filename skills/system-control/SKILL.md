@@ -19,7 +19,12 @@ extension, not in this skill — this file is only the router pointer.
 
 ## When to prefer this over GUI computer-use
 
-Prefer system APIs (`sc_cli.py`) whenever a structured interface exists:
+Use the native `exec` tool for ordinary shell work. Use `sc_cli.py` when the
+structured/consent boundary matters: exact JSON status semantics, one-shot
+confirmations, owned persistent sessions, process/service inventory, resumable
+event streams, or hash-verified file copies.
+
+Prefer system APIs (`sc_cli.py`) whenever that structured interface exists:
 
 - process/service questions → `process-list`, `service-status` — exact
   JSON, no screenshots or OCR;

@@ -12,6 +12,11 @@ floor is one model turn per cycle (~9.5s p50 measured) - nothing injects
 mid-turn, so "real-time" means one turn whose perceive+act+verify happen
 inside one tool call.
 
+Use this skill only when the built-in `computer` cannot satisfy the latency
+or deterministic-wait requirement. Ordinary host desktop inspection and input
+should use the native tool first; these patterns are for terminal/DOM/UIA
+channels where deterministic waits, streams, or reflexes matter.
+
 ## Domain ladder (try in order)
 
 1. **TTY** - `terminal.py spawn`/`exec`/`recv --wait`. Text output,

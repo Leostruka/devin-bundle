@@ -344,7 +344,7 @@
       "source": "devin-bundle",
       "purpose": "Use when seeing or controlling the local screen, screenshots, clicks, typing, hotkeys, or terminal control. GUI automation for desktop apps and browsers.",
       "original_path": "%APPDATA%\\devin\\skills\\computer-use",
-      "export_hash": "97fdd8a3c5730e280727b78236f82b81bbaea6232367dd5d407518efc64243bb",
+      "export_hash": "d4afb947c58afee838268fc908c11e76ba8e4182df1c3af884c8691da4226d4e",
       "exported_at": "2026-09-15T23:29:25.416194",
       "maturity": "standard",
       "trigger_phrases": [
@@ -465,7 +465,7 @@
       "name": "cu-realtime",
       "source": "devin-bundle",
       "purpose": "Use when computer-use or terminal automation needs minimum latency; event waits, text perception, batched perceive-act-verify cycles, or deterministic reflex loops. Composes with computer-use.",
-      "export_hash": "464bcc8f85a937ce587ace2c1914291f86aa04051f3a8d2bdb540d14efef9bb5",
+      "export_hash": "a7bdd62c128febd1054778b28e0c3bf8f4685b75c4b978a2815a83bdb17691c0",
       "maturity": "standard"
     },
     {
@@ -1643,7 +1643,7 @@
       "name": "system-control",
       "source": "devin-bundle",
       "purpose": "Use when authorized OS-level control is needed; process inventory, service status, bounded commands, persistent sessions, event streams, verified file copies, or native APIs instead of GUI automation.",
-      "export_hash": "ea6504b978f2d8473ee63cc20ef00856d7a814b21eefba48150f363802df45b6",
+      "export_hash": "941229d0441c9011cb9182a37a6006a174007e77f81490f0c68bd6e472aecd4f",
       "maturity": "standard"
     },
     {
@@ -2163,7 +2163,7 @@
     {
       "name": "install-ledger.py",
       "purpose": "Install drift ledger - record-all/record snapshots after install, reconcile reports Current/Outdated/Modified/Removed/Foreign (M2_06)",
-      "export_hash": "cb18e504afdeb4877024cff2cdd5864106bfaa63b28c1ecc14c0ca2c473c5832",
+      "export_hash": "5928af86367182c75bf85166f4bb3616e7ee3469053ae3fcd04f50ad6d5b3ac8",
       "exported_at": "2026-11-17"
     },
     {

@@ -67,6 +67,27 @@ def _canonical_hooks_digest(obj):
     return hashlib.sha256(wire.encode()).hexdigest()[:16]
 
 
+def _json_subset_with_masked_wildcards(bundle, live):
+    """True when every bundle-owned JSON field survives in live.
+
+    Live may add user-owned keys. Dicts are therefore subset-compared;
+    lists remain length/order significant because argv-like arrays are
+    semantic. A bundle scalar MASKED is a wildcard for a restored local
+    secret, never a requirement that live keep the placeholder text.
+    """
+    if bundle == 'MASKED':
+        return live not in ('', None)
+    if isinstance(bundle, dict):
+        return isinstance(live, dict) and all(
+            key in live and _json_subset_with_masked_wildcards(value, live[key])
+            for key, value in bundle.items())
+    if isinstance(bundle, list):
+        return isinstance(live, list) and len(bundle) == len(live) and all(
+            _json_subset_with_masked_wildcards(bv, lv)
+            for bv, lv in zip(bundle, live))
+    return bundle == live
+
+
 def c10b(ctx):
     mcp_schema_errors = []
     if not isinstance(ctx.mcp.get('mcpServers'), dict):
@@ -246,8 +267,19 @@ def c15(ctx):
                     bundle_bytes = bundle_bytes.strip()
             h1 = hashlib.sha256(live_bytes).hexdigest()[:16]
             h2 = hashlib.sha256(bundle_bytes).hexdigest()[:16]
+            semantic_match = False
+            if live_rel == 'mcp_config.json':
+                try:
+                    live_json = json.loads(live_bytes.decode('utf-8-sig'))
+                    bundle_json = json.loads(bundle_bytes.decode('utf-8-sig'))
+                    semantic_match = _json_subset_with_masked_wildcards(
+                        bundle_json, live_json)
+                except (UnicodeDecodeError, ValueError, TypeError):
+                    semantic_match = False
             if h1 == h2:
                 print('  OK  ' + bundle_rel + ' (live=bundle)')
+            elif semantic_match:
+                print('  OK  ' + bundle_rel + ' (live satisfies bundle; user extras ignored)')
             else:
                 ctx.warnings.append(bundle_rel + ' live != bundle: ' + h1 + ' vs ' + h2)
                 print('  WARN ' + bundle_rel + ' live=' + h1 + ' bundle=' + h2)

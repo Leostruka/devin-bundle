@@ -280,6 +280,37 @@ def _agents_compare_hash(path):
     return hashlib.sha256(m.group(1).strip()).hexdigest()
 
 
+def _json_subset_with_masked_wildcards(bundle, live):
+    """True when every bundle-owned JSON field survives in live.
+
+    Kept install-side independent from audit_checks: live user additions
+    are extras, while bundle-declared fields remain managed drift signals.
+    """
+    if bundle == "MASKED":
+        return live not in ("", None)
+    if isinstance(bundle, dict):
+        return isinstance(live, dict) and all(
+            key in live and _json_subset_with_masked_wildcards(value, live[key])
+            for key, value in bundle.items())
+    if isinstance(bundle, list):
+        return isinstance(live, list) and len(bundle) == len(live) and all(
+            _json_subset_with_masked_wildcards(bv, lv)
+            for bv, lv in zip(bundle, live))
+    return bundle == live
+
+
+def _mcp_live_satisfies_bundle(root, dst):
+    src = os.path.join(root, "mcp_config.json")
+    try:
+        with open(src, encoding="utf-8-sig") as fh:
+            bundle = json.load(fh)
+        with open(dst, encoding="utf-8-sig") as fh:
+            live = json.load(fh)
+    except (OSError, ValueError, TypeError):
+        return False
+    return _json_subset_with_masked_wildcards(bundle, live)
+
+
 def reconcile():
     """Return {state: [rels]} across the five states."""
     root, live = _root(), _live()
@@ -314,6 +345,9 @@ def reconcile():
                 if block_hash == hashlib.sha256(src_stripped).hexdigest():
                     out["Current"].append(rel)
                     continue
+        if rel == "mcp_config.json" and _mcp_live_satisfies_bundle(root, dst):
+            out["Current"].append(rel)
+            continue
         if rec is None:
             if bundle_hash is not None and live_hash == bundle_hash:
                 out["Current"].append(rel)
