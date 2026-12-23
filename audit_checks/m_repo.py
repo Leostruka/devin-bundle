@@ -88,23 +88,64 @@ def _json_subset_with_masked_wildcards(bundle, live):
     return bundle == live
 
 
+def _is_string_list(value):
+    return isinstance(value, list) and all(isinstance(item, str) for item in value)
+
+
+def _is_string_map(value):
+    return isinstance(value, dict) and all(
+        isinstance(key, str) and isinstance(item, str)
+        for key, item in value.items())
+
+
+def _validate_mcp_server_config(name, cfg):
+    """Validate the MCP server shapes documented by Devin CLI 3000.18.2.
+
+    Remote URLs remain restricted to https as bundle distribution policy.
+    Unknown additive fields are left alone for forward compatibility.
+    """
+    if not isinstance(cfg, dict):
+        return [name + ' config must be an object']
+    errors = []
+    has_command = 'command' in cfg
+    has_url = 'url' in cfg
+    if has_command == has_url:
+        errors.append(name + ' exactly one of command or url is required')
+    if has_command:
+        if not isinstance(cfg.get('command'), str) or not cfg.get('command', '').strip():
+            errors.append(name + ' command must be a non-empty string')
+        if 'transport' in cfg and cfg.get('transport') != 'stdio':
+            errors.append(name + ' transport must be stdio for command servers')
+        if 'args' in cfg and not _is_string_list(cfg.get('args')):
+            errors.append(name + ' args must be a list of strings')
+        if 'env' in cfg and not _is_string_map(cfg.get('env')):
+            errors.append(name + ' env must be an object with string values')
+    if has_url:
+        if not isinstance(cfg.get('url'), str) or not cfg.get('url', '').startswith('https://'):
+            errors.append(name + ' url must use https')
+        if 'transport' in cfg and cfg.get('transport') not in ('http', 'sse'):
+            errors.append(name + ' transport must be http or sse')
+        if 'headers' in cfg and not _is_string_map(cfg.get('headers')):
+            errors.append(name + ' headers must be an object with string values')
+        for field in ('oauthClientId', 'oauthClientSecret', 'oauthResource'):
+            if field in cfg and not isinstance(cfg.get(field), str):
+                errors.append(name + ' ' + field + ' must be a string')
+        if 'oauthScopes' in cfg and not _is_string_list(cfg.get('oauthScopes')):
+            errors.append(name + ' oauthScopes must be a list of strings')
+    if 'disabled' in cfg and not isinstance(cfg.get('disabled'), bool):
+        errors.append(name + ' disabled must be a boolean')
+    if 'disabledTools' in cfg and not _is_string_list(cfg.get('disabledTools')):
+        errors.append(name + ' disabledTools must be a list of strings')
+    return errors
+
+
 def c10b(ctx):
     mcp_schema_errors = []
     if not isinstance(ctx.mcp.get('mcpServers'), dict):
         mcp_schema_errors.append('mcpServers must be an object')
     else:
         for sname, scfg in ctx.mcp_servers.items():
-            if not isinstance(scfg, dict):
-                mcp_schema_errors.append(sname + ' config must be an object')
-                continue
-            url = scfg.get('url', '')
-            transport = scfg.get('transport', '')
-            if not url.startswith('https://'):
-                mcp_schema_errors.append(sname + ' url must use https')
-            if transport not in ('https', 'stdio'):
-                mcp_schema_errors.append(sname + ' transport must be https or stdio')
-            if url.startswith('https://') and transport == 'http':
-                mcp_schema_errors.append(sname + ' transport http does not match https url')
+            mcp_schema_errors.extend(_validate_mcp_server_config(sname, scfg))
     if mcp_schema_errors:
         for e in mcp_schema_errors:
             ctx.errors.append('mcp_config.json: ' + e)

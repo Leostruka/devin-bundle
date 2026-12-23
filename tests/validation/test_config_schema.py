@@ -98,14 +98,13 @@ def test_hooks_v1_entrypoints_boot_without_site():
 
 
 def test_mcp_config_schema():
+    from audit_checks.m_repo import _validate_mcp_server_config
+
     mcp = load_json('mcp_config.json')
     assert 'mcpServers' in mcp
     assert isinstance(mcp['mcpServers'], dict)
     for name, cfg in mcp['mcpServers'].items():
-        assert 'url' in cfg
-        assert 'transport' in cfg
-        assert cfg['url'].startswith('https://')
-        assert cfg['transport'] in ('https', 'stdio')
+        assert _validate_mcp_server_config(name, cfg) == []
 
 
 def test_hooks_v1_json_has_known_events():
