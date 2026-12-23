@@ -4,6 +4,18 @@ Local tools for screen capture, mouse control, and keyboard input. Use when a
 task needs visual verification of a desktop app or interaction with a UI that
 has no API/CLI.
 
+## Native-first routing
+
+Use the built-in `computer` tool first for ordinary host desktop observation,
+screenshots, accessibility targeting, and input. This manual covers the
+extension surface for cases the native tool does not cover: terminal PTYs and
+session links, external browser CDP/BiDi fallback, recordings, OCR/WGC,
+scoped/background channels, isolation/device targets, reproducible input
+profiles, MCP composition, and the physical confirm substrate.
+
+For browser automation, prefer the `phi-browser` skill when Phi Browser is
+available. Use `browser.py` for non-Phi browsers or raw CDP/BiDi endpoints.
+
 ## Layout
 
 | File | Purpose |

@@ -157,8 +157,27 @@ def test_compatibility_doc_records_builtin_computer_overlap_audit():
         "plugin distribution overlaps the bundle installer",
         "stdio MCP command entries are valid CLI configuration",
         "external MCP wrapper remains unproven, not redundant",
+        "62 Python files",
+        "47 of them top-level",
+        "Phi Browser agent Spaces",
+        "ui-oracle is a verification/evidence surface",
+        "credential-free YouTube/RSS reach",
+        "session-janitor classifies ownership before using native deletion",
+        "context-budget measures fixed prompt cost",
+        "api-bridge adapts the CLI rather than replacing it",
+        "1,231 deduplicated exec tool calls",
+        "tests shared the same CU audit log",
+        "agent-desktop is a deprecation candidate",
+        "zero direct exec invocations for the niche CU CLIs",
+        "core input/capture primitives remain fallback infrastructure",
+        "computer-use category verdict is complement",
     ):
         assert text in section
+    import json as _json
+    registry = _json.loads((ROOT / "data" / "tool-categories.json").read_text(encoding="utf-8"))
+    cu_category = registry["categories"]["computer-use"]
+    assert cu_category["verdict"] == "complement"
+    assert cu_category["overlap_review"]["removal_authorized"] is False
 
 
 def test_computer_use_skills_route_native_computer_first():
@@ -172,3 +191,11 @@ def test_computer_use_skills_route_native_computer_first():
     assert "built-in `computer` cannot satisfy the latency or deterministic-wait requirement" in rt_flat
     sc = (ROOT / "skills" / "system-control" / "SKILL.md").read_text(encoding="utf-8")
     assert "Use the native `exec` tool for ordinary shell work" in sc
+    usage = (ROOT / "extensions" / "computer-use" / "USAGE.md").read_text(encoding="utf-8")
+    assert "Use the built-in `computer` tool first" in usage
+    desc = next(line for line in cu.splitlines() if line.startswith("description:"))
+    assert "built-in computer is unavailable or insufficient" in desc
+    import json as _json
+    manifest = _json.loads((ROOT / "manifest.json").read_text(encoding="utf-8-sig"))
+    cu_entry = next(x for x in manifest["skills"] if x["name"] == "computer-use")
+    assert "built-in computer is unavailable or insufficient" in cu_entry["purpose"]

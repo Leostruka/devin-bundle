@@ -342,9 +342,9 @@
     {
       "name": "computer-use",
       "source": "devin-bundle",
-      "purpose": "Use when seeing or controlling the local screen, screenshots, clicks, typing, hotkeys, or terminal control. GUI automation for desktop apps and browsers.",
+      "purpose": "Use when built-in computer is unavailable or insufficient for screen/desktop control, clicks, typing, screenshots, or terminals; for recording, OCR/WGC, CDP/BiDi fallback, scoped input, or devices.",
       "original_path": "%APPDATA%\\devin\\skills\\computer-use",
-      "export_hash": "d4afb947c58afee838268fc908c11e76ba8e4182df1c3af884c8691da4226d4e",
+      "export_hash": "244b481c124008491f7389bc5aefddbb7bef7e0f2bf5896473c656935aab83df",
       "exported_at": "2026-09-15T23:29:25.416194",
       "maturity": "standard",
       "trigger_phrases": [

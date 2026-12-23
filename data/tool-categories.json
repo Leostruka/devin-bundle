@@ -206,7 +206,14 @@
         "computer-use",
         "ui-oracle"
       ],
-      "verdict": "unreviewed"
+      "verdict": "complement",
+      "overlap_review": {
+        "reviewed_at": "2026-12-23",
+        "evidence": ".devin/docs/DEVIN-CLI-COMPATIBILITY.md#built-inbundle-overlap-audit-verified-2026-12-23-cli-3000182",
+        "summary": "Native built-ins first for equivalent host work; bundle extensions remain complementary for verified differentials. agent-desktop is only a deprecation candidate.",
+        "removal_authorized": false,
+        "deprecation_authorized": false
+      }
     },
     "design-intelligence": {
       "purpose": "Design critique, interface quality checks, and UI DSL generation.",
