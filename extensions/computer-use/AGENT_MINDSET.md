@@ -30,7 +30,7 @@ transfer, the tooling is desktop, not Android.
 
 ### 3. Diagnose before guessing
 
-- When a tool fails, run `cu_diagnose` / `cu_env.py --check` first. Do not
+- When a tool fails, run `cu_diagnose` / `env.py doctor` first. Do not
   retry blind, and do not ask the user to poke at the environment manually
   before you have the report.
 - `cu_browser.py status` reports whether a bound browser exists and which

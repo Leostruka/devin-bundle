@@ -76,8 +76,9 @@ def _tool_type(args):
 
 def _tool_terminal(args):
     sid = args.get("session")
-    cli = ["--session", sid] if sid else []
-    return _cli("terminal.py", *cli)
+    if sid:
+        return _cli("terminal.py", "recv", str(sid))
+    return _cli("terminal.py", "sessions", "list")
 
 
 def _tool_record(args):
@@ -86,7 +87,7 @@ def _tool_record(args):
 
 
 def _tool_diagnose(_args):
-    return _cli("cu_env.py", "--check")
+    return _cli("env.py", "doctor")
 
 
 def _tool_task_start(args):

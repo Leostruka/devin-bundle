@@ -29,6 +29,12 @@ def fail(msg, code=1):
     sys.exit(code)
 
 
+def _emit(payload):
+    print(_dumps(payload))
+    if isinstance(payload, dict) and payload.get("ok") is False:
+        sys.exit(1)
+
+
 def _gate_or_fail(action, token=None):
     """Privileged-terminalPrimitive enforcement: physical approval evidence
     required (confirm substrate). Fail-closed when the daemon is absent."""
@@ -124,7 +130,7 @@ def _remote_main(target):
            "env_id": target["env_id"], "untrusted": True}
     if isinstance(r, dict):
         out.update(r)
-    print(_dumps(out))
+    _emit(out)
 
 
 def main():
@@ -222,10 +228,10 @@ def main():
         if args.pid:
             probe = {args.hwnd: {"class": "", "pid": args.pid}}
             probe = None  # class resolved by real probe
-        print(_dumps(cu_terminal.bind(args.hwnd, mode=args.mode)))
+        _emit(cu_terminal.bind(args.hwnd, mode=args.mode))
         return
     if args.cmd == "unbind":
-        print(_dumps(cu_terminal.unbind()))
+        _emit(cu_terminal.unbind())
         return
     if args.cmd == "status":
         b = cu_terminal.binding()
@@ -233,52 +239,52 @@ def main():
         if b:
             out["binding"] = {k: b[k] for k in
                               ("hwnd", "pid", "mode", "title") if k in b}
-        print(_dumps(out))
+        _emit(out)
         return
     if args.cmd == "info":
-        print(_dumps(cu_terminal.info()))
+        _emit(cu_terminal.info())
         return
     if args.cmd == "read":
-        print(_dumps(cu_terminal.read(tail=args.tail, find=args.find)))
+        _emit(cu_terminal.read(tail=args.tail, find=args.find))
         return
     if args.cmd == "type":
         _gate_or_fail(f"terminal:type:{args.text}", token=args.approval_token)
-        print(_dumps(cu_terminal.type_text(args.text)))
+        _emit(cu_terminal.type_text(args.text))
         return
     if args.cmd == "key":
         _gate_or_fail(f"terminal:key:{args.name}", token=args.approval_token)
-        print(_dumps(cu_terminal.key(args.name)))
+        _emit(cu_terminal.key(args.name))
         return
     if args.cmd == "scroll":
-        print(_dumps(cu_terminal.scroll(args.direction, args.n)))
+        _emit(cu_terminal.scroll(args.direction, args.n))
         return
     if args.cmd == "send":
         _gate_or_fail(f"terminal:send:{args.text}", token=args.approval_token)
-        print(_dumps(cu_terminal.send(args.text, shell=args.shell,
-                                          timeout=args.timeout,
-                                          confirm=args.confirm)))
+        _emit(cu_terminal.send(args.text, shell=args.shell,
+                              timeout=args.timeout,
+                              confirm=args.confirm))
         return
     if args.cmd == "exec":
         _gate_or_fail(f"terminal:exec:{args.shell}:{args.text}",
                       token=args.approval_token)
         r = cu_terminal.spawn(shell=args.shell)
         if not r.get("ok"):
-            print(_dumps(r))
+            _emit(r)
             return
         sid = r["session"]
         cu_terminal.send_to(sid, args.text + "\r\n")
         out = cu_terminal.recv_from(sid, wait=args.wait,
                                     timeout=args.timeout)
         cu_terminal.close_session(sid)
-        print(_dumps(out))
+        _emit(out)
         return
     if args.cmd == "sessions":
         if args.op == "start":
-            print(_dumps(_daemon_start()))
+            _emit(_daemon_start())
         elif args.op == "stop":
-            print(_dumps(_daemon_call("stop")))
+            _emit(_daemon_call("stop"))
         else:
-            print(_dumps(_daemon_call(args.op)))
+            _emit(_daemon_call(args.op))
         return
     if args.cmd in ("spawn", "send-to", "recv", "close", "kill",
                     "link", "unlink", "links"):
@@ -286,7 +292,7 @@ def main():
         if not _daemon_info():
             r = _daemon_start()
             if not r.get("ok"):
-                print(_dumps(r))
+                _emit(r)
                 return
         if args.cmd == "spawn":
             _gate_or_fail(f"terminal:spawn:{args.shell}",
@@ -316,7 +322,7 @@ def main():
             out = _daemon_call("unlink", {"id": args.id})
         else:
             out = _daemon_call("links")
-        print(_dumps(out))
+        _emit(out)
         return
     fail(f"unknown cmd {args.cmd}")
 

@@ -64,3 +64,36 @@ def test_tools_call_status_and_unknown_tool():
 def test_malformed_line_returns_parse_error():
     resps = _rpc(["not json"])
     assert resps[0]["error"]["code"] == -32700
+
+
+def test_tools_call_diagnose_returns_env_doctor_json():
+    resps = _rpc([
+        json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                    "params": {"name": "cu_diagnose", "arguments": {}}}),
+    ])
+    result = resps[0]["result"]
+    assert result["isError"] is False
+    payload = json.loads(result["content"][0]["text"])
+    assert payload["schema_version"] == 1
+    assert payload["provider"] == "qemu"
+    assert "ready" in payload
+    assert "required_user_actions" in payload
+
+
+def test_tools_call_terminal_lists_sessions_without_session_arg():
+    resps = _rpc([
+        json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                    "params": {"name": "cu_terminal", "arguments": {}}}),
+    ])
+    result = resps[0]["result"]
+    assert result["isError"] is False
+    payload = json.loads(result["content"][0]["text"])
+    assert payload["ok"] is True
+    assert "sessions" in payload
+
+
+def test_mindset_uses_current_env_doctor_command():
+    path = os.path.join(REPO, "extensions", "computer-use", "AGENT_MINDSET.md")
+    text = open(path, encoding="utf-8").read()
+    assert "env.py doctor" in text
+    assert "cu_env.py --check" not in text
