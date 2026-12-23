@@ -152,6 +152,11 @@ def test_compatibility_doc_records_builtin_computer_overlap_audit():
         "recording/contact sheets",
         "output-evidence remains justified",
         "system-control remains a structured/consent boundary",
+        "persistent memory remains a bundle differential",
+        "native `/goal` overlaps `afk-loop`",
+        "plugin distribution overlaps the bundle installer",
+        "stdio MCP command entries are valid CLI configuration",
+        "external MCP wrapper remains unproven, not redundant",
     ):
         assert text in section
 
