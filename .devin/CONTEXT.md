@@ -99,6 +99,10 @@ The bundle does not own:
 - Subsystem archaeology: `.devin/research/INDEX.md` maps major
   subsystems to their research/plan/handoff artifacts.
 
+## Editing pitfalls
+
+- Shell heredocs through the agent exec path collapse backslashes even with quoted delimiters (measured on the maintainer machine 2026-12-25: `\\` arrived as `\`, corrupting embedded regexes and Python string escapes; caused real file corruption twice in one week). Prefer the write/edit tools for any escape-heavy content; use heredocs only for plain text without backslashes.
+
 ## `.devin/` tracking policy
 
 `.gitignore` carries a blanket `.devin/` rule: new files under `.devin/`
