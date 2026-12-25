@@ -1117,9 +1117,16 @@ ADS_VERB = _lazy_compile(
 # silent wrong-state class as ADS). Windows-only (POSIX keeps 'f.').
 _DOT_TARGET = r"[^\s|;&>\"']*[.]\s*[\"'`]?\s*(?:$|[|;&])"
 DOT_REDIRECT = _lazy_compile(r">{1,2}\s*[\"']?" + _DOT_TARGET)
+# Command-position anchor (2026-12-25): shell verbs execute at command
+# position - start of text, after a newline, or after a shell separator.
+# Without the anchor the scan matched the English word "install"
+# mid-sentence in heredoc/quoted prose and the lazy window spanned the
+# sentence to any dot-ending token at a markdown table pipe (measured FP
+# during a real doc-writing session, pins in
+# tests/test_destructive_gate_dot_verb_fp.py).
 DOT_VERB = _lazy_compile(
-    r"\b(?:tee|touch|mkdir|cp|mv|ln|install|rmdir)\b(?:\s+-[\w-]+)*\s+"
-    r"[^|;&]*?" + _DOT_TARGET)
+    r"(?:^|\n|[|;&]|\|\||&&)\s*(?:tee|touch|mkdir|cp|mv|ln|install|rmdir)"
+    r"\b(?:\s+-[\w-]+)*\s+[^|;&]*?" + _DOT_TARGET)
 
 
 def _branch_d_targets(command):
