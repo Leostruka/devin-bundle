@@ -1,10 +1,10 @@
 # Devin CLI compatibility
 
-validated_by: tests/validation/test_cli_3000_18_2_compatibility.py, tests/validation/test_cli_3000_17_27_compatibility.py, tests/validation/test_cli_3000_17_20_compatibility.py, tests/validation/test_cli_3000_17_16_compatibility.py, tests/validation/test_cli_3000_16_16_compatibility.py, tests/validation/test_cli_3000_16_11_compatibility.py, tests/validation/test_cli_contract_doc.py
+validated_by: tests/validation/test_cli_3000_18_13_compatibility.py, tests/validation/test_cli_3000_18_2_compatibility.py, tests/validation/test_cli_3000_17_27_compatibility.py, tests/validation/test_cli_3000_17_20_compatibility.py, tests/validation/test_cli_3000_17_16_compatibility.py, tests/validation/test_cli_3000_16_16_compatibility.py, tests/validation/test_cli_3000_16_11_compatibility.py, tests/validation/test_cli_contract_doc.py
 
-## Validated release (verified 2026-12-22, CLI 3000.18.2)
+## Validated release (verified 2026-12-25, CLI 3000.18.13)
 
-The bundle is validated against Devin CLI `3000.18.2` (see `data/bundle-identity.json`).
+The bundle is validated against Devin CLI `3000.18.13` (see `data/bundle-identity.json`).
 
 `data/bundle-identity.json` carries only the validated version; release notes for that version and intermediate CLI versions come from the Devin CLI changelog, with binary probes used when the packaged changelog lags.
 
@@ -35,6 +35,33 @@ Capabilities added since 3000.6.x that interact with bundle surfaces, with the b
 | `agent.codex_tools` | not adopted | GPT-specific tool set; irrelevant under the SWE-2 model policy. |
 | `shell.exec_shell` (beta) | not adopted | Bundle hook scripts are `python` invocations, shell-agnostic. |
 | `DEVIN_REFUSAL_FALLBACK` env var | not adopted | Env var, not a `config.json` key; cannot be shipped via the config template. |
+
+## 3000.18.13 capabilities (verified 2026-12-25, CLI 3000.18.13)
+
+Capabilities and runtime contracts verified in `3000.18.13` (`ff4183aacc5a`) since `3000.18.2` (`b22fc24837bd`). The packaged `changelog/stable.mdx` inside the `3000.18.13` distribution still starts at `v3000.18.2` - no `3000.18.3` through `3000.18.13` sections exist, so intermediate patch releases are not changelog-tagged and binary/probe comparison is the contract evidence. Both install trees were preserved under `%LOCALAPPDATA%\devin\cli\_versions\`, making the comparison an exact byte diff of 270 files per tree: 13 differ, of which 2 are the expected binaries (`bin/devin.exe`, `libexec/devin-telemetry.exe`) and 11 are packaged docs. Hook, sandbox, subagent, computer-use, MCP and skills contract docs are byte-identical across the two trees.
+
+| Capability | Decision | Rationale |
+|---|---|---|
+| Permission rule layering rewrite (`permissions.mdx` +10/-5) | documented | User config moved from the lowest precedence layer into layer 2 alongside session-level grants; explicit rule at a higher layer now overrides lower layers "including an `allow` overriding a `deny` or `ask`". Bundle permission assumptions were re-checked: hooks remain the enforcement surface and no bundle hook encodes the old five-layer ordering. |
+| Smart mode review counts toward usage | adopted (passive) | New `Note` in `permissions.mdx`: automatic review of actions consumes usage even on otherwise free models. Relevant to cost telemetry interpretation, not to model pinning. |
+| `show_timestamps` config key (user only) | documented | New additive key in `config-file.mdx`: shows `HH:MM` prompt timestamps in the transcript, default `true`. No bundle surface. |
+| Claude settings hook import (`read-config-from.mdx` +17/-4) | not adopted | The CLI now imports `"hooks"` from `.claude/settings.json` family files, with an explicit warning that imported hooks run commands on the machine. Slash commands, subagents, plugins, permission rules and `.claude/rules/` are documented as not imported. The bundle ships `read_config_from.claude` as `false`, so nothing is imported here; documented because the foreign-config surface grew. |
+| `/handoff` push semantics (`handoff.mdx` +7) | not applicable | `/handoff` now documents pushing unpushed branches and committing large uncommitted diffs (100 KB limit) after asking; push never uses force. Cloud handoff has no bundle consumer. |
+| Plugin skill symlinks (`plugins/overview.mdx` +25/-7) | not adopted | One-folder-per-skill plugin layout may use symlinks inside a shared repo. The bundle distributes through install/export, not the plugin system. |
+| `rules.mdx` plugin rules rewording (+3/-2) | documented | Plugin `AGENTS.md`/`rules/` shipping description reworded; no contract change. |
+| `commands.mdx` reference update | documented | Reference wording changes only; no command surface diff observed in probes (`completion --help`, `doctor`, `help` byte-identical). |
+| Additive `tool_provenance` in `PreToolUse` payloads | adopted (passive) | Hook capture probes show `PreToolUse` gained a `tool_provenance` object (example: `{"type": "skill", "name": "shell-safe", "path": "...SKILL.md"}`) attributing the call source. Purely additive: every other captured field set is identical to `3000.18.2`. Bundle hooks key on `tool_name`/`tool_input` and are unaffected. |
+| Model catalog additive growth (62 to 63 families) | adopted (passive) | `devin models list` adds one family and widens column formatting. Pinned models re-verified present and free: `swe-2-1-max [262K context, Free]`, `swe-2-flash-high [262K context, Free]`. |
+| Hook execution cwd follows project detection | documented | Probe accident turned evidence: a capture project nested inside another git repository had its hooks loaded but executed with the outer repository root as cwd, breaking relative hook command paths. Hook commands should use absolute paths or projects must not nest inside foreign git roots. |
+
+Empirical evidence:
+
+- Surface probe: `python scripts/cli-release-probe.py --out .devin/scratch/cli-3000.18.13-probe --version-label 3000.18.13` exited 0 with 12 probes; `autonomous-no-sandbox` is the expected nonzero entry. 31 of 36 comparable artifacts byte-identical to the `3000.18.2` probe; the 5 diffs are the version string itself, the additive model catalog, live session state (`ls-json` timestamps), and this repository's own computer-use skill description edit.
+- Hook stdin capture: `all-captures.jsonl` snapshot in `.devin/scratch/cli-3000.18.13-probe/` contains 14 capture records across two non-interactive runs. Counts: `SessionStart` 2, `UserPromptSubmit` 2, `Stop` 2, `SessionEnd` 2, `SessionTitle` 2, `PreToolUse` 2, `PostToolUse` 2. Every event captured in both versions has an identical or additive-only field set. `PermissionRequest` did not fire in these two runs (no approval-requiring tool path was exercised in the outside-repo probe project), so its payload shape is covered only by the byte-identical hooks documentation - recorded as a residual evidence gap, not a regression.
+- Packaged-tree byte diff: 270 files per tree, 13 differing (2 binaries + 11 docs), zero files added or removed; hook/sandbox/subagent contract docs byte-identical.
+- First probe attempt failed inside the bundle repository because project detection resolves the outer git root - see the cwd row above.
+
+Prior adoption decisions were re-reviewed against these probes. No carried decision required reversal in this alignment.
 
 ## 3000.18.2 capabilities (verified 2026-12-22, CLI 3000.18.2)
 
