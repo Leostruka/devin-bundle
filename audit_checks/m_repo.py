@@ -1,5 +1,5 @@
 import os, re, json, hashlib, sys, py_compile, subprocess, glob
-from ._ctx import Ctx, text_hash_matches, _scan_py_files
+from ._ctx import Ctx, text_hash_matches, _scan_py_files, canon_file_equal
 
 
 _MANAGED_SKIP_DIRS = ('.venv', '__pycache__', 'node_modules', 'target')
@@ -389,9 +389,7 @@ def c15(ctx):
         for _f in ('manifest.json',):
             _bp = _f
             _lp = os.path.join(ctx.live_base, _f)
-            if os.path.isfile(_lp) and hashlib.sha256(
-                    open(_lp, 'rb').read()).hexdigest() != hashlib.sha256(
-                    open(_bp, 'rb').read()).hexdigest():
+            if os.path.isfile(_lp) and not canon_file_equal(_lp, _bp):
                 _drift.append(_f)
         for repo_dir, live_rel in _maps:
             if not os.path.isdir(repo_dir):
@@ -407,8 +405,7 @@ def c15(ctx):
                     tag = repo_dir + '/' + rel.replace(os.sep, '/')
                     if not os.path.isfile(lp):
                         _drift.append(tag + ' (missing live)')
-                    elif hashlib.sha256(open(lp, 'rb').read()).hexdigest() != \
-                            hashlib.sha256(open(bp2, 'rb').read()).hexdigest():
+                    elif not canon_file_equal(lp, bp2):
                         _drift.append(tag)
         if _drift:
             ctx.warnings.append('repo->live drift: ' + str(len(_drift))

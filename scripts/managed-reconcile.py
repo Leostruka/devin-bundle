@@ -81,6 +81,30 @@ _COUNT_RULES = (
 )
 
 
+
+def _canon_bytes(path):
+    """CRLF/LF-canonical bytes for drift comparison.
+
+    git (text=auto eol=lf) rewrites working-tree line endings on
+    checkout/renormalize, so byte-identity is not a stable property of
+    text sources - the repo itself considers CRLF/LF the same content.
+    Binary payloads (NUL heuristic) keep raw byte identity.
+    """
+    try:
+        with open(path, "rb") as fh:
+            raw = fh.read()
+    except OSError:
+        return None
+    if bytes([0]) in raw:
+        return raw
+    return raw.replace(bytes([13, 10]), bytes([10]))
+
+
+def _canon_file_equal(pa, pb):
+    ca, cb = _canon_bytes(pa), _canon_bytes(pb)
+    return ca is not None and ca == cb
+
+
 def _sha(path):
     with open(path, "rb") as fh:
         return hashlib.sha256(fh.read()).hexdigest()
@@ -105,13 +129,13 @@ def discover_tree_drift(repo, live):
     if manifest_repo.is_file():
         manifest_live = live / "manifest.json"
         if not manifest_live.is_file() \
-                or _sha(manifest_live) != _sha(manifest_repo):
+                or not _canon_file_equal(manifest_live, manifest_repo):
             drift.append("manifest.json")
     # README is a managed generated-count surface, but not a tree mapping.
     readme_repo = repo / "README.md"
     if readme_repo.is_file():
         readme_live = live / "README.md"
-        if not readme_live.is_file() or _sha(readme_live) != _sha(readme_repo):
+        if not readme_live.is_file() or not _canon_file_equal(readme_live, readme_repo):
             drift.append("README.md")
     for repo_dir, live_rel in _TREE_MAPS:
         root = repo / repo_dir
@@ -128,7 +152,7 @@ def discover_tree_drift(repo, live):
                 rel = bp.relative_to(root)
                 lp = live / live_rel / rel
                 tag = (repo_dir + "/" + rel.as_posix()).replace("\\", "/")
-                if not lp.is_file() or _sha(lp) != _sha(bp):
+                if not lp.is_file() or not _canon_file_equal(lp, bp):
                     drift.append(tag)
     return drift
 

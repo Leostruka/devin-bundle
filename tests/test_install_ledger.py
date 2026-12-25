@@ -435,3 +435,39 @@ def test_mcp_masked_placeholder_accepts_live_secret(env):
     rep = mod.reconcile()
     assert rep["Current"] == ["mcp_config.json"]
     assert rep["Modified"] == []
+
+
+def test_eol_only_difference_is_current(env):
+    """Renormalized LF source vs historically installed CRLF copy:
+    identical text must reconcile as Current, never Outdated."""
+    root, live = env
+    (root / 'scripts').mkdir(parents=True, exist_ok=True)
+    (root / 'scripts' / 'eol.py').write_bytes(('x = 1' + chr(10)).encode())
+    (live / 'scripts' / 'eol.py').write_bytes(('x = 1' + chr(13)+chr(10)).encode())
+    ledger = {'version': 1, 'files': {'scripts/eol.py': {
+        'dest': '', 'source_hash': None,
+        'rendered_hash': mod._sha256(live / 'scripts' / 'eol.py'),
+        'installed_at': 't', 'corpus_version': '1.0.0'}}}
+    (root / '.devin' / 'install-ledger' / 'installs.json').write_text(
+        json.dumps(ledger), encoding='utf-8')
+    rep = mod.reconcile()
+    assert rep['Current'] == ['scripts/eol.py'], rep
+    assert rep['Outdated'] == []
+    assert rep['Modified'] == []
+
+
+def test_eol_plus_real_change_is_not_current(env):
+    """Content edits must still drift even when line endings differ."""
+    root, live = env
+    (root / 'scripts').mkdir(parents=True, exist_ok=True)
+    (root / 'scripts' / 'chg.py').write_bytes(('x = 2' + chr(10)).encode())
+    (live / 'scripts' / 'chg.py').write_bytes(('x = 1' + chr(13)+chr(10)).encode())
+    ledger = {'version': 1, 'files': {'scripts/chg.py': {
+        'dest': '', 'source_hash': None,
+        'rendered_hash': mod._sha256(live / 'scripts' / 'chg.py'),
+        'installed_at': 't', 'corpus_version': '1.0.0'}}}
+    (root / '.devin' / 'install-ledger' / 'installs.json').write_text(
+        json.dumps(ledger), encoding='utf-8')
+    rep = mod.reconcile()
+    assert rep['Current'] == []
+    assert rep['Outdated'] == ['scripts/chg.py'], rep

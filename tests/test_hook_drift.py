@@ -108,3 +108,28 @@ def test_running_from_repo_is_silent(tmp_path):
     _make_repo(repo)
     # SCRIPTS_DIR inside the repo -> repo_dir == live_dir -> skip
     assert _run(_load(repo / 'scripts'), repo) == ''
+
+
+def test_crlf_only_difference_is_silent(tmp_path):
+    """CRLF-only difference from the repo copy is the same content
+    git-wise (text=auto eol=lf) and must not warn."""
+    repo = tmp_path / 'repo'
+    _make_repo(repo)
+    live = _make_live(tmp_path)
+    (repo / 'scripts' / 'a.py').write_bytes(('x = 1' + chr(10)).encode())
+    (repo / 'agents' / 'b.md').write_bytes(('# agent' + chr(10)).encode())
+    (live / 'a.py').write_bytes(('x = 1' + chr(13)+chr(10)).encode())
+    (live.parent / 'agents' / 'b.md').write_bytes(('# agent' + chr(13)+chr(10)).encode())
+    assert _run(_load(live), repo) == ''
+
+
+def test_real_content_difference_still_warns(tmp_path):
+    repo = tmp_path / 'repo'
+    _make_repo(repo)
+    live = _make_live(tmp_path)
+    (repo / 'scripts' / 'a.py').write_bytes(('x = 1' + chr(10)).encode())
+    (live / 'a.py').write_bytes(('x = 2' + chr(10)).encode())
+    (live.parent / 'agents' / 'b.md').write_bytes(('# agent' + chr(10)).encode())
+    out = _run(_load(live), repo)
+    assert 'hook-drift' in out
+    assert 'a.py' in out

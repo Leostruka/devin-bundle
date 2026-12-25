@@ -2157,13 +2157,13 @@
     {
       "name": "hook-drift.py",
       "purpose": "SessionStart advisory: byte-compares live scripts/agents/skills vs repo, warns on drift/orphans",
-      "export_hash": "72e69d9b805b7233781e9214cc4446cbad13a93393b006a905d4ca401bcab54b",
+      "export_hash": "2ade1a6af446f7f471e370b5c7e08e799b7dd287db9f3e7833867ef319483da6",
       "exported_at": "2026-11-24"
     },
     {
       "name": "install-ledger.py",
       "purpose": "Install drift ledger - record-all/record snapshots after install, reconcile reports Current/Outdated/Modified/Removed/Foreign (M2_06)",
-      "export_hash": "5928af86367182c75bf85166f4bb3616e7ee3469053ae3fcd04f50ad6d5b3ac8",
+      "export_hash": "d24fecbab13f7d317d7ccae4c2daa41e048f044bea020948f240ce74e179f21e",
       "exported_at": "2026-11-17"
     },
     {
@@ -2193,7 +2193,7 @@
     {
       "name": "managed-reconcile.py",
       "purpose": "deterministic one-command reconcile cascade - byte-copy drift selection, installer-semantics config merge, rendered hook application + ledger record, sync-manifest repair, anchored count rewrites, settle fixed point, verify, audit; envelope v2",
-      "export_hash": "06e92a4ddcac4097f3774211f007c594080f0e4625a264c5cfecf01a6d0bd3fb",
+      "export_hash": "f990b8afd572d46b34c0e946c3c76c214f545a88b3a495de38b9b915444801c5",
       "exported_at": "2026-12-03"
     },
     {

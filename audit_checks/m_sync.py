@@ -1,5 +1,5 @@
 import os, re, json, hashlib, sys, py_compile, subprocess, glob
-from ._ctx import Ctx, text_hash_matches, _scan_py_files
+from ._ctx import Ctx, text_hash_matches, _scan_py_files, canon_file_equal
 
 
 def c16(ctx):
@@ -8,11 +8,11 @@ def c16(ctx):
         lp = os.path.join(ctx.live_base, 'skills', ctx.s, 'SKILL.md')
         bp = os.path.join('skills', ctx.s, 'SKILL.md')
         if os.path.exists(lp) and os.path.exists(bp):
-            h1 = hashlib.sha256(open(lp, 'rb').read()).hexdigest()[:16]
-            h2 = hashlib.sha256(open(bp, 'rb').read()).hexdigest()[:16]
-            if h1 == h2:
+            if canon_file_equal(lp, bp):
                 print('  OK  skills/' + ctx.s + ' (live=bundle)')
             else:
+                h1 = hashlib.sha256(open(lp, 'rb').read()).hexdigest()[:16]
+                h2 = hashlib.sha256(open(bp, 'rb').read()).hexdigest()[:16]
                 ctx.warnings.append('skills/' + ctx.s + ' live != bundle')
                 print('  WARN skills/' + ctx.s + ' live=' + h1 + ' bundle=' + h2)
 

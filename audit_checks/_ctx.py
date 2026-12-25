@@ -2,6 +2,30 @@ import os, re, json, hashlib, sys, py_compile, subprocess, glob
 import ast
 
 
+def _canon_bytes(path):
+    """CRLF/LF-canonical bytes for drift comparison.
+
+    git (text=auto eol=lf) rewrites working-tree line endings on
+    checkout/renormalize, so byte-identity is not a stable property of
+    text sources - the repo itself considers CRLF/LF the same content.
+    Binary payloads (NUL heuristic) keep raw byte identity.
+    """
+    try:
+        with open(path, "rb") as fh:
+            raw = fh.read()
+    except OSError:
+        return None
+    if bytes([0]) in raw:
+        return raw
+    return raw.replace(bytes([13, 10]), bytes([10]))
+
+
+def canon_file_equal(pa, pb):
+    """True when both files are byte-equal or text-equal modulo CRLF/LF."""
+    ca, cb = _canon_bytes(pa), _canon_bytes(pb)
+    return ca is not None and ca == cb
+
+
 def text_hash_matches(path, expected):
     with open(path, 'rb') as source:
         raw = source.read()

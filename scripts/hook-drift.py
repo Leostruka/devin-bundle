@@ -54,13 +54,31 @@ def _live_dir(rel):
     return os.path.join(os.path.dirname(SCRIPTS_DIR), rel)
 
 
+def _canon_bytes(path):
+    """CRLF/LF-canonical bytes for drift comparison.
+
+    git (text=auto eol=lf) rewrites working-tree line endings on
+    checkout/renormalize, so byte-identity is not a stable property of
+    text sources - the repo itself considers CRLF/LF the same content.
+    Binary payloads (NUL heuristic) keep raw byte identity.
+    """
+    try:
+        with open(path, "rb") as fh:
+            raw = fh.read()
+    except OSError:
+        return None
+    if bytes([0]) in raw:
+        return raw
+    return raw.replace(bytes([13, 10]), bytes([10]))
+
+
 def _same_file(repo_f, live_f):
     try:
         if os.path.getsize(repo_f) > _MAX_BYTES or \
                 os.path.getsize(live_f) > _MAX_BYTES:
             return True  # too big to compare cheaply - skip, not drift
-        with open(repo_f, 'rb') as a, open(live_f, 'rb') as b:
-            return a.read() == b.read()
+        ca, cb = _canon_bytes(repo_f), _canon_bytes(live_f)
+        return ca is not None and ca == cb
     except OSError:
         return True
 

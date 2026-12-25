@@ -469,3 +469,35 @@ def test_evaluation_evidence_is_repo_only_not_distribution_contract():
     assert "development evidence" in doc
     assert "not distributed runtime resources" in doc
     assert "legacy live copies" in doc.lower()
+
+
+def test_discover_tree_drift_ignores_eol_only(tmp_path):
+    """Line-ending-only differences are not drift: git itself treats
+    CRLF/LF as the same content under text=auto."""
+    import importlib.util as ilu
+    spec = ilu.spec_from_file_location('managed_reconcile_mod', SCRIPT)
+    mod_reconcile = ilu.module_from_spec(spec)
+    spec.loader.exec_module(mod_reconcile)
+    repo = tmp_path / 'repo'
+    live = tmp_path / 'live'
+    (repo / 'skills' / 'sk').mkdir(parents=True)
+    (live / 'skills' / 'sk').mkdir(parents=True)
+    (repo / 'skills' / 'sk' / 'SKILL.md').write_bytes(('# skill' + chr(10) + 'body' + chr(10)).encode())
+    (live / 'skills' / 'sk' / 'SKILL.md').write_bytes(('# skill' + chr(13)+chr(10) + 'body' + chr(13)+chr(10)).encode())
+    drift = mod_reconcile.discover_tree_drift(repo, live)
+    assert not any('SKILL.md' in d for d in drift), drift
+
+
+def test_discover_tree_drift_flags_real_change(tmp_path):
+    import importlib.util as ilu
+    spec = ilu.spec_from_file_location('managed_reconcile_mod', SCRIPT)
+    mod_reconcile = ilu.module_from_spec(spec)
+    spec.loader.exec_module(mod_reconcile)
+    repo = tmp_path / 'repo'
+    live = tmp_path / 'live'
+    (repo / 'skills' / 'sk').mkdir(parents=True)
+    (live / 'skills' / 'sk').mkdir(parents=True)
+    (repo / 'skills' / 'sk' / 'SKILL.md').write_bytes(('# skill v2' + chr(10)).encode())
+    (live / 'skills' / 'sk' / 'SKILL.md').write_bytes(('# skill v1' + chr(10)).encode())
+    drift = mod_reconcile.discover_tree_drift(repo, live)
+    assert any('SKILL.md' in d for d in drift), drift

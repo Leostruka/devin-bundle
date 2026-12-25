@@ -62,6 +62,24 @@ MANAGED_FILES = ("AGENTS.md", "README.md", "config.json", "hooks.v1.json",
 _RENDERED_FILES = ("config.json", "hooks.v1.json")
 
 
+def _canon_bytes(path):
+    """CRLF/LF-canonical bytes for drift comparison.
+
+    git (text=auto eol=lf) rewrites working-tree line endings on
+    checkout/renormalize, so byte-identity is not a stable property of
+    text sources - the repo itself considers CRLF/LF the same content.
+    Binary payloads (NUL heuristic) keep raw byte identity.
+    """
+    try:
+        with open(path, "rb") as fh:
+            raw = fh.read()
+    except OSError:
+        return None
+    if bytes([0]) in raw:
+        return raw
+    return raw.replace(bytes([13, 10]), bytes([10]))
+
+
 def _sha256(path):
     h = hashlib.sha256()
     with open(path, "rb") as fh:
@@ -125,6 +143,16 @@ def _bundle_hash(root, rel):
     """Hash of the bundle-side source bytes for a managed relative path."""
     src = os.path.join(root, *_bundle_rel(rel).split("/"))
     return _sha256(src) if os.path.isfile(src) else None
+
+
+def _bundle_src(root, rel):
+    return os.path.join(root, *_bundle_rel(rel).split("/"))
+
+
+def _canon_equal(pa, pb):
+    """True when both files are byte-equal or text-equal modulo CRLF/LF."""
+    ca, cb = _canon_bytes(pa), _canon_bytes(pb)
+    return ca is not None and ca == cb
 
 
 def _record_file(root, live, rel, files):
@@ -332,6 +360,8 @@ def reconcile():
             continue
         live_hash = _sha256(dst)
         bundle_hash = _bundle_hash(root, rel)
+        live_matches_bundle = bundle_hash is not None and             (live_hash == bundle_hash
+             or _canon_equal(dst, _bundle_src(root, rel)))
         if rel == "AGENTS.md" and bundle_hash is not None:
             # managed-block merge: compare the block against stripped source
             block_hash = _agents_compare_hash(dst)
@@ -349,14 +379,14 @@ def reconcile():
             out["Current"].append(rel)
             continue
         if rec is None:
-            if bundle_hash is not None and live_hash == bundle_hash:
+            if live_matches_bundle:
                 out["Current"].append(rel)
             else:
                 out["Foreign"].append(rel)
             continue
         rendered = rec.get("rendered_hash")
         rec_src = rec.get("source_hash")
-        if bundle_hash is not None and live_hash == bundle_hash:
+        if live_matches_bundle:
             out["Current"].append(rel)
         elif rendered and live_hash == rendered:
             # live is the recorded render/copy; it is stale only when the
