@@ -2163,7 +2163,7 @@
     {
       "name": "install-ledger.py",
       "purpose": "Install drift ledger - record-all/record snapshots after install, reconcile reports Current/Outdated/Modified/Removed/Foreign (M2_06)",
-      "export_hash": "d24fecbab13f7d317d7ccae4c2daa41e048f044bea020948f240ce74e179f21e",
+      "export_hash": "e7727acd8db930405d0d5a33127909e70f64e9b46e448b397616b873f51f91bc",
       "exported_at": "2026-11-17"
     },
     {

@@ -360,8 +360,9 @@ def reconcile():
             continue
         live_hash = _sha256(dst)
         bundle_hash = _bundle_hash(root, rel)
-        live_matches_bundle = bundle_hash is not None and             (live_hash == bundle_hash
-             or _canon_equal(dst, _bundle_src(root, rel)))
+        live_matches_bundle = bundle_hash is not None and (
+            live_hash == bundle_hash
+            or _canon_equal(dst, _bundle_src(root, rel)))
         if rel == "AGENTS.md" and bundle_hash is not None:
             # managed-block merge: compare the block against stripped source
             block_hash = _agents_compare_hash(dst)
