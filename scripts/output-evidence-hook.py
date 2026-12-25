@@ -20,6 +20,14 @@ import _hookrun  # noqa: E402
 # workload set after dense-redaction optimization; larger outputs are
 # reported as explicit skips instead of being archived partially.
 DEFAULT_MAX_BYTES = 4 * 1024 * 1024
+# Retention policy (2026-12-25, IN-25-07): unbounded stores measured at
+# 33.5MB in 10 days with accelerating growth. gc already existed in the
+# store CLI but nothing ever ran it. Archive events piggyback an amortized
+# gc: at most once per GC_INTERVAL_S per store, stale entries older than
+# OUTPUT_EVIDENCE_GC_MAX_AGE_DAYS (default 7) plus orphan blobs are removed.
+# OUTPUT_EVIDENCE_GC=off disables. gc failures never affect archiving.
+DEFAULT_GC_MAX_AGE_DAYS = 7.0
+GC_INTERVAL_S = 24 * 3600
 _STORE = None
 
 
@@ -82,6 +90,46 @@ def _shell_quote(value):
     return shlex.quote(text)
 
 
+def _gc_max_age_days():
+    try:
+        value = float(os.environ.get("OUTPUT_EVIDENCE_GC_MAX_AGE_DAYS", ""))
+        return value if value > 0 else DEFAULT_GC_MAX_AGE_DAYS
+    except ValueError:
+        return DEFAULT_GC_MAX_AGE_DAYS
+
+
+def _maybe_gc(root):
+    """Amortized retention gc, at most once per GC_INTERVAL_S per store."""
+    if os.environ.get("OUTPUT_EVIDENCE_GC", "").lower() == "off":
+        return
+    marker = root / ".last-gc"
+    now = time.time()
+    try:
+        if marker.is_file() and \
+                now - float(marker.read_text(
+                    encoding="utf-8").strip()) < GC_INTERVAL_S:
+            return
+    except (OSError, ValueError):
+        pass
+    try:
+        result, error = _store_module().gc_store(
+            root, max_age_days=_gc_max_age_days(), apply=True)
+    except Exception as exc:
+        _hookrun.emit_metric(
+            "output-evidence", gc="exception", error=type(exc).__name__)
+        return
+    try:
+        marker.write_text(str(now), encoding="utf-8")
+    except OSError:
+        pass
+    if error:
+        _hookrun.emit_metric("output-evidence", gc="error")
+        return
+    _hookrun.emit_metric(
+        "output-evidence", gc="ran", stale_rows=result["stale_rows"],
+        orphan_blobs=result["orphan_blobs"])
+
+
 def _emit_context(context):
     json.dump({"hookSpecificOutput": {
         "hookEventName": "PostToolUse",
@@ -137,6 +185,7 @@ def main():
     _hookrun.emit_metric(
         "output-evidence", archived=1, bytes=result["bytes"],
         redactions=result["redactions"], elapsed_ms=elapsed_ms)
+    _maybe_gc(_store_root())
     store_cmd = "%s %s --root %s" % (
         _shell_quote(sys.executable), _shell_quote(_store_script_path()),
         _shell_quote(_store_root()))

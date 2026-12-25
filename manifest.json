@@ -2235,7 +2235,7 @@
     {
       "name": "output-evidence-hook.py",
       "purpose": "PostToolUse hook - archives CLI overflow output into the redacting output-evidence store, quick-exit when no overflow",
-      "export_hash": "0d0e9d2ebaa021e499c95fe2bfa4cb6dee4ad7b2f9ada534864867ff23470f81",
+      "export_hash": "4568d31f5379d7f5380664727874723372d166b8bd542947e3e240144f3e014a",
       "exported_at": "2026-12-15"
     },
     {

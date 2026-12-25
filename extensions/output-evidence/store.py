@@ -653,23 +653,27 @@ def cmd_stats(args):
     return 0
 
 
-def cmd_gc(args):
-    root = args.root
+def gc_store(root, max_age_days=None, apply=True):
+    """Orphan and max-age cleanup, reusable by CLI and hook amortization.
+
+    Returns (result, error). Result carries stale_rows/orphan_blobs counts;
+    when apply is False the counts describe what a real run would remove.
+    """
     if not (root / "index.sqlite3").is_file():
-        return _fail("store not initialized - no index at %s" % root)
+        return None, "store not initialized - no index at %s" % root
     try:
         conn = _connect(root)
     except sqlite3.Error as exc:
-        return _fail("sqlite error: %s" % exc)
+        return None, "sqlite error: %s" % exc
     removed_rows = 0
     removed_blobs = []
     try:
         referenced = {r[0] for r in conn.execute("SELECT sha256 FROM entries")}
-        if args.max_age_days is not None:
-            cutoff = time.time() - args.max_age_days * 86400
+        if max_age_days is not None:
+            cutoff = time.time() - max_age_days * 86400
             stale = [r[0] for r in conn.execute(
                 "SELECT sha256 FROM entries WHERE ts < ?", (cutoff,))]
-            if args.yes and stale:
+            if apply and stale:
                 conn.executemany(
                     "DELETE FROM entries WHERE sha256 = ?",
                     [(h,) for h in stale])
@@ -689,22 +693,35 @@ def cmd_gc(args):
                     if (b.is_file() and ".tmp-" not in b.name
                             and b.name not in referenced):
                         orphans.append(b)
-        if args.yes:
+        if apply:
             for b in orphans:
                 try:
-                    b.unlink()
+                    # Blobs are written read-only (0o444); plain unlink
+                    # raises PermissionError on Windows and the silent
+                    # swallow meant orphan cleanup never worked there.
+                    _unlink_file(str(b))
                     removed_blobs.append(b.name)
                 except OSError:
                     pass
         else:
             removed_blobs = [b.name for b in orphans]
     except sqlite3.Error as exc:
-        return _fail("sqlite error: %s" % exc)
+        return None, "sqlite error: %s" % exc
     finally:
         conn.close()
+    return {"stale_rows": removed_rows,
+            "orphan_blobs": len(removed_blobs)}, None
+
+
+def cmd_gc(args):
+    result, error = gc_store(
+        args.root, max_age_days=args.max_age_days, apply=args.yes)
+    if error:
+        return _fail(error)
     _emit({"ok": True, "status": "ok", "result": {
         "dry_run": not args.yes,
-        "stale_rows": removed_rows, "orphan_blobs": len(removed_blobs),
+        "stale_rows": result["stale_rows"],
+        "orphan_blobs": result["orphan_blobs"],
         "note": "pass --yes to apply" if not args.yes else "applied"}})
     return 0
 
