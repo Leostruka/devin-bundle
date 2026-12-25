@@ -99,7 +99,8 @@ def test_compatibility_doc_records_3000_18_13_hook_probe():
         assert "`%s`" % event in section, f"{event} missing from 3000.18.13 capture evidence"
     assert "tool_provenance" in section
     assert "additive-only" in section
-    assert "PermissionRequest` did not fire" in section
+    assert "PermissionRequest" in section
+    assert "tool_use_id" in section
 
 
 def test_compatibility_doc_records_3000_18_13_surface_probe():
