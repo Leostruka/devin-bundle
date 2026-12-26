@@ -94,6 +94,30 @@ registrar a decisão no próprio ledger.
 - Antes da conclusão, reexecutar todos os gates executáveis; nenhum resultado
   anterior ou relatório de worker substitui evidência fresca.
 
+## Execução via Devin Cloud
+
+A automação cloud é operada pelo wrapper versionado
+`scripts/self_improvement_cloud.py`, não por comandos improvisados.
+
+- Diagnóstico local: `python scripts/self_improvement_cloud.py --probe`.
+  O probe reporta CLI, auth e entitlement DRS sem criar sessão cloud.
+- Dry-run obrigatório antes do primeiro uso de um prompt novo:
+  `python scripts/self_improvement_cloud.py --dry-run --objective "<objetivo>"`.
+- Execução real exige `--execute`; sem essa flag nenhuma sessão cloud é criada.
+- DRS não pode ser presumido. Se `--probe` reportar
+  `organization_not_found`, usar a lane verificada `devin --cloud -p` e
+  registrar blueprint automation como `blocked`, nunca como disponível.
+- `--export-transcript` é contrato exigido: se a CLI não criar o arquivo
+  pedido, o wrapper classifica a execução como `degraded`; não tratar a
+  ausência como sucesso.
+- O wrapper recusa prompts com material semelhante a segredo e nunca sobrescreve
+  `--out` ou transcript existente.
+- Todo prompt efetivo recebe um guarda obrigatório de repositório. Se a sessão
+  cloud abrir no repositório errado, o agente deve parar ou clonar o alvo em
+  diretório separado, nunca editar o repositório pré-selecionado errado.
+- Se o repositório não puder ser inferido, a execução é rejeitada até que
+  `--repo owner/repo` seja passado explicitamente.
+
 ## PRINCÍPIOS ANTI-TRAPAÇA (não negociáveis)
 
 | # | Princípio | Por quê | Fonte |

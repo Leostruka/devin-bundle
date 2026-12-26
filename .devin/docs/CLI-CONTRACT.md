@@ -186,6 +186,9 @@ error path, which emits stamped JSON before creating probe artifacts.
 database, a deterministic stamped error path; deletion flows only run
 behind explicit `--apply` and are exercised in `tests/test_session_janitor.py`
 against fixture databases and a fake `devin` binary, never the live CLI db.
+`scripts/self_improvement_cloud.py` is probed through its missing prompt-file
+stamped error path. Real cloud execution is explicit `--execute`; the default
+dry-run creates no cloud session and no prompt artifact.
 `tests/held-out/test_envelope_completeness.py`
 now scans every CLI in extensions/scripts/skills: stamped files must be
 in PROBES or explicitly excluded; unmarked JSON emitters must be
