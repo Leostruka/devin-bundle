@@ -1,0 +1,68 @@
+# Git-backed Devin environment blueprint for Leostruka/devin-bundle.
+# Schema source: docs.devin.ai/onboard-devin/environment/blueprint-reference.md
+# Keep this image test-oriented. Heavy desktop and media extension dependencies
+# remain opt-in task work, not base snapshot cost.
+
+runs-on: default
+
+initialize:
+  - name: Install Python
+    uses: github.com/actions/setup-python@v5
+    with:
+      python-version: "3.11"
+
+  - name: Install Node.js
+    uses: github.com/actions/setup-node@v4
+    with:
+      node-version: "22"
+
+  - name: Install validation system tools
+    run: |
+      apt-get update
+      DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ffmpeg rustc cargo gh
+      rm -rf /var/lib/apt/lists/*
+
+maintenance:
+  - name: Install Python validation dependencies
+    run: |
+      python -m pip install pytest==9.1.1 pytest-xdist==3.6.1 pillow==12.2.0 numpy==2.4.6
+      python -m pip install -r extensions/code-graph/requirements.txt
+
+  - name: Stage bundle live home for export validation
+    run: |
+      STAGE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}/devin-bundle-live"
+      mkdir -p "$STAGE_HOME/docs/plans" "$STAGE_HOME/docs/templates"
+      cp AGENTS.md README.md config.json hooks.v1.json manifest.json mcp_config.json "$STAGE_HOME/"
+      cp -a agents skills scripts data extensions "$STAGE_HOME/"
+      cp -a .devin/docs/. "$STAGE_HOME/docs/"
+      cp -a .devin/plans/. "$STAGE_HOME/docs/plans/"
+      cp -a .devin/templates/. "$STAGE_HOME/docs/templates/"
+      DEVIN_HOME="$STAGE_HOME" python scripts/install-ledger.py record-all >/dev/null
+
+knowledge:
+  - name: validation tests
+    contents: |
+      python -m pytest tests -q -n auto --dist loadfile
+
+  - name: held-out tests
+    contents: |
+      python -m pytest tests/held-out -q -n auto --dist loadfile
+
+  - name: audit
+    contents: |
+      python audit.py
+
+  - name: export dry run
+    contents: |
+      devin_home="${XDG_CACHE_HOME:-$HOME/.cache}/devin-bundle-live"
+      test -f "$devin_home/AGENTS.md"
+      test -f "$devin_home/config.json"
+      test -f "$devin_home/mcp_config.json"
+      test -d "$devin_home/skills"
+      test -d "$devin_home/scripts"
+      test -d "$devin_home/data"
+      DEVIN_HOME="$devin_home" bash export.sh --dry-run
+
+  - name: rust tests
+    contents: |
+      cargo test --manifest-path extensions/rust-core/Cargo.toml --workspace
