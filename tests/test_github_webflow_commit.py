@@ -328,4 +328,3 @@ def test_executable_file_is_rejected_on_posix(tmp_path, monkeypatch):
         "--message", "test commit"])
     assert rc == 2
     assert "executable files are unsupported" in json.dumps(out)
-
