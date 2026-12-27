@@ -66,7 +66,7 @@ def test_secret_like_prompt_is_rejected(tmp_path):
 
 
 def test_generated_prompt_embeds_contract_without_cloud_call(tmp_path):
-    rc, out = _run(["self_improvement_cloud.py", 
+    rc, out = _run(["self_improvement_cloud.py",
         "--dry-run", "--objective", "Probe only; do not edit files",
         "--repo", "owner/repo", "--date", "2026-12-26", "--show-prompt"])
     assert rc == 0
@@ -156,7 +156,7 @@ def test_existing_out_path_is_rejected_before_execution(tmp_path, monkeypatch):
         raise AssertionError("subprocess must not run")
 
     monkeypatch.setattr(sic.subprocess, "run", fake_run)
-    rc, out = _run(["self_improvement_cloud.py", 
+    rc, out = _run(["self_improvement_cloud.py",
         "--execute", "--prompt-file", str(prompt), "--repo", "owner/repo",
         "--out", str(out_path)])
     assert rc == 2
