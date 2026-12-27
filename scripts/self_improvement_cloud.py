@@ -413,9 +413,14 @@ def main(argv=None):
                         help="subprocess timeout in seconds")
     args = parser.parse_args(argv[1:])
 
+    out_path_error = _output_path_error(args.out)
     if args.timeout <= 0:
         payload = {"ok": False, "status": "rejected",
                    "error": "--timeout must be positive"}
+        rc = 2
+    elif out_path_error:
+        payload = {"ok": False, "status": "rejected",
+                   "error": out_path_error}
         rc = 2
     elif args.probe:
         payload, rc = probe(args)

@@ -166,6 +166,23 @@ def test_existing_out_path_is_rejected_before_execution(tmp_path, monkeypatch):
     assert out_path.read_text(encoding="utf-8") == "already here"
 
 
+def test_probe_existing_out_path_is_rejected_before_cloud(tmp_path, monkeypatch):
+    out_path = tmp_path / "probe.json"
+    out_path.write_text("occupied", encoding="utf-8")
+
+    def fake_run(argv, **kwargs):
+        raise AssertionError("subprocess must not run")
+
+    monkeypatch.setattr(sic.subprocess, "run", fake_run)
+    rc, out = _run(["self_improvement_cloud.py", "--probe",
+                    "--out", str(out_path)])
+    assert rc == 2
+    assert out["ok"] is False
+    assert out["status"] == "rejected"
+    assert "already exists" in out["error"]
+    assert out_path.read_text(encoding="utf-8") == "occupied"
+
+
 def test_export_transcript_path_must_not_exist(tmp_path):
     prompt = tmp_path / "prompt.md"
     prompt.write_text("safe prompt", encoding="utf-8")

@@ -2358,7 +2358,7 @@
     {
       "name": "self_improvement_cloud.py",
       "purpose": "Dry-run-first Devin Cloud launcher for continuous-improvement prompts with secret scan, explicit execute boundary, DRS probe, and envelope v2 output",
-      "export_hash": "52caf3c756ab22596cfad66483d11e9d6f6018f735ecac079d44e9fcf7afe258",
+      "export_hash": "d83dddf07c23d522b14318b22b964095941f602390b988291ea57f68dfa7eb9e",
       "exported_at": "2026-12-26"
     },
     {
