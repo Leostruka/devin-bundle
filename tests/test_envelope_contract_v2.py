@@ -254,6 +254,9 @@ PROBES = [
     # bounds each git/gh probe so the subprocess run stays fast without
     # network or gh auth.
     ("scripts/phase-zero.py", ["--timeout", "5"], "phase-zero"),
+    ("scripts/self_improvement_cloud.py",
+     ["--dry-run", "--prompt-file", "nonexistent-probe.md"],
+     "self-improvement-cloud"),
     # wave-11 (#604): last dict-JSON emitters in scripts/. Remaining
     # unstamped prints are hook-protocol output or bare arrays.
     ("scripts/roadmap-board.py", ["--json"], "roadmap-board"),

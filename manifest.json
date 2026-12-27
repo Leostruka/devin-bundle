@@ -401,7 +401,7 @@
       "source": "devin-bundle",
       "purpose": "Use when starting a self-improvement session. Enforces FASE 0 deep research and the 10-step improvement loop so no step is skipped, no phantom failure is invented, and every change is validated with held-out tests.",
       "original_path": "%APPDATA%\\devin\\skills\\continuous-improvement",
-      "export_hash": "38ff42e18857d7da8c8a6a4e2b6a1df23959339d4d7cae5cbb76f684184a4b82",
+      "export_hash": "1c263c3619bf17141cb78d6b2a18930f566ef306a3e57433277b37f7c490f5d0",
       "exported_at": "2026-11-02T20:52:47.097911",
       "maturity": "standard"
     },
@@ -2356,6 +2356,12 @@
       "exported_at": "2026-12-02"
     },
     {
+      "name": "self_improvement_cloud.py",
+      "purpose": "Dry-run-first Devin Cloud launcher for continuous-improvement prompts with secret scan, explicit execute boundary, DRS probe, and envelope v2 output",
+      "export_hash": "d83dddf07c23d522b14318b22b964095941f602390b988291ea57f68dfa7eb9e",
+      "exported_at": "2026-12-26"
+    },
+    {
       "export_hash": "5B506C7D289002D1150CA4710129F452A1E24FDCE7DB761B8F27ECE5E094ADEC",
       "exported_at": null,
       "name": "session-janitor.py",
@@ -2524,7 +2530,7 @@
       "export_hash": "aa1426c384e27f24850c4444e4e2443419bf78e28ff7dae0654f28ce024361d4"
     }
   ],
-  "script_count": 95,
+  "script_count": 96,
   "mcp_count": 1,
   "agent_count": 22,
   "tool_count": 28,

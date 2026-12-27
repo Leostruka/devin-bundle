@@ -6,6 +6,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- feat(cloud): dry-run-first self-improvement launcher with repository guard, secret scan, DRS probe, and degraded transcript evidence (#778)
 - chore(deps): bump winrt-windows-foundation-collections in /extensions/computer-use (#766)
 - chore(deps): bump winrt-windows-foundation in /extensions/computer-use (#767)
 - chore(deps): bump winrt-windows-storage in /extensions/computer-use (#765)
