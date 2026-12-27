@@ -286,6 +286,10 @@ Convergencia do conjunto medido: suficiente para a janela, com follow-ups explic
 - `git diff --check`: rc0.
 - `python -m py_compile scripts/self_improvement_cloud.py tests/test_self_improvement_cloud.py audit_checks/m_manifest.py`: rc0.
 
+## Rastreio GitHub
+
+Issue de entrega: #778. PR sera vinculado com `Closes #778` porque o criterio de aceitacao da issue e concluido por esta entrega.
+
 ## Decisao de commit
 
 A skill continuous-improvement recomenda nao commitar por padrao. O usuario nesta sessao pediu explicitamente para usar git-github-adaptive-engineering para versionar corretamente. Interpretacao aplicada: commit local assinado e nenhum push.
