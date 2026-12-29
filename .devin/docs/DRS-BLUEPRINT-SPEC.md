@@ -1,69 +1,65 @@
-# DRS blueprint spec - devin-bundle (draft, platform-blocked)
+# DRS blueprint spec - devin-bundle
 
-Issue #456. `devin cloud drs` surface verified 2026-11-10 (CLI 3000.12.43):
-`whoami` OK (org + api_key_set), but `blueprint-list` fails
-`Organization not found` - this org has no DRS entitlement. Live
-verification (sandbox-create + run) is deferred until DRS access exists.
+validated_by: tests/test_cloud_automation_assets.py
 
-This spec maps the local installer (`install.sh`, POSIX lane) to a
-draft `environment.yaml` blueprint so a cloud session can reproduce the
-bundle environment. Everything below is unverified against a real box.
+Issue #456. Updated 2026-12-27 after a fresh entitlement probe. The older
+`Organization not found` result is point-in-time evidence, not current truth.
+On 2026-12-27 the local probe reported DRS entitled and `blueprint-list` rc0.
+Only a `Leostruka/Backup-email` blueprint was visible; no `devin-bundle`
+blueprint existed yet.
 
-## What the installer actually does (install.sh)
+## Source of truth
 
-1. Sync bundle files to `$DEVIN_HOME` (`~/.config/devin/` on Linux,
-   `%APPDATA%\devin` on Windows): skills/, extensions/, hooks/, docs/,
-   scripts/, mcp_config.json (skipped when secrets are MASKED).
-2. Render `{{APPDATA}}`/`{{HOME}}` templates in hook configs.
-3. Create per-extension `.venv` (computer-use, scrape-tools, ai-tools,
-   image-forensics, laya-tools, media-tools, ppisp-prep) and pip install
-   each `requirements.txt`; stamp `.deps.sha256`.
-4. Build `extensions/rust-core` crates with cargo (abi3 artifacts).
-5. Install `credentials.toml` only when unmasked (never via blueprint -
-   secrets belong to `drs secret-create`).
-6. Post-install `devin doctor` smoke.
+The git-backed blueprint source is `.devin/blueprint.yaml` at the repository
+root. It uses the documented blueprint sections:
 
-## Draft environment.yaml (unverified)
+- `initialize`: Python, Node.js, ffmpeg, Rust, Cargo, and GitHub CLI setup.
+- `maintenance`: pinned Python validation dependencies and a non-secret staged
+  live home under the user cache, isolated from the real Devin config home and
+  used only for meaningful export dry-run validation.
+- `knowledge`: validation, held-out, audit, export dry-run, and Rust commands.
+- `runs-on`: default Linux platform.
 
-```yaml
-# blueprint seed for: devin cloud drs blueprint-create \
-#   --repo Leostruka/devin-bundle --from-file environment.yaml
-system_dependencies:
-  - python3 >= 3.11
-  - python3-venv
-  - pip
-  - git
-  - ffmpeg            # asr/media-tools
-  - cargo             # rust-core abi3 build (optional lane)
-setup_commands:
-  - git clone https://github.com/Leostruka/devin-bundle.git bundle
-  - cd bundle && bash install.sh -Force -Backup
-  # per-extension venvs are created by the installer itself
-  - devin doctor
-environment_variables:
-  DEVIN_HOME: ~/.config/devin
-secrets:
-  # org-level via `devin cloud drs secret-create`; consumed by
-  # credentials.toml template - never embedded in the blueprint
-  - GOOGLE_OAUTH_TOKEN   # gcal extension (optional)
-```
+The old draft keys `system_dependencies`, `setup_commands`, and a declarative
+`secrets` list are not the documented schema and must not be used.
 
-## Open questions for live verification
+## Scope decision
 
-- Does the blueprint schema match this shape (`system_dependencies`,
-  `setup_commands`, `secrets` keys)? Confirm against `blueprint-create`
-  on an entitled org, or `devin cloud drs run` output of a sandbox.
-- Cloud boxes are Linux: `install.sh` lane only; the `{{APPDATA}}`
-  template renders to `~/.config/devin` - verify hook paths post-install.
-- Model caches (laya HF cache, dory GGUF) are multi-GB and NOT part of
-  the blueprint - document as post-boot warm steps or leave lazy.
-- `drs secret-create` is org-wide: name keys `BUNDLE_*` to avoid
-  collisions with unrelated org secrets.
+The blueprint is intentionally test-oriented, not a full replica of the local
+Windows desktop. It does not preinstall every extension venv or multi-GB model
+cache. The daily cloud improvement loop needs repository tests, audit, export
+validation, and small script work. Heavy GUI, media-generation, and local-model
+dependencies remain opt-in work inside a specifically scoped session.
 
-## Verification plan (when entitled)
+## Security constraints
 
-1. `devin cloud drs blueprint-create --repo Leostruka/devin-bundle --from-file environment.yaml`
-2. `devin cloud drs sandbox-create --repo Leostruka/devin-bundle`
-3. `devin cloud drs run -- <cmd>`: `devin doctor` must report all lanes;
-   `python scripts/pulse.py --dry-run` must emit ok:true.
-4. Diff bundle `manifest.json` hashes on the box vs local checkout.
+1. Never embed secrets in blueprint YAML.
+2. Never place `credentials.toml` or private keys in the image.
+3. Use organization or repository secrets only when a task requires them, then
+   reference them by environment variable name.
+4. Prefer no secrets for the daily self-improvement pilot.
+5. Do not reuse or scrape local CLI credentials.
+
+## Rollout verification plan
+
+1. Merge `.devin/blueprint.yaml` to the default branch.
+2. Add or sync `Leostruka/devin-bundle` in Settings > Environment > Blueprints.
+3. Confirm the blueprint source is Git-backed and records the expected commit.
+4. Trigger a snapshot build.
+5. If the build fails, read the failing step, fix the blueprint, sync, and
+   rebuild. Do not create a parallel database-only variant unless git-backed
+   mode is unavailable.
+6. Run a small cloud probe in the correct repository.
+7. Verify `python --version`, `node --version`, `gh auth status`, repository
+   push permission, `cargo --version`, `ffmpeg -version`, and one scoped pytest
+   command.
+8. Record build id, probe session id, and result in the cloud pilot ledger.
+
+## Open questions
+
+- Whether this organization has run-on-every-commit available for Git-backed
+  blueprints.
+- Whether the organization already has a default service user for automations.
+- Whether script preflight checks are enabled.
+- Whether cloud shell `gh` authentication is present and has contents write
+  permission for `createCommitOnBranch` delivery.

@@ -257,6 +257,10 @@ PROBES = [
     ("scripts/self_improvement_cloud.py",
      ["--dry-run", "--prompt-file", "nonexistent-probe.md"],
      "self-improvement-cloud"),
+    ("scripts/github_webflow_commit.py",
+     ["--repo", "owner/repo", "--branch", "improvement/probe",
+      "--file", "nonexistent-probe.txt", "--message", "probe"],
+     "github-webflow-commit"),
     # wave-11 (#604): last dict-JSON emitters in scripts/. Remaining
     # unstamped prints are hook-protocol output or bare arrays.
     ("scripts/roadmap-board.py", ["--json"], "roadmap-board"),

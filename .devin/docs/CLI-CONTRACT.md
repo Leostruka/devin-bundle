@@ -189,6 +189,9 @@ against fixture databases and a fake `devin` binary, never the live CLI db.
 `scripts/self_improvement_cloud.py` is probed through its missing prompt-file
 stamped error path. Real cloud execution is explicit `--execute`; the default
 dry-run creates no cloud session and no prompt artifact.
+`scripts/github_webflow_commit.py` is probed through its missing input-file
+stamped rejection path. Real GitHub mutation is explicit `--execute`; the
+default dry-run performs no GitHub request and never prints file contents.
 `tests/held-out/test_envelope_completeness.py`
 now scans every CLI in extensions/scripts/skills: stamped files must be
 in PROBES or explicitly excluded; unmarked JSON emitters must be

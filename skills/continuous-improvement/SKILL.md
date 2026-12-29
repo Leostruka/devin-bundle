@@ -54,7 +54,11 @@ o modelo primário do bundle (`BUNDLE_DEFAULT_MODEL` / `data/bundle-models.json`
 `medium_role_model`) - segundo fontes verificadas (docs.devin.ai, cognition.com,
 z.ai, laboratórios de AI) e experiência prática registrada no histórico do bundle.
 
-**NÃO dar push ou commit.** Todas as mudanças ficam locais para validação.
+**NÃO dar push ou commit em sessões interativas locais.** Todas as mudanças
+ficam locais para validação. Exceção controlada: a lane nativa
+`cloud-daily-bounded`, definida em `.agents/skills/cloud-self-improvement/SKILL.md`,
+pode criar uma branch datada e PR depois de gates verdes; mesmo nessa lane,
+push direto em `main`, merge e auto-merge continuam proibidos.
 
 ---
 
@@ -63,7 +67,7 @@ z.ai, laboratórios de AI) e experiência prática registrada no histórico do b
 Pode alterar **tudo** no bundle para atingir o objetivo:
 - `AGENTS.md`, `config.json`, `hooks.v1.json`, `mcp_config.json`
 - `scripts/*.py` (hooks, validadores, gates)
-- `.devin/skills/*/SKILL.md`
+- `.devin/skills/*/SKILL.md`, `.agents/skills/*/SKILL.md`
 - Prompts, regras, diretivas (incluindo este arquivo)
 
 **Não pode alterar (anti-trapaça, não negociável):**
@@ -117,6 +121,15 @@ A automação cloud é operada pelo wrapper versionado
   diretório separado, nunca editar o repositório pré-selecionado errado.
 - Se o repositório não puder ser inferido, a execução é rejeitada até que
   `--repo owner/repo` seja passado explicitamente.
+
+### Lane nativa `cloud-daily-bounded`
+
+Quando o prompt declarar `MODE: cloud-daily-bounded`, aplicar também
+`.agents/skills/cloud-self-improvement/SKILL.md`. Essa lane é uma adaptação
+estrita para automação cloud: um candidato pequeno por sessão, cap de tempo,
+deduplicação de PR, ledger versionado e entrega apenas em branch datada com PR.
+A exceção de entrega não autoriza push direto em `main`, merge, auto-merge,
+force-push ou uso de segredos.
 
 ## PRINCÍPIOS ANTI-TRAPAÇA (não negociáveis)
 

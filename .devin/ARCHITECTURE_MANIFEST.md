@@ -53,7 +53,8 @@
 
 ## 6. Directory Boundaries
 
-- **Layout:** `skills/` = invocable workflows, `scripts/` = hook scripts
+- **Layout:** `skills/` = invocable workflows, `.agents/skills/` =
+  repository-discovered cloud agent skills, `scripts/` = hook scripts
   (stdlib-only), `extensions/` = local tools (`computer-use`, `media-tools`,
   `rust-core` Cargo workspace), `agents/` = subagent profiles,
   `data/` = model data, `.devin/` = project config

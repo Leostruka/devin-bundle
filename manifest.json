@@ -401,7 +401,7 @@
       "source": "devin-bundle",
       "purpose": "Use when starting a self-improvement session. Enforces FASE 0 deep research and the 10-step improvement loop so no step is skipped, no phantom failure is invented, and every change is validated with held-out tests.",
       "original_path": "%APPDATA%\\devin\\skills\\continuous-improvement",
-      "export_hash": "1c263c3619bf17141cb78d6b2a18930f566ef306a3e57433277b37f7c490f5d0",
+      "export_hash": "c90f19c76a414d63d461273bad020c35e5ea0c865bb8305da017b45111363b3d",
       "exported_at": "2026-11-02T20:52:47.097911",
       "maturity": "standard"
     },
@@ -2528,9 +2528,15 @@
       "name": "tool-category-curation.py",
       "purpose": "Human gold-artifact curation CLI - lists pending ISSUE-07 corpus entries and records write-once user approve/reject decisions with provenance",
       "export_hash": "aa1426c384e27f24850c4444e4e2443419bf78e28ff7dae0654f28ce024361d4"
+    },
+    {
+      "name": "github_webflow_commit.py",
+      "purpose": "Dry-run-first GitHub createCommitOnBranch helper for server-signed cloud delivery with explicit files, secret scan, branch guard, and verification readback",
+      "export_hash": "c08fd4dc501328769f9ac06caf901e6e3ce75fd1f831f45a56c24ee2ac7e7e15",
+      "exported_at": "2026-12-27"
     }
   ],
-  "script_count": 96,
+  "script_count": 97,
   "mcp_count": 1,
   "agent_count": 22,
   "tool_count": 28,
