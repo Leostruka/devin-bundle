@@ -12,6 +12,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
       build-essential \
+      bubblewrap \
       ca-certificates \
       cargo \
       curl \
@@ -24,6 +25,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       pkg-config \
       ripgrep \
       rustc \
+      socat \
       sqlite3 \
       tmux \
       xz-utils \
@@ -50,13 +52,32 @@ RUN python -m pip install --no-cache-dir \
       pytest-xdist==3.6.1 \
       pillow==12.2.0 \
       numpy==2.4.6 \
+      websocket-client==1.9.2 \
       tree-sitter==0.27.0 \
       tree-sitter-python==0.25.0
 
 RUN useradd --create-home --uid 1001 --user-group --shell /bin/bash agent \
-    && mkdir -p /workspace \
+    && mkdir -p /workspace /opt/pipeline/scripts /opt/pipeline/skills \
     && chown agent:agent /workspace \
     && git config --system safe.directory /workspace
+
+COPY scripts/bundle_envelope.py \
+      scripts/self_improvement_cloud.py \
+      scripts/github_webflow_commit.py \
+      scripts/agent_pipeline_preflight.py \
+      scripts/agent_pipeline_controller.py \
+      scripts/agent_pipeline_supervisor.py \
+      scripts/agent_merge_policy.py \
+      scripts/agent_merge_execute.py \
+      /opt/pipeline/scripts/
+COPY .devin/cloud/agent-policy.json /opt/pipeline/agent-policy.json
+COPY .devin/cloud/oracle-agent/devin-config.json /opt/pipeline/devin-config.json
+COPY .agents/skills/lane-radar /opt/pipeline/skills/lane-radar
+COPY .agents/skills/lane-implementer /opt/pipeline/skills/lane-implementer
+COPY .agents/skills/lane-reviewer /opt/pipeline/skills/lane-reviewer
+COPY .agents/skills/lane-merger /opt/pipeline/skills/lane-merger
+COPY .agents/skills/lane-watchdog /opt/pipeline/skills/lane-watchdog
+COPY .agents/skills/lane-weekly-digest /opt/pipeline/skills/lane-weekly-digest
 
 LABEL org.opencontainers.image.title="devin-bundle-oracle-agent" \
       org.opencontainers.image.source="https://github.com/Leostruka/devin-bundle"

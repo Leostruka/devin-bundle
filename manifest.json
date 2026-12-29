@@ -401,7 +401,7 @@
       "source": "devin-bundle",
       "purpose": "Use when starting a self-improvement session. Enforces FASE 0 deep research and the 10-step improvement loop so no step is skipped, no phantom failure is invented, and every change is validated with held-out tests.",
       "original_path": "%APPDATA%\\devin\\skills\\continuous-improvement",
-      "export_hash": "c90f19c76a414d63d461273bad020c35e5ea0c865bb8305da017b45111363b3d",
+      "export_hash": "8b684fd98858a4dde263e9cdd53dcc778b80aa31a4a488928e79cfa713093b19",
       "exported_at": "2026-11-02T20:52:47.097911",
       "maturity": "standard"
     },
@@ -1968,6 +1968,36 @@
       "exported_at": "2026-12-09"
     },
     {
+      "name": "agent_merge_execute.py",
+      "purpose": "Dry-run-first gated squash-merge executor that re-evaluates Tier 0/1 policy immediately before mutation and verifies merge commits",
+      "export_hash": "1bd75fb114763e7ca2b8faae10bb019dbfc31540ad4e44a676ffb144d7897ebb",
+      "exported_at": "2026-12-29"
+    },
+    {
+      "name": "agent_merge_policy.py",
+      "purpose": "Read-only deterministic Tier 0/1 merge policy evaluator for labels, CI, diff size, sensitive paths, base branch, and review-loop caps",
+      "export_hash": "9e310420ad360aa933684acb24a50d479d8e40cf70422af830a37f9e150aa5f2",
+      "exported_at": "2026-12-29"
+    },
+    {
+      "name": "agent_pipeline_controller.py",
+      "purpose": "Dry-run-first one-role Oracle lane controller with repository guard, state lock, target cooldown, and explicit Devin CLI execution boundary",
+      "export_hash": "2a4603a12a9121a6290f7fbb797c19ba32654ba75f6062618c6cd94f0ca0c3a1",
+      "exported_at": "2026-12-29"
+    },
+    {
+      "name": "agent_pipeline_preflight.py",
+      "purpose": "Read-only deterministic queue scanner for agent labels, role target selection, atomic scan reports, and fixture-backed offline validation",
+      "export_hash": "64653fcaf7d47bf7d1af10218015ce796c9e199d8acfd3db9ec8d59640382797",
+      "exported_at": "2026-12-29"
+    },
+    {
+      "name": "agent_pipeline_supervisor.py",
+      "purpose": "Docker-resident Oracle lane scheduler with event scans, twice-daily radar, weekly digest, dry-run pass-through, and append-only JSONL ledger",
+      "export_hash": "936757e65747ea3334b9ecd2955513243ef2d44596affb07493257e5b342f3f6",
+      "exported_at": "2026-12-29"
+    },
+    {
       "name": "architecture-gate.py",
       "purpose": "PreToolUse hook — blocks source edits in projects lacking .devin/ARCHITECTURE_MANIFEST.md",
       "export_hash": "DAF11667A81E19728CB6832AA36D559CC80FBC8B6CF9078BA893F92E8586AA18",
@@ -1990,6 +2020,11 @@
       "purpose": "PostToolUse hook — injects behavioral reminders",
       "export_hash": "221d1575f087c8bc5e09f671476ebf04df9c0729689cd0ce1f8ef73493a94e6c",
       "exported_at": "2026-11-17"
+    },
+    {
+      "name": "build-capability-index.py",
+      "purpose": "Deterministic machine-readable capability index over skills/scripts/extensions with cost+permission metadata - input layer for progressive activation (media-driven-improvements issue 05, synthesis R3)",
+      "export_hash": "fc3b6cd9f29610874341e280f7203af8555661a80be6500a71482db50783507e"
     },
     {
       "name": "bundle_envelope.py",
@@ -2019,6 +2054,11 @@
       "purpose": "PrePush hook — blocks push when held-out tests fail",
       "export_hash": "E36FFE97E255D08095BADBF6362C491D4E19ABFDDE6C6AD413CD2A0F5E245BD9",
       "exported_at": "2026-11-17"
+    },
+    {
+      "name": "check-tool-categories.py",
+      "purpose": "Tool-category registry validator - extension coverage, schema, and code-graph pilot benchmark references (ISSUE-07 P1)",
+      "export_hash": "a12c910aba83580563e38c685e7b031e993e5d75ca346a638ea3554b539f5cb3"
     },
     {
       "name": "check-tools.py",
@@ -2143,6 +2183,12 @@
       "exported_at": "2026-11-17"
     },
     {
+      "name": "github_webflow_commit.py",
+      "purpose": "Dry-run-first GitHub createCommitOnBranch helper for server-signed cloud delivery with explicit files, secret scan, branch guard, and verification readback",
+      "export_hash": "bc4d6e991de83bb037d00820cf98fd7fa81e3da67dca27203ae31bcd4ffd97d1",
+      "exported_at": "2026-12-27"
+    },
+    {
       "name": "graph-query.py",
       "purpose": "graph-before-grep retrieval - fuses code-graph FTS + memory cues into ranked file results (issue #442)",
       "export_hash": "da4d77405ded1b9d49b312bced867d1ced734db1709ff614a09700527abed887",
@@ -2231,6 +2277,11 @@
       "purpose": "PreToolUse/Stop hook - blocks U+2014 in prose position within prose deliverables (md/txt/rst/ipynb writes, git/gh message files and text commands, prose diffs and untracked prose files); structural markdown uses allowed (table rows, dash bullets, quote attribution, fenced code); code, vendored extension data and binary files exempt",
       "export_hash": "7d9df654ddce3d8e753493a80c713f70b81d124bdb466ce10555b3b1d9e44a7a",
       "exported_at": "2026-11-17"
+    },
+    {
+      "name": "ops-status.py",
+      "purpose": "Read-only agent operations workbench - issues, efforts, git state, ledger activity in one glanceable report (media-driven-improvements issue 03, synthesis R8)",
+      "export_hash": "ce56d122857be33272a09729e4f1a60d1e57a8a49419ab4f34863e6006d16643"
     },
     {
       "name": "output-evidence-hook.py",
@@ -2458,6 +2509,11 @@
       "exported_at": "2026-11-17"
     },
     {
+      "name": "tool-category-curation.py",
+      "purpose": "Human gold-artifact curation CLI - lists pending ISSUE-07 corpus entries and records write-once user approve/reject decisions with provenance",
+      "export_hash": "aa1426c384e27f24850c4444e4e2443419bf78e28ff7dae0654f28ce024361d4"
+    },
+    {
       "name": "untrusted-content-gate.py",
       "purpose": "deterministic advisory PostToolUse gate - labels web/PR/retrieved content trust=untrusted, cooldown-limited, never blocks",
       "export_hash": "5804d4bd940b2df4290c28a6362a13ea5034c425817305c10b666d3fbec53a0a",
@@ -2468,6 +2524,11 @@
       "purpose": "UserPromptSubmit consolidated hook (constraint-pinning+nudge+memory-retrieval)",
       "export_hash": "3612DB5E6A5D09DCAB380AC4AF410AB21F36D776D8DDC83296FD1AF9EFE31D5E",
       "exported_at": "2026-11-17"
+    },
+    {
+      "name": "validate-eval-manifest.py",
+      "purpose": "Model-eval reproducibility manifest validator - hashes, seeds, backend, context, decoding, hardware, license provenance (media-driven-improvements issue 02, synthesis R2+R7)",
+      "export_hash": "ac2c71d25bee2b767220e32859586c83b5e96f4bb541abfe9fa520d61170133c"
     },
     {
       "name": "validate-mermaid.py",
@@ -2503,40 +2564,9 @@
       "purpose": "machine-readable worktree lane lifecycle registry - branch occupancy, dirty drift, handoff and cleanup-protection inspection",
       "export_hash": "df0ff7fcd9afae1dd0ef65158b97c54f01d4633ef218bde287eafe302f0eca0b",
       "exported_at": "2026-12-02"
-    },
-    {
-      "name": "ops-status.py",
-      "purpose": "Read-only agent operations workbench - issues, efforts, git state, ledger activity in one glanceable report (media-driven-improvements issue 03, synthesis R8)",
-      "export_hash": "ce56d122857be33272a09729e4f1a60d1e57a8a49419ab4f34863e6006d16643"
-    },
-    {
-      "name": "validate-eval-manifest.py",
-      "purpose": "Model-eval reproducibility manifest validator - hashes, seeds, backend, context, decoding, hardware, license provenance (media-driven-improvements issue 02, synthesis R2+R7)",
-      "export_hash": "ac2c71d25bee2b767220e32859586c83b5e96f4bb541abfe9fa520d61170133c"
-    },
-    {
-      "name": "build-capability-index.py",
-      "purpose": "Deterministic machine-readable capability index over skills/scripts/extensions with cost+permission metadata - input layer for progressive activation (media-driven-improvements issue 05, synthesis R3)",
-      "export_hash": "fc3b6cd9f29610874341e280f7203af8555661a80be6500a71482db50783507e"
-    },
-    {
-      "name": "check-tool-categories.py",
-      "purpose": "Tool-category registry validator - extension coverage, schema, and code-graph pilot benchmark references (ISSUE-07 P1)",
-      "export_hash": "a12c910aba83580563e38c685e7b031e993e5d75ca346a638ea3554b539f5cb3"
-    },
-    {
-      "name": "tool-category-curation.py",
-      "purpose": "Human gold-artifact curation CLI - lists pending ISSUE-07 corpus entries and records write-once user approve/reject decisions with provenance",
-      "export_hash": "aa1426c384e27f24850c4444e4e2443419bf78e28ff7dae0654f28ce024361d4"
-    },
-    {
-      "name": "github_webflow_commit.py",
-      "purpose": "Dry-run-first GitHub createCommitOnBranch helper for server-signed cloud delivery with explicit files, secret scan, branch guard, and verification readback",
-      "export_hash": "c08fd4dc501328769f9ac06caf901e6e3ce75fd1f831f45a56c24ee2ac7e7e15",
-      "exported_at": "2026-12-27"
     }
   ],
-  "script_count": 97,
+  "script_count": 102,
   "mcp_count": 1,
   "agent_count": 22,
   "tool_count": 28,

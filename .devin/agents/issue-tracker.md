@@ -17,7 +17,9 @@ Issues and specs for this repository live under `.devin/scratch/`.
 Decision record: `.devin/adr/007-scratch-issue-tracker.md`.
 `.devin/scratch/<effort>/` holds per-effort work items;
 `.devin/issues/` holds milestone- and design-level issues
-(`ISSUE_*`, `MILESTONE_*`). GitHub Issues is the external intake only.
+(`ISSUE_*`, `MILESTONE_*`). GitHub Issues is the external intake for ordinary
+bundle work. Scoped exception: ADR 013 makes GitHub Issues and maintainer-applied
+`agent:*` labels the operational queue only for the autonomous Oracle lane.
 
 ## Conventions
 

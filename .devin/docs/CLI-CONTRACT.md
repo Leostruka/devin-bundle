@@ -192,6 +192,20 @@ dry-run creates no cloud session and no prompt artifact.
 `scripts/github_webflow_commit.py` is probed through its missing input-file
 stamped rejection path. Real GitHub mutation is explicit `--execute`; the
 default dry-run performs no GitHub request and never prints file contents.
+`scripts/agent_pipeline_preflight.py` is probed through its missing fixture
+stamped error path. Live scanning is read-only against GitHub; state output is
+limited to an explicit role-owned state directory.
+`scripts/agent_merge_policy.py` is probed through its missing policy/fixture
+stamped error path. The merge gate is read-only and never performs a merge.
+`scripts/agent_pipeline_controller.py` is probed through its missing policy
+stamped error path. It is dry-run by default; only explicit `--execute` may
+launch one local Devin CLI role session.
+`scripts/agent_pipeline_supervisor.py` is probed through its invalid repository
+stamped rejection path. It sequences controller roles and only passes execution
+through when `--execute` is explicit without `--dry-run`.
+`scripts/agent_merge_execute.py` is probed through its invalid repository
+stamped rejection path. It is dry-run by default; only explicit `--execute`
+may perform the gated squash merge.
 `tests/held-out/test_envelope_completeness.py`
 now scans every CLI in extensions/scripts/skills: stamped files must be
 in PROBES or explicitly excluded; unmarked JSON emitters must be

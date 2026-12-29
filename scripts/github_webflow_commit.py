@@ -325,6 +325,23 @@ def _infer_local_repo():
     return _parse_github_repo(proc.stdout.strip())
 
 
+def _git_head_oid(root):
+    try:
+        proc = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=str(root),
+            capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=5)
+    except (FileNotFoundError, subprocess.TimeoutExpired, OSError):
+        return None
+    if proc.returncode != 0:
+        return None
+    value = proc.stdout.strip()
+    if len(value) not in (40, 64) or any(
+            char not in "0123456789abcdefABCDEF" for char in value):
+        return None
+    return value.lower()
+
+
 def execute_commit(root, args, plan):
     local_repo = _infer_local_repo()
     if local_repo is None:
@@ -334,6 +351,10 @@ def execute_commit(root, args, plan):
         return {"ok": False, "status": "error",
                 "error": "local repo %s does not match --repo %s" % (
                     local_repo, args.repo)}, 1
+    local_head = _git_head_oid(root)
+    if not local_head:
+        return {"ok": False, "status": "error",
+                "error": "cannot verify local git HEAD before commit"}, 1
     base_ref, error = _gh_api(_ref_endpoint(args.repo, args.base))
     if error:
         return {"ok": False, "status": "error",
@@ -352,6 +373,9 @@ def execute_commit(root, args, plan):
         if not args.create_branch:
             return {"ok": False, "status": "error",
                     "error": "branch missing and --create-branch not set: %s" % branch_error}, 1
+        if local_head != base_sha.lower():
+            return {"ok": False, "status": "error",
+                    "error": "local HEAD does not match remote base; refetch before commit"}, 1
         owner, name = args.repo.split("/", 1)
         create_payload = {"ref": "refs/heads/" + args.branch, "sha": base_sha}
         created, create_error = _gh_api(
@@ -369,6 +393,9 @@ def execute_commit(root, args, plan):
     if not head_sha:
         return {"ok": False, "status": "error",
                 "error": "branch ref response did not include object.sha"}, 1
+    if local_head != head_sha.lower():
+        return {"ok": False, "status": "error",
+                "error": "local HEAD does not match remote branch head; refetch before commit"}, 1
 
     input_payload = mutation_input(
         args.repo, args.branch, head_sha, args.message, args.body, plan)

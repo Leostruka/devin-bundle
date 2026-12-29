@@ -20,3 +20,7 @@ allowed-tools:
 | `wontfix` | `wontfix` | Will not be actioned. |
 
 Use the local status in each issue file's `Status:` field.
+
+Autonomous Oracle lane exception: `agent:*` GitHub labels are queue-state
+metadata under ADR 013 and `.devin/cloud/agent-policy.json`. They do not replace
+the local `Status:` vocabulary for `.devin/scratch/` issues.

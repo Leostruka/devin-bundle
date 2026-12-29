@@ -1,4 +1,5 @@
 """Contract tests for the Oracle isolated agent lane assets."""
+import json
 from pathlib import Path
 import re
 
@@ -16,19 +17,28 @@ def test_dockerfile_pins_base_toolchain_and_unprivileged_user():
     assert "ARG NODE_VERSION=22.24.0" in text
     assert "2c80687029b236cb3db838be270e061391b6cee0bf32ac9aa303a3f15c405152" in text
     assert "d97f6cf3dcda8aac8401ffc168b0e6b6debb387a10816752e40e4bc88de33fa2" in text
-    for package in ("ffmpeg", "rustc", "cargo", "gh", "git", "ripgrep", "fd-find"):
+    for package in ("ffmpeg", "rustc", "cargo", "gh", "git", "ripgrep", "fd-find", "bubblewrap", "socat"):
         assert f"      {package} \\\n" in text
     for requirement in (
         "pytest==9.1.1",
         "pytest-xdist==3.6.1",
-        "pillow==12.2.0",
-        "numpy==2.4.6",
+        "websocket-client==1.9.2",
         "tree-sitter==0.27.0",
         "tree-sitter-python==0.25.0",
     ):
         assert requirement in text
+    blueprint = _text(".devin/blueprint.yaml")
+    for shared in ("pillow==", "numpy=="):
+        docker_pin = re.search(re.escape(shared) + r"[0-9.]+", text).group(0)
+        assert docker_pin in blueprint, "lane/CI validation divergence: " + docker_pin
     assert "useradd --create-home --uid 1001 --user-group" in text
     assert "git config --system safe.directory /workspace" in text
+    assert "scripts/self_improvement_cloud.py" in text
+    assert "scripts/github_webflow_commit.py" in text
+    assert "/opt/pipeline/scripts/" in text
+    assert "COPY .devin/cloud/agent-policy.json /opt/pipeline/agent-policy.json" in text
+    assert "COPY .devin/cloud/oracle-agent/devin-config.json /opt/pipeline/devin-config.json" in text
+    assert "COPY .agents/skills/lane-merger /opt/pipeline/skills/lane-merger" in text
     assert "USER agent" in text
     assert "credentials.toml" not in text
     assert not re.search(r"cog_[A-Za-z0-9_-]{8,}|PRIVATE KEY|github_pat_", text)
@@ -38,8 +48,8 @@ def test_compose_has_workspace_boundary_and_resource_limits():
     text = _text(".devin/cloud/oracle-agent/compose.yaml")
     assert "context: ../../.." in text
     assert "dockerfile: .devin/cloud/oracle-agent/Dockerfile" in text
-    assert "source: ${ORACLE_REPO:-/home/ubuntu/devin-bundle}" in text
-    assert "target: /workspace" in text
+    assert "source: ${ORACLE_REPO:-/home/ubuntu/devin-bundle-lane}" in text
+    assert text.count("target: /workspace\n        read_only: true") == 2
     assert "source: ${ORACLE_AGENT_HOME:-/home/ubuntu/devin-agent-home}" in text
     assert "target: /home/agent" in text
     assert "target: /opt/devin-cli" in text
@@ -53,10 +63,52 @@ def test_compose_has_workspace_boundary_and_resource_limits():
     assert "mem_limit: 8g" in text
     assert "pids_limit: 256" in text
     assert 'restart: "no"' in text
+    assert "  supervisor:" in text
+    assert "      - pipeline" in text
+    assert "      - /opt/pipeline/scripts/agent_pipeline_supervisor.py" in text
+    assert "      - /opt/pipeline/agent-policy.json" in text
+    assert "      - --execute" in text
+    assert "      - Leostruka/devin-bundle" in text
+    assert "restart: unless-stopped" in text
     assert "docker.sock" not in text
     assert "privileged" not in text
     assert "network_mode: host" not in text
     assert not re.search(r"cog_[A-Za-z0-9_-]{8,}|PRIVATE KEY|github_pat_", text)
+
+
+def test_immutable_devin_config_grants_only_tmp_write_scope():
+    config = json.loads(_text(".devin/cloud/oracle-agent/devin-config.json"))
+    permissions = config["permissions"]
+    assert "Write(/tmp/**)" in permissions["allow"]
+    assert not any(item.startswith("Write(/workspace") for item in permissions["allow"])
+    assert "Read(/home/agent/.local/share/devin/credentials.toml)" in permissions["deny"]
+    assert "Write(/home/agent/.local/share/devin/**)" in permissions["deny"]
+    assert "Write(/opt/**)" in permissions["deny"]
+    # basename secret-write denies (Write(**/.env*), Write(**/credentials*)) are
+    # deliberately absent: lane implementers must run the pytest suite, whose
+    # fixtures write .env/credentials files under /tmp - a basename deny would
+    # produce phantom failures. Real secrets are protected by exact-path
+    # denies plus read-only mounts; /tmp holds no real secrets.
+    assert not any(".env" in item or "credentials*" in item for item in permissions["deny"])
+    assert "cog_" not in json.dumps(config)
+    assert "github_pat_" not in json.dumps(config)
+
+
+def test_dockerignore_reduces_context_and_excludes_secret_material():
+    text = _text(".dockerignore")
+    for required in (
+        ".git/",
+        ".worktrees/",
+        "credentials.toml",
+        "mcp_config.json",
+        ".env",
+        "**/.venv/",
+        "**/__pycache__/",
+    ):
+        assert required in text
+    assert ".agents/" not in text
+    assert ".devin/cloud/" not in text
+    assert "scripts/" not in text
 
 
 def test_oracle_lane_assets_do_not_use_em_or_en_dash():

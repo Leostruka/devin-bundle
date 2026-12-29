@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "devin": {
+    "org_id": "org-0637dc583da944a9a786a3e75ee7ebba"
+  },
+  "shell": {
+    "setup_complete": true
+  },
+  "theme_mode": "dark",
+  "permissions": {
+    "allow": [
+      "Read(**)",
+      "Write(/tmp/**)"
+    ],
+    "deny": [
+      "Read(/home/agent/.ssh/**)",
+      "Write(/home/agent/.ssh/**)",
+      "Read(/home/agent/.local/share/devin/credentials.toml)",
+      "Write(/home/agent/.local/share/devin/**)",
+      "Write(/opt/**)"
+    ]
+  }
+}
