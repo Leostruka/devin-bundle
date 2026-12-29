@@ -35,7 +35,7 @@ CONTROLLER = SCRIPT_DIR / "agent_pipeline_controller.py"
 QUEUE_ROLES = ("watchdog", "implementer", "reviewer", "merger", "radar")
 ROLE_TIMEOUTS = {
     "watchdog": 300,
-    "implementer": 3600,
+    "implementer": 5400,
     "reviewer": 1800,
     "merger": 900,
     "radar": 1200,
