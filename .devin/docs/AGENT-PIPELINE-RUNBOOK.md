@@ -182,6 +182,7 @@ Expected properties:
 - roles report `no-work`, `planned`, or `cooldown`;
 - `executed` is false for every result;
 - no Devin session starts;
+- radar and weekly-digest schedule slots are not consumed: a rehearsal never steals the real activation's chance at the current slot;
 - state files appear under `/home/ubuntu/devin-agent-home/pipeline-state`;
 - lane-generated prompt and log files are removed after seven days,
   while slot, lock, and cooldown files remain;

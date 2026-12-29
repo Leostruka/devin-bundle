@@ -240,8 +240,10 @@ def run_iteration(args, now=None):
     for role in roles:
         result = _run_role(args, role, scheduled=role in scheduled)
         results.append(result)
-        if role in scheduled and result.get("ok") and result.get("status") in (
-                "planned", "executed", "no-work"):
+        if (
+                role in scheduled and result.get("ok")
+                and result.get("status") in ("planned", "executed", "no-work")
+                and args.execute and not args.dry_run):
             _write_slot(state / (role + ".slot"), scheduled[role])
         if STOP:
             break

@@ -84,8 +84,10 @@ def test_once_execute_dry_run_plans_roles_without_sessions(tmp_path):
     assert "weekly-digest" in out["scheduled"]
     assert len(out["results"]) == 6
     assert all(item["executed"] is False for item in out["results"])
-    assert (state / "radar.slot").is_file()
-    assert (state / "weekly-digest.slot").is_file()
+    # rehearsal must not consume schedule slots: no work ran, so the real
+    # activation must still get its chance at the current slot
+    assert not (state / "radar.slot").exists()
+    assert not (state / "weekly-digest.slot").exists()
     assert out["api_version"] == 2
     assert out["meta"]["answered_by"]["wrapper"] == "agent-pipeline-supervisor"
 
@@ -149,11 +151,58 @@ def test_failed_scheduled_role_does_not_consume_slot(tmp_path, monkeypatch):
 
     class Args:
         state_dir = str(state)
+        execute = True
+        dry_run = False
 
     result = aps.run_iteration(
         Args(), datetime(2026, 12, 29, 13, 0, tzinfo=timezone.utc))
     assert result["ok"] is False
     assert "radar" in result["scheduled"]
+    assert not (state / "radar.slot").exists()
+    assert not (state / "weekly-digest.slot").exists()
+
+
+def test_successful_real_execution_consumes_scheduled_slots(tmp_path, monkeypatch):
+    state = tmp_path / "state"
+
+    def ok_role(args, role, scheduled=False):
+        return {
+            "role": role, "ok": True, "status": "executed",
+            "rc": 0, "target": None, "executed": True}
+
+    monkeypatch.setattr(aps, "_run_role", ok_role)
+
+    class Args:
+        state_dir = str(state)
+        execute = True
+        dry_run = False
+
+    result = aps.run_iteration(
+        Args(), datetime(2026, 12, 29, 13, 0, tzinfo=timezone.utc))
+    assert result["ok"] is True
+    assert (state / "radar.slot").read_text(
+        encoding="utf-8").strip() == "radar:2026-12-29T1200"
+    assert (state / "weekly-digest.slot").is_file()
+
+
+def test_dry_run_rehearsal_does_not_consume_slots(tmp_path, monkeypatch):
+    state = tmp_path / "state"
+
+    def planned_role(args, role, scheduled=False):
+        return {
+            "role": role, "ok": True, "status": "planned",
+            "rc": 0, "target": None, "executed": False}
+
+    monkeypatch.setattr(aps, "_run_role", planned_role)
+
+    class Args:
+        state_dir = str(state)
+        execute = True
+        dry_run = True
+
+    result = aps.run_iteration(
+        Args(), datetime(2026, 12, 29, 13, 0, tzinfo=timezone.utc))
+    assert result["ok"] is True
     assert not (state / "radar.slot").exists()
     assert not (state / "weekly-digest.slot").exists()
 
