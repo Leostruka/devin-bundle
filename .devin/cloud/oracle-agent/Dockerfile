@@ -70,6 +70,7 @@ COPY scripts/bundle_envelope.py \
       scripts/agent_merge_policy.py \
       scripts/agent_merge_execute.py \
       /opt/pipeline/scripts/
+COPY manifest.json /opt/pipeline/manifest.json
 COPY .devin/cloud/agent-policy.json /opt/pipeline/agent-policy.json
 COPY .devin/cloud/oracle-agent/devin-config.json /opt/pipeline/devin-config.json
 COPY .agents/skills/lane-radar /opt/pipeline/skills/lane-radar

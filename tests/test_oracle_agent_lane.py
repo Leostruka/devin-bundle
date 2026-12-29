@@ -36,6 +36,7 @@ def test_dockerfile_pins_base_toolchain_and_unprivileged_user():
     assert "scripts/self_improvement_cloud.py" in text
     assert "scripts/github_webflow_commit.py" in text
     assert "/opt/pipeline/scripts/" in text
+    assert "COPY manifest.json /opt/pipeline/manifest.json" in text
     assert "COPY .devin/cloud/agent-policy.json /opt/pipeline/agent-policy.json" in text
     assert "COPY .devin/cloud/oracle-agent/devin-config.json /opt/pipeline/devin-config.json" in text
     assert "COPY .agents/skills/lane-merger /opt/pipeline/skills/lane-merger" in text

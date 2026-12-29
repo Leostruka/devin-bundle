@@ -266,6 +266,7 @@ Wednesday night human intake:
 - Immutable `/opt/pipeline/devin-config.json` grants `Write(/tmp/**)` for
   disposable clones, does not grant `Write(/workspace/**)`, and denies direct
 - Basename secret-write denies such as `Write(**/.env*)` are deliberately absent from the lane config: implementer sessions must run the pytest suite, whose fixtures write `.env` and credentials files under `/tmp`. Real secrets are protected by exact-path denies and read-only mounts.
+- Sandbox domain filtering (`sandbox.allowed_domains`) was evaluated for egress control and deliberately not enabled in the pilot: upstream marks it unstable, it is user-config scoped, and a silent fail-open would be worse than the documented broad-token residual risk. Revisit after upstream stabilizes; token rotation on any suspicion remains the control.
   sandbox access to the Devin credential file.
 - GitHub repository settings observed on 2026-12-29: squash merge enabled,
   merge commit and rebase disabled, delete-branch-on-merge enabled.
