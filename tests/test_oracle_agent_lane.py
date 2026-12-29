@@ -77,6 +77,41 @@ def test_compose_has_workspace_boundary_and_resource_limits():
     assert not re.search(r"cog_[A-Za-z0-9_-]{8,}|PRIVATE KEY|github_pat_", text)
 
 
+def test_compose_nested_sandbox_tradeoff_is_bounded():
+    """bwrap (required by `devin --sandbox`, itself required by autonomous
+    permission mode) cannot create namespaces under docker-default seccomp,
+    and docker-default AppArmor denies the mount propagation change bwrap
+    needs (MS_SLAVE recursion returns EACCES). The lane therefore relaxes
+    exactly two host-level confinements while keeping every other boundary:
+    cap_drop ALL + no-new-privileges mean mount syscalls still fail outside
+    child user namespaces, so the relaxation is bounded to namespace-scoped
+    operations inside the container. Evidence: Oracle deployment probes
+    2026-12-29 (strace clone EPERM, mount MS_SLAVE EACCES)."""
+    text = _text(".devin/cloud/oracle-agent/compose.yaml")
+    assert text.count("apparmor=unconfined") == 2
+    assert text.count("ORACLE_SECCOMP_PROFILE") == 2
+    assert "seccomp-userns.json" in text
+    # the relaxation is only acceptable while these compensating controls hold
+    assert "no-new-privileges:true" in text
+    assert "      - ALL" in text
+    assert "privileged" not in text
+
+
+def test_vendored_seccomp_profile_allows_namespaces_and_mounts():
+    profile = json.loads(_text(".devin/cloud/oracle-agent/seccomp-userns.json"))
+    base = profile["syscalls"][0]["names"]
+    for required in ("unshare", "mount", "umount2", "pivot_root", "clone3"):
+        assert required in base, f"{required} missing from base allowlist"
+    clone_blocks = [
+        block for block in profile["syscalls"]
+        if "clone" in (block.get("names") or [])
+    ]
+    assert any(not block.get("args") for block in clone_blocks), (
+        "no unconditional clone rule: namespaced clone() would be filtered"
+    )
+    assert profile.get("defaultAction") == "SCMP_ACT_ERRNO"
+
+
 def test_immutable_devin_config_grants_only_tmp_write_scope():
     config = json.loads(_text(".devin/cloud/oracle-agent/devin-config.json"))
     permissions = config["permissions"]

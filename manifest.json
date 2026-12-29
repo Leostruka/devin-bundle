@@ -1994,7 +1994,7 @@
     {
       "name": "agent_pipeline_supervisor.py",
       "purpose": "Docker-resident Oracle lane scheduler with event scans, twice-daily radar, weekly digest, dry-run pass-through, and append-only JSONL ledger",
-      "export_hash": "936757e65747ea3334b9ecd2955513243ef2d44596affb07493257e5b342f3f6",
+      "export_hash": "88acf3108b2a8597531efb4812b6d6d9bb9cafe9254635bebdc26099eb7fb47d",
       "exported_at": "2026-12-29"
     },
     {

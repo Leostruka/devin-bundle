@@ -264,6 +264,19 @@ Wednesday night human intake:
 - Devin CLI sessions launch with `--sandbox --permission-mode autonomous`;
   the image includes bubblewrap and socat so autonomous mode satisfies the CLI
   guard instead of falling back to unsandboxed execution.
+- Nested sandbox enablement: bubblewrap inside the container requires user
+  namespace creation and mount propagation changes that docker-default seccomp
+  and AppArmor profiles deny (probed 2026-12-29: `clone` with namespace flags
+  filtered by seccomp args mask, `mount MS_SLAVE` returning EACCES under
+  docker-default AppArmor enforcement). Compose therefore applies the vendored
+  `.devin/cloud/oracle-agent/seccomp-userns.json` profile (moby v28 default
+  plus unconditional `clone`/`unshare` and the mount syscall family in the
+  base allowlist) and `apparmor=unconfined` to both services. This relaxation
+  is bounded: `cap_drop ALL` plus `no-new-privileges` mean namespace and mount
+  operations still fail outside child user namespaces, so the expansion only
+  permits namespace-scoped operations that the kernel re-mediates inside the
+  child namespace. The seccomp profile path is overridable via
+  `ORACLE_SECCOMP_PROFILE`; the default resolves inside the lane clone.
 - Immutable `/opt/pipeline/devin-config.json` grants `Write(/tmp/**)` for
   disposable clones, does not grant `Write(/workspace/**)`, and denies direct
 - Basename secret-write denies such as `Write(**/.env*)` are deliberately absent from the lane config: implementer sessions must run the pytest suite, whose fixtures write `.env` and credentials files under `/tmp`. Real secrets are protected by exact-path denies and read-only mounts.

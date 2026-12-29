@@ -64,3 +64,28 @@ control: no autonomous merge, no supervisor activation.
 - No supervisor activation, no timers, no cloud automation creation.
 - No merge of PR #782; control-plane changes require human review.
 - Devin Cloud remains optional fallback, not default executor.
+
+## Nested sandbox validation (post-CI follow-up, same day)
+
+Deployment probing before activation found that `devin --sandbox` sessions
+could not start inside the lane container: bubblewrap requires user namespace
+creation and mount propagation changes that docker-default seccomp and
+AppArmor deny. Root-caused by strace, fixed, and validated end-to-end.
+
+| probe | result |
+|---|---|
+| `devin doctor` in container | 4/4 pass; bwrap and socat present |
+| `unshare --user` under default seccomp | EPERM (docker default seccomp gates `unshare` on CAP_SYS_ADMIN; lane drops all caps) |
+| strace bwrap | `clone(CLONE_NEWNS|CLONE_NEWUSER|SIGCHLD)` EPERM; default profile filters clone args by namespace-flag mask |
+| strace after custom profile | `mount("/", MS_REC|MS_SLAVE)` EACCES; docker-default AppArmor enforce denies propagation change |
+| custom seccomp + `apparmor=unconfined` + cap_drop ALL + no-new-privileges + read-only root | bwrap works; inner exec confirmed |
+| compose wiring with `ORACLE_SECCOMP_PROFILE` override | bwrap works through the real compose file |
+| trivial real session: `devin --sandbox --print --permission-mode autonomous` in lane container | completed, output `SANDBOX_SMOKE_OK` |
+
+Decision: vendored `.devin/cloud/oracle-agent/seccomp-userns.json` (moby v28
+default plus unconditional clone/unshare and mount family in base allowlist)
+and `apparmor=unconfined` in compose for both services. The relaxation is
+bounded: dropped capabilities and `no-new-privileges` keep mount/namespace
+syscalls inert outside child user namespaces. Documented in runbook security
+posture and ADR 013; contract encoded in `tests/test_oracle_agent_lane.py`.
+Debug image and probe artifacts removed from the host afterward.

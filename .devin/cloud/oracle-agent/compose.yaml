@@ -33,6 +33,8 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
+      - apparmor=unconfined
+      - seccomp=${ORACLE_SECCOMP_PROFILE:-/home/ubuntu/devin-bundle-lane/.devin/cloud/oracle-agent/seccomp-userns.json}
     cpus: 2.0
     mem_limit: 8g
     pids_limit: 256
@@ -80,6 +82,8 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
+      - apparmor=unconfined
+      - seccomp=${ORACLE_SECCOMP_PROFILE:-/home/ubuntu/devin-bundle-lane/.devin/cloud/oracle-agent/seccomp-userns.json}
     cpus: 2.0
     mem_limit: 8g
     pids_limit: 256

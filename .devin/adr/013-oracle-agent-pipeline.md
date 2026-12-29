@@ -48,7 +48,12 @@ Use a hybrid lane:
    `.devin/cloud/oracle-agent/`. The container has a read-only root, no Docker
    socket, CPU, memory, and PID limits, a bounded workspace mount, and a
    separate persistent agent home. Sessions launch through the Devin CLI
-   OS sandbox in autonomous mode. The immutable Devin config grants write
+   OS sandbox in autonomous mode. Nested bubblewrap inside the container is
+   enabled by a vendored seccomp profile (moby v28 default plus namespace and
+   mount syscalls) and `apparmor=unconfined`; this relaxation was probed on
+   2026-12-29 and is bounded because dropped capabilities and
+   `no-new-privileges` keep those syscalls useless outside child user
+   namespaces. The immutable Devin config grants write
    scope only under `/tmp` for disposable clones, not the shared `/workspace`.
 5. Every role is a fresh session:
    - radar discovers and prioritizes candidates on twice-daily slots and
