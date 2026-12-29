@@ -1,0 +1,38 @@
+name: devin-bundle-oracle-agent
+
+services:
+  agent:
+    image: devin-bundle-oracle-agent:local
+    build:
+      context: ../../..
+      dockerfile: .devin/cloud/oracle-agent/Dockerfile
+    working_dir: /workspace
+    environment:
+      HOME: /home/agent
+    volumes:
+      - type: bind
+        source: ${ORACLE_REPO:-/home/ubuntu/devin-bundle}
+        target: /workspace
+      - type: bind
+        source: ${ORACLE_AGENT_HOME:-/home/ubuntu/devin-agent-home}
+        target: /home/agent
+      - type: bind
+        source: ${DEVIN_CLI_CURRENT:-/home/ubuntu/.local/share/devin/cli/_versions/current}
+        target: /opt/devin-cli
+        read_only: true
+      - type: bind
+        source: ${DEVIN_CREDENTIALS:-/home/ubuntu/.local/share/devin/credentials.toml}
+        target: /home/agent/.local/share/devin/credentials.toml
+        read_only: true
+    read_only: true
+    tmpfs:
+      - /tmp:exec,nosuid,nodev,mode=1777
+    init: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    cpus: 2.0
+    mem_limit: 8g
+    pids_limit: 256
+    restart: "no"

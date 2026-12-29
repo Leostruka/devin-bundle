@@ -58,7 +58,8 @@
   (stdlib-only), `extensions/` = local tools (`computer-use`, `media-tools`,
   `rust-core` Cargo workspace), `agents/` = subagent profiles,
   `data/` = model data, `.devin/` = project config
-  (adr/, ledgers/, rules/, plans/, docs/), `tests/` = pytest suites,
+  (adr/, ledgers/, rules/, plans/, docs/, cloud/ deployment assets),
+  `tests/` = pytest suites,
   `audit.py` + `audit_checks/` = repo audit orchestrator + per-section
   check modules (`m_*.py`, shared ctx/state in `_ctx.py`).
 - **Forbidden crossings:** `scripts/` hooks take no third-party pip deps
