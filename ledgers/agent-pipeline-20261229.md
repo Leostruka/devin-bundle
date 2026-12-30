@@ -89,3 +89,16 @@ bounded: dropped capabilities and `no-new-privileges` keep mount/namespace
 syscalls inert outside child user namespaces. Documented in runbook security
 posture and ADR 013; contract encoded in `tests/test_oracle_agent_lane.py`.
 Debug image and probe artifacts removed from the host afterward.
+
+## CI midnight flake (same night)
+
+The first matrix run for the sandbox fix failed all six jobs in
+`test_hook_memory_stop_distill.py` minutes after midnight UTC. Root cause:
+pre-existing latent race, tests freeze entry timestamps at module import
+while `memory-stop.py` evaluates `date.today()` at runtime; collection before
+midnight plus execution after midnight makes same-day entries look stale.
+Fixed by pinning the hook clock in the test harness to the same import-time
+date. Unrelated to the lane feature set; required for a green matrix.
+Scanned for sibling bombs: only `test_model_pricing_drift_audit.py` uses a
+runtime clock, with relative offsets, not date equality, so it is not
+affected.
