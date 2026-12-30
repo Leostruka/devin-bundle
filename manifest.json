@@ -1982,7 +1982,7 @@
     {
       "name": "agent_pipeline_controller.py",
       "purpose": "Dry-run-first one-role Oracle lane controller with repository guard, state lock, target cooldown, and explicit Devin CLI execution boundary",
-      "export_hash": "2a4603a12a9121a6290f7fbb797c19ba32654ba75f6062618c6cd94f0ca0c3a1",
+      "export_hash": "c03021ae2ea08e4fc5ef68c283c643ab69c68a946cb568cec2c95585774f6eff",
       "exported_at": "2026-12-29"
     },
     {

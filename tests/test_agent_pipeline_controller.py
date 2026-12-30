@@ -494,6 +494,45 @@ def test_role_final_pass_status_counts_as_success(tmp_path, monkeypatch):
     assert out["role_status"] == "PASS"
 
 
+def test_session_runs_in_writable_scratch_not_readonly_workspace(tmp_path, monkeypatch):
+    """The CLI sandbox treats the session working directory as writable (it
+    creates .bash_profile there). Lane /workspace is read-only input by
+    design, so sessions must run with cwd in a fresh scratch dir; roles
+    address /workspace by absolute path. Probed on Oracle 2026-12-30:
+    bwrap "Can't create file /workspace/.bash_profile" killed exec."""
+    monkeypatch.setattr(apc, "_workspace_integrity", lambda workspace, repo: None)
+    captured = {}
+
+    class Proc:
+        stdout = "work\nSTATUS: PASS\n"
+        stderr = ""
+        returncode = 0
+
+    def fake_launch(*args, **kwargs):
+        scratch = kwargs.get("session_cwd")
+        captured["scratch"] = scratch
+        captured["existed_during_launch"] = bool(scratch) and os.path.isdir(scratch)
+        return Proc(), None
+
+    monkeypatch.setattr(apc, "_launch_devin", fake_launch)
+    fixture = _fixture(tmp_path, {
+        "ready_issues": [_ready_issue()],
+        "changes_requested_prs": [],
+    })
+    state = tmp_path / "state"
+    rc, out = _run([
+        "agent_pipeline_controller.py", "--repo", "Leostruka/devin-bundle",
+        "--role", "implementer", "--fixture", str(fixture),
+        "--state-dir", str(state), "--policy", str(POLICY),
+        "--workspace", str(tmp_path), "--execute"])
+    assert rc == 0
+    scratch = captured.get("scratch")
+    assert scratch, "controller must pass session_cwd"
+    assert os.path.realpath(scratch) != os.path.realpath(str(tmp_path))
+    assert captured["existed_during_launch"] is True
+    assert not os.path.exists(scratch), "scratch must be cleaned after the session"
+
+
 def test_launch_devin_uses_sandboxed_autonomous_cli_contract(tmp_path, monkeypatch):
     captured = {}
 
