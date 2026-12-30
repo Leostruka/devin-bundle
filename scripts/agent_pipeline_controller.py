@@ -16,6 +16,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import signal
 import stat
 import subprocess
 import sys
@@ -288,6 +289,51 @@ def _write_attempt(path, signature, rc, previous):
         pass
 
 
+def _proc_cmdlines(proc_root):
+    root = Path(proc_root)
+    if not root.is_dir():
+        return
+    for entry in root.iterdir():
+        if not entry.name.isdigit():
+            continue
+        try:
+            raw = (entry / "cmdline").read_bytes()
+        except OSError:
+            continue
+        yield int(entry.name), raw.replace(b"\x00", b" ").decode(
+            "utf-8", "replace")
+
+
+def _reap_session_relays(proc_root="/proc", tmp_root="/tmp"):
+    """Reap orphaned per-session relays left behind by Devin CLI sessions.
+
+    Sessions spawn socat relays listening on /tmp/claude-*.sock that are
+    not always reaped when the session exits. The lane serializes sessions
+    under the global lock and this runs only after the session subprocess
+    has exited, so every matching relay inside the container PID namespace
+    is an orphan. If the controller itself is hard-killed the container
+    teardown wipes any residue.
+    """
+    reaped = 0
+    for pid, cmdline in _proc_cmdlines(proc_root):
+        if "socat" not in cmdline or "UNIX-LISTEN:/tmp/claude-" not in cmdline:
+            continue
+        try:
+            os.kill(pid, signal.SIGTERM)
+            reaped += 1
+        except OSError:
+            continue
+    removed = 0
+    for pattern in ("claude-http-*.sock", "claude-socks-*.sock"):
+        for sock in Path(tmp_root).glob(pattern):
+            try:
+                sock.unlink()
+                removed += 1
+            except OSError:
+                continue
+    return {"reaped": reaped, "sockets_removed": removed}
+
+
 def _launch_devin(
         devin_bin, workspace, prompt_path, model, timeout,
         sandbox=True, config_path=None, permission_mode="autonomous",
@@ -552,6 +598,10 @@ def run(argv):
         _write_attempt(attempt_path, signature, effective_rc, previous)
         return result, 0 if success else 1
     finally:
+        try:
+            _reap_session_relays()
+        except Exception:
+            pass
         if scratch:
             shutil.rmtree(scratch, ignore_errors=True)
         _lock_release(global_lock)
