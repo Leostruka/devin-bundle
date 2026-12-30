@@ -6,6 +6,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- feat(cloud): daily-planner lane role - advisory start-of-day alignment on swe-2-1-max at 09:00 UTC, rolling issue comments with duplicate markers, zero-recommendation contract
 - fix(cloud): pin gh 2.108.0 binary in lane image with per-arch sha256 - Debian apt gh 2.46 omits files.changeType and headRepository.nameWithOwner, breaking deterministic merge evaluation
 - fix(cloud): lane session sandbox enablement - scratch cwd, vendored seccomp profile, bounded AppArmor and proc relaxations, merge-policy hardening from independent review (#784)
 - feat(cloud): event-driven Oracle multi-agent pipeline - label queue, radar/implementer/reviewer/merger roles, deterministic preflight and merge gates, Docker supervisor, Tier 0+1 auto-merge policy, legacy daily cloud pilot superseded (#782)

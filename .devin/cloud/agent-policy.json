@@ -212,6 +212,13 @@
       "writes": "digest issue or comment only",
       "weekday": "Wednesday",
       "window_days": 15
+    },
+    "daily-planner": {
+      "model": "swe-2-1-max",
+      "schedule": "1x/day 09:00 UTC (06:00 Brasilia) with catch-up",
+      "writes": "alignment comments only",
+      "clean_context": true,
+      "advisory_only": true
     }
   },
   "oracle": {
@@ -236,6 +243,8 @@
     "devin_config": "/opt/pipeline/devin-config.json",
     "stale_after_seconds": 7200,
     "freeze_review_cooldown_seconds": 3600,
-    "failure_backoff_cap_seconds": 14400
+    "failure_backoff_cap_seconds": 14400,
+    "daily_planner_slot_utc": "09:00",
+    "daily_planner_slot_brasilia": "06:00"
   }
 }

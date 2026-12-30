@@ -50,6 +50,7 @@ def test_dockerfile_pins_base_toolchain_and_unprivileged_user():
     assert "COPY .devin/cloud/agent-policy.json /opt/pipeline/agent-policy.json" in text
     assert "COPY .devin/cloud/oracle-agent/devin-config.json /opt/pipeline/devin-config.json" in text
     assert "COPY .agents/skills/lane-merger /opt/pipeline/skills/lane-merger" in text
+    assert "COPY .agents/skills/lane-daily-planner /opt/pipeline/skills/lane-daily-planner" in text
     assert "USER agent" in text
     assert "credentials.toml" not in text
     assert not re.search(r"cog_[A-Za-z0-9_-]{8,}|PRIVATE KEY|github_pat_", text)
@@ -170,3 +171,27 @@ def test_oracle_lane_assets_do_not_use_em_or_en_dash():
         text = _text(path)
         assert "\u2014" not in text, path
         assert "\u2013" not in text, path
+
+
+def test_policy_wires_daily_planner_role_and_model():
+    """The daily planner is the only lane role deliberately running the
+    strongest model: once per day, advisory-only, bounded session. The
+    skill it loads must exist and stay advisory (no queue mutation), and
+    the supervisor slot config must be present so catch-up scheduling
+    works after lane downtime."""
+    policy = json.loads(_text(".devin/cloud/agent-policy.json"))
+    role = policy["roles"]["daily-planner"]
+    assert role["model"] == "swe-2-1-max"
+    assert role["advisory_only"] is True
+    assert policy["oracle"]["daily_planner_slot_utc"] == "09:00"
+    skill = _text(".agents/skills/lane-daily-planner/SKILL.md")
+    assert "name: lane-daily-planner" in skill
+    assert "advisory only" in skill.lower()
+    assert "<!-- planner:YYYY-MM-DD -->" in skill
+    assert "no decision needed" in skill
+    controller = _text("scripts/agent_pipeline_controller.py")
+    assert '"daily-planner": "lane-daily-planner"' in controller
+    assert '"daily-planner"' in controller
+    supervisor = _text("scripts/agent_pipeline_supervisor.py")
+    assert "daily-planner" in supervisor
+    assert "latest_planner_slot" in supervisor

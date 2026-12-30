@@ -100,6 +100,7 @@ COPY .agents/skills/lane-reviewer /opt/pipeline/skills/lane-reviewer
 COPY .agents/skills/lane-merger /opt/pipeline/skills/lane-merger
 COPY .agents/skills/lane-watchdog /opt/pipeline/skills/lane-watchdog
 COPY .agents/skills/lane-weekly-digest /opt/pipeline/skills/lane-weekly-digest
+COPY .agents/skills/lane-daily-planner /opt/pipeline/skills/lane-daily-planner
 
 LABEL org.opencontainers.image.title="devin-bundle-oracle-agent" \
       org.opencontainers.image.source="https://github.com/Leostruka/devin-bundle"
