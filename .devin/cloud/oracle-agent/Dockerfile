@@ -3,6 +3,7 @@ FROM python:3.11.18-slim-trixie@sha256:460ebf263e489b10d56154d7e3f4380623a3dbbb2
 
 ARG TARGETARCH
 ARG NODE_VERSION=22.24.0
+ARG GH_VERSION=2.108.0
 
 ENV DEBIAN_FRONTEND=noninteractive \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
@@ -18,7 +19,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       curl \
       fd-find \
       ffmpeg \
-      gh \
       git \
       jq \
       openssh-client \
@@ -46,6 +46,27 @@ RUN set -eu; \
     rm "$archive"; \
     node --version; \
     npm --version
+
+# gh must expose files[].changeType and headRepository.nameWithOwner in
+# `gh pr view --json` output; the Debian-packaged gh (2.46) omits both and
+# silently broke deterministic merge evaluation in the lane on 2026-12-30
+# (file_changetype_unknown/head_repository_mismatch fail-closed escalations).
+# changeType is security-critical: without it rename/copy bypass detection
+# cannot work, so a versioned pin is part of the merge-policy trust chain.
+RUN set -eu; \
+    arch="${TARGETARCH:-$(dpkg --print-architecture)}"; \
+    case "$arch" in \
+      amd64) gh_arch="amd64"; gh_sha="09e70fd99387e52be0194131aafbac111d3404970ccc0a936f77654bba5f691e" ;; \
+      arm64) gh_arch="arm64"; gh_sha="46bb1b078dc84ce817b6a14dc1eeb3e1d7c7e6c16f61a84b73ed8a2f4466df02" ;; \
+      *) echo "unsupported architecture: $arch" >&2; exit 1 ;; \
+    esac; \
+    archive="gh_${GH_VERSION}_linux_${gh_arch}.tar.gz"; \
+    curl -fsSLO "https://github.com/cli/cli/releases/download/v${GH_VERSION}/${archive}"; \
+    echo "${gh_sha}  ${archive}" | sha256sum -c -; \
+    tar -xzf "$archive" --strip-components=2 -C /usr/local/bin \
+      "gh_${GH_VERSION}_linux_${gh_arch}/bin/gh"; \
+    rm "$archive"; \
+    gh --version
 
 RUN python -m pip install --no-cache-dir \
       pytest==9.1.1 \
