@@ -42,6 +42,18 @@ def _setup_project(tmp_path, entries):
 
 
 def _run_hook(tmp_path, monkeypatch, project):
+    # Pin the hook clock to the import-time TODAY used for entry timestamps.
+    # Without this the hook evaluates date.today() at runtime, so a CI run
+    # crossing midnight UTC collects entries stamped "yesterday" and the
+    # freshness filter excludes them (latent flake, probed 2026-12-30).
+    fixed_date = datetime.fromisoformat(TODAY).date()
+
+    class _FixedDate:
+        @staticmethod
+        def today():
+            return fixed_date
+
+    monkeypatch.setattr(hook, "date", _FixedDate)
     state = tmp_path / "state"
     monkeypatch.setenv("DEVIN_PROJECT_DIR", str(project))
     monkeypatch.setenv("LOCALAPPDATA", str(state))
