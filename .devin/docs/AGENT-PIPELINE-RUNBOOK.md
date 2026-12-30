@@ -277,6 +277,16 @@ Wednesday night human intake:
   permits namespace-scoped operations that the kernel re-mediates inside the
   child namespace. The seccomp profile path is overridable via
   `ORACLE_SECCOMP_PROFILE`; the default resolves inside the lane clone.
+- The CLI sandbox treats the session working directory as writable (it
+  creates `.bash_profile` there) and mounts a fresh `/proc`, which requires
+  unmasked proc submounts. Probed on 2026-12-30: sessions launched with cwd
+  in the read-only `/workspace` died in bwrap setup, and docker-default
+  `/proc` masking blocked the proc mount even after seccomp and AppArmor
+  were relaxed. The controller therefore runs every session with cwd in a
+  fresh writable scratch directory under `/tmp` (roles address `/workspace`
+  by absolute path), and compose applies `systempaths=unconfined` to both
+  services. The `/proc` relaxation is bounded like the others: reading
+  unmasked kernel paths still requires capabilities the container dropped.
 - Immutable `/opt/pipeline/devin-config.json` grants `Write(/tmp/**)` for
   disposable clones, does not grant `Write(/workspace/**)`, and denies direct
 - Basename secret-write denies such as `Write(**/.env*)` are deliberately absent from the lane config: implementer sessions must run the pytest suite, whose fixtures write `.env` and credentials files under `/tmp`. Real secrets are protected by exact-path denies and read-only mounts.

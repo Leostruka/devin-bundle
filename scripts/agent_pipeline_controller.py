@@ -15,9 +15,11 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import stat
 import subprocess
 import sys
+import tempfile
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -288,7 +290,8 @@ def _write_attempt(path, signature, rc, previous):
 def _launch_devin(
         devin_bin, workspace, prompt_path, model, timeout,
         sandbox=True, config_path=None, permission_mode="autonomous",
-        process_model="in-process", respect_workspace_trust=False):
+        process_model="in-process", respect_workspace_trust=False,
+        session_cwd=None):
     argv = [
         devin_bin,
         "--print",
@@ -304,8 +307,9 @@ def _launch_devin(
         argv.insert(1, "--sandbox")
     try:
         return subprocess.run(
-            argv, cwd=str(workspace), capture_output=True, text=True,
-            encoding="utf-8", errors="replace", timeout=timeout), None
+            argv, cwd=str(session_cwd or workspace), capture_output=True,
+            text=True, encoding="utf-8", errors="replace",
+            timeout=timeout), None
     except FileNotFoundError:
         return None, "devin executable not found"
     except subprocess.TimeoutExpired as exc:
@@ -493,9 +497,17 @@ def run(argv):
         return {
             "ok": True, "status": "locked", "reason": "agent-session-active",
             "role": args.role, "target": target, "executed": False}, 0
+    scratch = None
     try:
         sandbox = bool(oracle.get("devin_sandbox", True))
         config_path = oracle.get("devin_config")
+        try:
+            scratch = tempfile.mkdtemp(prefix="lane-session-")
+        except OSError as exc:
+            return {
+                "ok": False, "status": "error",
+                "error": "session scratch unavailable: %s" % exc,
+                "role": args.role, "executed": False}, 1
         proc, error = _launch_devin(
             args.devin_bin, Path(args.workspace), prompt_path,
             plan["model"], args.timeout, sandbox=sandbox,
@@ -503,7 +515,8 @@ def run(argv):
             permission_mode=permission_mode,
             process_model=process_model,
             respect_workspace_trust=bool(
-                oracle.get("respect_workspace_trust", False)))
+                oracle.get("respect_workspace_trust", False)),
+            session_cwd=scratch)
         log_path = state_dir / (args.role + "." + stamp + ".log")
         if error and proc is None:
             _write_attempt(attempt_path, signature, 1, previous)
@@ -538,6 +551,8 @@ def run(argv):
         _write_attempt(attempt_path, signature, effective_rc, previous)
         return result, 0 if success else 1
     finally:
+        if scratch:
+            shutil.rmtree(scratch, ignore_errors=True)
         _lock_release(global_lock)
         _lock_release(lock)
 

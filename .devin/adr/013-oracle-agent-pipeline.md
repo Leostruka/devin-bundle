@@ -53,7 +53,11 @@ Use a hybrid lane:
    mount syscalls) and `apparmor=unconfined`; this relaxation was probed on
    2026-12-29 and is bounded because dropped capabilities and
    `no-new-privileges` keep those syscalls useless outside child user
-   namespaces. The immutable Devin config grants write
+   namespaces. Sessions run with cwd
+   in a fresh `/tmp` scratch directory because the sandbox requires a writable
+   working directory, and compose applies `systempaths=unconfined` because
+   the sandbox mounts a fresh `/proc`; both probed as hard requirements on
+   2026-12-30. The immutable Devin config grants write
    scope only under `/tmp` for disposable clones, not the shared `/workspace`.
 5. Every role is a fresh session:
    - radar discovers and prioritizes candidates on twice-daily slots and

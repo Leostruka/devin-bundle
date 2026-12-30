@@ -91,6 +91,11 @@ def test_compose_nested_sandbox_tradeoff_is_bounded():
     assert text.count("apparmor=unconfined") == 2
     assert text.count("ORACLE_SECCOMP_PROFILE") == 2
     assert "seccomp-userns.json" in text
+    # systempaths: docker masks /proc submounts, and a masked proc cannot be
+    # remounted inside child namespaces; the CLI sandbox mounts a fresh proc.
+    # Reads of unmasked kernel paths still require capabilities the container
+    # dropped, so the relaxation is bounded the same way.
+    assert text.count("systempaths=unconfined") == 2
     # the relaxation is only acceptable while these compensating controls hold
     assert "no-new-privileges:true" in text
     assert "      - ALL" in text
