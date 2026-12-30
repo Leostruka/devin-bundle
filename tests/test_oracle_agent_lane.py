@@ -17,8 +17,18 @@ def test_dockerfile_pins_base_toolchain_and_unprivileged_user():
     assert "ARG NODE_VERSION=22.24.0" in text
     assert "2c80687029b236cb3db838be270e061391b6cee0bf32ac9aa303a3f15c405152" in text
     assert "d97f6cf3dcda8aac8401ffc168b0e6b6debb387a10816752e40e4bc88de33fa2" in text
-    for package in ("ffmpeg", "rustc", "cargo", "gh", "git", "ripgrep", "fd-find", "bubblewrap", "socat"):
+    for package in ("ffmpeg", "rustc", "cargo", "git", "ripgrep", "fd-find", "bubblewrap", "socat"):
         assert f"      {package} \\\n" in text
+    # gh is never the stale Debian apt build: merge evaluation requires
+    # files[].changeType and headRepository.nameWithOwner, both missing from
+    # gh 2.46 (probed on Oracle arm64 lane 2026-12-30). The pinned binary
+    # install is part of the merge-policy trust chain because changeType
+    # backs rename/copy bypass detection.
+    assert "      gh \\\n" not in text
+    assert "ARG GH_VERSION=2.108.0" in text
+    assert "cli/cli/releases/download/v${GH_VERSION}" in text
+    assert "09e70fd99387e52be0194131aafbac111d3404970ccc0a936f77654bba5f691e" in text
+    assert "46bb1b078dc84ce817b6a14dc1eeb3e1d7c7e6c16f61a84b73ed8a2f4466df02" in text
     for requirement in (
         "pytest==9.1.1",
         "pytest-xdist==3.6.1",
