@@ -161,7 +161,8 @@
       "scripts/agent_pipeline_controller.py",
       "scripts/agent_pipeline_supervisor.py",
       "scripts/agent_merge_policy.py",
-      "scripts/agent_merge_execute.py"
+      "scripts/agent_merge_execute.py",
+      ".devin/global_rules.md"
     ],
     "forbidden_prefixes": [
       ".github/",

@@ -1976,7 +1976,7 @@
     {
       "name": "agent_merge_policy.py",
       "purpose": "Read-only deterministic Tier 0/1 merge policy evaluator for labels, CI, diff size, sensitive paths, base branch, and review-loop caps",
-      "export_hash": "9e310420ad360aa933684acb24a50d479d8e40cf70422af830a37f9e150aa5f2",
+      "export_hash": "0b17a448a80ce8fc0ee7a4878720424f891a2e20f9d38c895d60c39eb064cb5b",
       "exported_at": "2026-12-29"
     },
     {

@@ -145,12 +145,68 @@ def test_sensitive_paths_and_file_removal_fail():
         _file("scripts/example.py"),
         _file(".github/workflows/ci.yml"),
         _file("tests/held-out/test_gap.py"),
-        _file("scripts/old.py", change_type="REMOVED"),
+        _file("scripts/old.py", change_type="DELETED"),
     ]), _policy())
     assert verdict["pass"] is False
     assert any(reason.startswith("forbidden_prefix:.github/workflows/ci.yml") for reason in verdict["reasons"])
     assert any(reason.startswith("forbidden_prefix:tests/held-out/test_gap.py") for reason in verdict["reasons"])
     assert any(reason.startswith("file_removal:scripts/old.py") for reason in verdict["reasons"])
+
+
+def test_rename_and_copy_fail_closed():
+    # independent review 2026-12-30: gh exposes only the destination path for
+    # RENAMED/COPIED, so forbidden-source verification is impossible
+    for change_type in ("RENAMED", "COPIED"):
+        verdict = amp.evaluate_pr(_pr(files=[
+            _file("scripts/safe.py", change_type=change_type),
+        ]), _policy())
+        assert verdict["pass"] is False, change_type
+        assert any(reason.startswith("file_rename_copy:") for reason in verdict["reasons"])
+
+
+def test_unknown_change_type_fails_closed():
+    verdict = amp.evaluate_pr(_pr(files=[
+        _file("scripts/example.py", change_type="FUTURE_ENUM"),
+    ]), _policy())
+    assert verdict["pass"] is False
+    assert any(reason.startswith("file_changetype_unknown:") for reason in verdict["reasons"])
+
+
+def test_global_rules_is_forbidden():
+    verdict = amp.evaluate_pr(_pr(files=[_file(".devin/global_rules.md")]), _policy())
+    assert verdict["pass"] is False
+    assert "forbidden_exact_path:.devin/global_rules.md" in verdict["reasons"]
+
+
+def test_pass_predating_rejection_is_invalid():
+    # independent review 2026-12-30: pass marker at 11:00 must not survive a
+    # trusted changes-requested at 12:00 even if the blocking label is removed
+    pr = _pr(comments=[{
+        "authorAssociation": "OWNER",
+        "body": "LANE_REVIEW: pass head=0123456789abcdef0123456789abcdef01234567",
+        "createdAt": "2026-12-30T11:00:00Z",
+    }], reviews=[{
+        "authorAssociation": "OWNER",
+        "state": "CHANGES_REQUESTED",
+        "submittedAt": "2026-12-30T12:00:00Z",
+    }])
+    verdict = amp.evaluate_pr(pr, _policy())
+    assert verdict["pass"] is False
+    assert "review_pass_not_current" in verdict["reasons"]
+
+
+def test_pass_postdating_rejection_is_valid():
+    pr = _pr(comments=[{
+        "authorAssociation": "OWNER",
+        "body": "LANE_REVIEW: pass head=0123456789abcdef0123456789abcdef01234567",
+        "createdAt": "2026-12-30T13:00:00Z",
+    }], reviews=[{
+        "authorAssociation": "OWNER",
+        "state": "CHANGES_REQUESTED",
+        "submittedAt": "2026-12-30T12:00:00Z",
+    }])
+    verdict = amp.evaluate_pr(pr, _policy())
+    assert "review_pass_not_current" not in verdict["reasons"]
 
 
 def test_exact_sensitive_path_fails():

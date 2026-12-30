@@ -125,14 +125,52 @@ def _required_check_green(pr, required):
     return False
 
 
+def _item_time(item, *keys):
+    for key in keys:
+        value = str((item or {}).get(key) or "")
+        if value:
+            return value
+    return ""
+
+
+def _latest_rejection_time(pr, policy):
+    latest = ""
+    for review in pr.get("reviews", []):
+        if not isinstance(review, dict) or not _trusted_actor(review, policy):
+            continue
+        if _upper(review.get("state")) != "CHANGES_REQUESTED":
+            continue
+        stamp = _item_time(review, "submittedAt", "createdAt", "updatedAt")
+        if stamp > latest:
+            latest = stamp
+    for comment in pr.get("comments", []):
+        if not isinstance(comment, dict) or not _trusted_actor(comment, policy):
+            continue
+        if "LANE_REVIEW: changes-requested" not in (comment.get("body") or ""):
+            continue
+        stamp = _item_time(comment, "createdAt", "updatedAt")
+        if stamp > latest:
+            latest = stamp
+    return latest
+
+
 def _review_pass_matches_head(pr, policy, head_oid):
+    # ISO-8601 timestamps sort lexicographically within mixed offsets only
+    # approximately; lane actors are single-timezone automation, and exact-head
+    # evidence is minutes-to-hours apart in practice. Missing timestamps fail
+    # closed whenever a rejection exists, because ordering is unverifiable.
+    rejection = _latest_rejection_time(pr, policy)
     for comment in pr.get("comments", []):
         if not isinstance(comment, dict):
             continue
         if not _trusted_actor(comment, policy):
             continue
-        if _pass_marker_matches_head(comment.get("body"), head_oid):
-            return True
+        if not _pass_marker_matches_head(comment.get("body"), head_oid):
+            continue
+        stamp = _item_time(comment, "createdAt", "updatedAt")
+        if rejection and (not stamp or stamp <= rejection):
+            continue
+        return True
     for review in pr.get("reviews", []):
         if not isinstance(review, dict):
             continue
@@ -141,8 +179,12 @@ def _review_pass_matches_head(pr, policy, head_oid):
         if _upper(review.get("state")) != "APPROVED":
             continue
         commit = review.get("commit")
-        if isinstance(commit, dict) and str(commit.get("oid") or "") == head_oid:
-            return True
+        if not (isinstance(commit, dict) and str(commit.get("oid") or "") == head_oid):
+            continue
+        stamp = _item_time(review, "submittedAt", "createdAt", "updatedAt")
+        if rejection and (not stamp or stamp <= rejection):
+            continue
+        return True
     return False
 
 
@@ -258,8 +300,15 @@ def evaluate_pr(pr, policy):
         forbidden = _is_forbidden(path, policy)
         if forbidden:
             reasons.append(forbidden + ":" + path)
-        if _upper(item.get("changeType")) == "REMOVED":
+        change_type = _upper(item.get("changeType"))
+        if change_type == "DELETED":
             reasons.append("file_removal:" + path)
+        elif change_type in ("RENAMED", "COPIED"):
+            # the visible path is the destination; the source path is not in
+            # the gh payload, so forbidden-path verification is impossible
+            reasons.append("file_rename_copy:" + path)
+        elif change_type not in ("ADDED", "MODIFIED", "CHANGED"):
+            reasons.append("file_changetype_unknown:" + change_type[:40])
 
     max_rounds = int(merge.get("max_review_rounds", 0))
     rounds = _review_rounds(pr, policy)
