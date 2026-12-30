@@ -102,3 +102,31 @@ date. Unrelated to the lane feature set; required for a green matrix.
 Scanned for sibling bombs: only `test_model_pricing_drift_audit.py` uses a
 runtime clock, with relative offsets, not date equality, so it is not
 affected.
+
+## First activation and sandbox incident (2026-12-30)
+
+PR #782 merged as `b4e0c1cc`; lane clone synced, image rebuilt, supervisor
+activated by explicit operator approval. Production services stayed healthy.
+First iterations: implementer/merger/reviewer/watchdog correctly `no-work`;
+radar catch-up fired for the missed 00:00 UTC slot.
+
+Incident: the first live radar session emitted repeated `rejected a tool
+call that requires confirmation` warnings and could not act. Root-caused by
+controlled probes in the lane container:
+
+1. `bwrap: Can't create file /workspace/.bash_profile`: the CLI sandbox
+   treats the session working directory as writable; lane `/workspace` is
+   read-only input by design. The earlier `SANDBOX_SMOKE_OK` probe passed
+   only because the trivial prompt never invoked the exec tool.
+2. After moving the session cwd to a writable scratch: `bwrap: Can't mount
+   proc on /proc`: docker masks `/proc` submounts, and a masked proc cannot
+   be remounted inside child namespaces.
+3. Full working chain validated: vendored seccomp profile +
+   `apparmor=unconfined` + scratch cwd + `systempaths=unconfined` with
+   cap_drop ALL, no-new-privileges, read-only root all intact; sandboxed
+   autonomous session executed `gh issue list` and returned live data.
+
+Supervisor stopped pending the fix in PR #784. Cost of the incident: one
+crippled radar session (medium model, failed fast) plus probe sessions of
+one trivial prompt each. No queue mutation occurred: radar reported SKIP
+with zero candidates, zero promotions.
