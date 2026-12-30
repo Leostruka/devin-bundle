@@ -1,7 +1,7 @@
 {
-  "name": "devin-bundle daily self-improvement pilot",
+  "name": "devin-bundle legacy daily self-improvement pilot (superseded)",
   "run_as": {
-    "type": "organization"
+    "type": "creator"
   },
   "enabled": false,
   "triggers": [
@@ -25,17 +25,17 @@
   "actions": [
     {
       "type": "start_session",
-      "prompt": "@{Leostruka/devin-bundle} @skills:cloud-self-improvement\n\nMODE: cloud-daily-bounded\n\nRun one bounded daily discovery, research, and improvement cycle. Use the cloud-self-improvement skill as the strict procedure. If the skill is unavailable, stop as BLOCKED rather than improvising.",
+      "prompt": "@{Leostruka/devin-bundle}\n\nMODE: superseded-do-not-run\n\nThis legacy one-shot daily automation is superseded by the Oracle-hosted multi-agent pipeline in .devin/cloud/agent-policy.json. Do not implement, review, merge, push, mutate labels, or use credentials. Report STATUS: SKIP and end the session.",
       "session": {
         "tags": [
-          "cloud-self-improvement",
+          "superseded",
           "devin-bundle"
         ]
       }
     }
   ],
   "limits": {
-    "max_acu_limit": 5,
+    "max_acu_limit": 1,
     "invocations": {
       "max_per_window": 1,
       "window_seconds": 86400
@@ -49,8 +49,10 @@
     "devin_mode": "normal"
   },
   "metadata": {
-    "workflow": "daily-self-improvement",
+    "workflow": "legacy-daily-self-improvement",
     "repo": "Leostruka/devin-bundle",
-    "pilot": "true"
+    "pilot": "true",
+    "status": "superseded",
+    "superseded_by": "oracle-agent-pipeline"
   }
 }

@@ -55,8 +55,8 @@ Sources are course pages under `https://learndevin.com/`, all untrusted input:
 9. Playbooks are moving to skills. New automation should invoke skills rather
    than depend on legacy playbook behavior. Devin Cloud scans repository
    skills from `.agents/skills/` and `.devin/skills/`, among other compatible
-   paths. This repository therefore carries the cloud-specific procedure in
-   `.agents/skills/cloud-self-improvement/SKILL.md`.
+   paths. This repository carries lane procedures in `.agents/skills/lane-*/`.
+   The older `cloud-self-improvement` skill is a superseded tombstone.
 10. Environment blueprints are high leverage because every session starts from
     a snapshot. A broken or slow environment taxes every session.
 11. Secrets exist at enterprise, organization, repo, session, and personal
@@ -224,6 +224,9 @@ Sources: Cloud 103 and admin cost-governance lessons, untrusted input.
 | Native schedule automation | high | strong, ACU cap plus rate and queue limits | requires API credential or web UI | preferred target |
 | Native automation plus preflight script | very high | strongest, can skip empty runs | rollout-gated | adopt when available |
 
+Current architecture note: ADR 013 later selected the Oracle lane as primary
+executor. Devin Cloud remains optional fallback or control-plane infrastructure.
+
 ## Non-negotiable constraints for the autonomous workflow
 
 1. Dry-run or probe before any real cloud execution.
@@ -236,9 +239,9 @@ Sources: Cloud 103 and admin cost-governance lessons, untrusted input.
 6. Cloud-generated code must pass scoped tests, full validation, held-out
    validation, audit, and export dry-run before push.
 7. No direct push to `main`. Work lands on a dated branch and PR.
-8. Human merge remains the default until several pilots prove stable. Later
-   auto-merge can be considered only after green CI, review, and explicit user
-   approval.
+8. Merge autonomy follows the explicit user decision recorded in ADR 013:
+   Tier 0 and Tier 1 may auto-merge only after independent review, green CI,
+   and deterministic policy verification. Tier 2 remains human-reviewed.
 9. Session Insights or equivalent status must be reviewed after every pilot.
 10. Failure must produce a compact incident ledger, not silent retry loops.
 

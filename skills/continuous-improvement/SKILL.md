@@ -55,10 +55,9 @@ o modelo primário do bundle (`BUNDLE_DEFAULT_MODEL` / `data/bundle-models.json`
 z.ai, laboratórios de AI) e experiência prática registrada no histórico do bundle.
 
 **NÃO dar push ou commit em sessões interativas locais.** Todas as mudanças
-ficam locais para validação. Exceção controlada: a lane nativa
-`cloud-daily-bounded`, definida em `.agents/skills/cloud-self-improvement/SKILL.md`,
-pode criar uma branch datada e PR depois de gates verdes; mesmo nessa lane,
-push direto em `main`, merge e auto-merge continuam proibidos.
+ficam locais para validação. Exceção operacional: a lane multiagente definida
+em `.devin/cloud/agent-policy.json` entrega PRs pelos papéis `lane-*`; merge
+autônomo fica restrito a Tier 0 e Tier 1 pelo merger independente.
 
 ---
 
@@ -122,14 +121,14 @@ A automação cloud é operada pelo wrapper versionado
 - Se o repositório não puder ser inferido, a execução é rejeitada até que
   `--repo owner/repo` seja passado explicitamente.
 
-### Lane nativa `cloud-daily-bounded`
+### Lane multiagente operacional
 
-Quando o prompt declarar `MODE: cloud-daily-bounded`, aplicar também
-`.agents/skills/cloud-self-improvement/SKILL.md`. Essa lane é uma adaptação
-estrita para automação cloud: um candidato pequeno por sessão, cap de tempo,
-deduplicação de PR, ledger versionado e entrega apenas em branch datada com PR.
-A exceção de entrega não autoriza push direto em `main`, merge, auto-merge,
-force-push ou uso de segredos.
+A lane antiga `cloud-daily-bounded` está substituída. Quando o prompt declarar
+um modo `lane-*`, aplicar o skill correspondente em `.agents/skills/lane-*/`
+e a política `.devin/cloud/agent-policy.json`. Radar, implementer, reviewer,
+merger, watchdog e digest são sessões separadas com contextos limpos. Merge
+autônomo é permitido somente para Tier 0 e Tier 1 depois de review independente,
+CI verde e política determinística verde.
 
 ## PRINCÍPIOS ANTI-TRAPAÇA (não negociáveis)
 

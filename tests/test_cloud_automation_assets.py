@@ -30,39 +30,38 @@ def test_blueprint_uses_documented_sections_and_no_secret_material():
     assert not re.search(r"cog_[A-Za-z0-9_-]{8,}|PRIVATE KEY|github_pat_", text)
 
 
-def test_cloud_skill_has_strict_cloud_bounded_contract():
+def test_cloud_skill_is_superseded_and_inert():
     text = _text(".agents/skills/cloud-self-improvement/SKILL.md")
     assert text.startswith("---\n")
     assert "name: cloud-self-improvement" in text
-    assert "description: Use when running one bounded daily discovery" in text
+    assert "description: Use only to recognize that the legacy one-shot" in text
     assert 'triggers: ["user"]' in text
-    assert "MODE: cloud-daily-bounded" in text
-    assert "BLOCKED: wrong repository" in text
-    assert "SKIP: automation PR already open" in text
-    assert "tests/held-out/" in text
-    assert "bounded discovery scan" in text
+    assert "MODE: superseded-do-not-run" in text
+    assert "do not implement, review," in text
+    assert ".devin/cloud/agent-policy.json" in text
     assert "scripts/github_webflow_commit.py" in text
-    assert "gh auth status" in text
-    assert "executable file modes" in text
-    assert "createCommitOnBranch" in text
-    assert "every edited source file plus the session" in text
-    assert "STATUS: OK|SKIP|BLOCKED|FAILED" in text
+    assert "lane-implementer" in text
+    assert "STATUS: SKIP" in text
+    assert "MODE: cloud-daily-bounded" not in text
     assert "\u2014" not in text
     assert "\u2013" not in text
 
 
-def test_continuous_improvement_declares_bounded_cloud_exception():
+def test_continuous_improvement_declares_multiagent_lane_exception():
     text = _text("skills/continuous-improvement/SKILL.md")
     assert "cloud-daily-bounded" in text
-    assert ".agents/skills/cloud-self-improvement/SKILL.md" in text
-    assert "push direto em `main`, merge e auto-merge" in text
+    assert ".devin/cloud/agent-policy.json" in text
+    assert ".agents/skills/lane-*/" in text
+    assert "Merge" in text
+    assert "Tier 0 e Tier 1" in text
+    assert "merger independente" in text
 
 
-def test_automation_payload_has_cost_limits_repo_token_and_skill_token():
+def test_legacy_automation_payload_is_disabled_inert_and_creator_scoped():
     payload = json.loads(_text(".devin/cloud/daily-self-improvement.automation.json"))
-    assert payload["name"] == "devin-bundle daily self-improvement pilot"
+    assert payload["name"] == "devin-bundle legacy daily self-improvement pilot (superseded)"
     assert payload["enabled"] is False
-    assert payload["run_as"] == {"type": "organization"}
+    assert payload["run_as"] == {"type": "creator"}
     trigger = payload["triggers"][0]
     assert trigger["event_type"] == "schedule:recurring"
     condition = trigger["conditions"]["any"][0]["all"][0]
@@ -75,13 +74,15 @@ def test_automation_payload_has_cost_limits_repo_token_and_skill_token():
     assert set(action) == {"type", "prompt", "session"}
     assert set(action["session"]) == {"tags"}
     assert "@{Leostruka/devin-bundle}" in action["prompt"]
-    assert "@skills:cloud-self-improvement" in action["prompt"]
-    assert "MODE: cloud-daily-bounded" in action["prompt"]
-    assert action["session"]["tags"] == ["cloud-self-improvement", "devin-bundle"]
+    assert "@skills:cloud-self-improvement" not in action["prompt"]
+    assert "MODE: superseded-do-not-run" in action["prompt"]
+    assert "Do not implement, review, merge, push" in action["prompt"]
+    assert "STATUS: SKIP" in action["prompt"]
+    assert action["session"]["tags"] == ["superseded", "devin-bundle"]
     assert set(payload) == {
         "name", "run_as", "enabled", "triggers", "actions", "limits",
         "concurrency", "session_settings", "metadata"}
-    assert payload["limits"]["max_acu_limit"] == 5
+    assert payload["limits"]["max_acu_limit"] == 1
     assert payload["limits"]["invocations"] == {
         "max_per_window": 1, "window_seconds": 86400}
     assert payload["concurrency"] == {
@@ -89,6 +90,8 @@ def test_automation_payload_has_cost_limits_repo_token_and_skill_token():
     assert payload["session_settings"]["devin_mode"] == "normal"
     assert "llm_check" not in payload
     assert payload["metadata"]["pilot"] == "true"
+    assert payload["metadata"]["status"] == "superseded"
+    assert payload["metadata"]["superseded_by"] == "oracle-agent-pipeline"
     for channel in (payload.get("notifications") or {}).values():
         assert set(channel.get("events") or ()) <= {
             "start_success", "end_success", "failed"}
@@ -96,15 +99,15 @@ def test_automation_payload_has_cost_limits_repo_token_and_skill_token():
     assert "cog_" not in json.dumps(payload)
 
 
-def test_cloud_pilot_runbook_has_required_operational_gates():
+def test_cloud_pilot_runbook_is_superseded_and_points_to_pipeline():
     text = _text(".devin/docs/CLOUD-PILOT-RUNBOOK.md")
     for required in (
-        "Stage 1: blueprint sync and build",
-        "Run now",
-        "Per-session ACU cap: 5",
-        "REPO_VERIFIED: yes",
-        "PATCH `{\"enabled\": false}`",
-        "Do not print or persist `$DEVIN_API_KEY`",
+        "Status: superseded",
+        "Do not enable",
+        "intentionally inert",
+        "AGENT-PIPELINE-RUNBOOK.md",
+        "not the default executor",
+        "without implementing, reviewing, merging, pushing",
     ):
         assert required in text
 

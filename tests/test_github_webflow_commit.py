@@ -185,6 +185,7 @@ def test_execute_creates_branch_commits_and_reads_verification(tmp_path, monkeyp
         raise AssertionError(endpoint)
 
     monkeypatch.setattr(gwc, "_infer_local_repo", lambda: "owner/repo")
+    monkeypatch.setattr(gwc, "_git_head_oid", lambda root: "base-sha")
     monkeypatch.setattr(gwc, "_gh_api", fake_api)
     args = SimpleNamespace(
         repo="owner/repo", base="main", branch="improvement/cloud-x",
@@ -221,6 +222,7 @@ def test_execute_fails_closed_when_commit_verification_is_negative(tmp_path, mon
         raise AssertionError(endpoint)
 
     monkeypatch.setattr(gwc, "_infer_local_repo", lambda: "owner/repo")
+    monkeypatch.setattr(gwc, "_git_head_oid", lambda root: "base-sha")
     monkeypatch.setattr(gwc, "_gh_api", fake_api)
     args = SimpleNamespace(
         repo="owner/repo", base="main", branch="improvement/cloud-x",
@@ -243,6 +245,7 @@ def test_execute_does_not_create_branch_on_non_404_lookup_error(tmp_path, monkey
         return None, "gh api rc1: network unreachable"
 
     monkeypatch.setattr(gwc, "_infer_local_repo", lambda: "owner/repo")
+    monkeypatch.setattr(gwc, "_git_head_oid", lambda root: "base-sha")
     monkeypatch.setattr(gwc, "_gh_api", fake_api)
     args = SimpleNamespace(
         repo="owner/repo", base="main", branch="improvement/cloud-x",
@@ -251,6 +254,33 @@ def test_execute_does_not_create_branch_on_non_404_lookup_error(tmp_path, monkey
     assert rc == 1
     assert out["ok"] is False
     assert "branch ref lookup failed" in out["error"]
+
+def test_execute_rejects_stale_local_head_before_mutation(tmp_path, monkeypatch):
+    (tmp_path / "a.txt").write_text("safe\n", encoding="utf-8")
+    plan, errors = gwc.build_plan(tmp_path, ["a.txt"], [])
+    assert errors == []
+    calls = []
+
+    def fake_api(endpoint, method="GET", payload=None, timeout=30):
+        calls.append(endpoint)
+        if endpoint.endswith("/git/ref/heads/main"):
+            return {"object": {"sha": "base-sha"}}, None
+        if endpoint.endswith("/git/ref/heads/improvement/cloud-x"):
+            return {"object": {"sha": "remote-sha"}}, None
+        raise AssertionError(endpoint)
+
+    monkeypatch.setattr(gwc, "_infer_local_repo", lambda: "owner/repo")
+    monkeypatch.setattr(gwc, "_git_head_oid", lambda root: "stale-sha")
+    monkeypatch.setattr(gwc, "_gh_api", fake_api)
+    args = SimpleNamespace(
+        repo="owner/repo", base="main", branch="improvement/cloud-x",
+        create_branch=True, message="headline", body="")
+    out, rc = gwc.execute_commit(tmp_path, args, plan)
+    assert rc == 1
+    assert out["ok"] is False
+    assert "local HEAD does not match remote branch head" in out["error"]
+    assert "graphql" not in calls
+
 
 def test_execute_rejects_local_repo_mismatch_before_network(tmp_path, monkeypatch):
     (tmp_path / "a.txt").write_text("safe\n", encoding="utf-8")
