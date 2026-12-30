@@ -600,3 +600,55 @@ def test_redact_common_secret_shapes():
     assert "github_pat_" not in redacted
     assert "[REDACTED_devin_api_key]" in redacted
     assert "[REDACTED_github_token]" in redacted
+
+
+def _fake_proc(tmp_path, entries):
+    root = tmp_path / "proc"
+    root.mkdir()
+    for pid, cmdline in entries.items():
+        d = root / str(pid)
+        d.mkdir()
+        (d / "cmdline").write_bytes(cmdline)
+    (root / "self").mkdir()
+    return root
+
+
+def test_reap_session_relays_kills_orphan_socats(tmp_path, monkeypatch):
+    proc = _fake_proc(tmp_path, {
+        101: b"/usr/bin/socat\x00UNIX-LISTEN:/tmp/claude-http-abc.sock,fork\x00",
+        102: b"/usr/bin/socat\x00UNIX-LISTEN:/tmp/claude-socks-abc.sock,fork\x00",
+        103: b"/usr/bin/socat\x00UNIX-LISTEN:/tmp/other.sock\x00",
+        104: b"python3\x00scripts/agent_pipeline_controller.py\x00",
+    })
+    tmpdir = tmp_path / "tmp"
+    tmpdir.mkdir()
+    for name in ("claude-http-abc.sock", "claude-socks-abc.sock", "keep.sock"):
+        (tmpdir / name).touch()
+    killed = []
+    monkeypatch.setattr(apc.os, "kill", lambda pid, sig: killed.append(pid))
+    result = apc._reap_session_relays(proc_root=str(proc), tmp_root=str(tmpdir))
+    assert sorted(killed) == [101, 102]
+    assert result["reaped"] == 2
+    assert result["sockets_removed"] == 2
+    assert not (tmpdir / "claude-http-abc.sock").exists()
+    assert (tmpdir / "keep.sock").exists()
+
+
+def test_reap_session_relays_survives_missing_proc(tmp_path):
+    result = apc._reap_session_relays(
+        proc_root=str(tmp_path / "absent"), tmp_root=str(tmp_path))
+    assert result == {"reaped": 0, "sockets_removed": 0}
+
+
+def test_reap_session_relays_ignores_unreadable_cmdline(tmp_path, monkeypatch):
+    proc = _fake_proc(tmp_path, {
+        101: b"/usr/bin/socat\x00UNIX-LISTEN:/tmp/claude-http-abc.sock\x00",
+    })
+    empty = proc / "102"
+    empty.mkdir()
+    killed = []
+    monkeypatch.setattr(apc.os, "kill", lambda pid, sig: killed.append(pid))
+    result = apc._reap_session_relays(
+        proc_root=str(proc), tmp_root=str(tmp_path))
+    assert killed == [101]
+    assert result["reaped"] == 1
