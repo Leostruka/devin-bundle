@@ -40,10 +40,12 @@ ROLE_TIMEOUTS = {
     "merger": 900,
     "radar": 1200,
     "weekly-digest": 1200,
+    "daily-planner": 1200,
 }
 STOP = False
 DEFAULT_RADAR_SLOTS = ((0, 0), (12, 0))
 DEFAULT_DIGEST_SLOT = (3, 0, 0)
+DEFAULT_PLANNER_SLOT = (9, 0)
 WEEKDAYS = {
     "monday": 0,
     "tuesday": 1,
@@ -93,6 +95,12 @@ def digest_slot_from_policy(policy):
     return WEEKDAYS[parts[0].lower()], hour, minute
 
 
+def planner_slot_from_policy(policy):
+    raw = str((policy.get("oracle") or {}).get(
+        "daily_planner_slot_utc") or "09:00")
+    return _parse_hhmm(raw)
+
+
 def latest_radar_slot(now, slots=None):
     slots = slots or DEFAULT_RADAR_SLOTS
     candidates = []
@@ -103,6 +111,14 @@ def latest_radar_slot(now, slots=None):
             candidates.append(day.replace(hour=hour, minute=minute))
     slot = max(item for item in candidates if item <= now)
     return slot.strftime("radar:%Y-%m-%dT%H%M")
+
+
+def latest_planner_slot(now, planner_slot=None):
+    hour, minute = planner_slot or DEFAULT_PLANNER_SLOT
+    slot = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
+    if slot > now:
+        slot -= timedelta(days=1)
+    return slot.strftime("planner:%Y-%m-%dT%H%M")
 
 
 def latest_digest_slot(now, digest_slot=None):
@@ -224,6 +240,10 @@ def due_roles(args, now=None):
     if _read_slot(state / "weekly-digest.slot") != digest_slot:
         roles.append("weekly-digest")
         scheduled["weekly-digest"] = digest_slot
+    planner_slot = latest_planner_slot(now, getattr(args, "planner_slot", None))
+    if _read_slot(state / "daily-planner.slot") != planner_slot:
+        roles.append("daily-planner")
+        scheduled["daily-planner"] = planner_slot
     return roles, scheduled
 
 
@@ -293,6 +313,7 @@ def run(argv):
     try:
         args.radar_slots = radar_slots_from_policy(policy)
         args.digest_slot = digest_slot_from_policy(policy)
+        args.planner_slot = planner_slot_from_policy(policy)
     except (TypeError, ValueError) as exc:
         return {"ok": False, "status": "rejected", "error": str(exc)}, 2
     if args.interval_seconds < 30 and not args.once:

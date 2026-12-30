@@ -79,15 +79,17 @@ def test_once_execute_dry_run_plans_roles_without_sessions(tmp_path):
     assert out["execute"] is False
     assert out["roles"] == [
         "watchdog", "implementer", "reviewer", "merger",
-        "radar", "weekly-digest"]
+        "radar", "weekly-digest", "daily-planner"]
     assert "radar" in out["scheduled"]
     assert "weekly-digest" in out["scheduled"]
-    assert len(out["results"]) == 6
+    assert "daily-planner" in out["scheduled"]
+    assert len(out["results"]) == 7
     assert all(item["executed"] is False for item in out["results"])
     # rehearsal must not consume schedule slots: no work ran, so the real
     # activation must still get its chance at the current slot
     assert not (state / "radar.slot").exists()
     assert not (state / "weekly-digest.slot").exists()
+    assert not (state / "daily-planner.slot").exists()
     assert out["api_version"] == 2
     assert out["meta"]["answered_by"]["wrapper"] == "agent-pipeline-supervisor"
 
@@ -98,8 +100,10 @@ def test_written_slots_suppress_duplicate_scheduled_roles(tmp_path):
     now = datetime(2026, 12, 29, 13, 0, tzinfo=timezone.utc)
     radar_slot = aps.latest_radar_slot(now)
     digest_slot = aps.latest_digest_slot(now)
+    planner_slot = aps.latest_planner_slot(now)
     (state / "radar.slot").write_text(radar_slot + "\n", encoding="utf-8")
     (state / "weekly-digest.slot").write_text(digest_slot + "\n", encoding="utf-8")
+    (state / "daily-planner.slot").write_text(planner_slot + "\n", encoding="utf-8")
 
     class Args:
         state_dir = str(state)
@@ -183,6 +187,19 @@ def test_successful_real_execution_consumes_scheduled_slots(tmp_path, monkeypatc
     assert (state / "radar.slot").read_text(
         encoding="utf-8").strip() == "radar:2026-12-29T1200"
     assert (state / "weekly-digest.slot").is_file()
+    assert (state / "daily-planner.slot").read_text(
+        encoding="utf-8").strip() == "planner:2026-12-29T0900"
+
+
+def test_daily_planner_slot_math_and_catchup():
+    # before the slot the latest due slot is yesterday's; after it, today's
+    before = datetime(2026, 12, 30, 8, 0, tzinfo=timezone.utc)
+    after = datetime(2026, 12, 30, 10, 0, tzinfo=timezone.utc)
+    assert aps.latest_planner_slot(before) == "planner:2026-12-29T0900"
+    assert aps.latest_planner_slot(after) == "planner:2026-12-30T0900"
+    assert aps.planner_slot_from_policy({
+        "oracle": {"daily_planner_slot_utc": "07:30"}}) == (7, 30)
+    assert aps.latest_planner_slot(after, (7, 30)) == "planner:2026-12-30T0730"
 
 
 def test_dry_run_rehearsal_does_not_consume_slots(tmp_path, monkeypatch):

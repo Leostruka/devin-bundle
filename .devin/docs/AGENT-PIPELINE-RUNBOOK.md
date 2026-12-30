@@ -24,6 +24,11 @@ Roles run as separate fresh sessions on the Oracle VM:
    implementer instead of being merged or left stale.
 5. `lane-watchdog` observes post-merge health and can apply `agent:freeze`.
 6. `lane-weekly-digest` runs at Thursday 00:00 UTC, Wednesday 21:00 in Brasilia.
+7. `lane-daily-planner` runs once daily at 09:00 UTC (06:00 Brasilia) on
+   `swe-2-1-max`, the only role deliberately using the strongest model. It is
+   advisory-only: one comment per day on the rolling `[lane-alignment]`
+   issue reconciling yesterday, today, and the week. It never mutates queue
+   state, and a per-day hidden marker prevents duplicate posts after crashes.
 
 The deterministic control plane is:
 
@@ -238,8 +243,8 @@ docker compose -f .devin/cloud/oracle-agent/compose.yaml run --rm --no-deps agen
   --repo Leostruka/devin-bundle --policy /opt/pipeline/agent-policy.json --role implementer --execute
 ```
 
-Valid roles: `implementer`, `reviewer`, `merger`, `watchdog`, `radar`, and
-`weekly-digest`. Do not run concurrent manual and supervisor executions for the
+Valid roles: `implementer`, `reviewer`, `merger`, `watchdog`, `radar`,
+`weekly-digest`, and `daily-planner`. Do not run concurrent manual and supervisor executions for the
 same role. Controller locks reduce overlap but do not make concurrency a goal.
 
 ## Human weekly flow

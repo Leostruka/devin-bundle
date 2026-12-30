@@ -34,7 +34,7 @@ if hasattr(sys.stdout, "reconfigure"):
 SCRIPT_DIR = Path(__file__).resolve().parent
 PREFLIGHT = SCRIPT_DIR / "agent_pipeline_preflight.py"
 SCAN_ROLES = {"implementer", "reviewer", "merger", "watchdog", "radar"}
-FREE_ROLES = {"weekly-digest"}
+FREE_ROLES = {"weekly-digest", "daily-planner"}
 ALL_ROLES = sorted(SCAN_ROLES | FREE_ROLES)
 SKILL_NAMES = {
     "radar": "lane-radar",
@@ -43,6 +43,7 @@ SKILL_NAMES = {
     "merger": "lane-merger",
     "watchdog": "lane-watchdog",
     "weekly-digest": "lane-weekly-digest",
+    "daily-planner": "lane-daily-planner",
 }
 
 
