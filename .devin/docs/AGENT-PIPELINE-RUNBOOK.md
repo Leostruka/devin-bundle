@@ -71,6 +71,19 @@ delivery guardrail.
 - Maximum two implementer/reviewer correction rounds.
 - One target per session and one agent session at a time.
 - Failed repeated targets cool down for 900 seconds, then back off exponentially up to 14400 seconds.
+- A target stops dispatching after `max_target_attempts` (default 2) failed
+  sessions; the implementer escalates it to human review with failure evidence.
+  Routine merge conflicts and stale review-pass heads route back to the
+  implementer/reviewer rather than to a human.
+- Implementer validation gates are tier-aware: scoped tests for tier0, scoped
+  plus audit for tier1, and the full local matrix only for tier2. The PR CI
+  matrix is the full-suite gate for auto-mergeable tiers because the merger
+  requires green CI bound to the exact head; in-lane full-suite reruns
+  duplicate that evidence.
+- Every executed session appends one structured record to
+  `lane-telemetry.jsonl` in the pipeline state directory (role, model, target,
+  tier, attempt, duration, outcome). Runtime per model is the cost proxy; the
+  CLI does not expose token counts.
 - An open issue labeled `agent:freeze` freezes radar, implementer, reviewer,
   and merger dispatch. Watchdog remains dispatchable so freeze state can be
   evaluated and removed only when clearly resolved.

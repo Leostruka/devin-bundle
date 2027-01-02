@@ -26,9 +26,16 @@ Use this procedure only when the prompt declares `MODE: lane-daily-planner`.
    slot files, and only the tails of session logs for roles that failed or
    escalated. Never read full successful-session logs into context; the
    per-role outcome JSON already summarizes them.
-4. GitHub operational state: open `agent:*` issues and PRs, merges of the last
+4. Cost telemetry: `lane-telemetry.jsonl` in the pipeline state directory
+   carries one structured record per executed session (role, model, target,
+   tier, attempt, duration, outcome). Aggregate it per role for the window
+   being reported: session count, total runtime, failure rate. Token counts
+   are not exposed by the CLI; runtime per model is the cost proxy. When the
+   file is missing or predates the window, say so instead of inferring.
+   Records before 2027-01 do not exist; treat older sessions as unmeasured.
+5. GitHub operational state: open `agent:*` issues and PRs, merges of the last
    36 hours, the current week digest issue titled `[lane-digest] *`.
-5. When any input is missing or older than expected, write the section anyway
+6. When any input is missing or older than expected, write the section anyway
    and mark the affected evidence `UNKNOWN` or `STALE` explicitly. Missing
    outcome files must never read as a quiet successful day.
 

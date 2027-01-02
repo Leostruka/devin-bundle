@@ -84,7 +84,9 @@ def test_implementer_dry_run_plans_without_secret_or_title_echo(tmp_path):
     assert out["ok"] is True
     assert out["status"] == "planned"
     assert out["executed"] is False
-    assert out["target"] == {"kind": "issue", "number": 5}
+    assert out["target"] == {
+        "kind": "issue", "number": 5,
+        "tier": "agent:tier0", "reason": "ready-issue"}
     assert out["model"] == "swe-2-1-high"
     prompt = Path(out["prompt_file"]).read_text(encoding="utf-8")
     assert "MODE: lane-implementer" in prompt
@@ -178,7 +180,9 @@ def test_reviewer_pr_target_prompt_contains_target_pr(tmp_path):
         "--state-dir", str(state), "--policy", str(POLICY),
         "--workspace", str(tmp_path)])
     assert rc == 0
-    assert out["target"] == {"kind": "pr", "number": 9}
+    assert out["target"] == {
+        "kind": "pr", "number": 9,
+        "tier": "agent:tier1", "reason": "review-needed"}
     assert out["model"] == "swe-2-1-high"
     prompt = Path(out["prompt_file"]).read_text(encoding="utf-8")
     assert "MODE: lane-reviewer" in prompt
@@ -228,7 +232,8 @@ def test_intake_event_gives_radar_issue_target(tmp_path):
         "--workspace", str(tmp_path)])
     assert rc == 0
     assert out["status"] == "planned"
-    assert out["target"] == {"kind": "issue", "number": 12}
+    assert out["target"] == {
+        "kind": "issue", "number": 12, "reason": "human-intake"}
     prompt = Path(out["prompt_file"]).read_text(encoding="utf-8")
     assert "TARGET_KIND: issue" in prompt
     assert "TARGET_NUMBER: 12" in prompt
@@ -403,10 +408,14 @@ def test_repeated_target_failures_increase_cooldown(tmp_path, monkeypatch):
         "rc": 1,
         "failure_count": 2,
     }), encoding="utf-8")
+    policy = json.loads(POLICY.read_text(encoding="utf-8"))
+    policy["oracle"]["max_target_attempts"] = 4
+    policy_path = tmp_path / "policy.json"
+    policy_path.write_text(json.dumps(policy), encoding="utf-8")
     rc, out = _run([
         "agent_pipeline_controller.py", "--repo", "Leostruka/devin-bundle",
         "--role", "implementer", "--fixture", str(fixture),
-        "--state-dir", str(state), "--policy", str(POLICY),
+        "--state-dir", str(state), "--policy", str(policy_path),
         "--workspace", str(tmp_path), "--execute", "--devin-bin", "missing-devin"])
     assert rc == 0
     assert out["status"] == "cooldown"
@@ -652,3 +661,91 @@ def test_reap_session_relays_ignores_unreadable_cmdline(tmp_path, monkeypatch):
         proc_root=str(proc), tmp_root=str(tmp_path))
     assert killed == [101]
     assert result["reaped"] == 1
+
+
+def _exec_env(tmp_path, monkeypatch, stdout="work\nSTATUS: PASS\n"):
+    monkeypatch.setattr(apc, "_workspace_integrity", lambda workspace, repo: None)
+
+    class Proc:
+        returncode = 0
+    Proc.stdout = stdout
+    Proc.stderr = ""
+    monkeypatch.setattr(apc, "_launch_devin", lambda *a, **k: (Proc(), None))
+
+
+def test_prompt_declares_tier_and_attempt_budget(tmp_path, monkeypatch):
+    _exec_env(tmp_path, monkeypatch)
+    fixture = _fixture(tmp_path, {
+        "ready_issues": [_ready_issue()],
+        "changes_requested_prs": [],
+    })
+    state = tmp_path / "state"
+    rc, out = _run([
+        "agent_pipeline_controller.py", "--repo", "Leostruka/devin-bundle",
+        "--role", "implementer", "--fixture", str(fixture),
+        "--state-dir", str(state), "--policy", str(POLICY),
+        "--workspace", str(tmp_path), "--execute"])
+    assert rc == 0
+    prompt = (state / out["prompt_file"].split("\\")[-1].split("/")[-1])
+    if not prompt.exists():
+        prompt = next(state.glob("implementer.*.prompt.md"))
+    text = prompt.read_text(encoding="utf-8")
+    assert "TARGET_TIER: agent:tier0" in text
+    assert "ATTEMPT_NUMBER: 1" in text
+    assert "MAX_ATTEMPTS: 2" in text
+
+
+def test_attempt_cap_blocks_session_after_max_failures(tmp_path, monkeypatch):
+    _exec_env(tmp_path, monkeypatch)
+    fixture = _fixture(tmp_path, {
+        "ready_issues": [_ready_issue()],
+        "changes_requested_prs": [],
+    })
+    state = tmp_path / "state"
+    argv = [
+        "agent_pipeline_controller.py", "--repo", "Leostruka/devin-bundle",
+        "--role", "implementer", "--fixture", str(fixture),
+        "--state-dir", str(state), "--policy", str(POLICY),
+        "--workspace", str(tmp_path), "--execute"]
+    failing = "x\nSTATUS: FAILED\n"
+
+    class FailProc:
+        stdout = failing
+        stderr = ""
+        returncode = 1
+
+    launches = []
+    monkeypatch.setattr(
+        apc, "_launch_devin",
+        lambda *a, **k: launches.append(1) or (FailProc(), None))
+    argv = argv + ["--cooldown-seconds", "0"]
+    for expected in ("failed", "failed", "attempt-capped"):
+        rc, out = _run(argv)
+        assert out["status"] == expected, out
+    assert len(launches) == 2, "third dispatch must not launch a session"
+
+
+def test_telemetry_records_executed_session(tmp_path, monkeypatch):
+    _exec_env(tmp_path, monkeypatch)
+    fixture = _fixture(tmp_path, {
+        "ready_issues": [_ready_issue()],
+        "changes_requested_prs": [],
+    })
+    state = tmp_path / "state"
+    rc, out = _run([
+        "agent_pipeline_controller.py", "--repo", "Leostruka/devin-bundle",
+        "--role", "implementer", "--fixture", str(fixture),
+        "--state-dir", str(state), "--policy", str(POLICY),
+        "--workspace", str(tmp_path), "--execute"])
+    assert rc == 0
+    lines = (state / "lane-telemetry.jsonl").read_text(
+        encoding="utf-8").strip().splitlines()
+    assert len(lines) == 1
+    record = json.loads(lines[0])
+    assert record["role"] == "implementer"
+    assert record["outcome"] == "executed"
+    assert record["tier"] == "agent:tier0"
+    assert record["target_number"] == 5
+    assert record["attempt"] == 1
+    assert "duration_seconds" in record and "ts" in record
+    assert record["model"]
