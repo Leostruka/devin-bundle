@@ -203,6 +203,7 @@ def _write_registry(path, data):
 
 LOCK_STALE_SECONDS = 30.0
 LOCK_POLL_SECONDS = 0.02
+LOCK_PERMISSION_TIMEOUT = 10.0
 
 
 def _registry_lock_path(path):
@@ -249,13 +250,29 @@ class _RegistryLock:
 
     def acquire(self):
         self.registry_path.parent.mkdir(parents=True, exist_ok=True)
+        permission_error_since = None
         while True:
             try:
                 self.fd = os.open(
                     str(self.lock_path),
                     os.O_WRONLY | os.O_CREAT | os.O_EXCL)
             except FileExistsError:
+                permission_error_since = None
                 self._remove_stale_lock()
+                time.sleep(LOCK_POLL_SECONDS)
+                continue
+            except PermissionError:
+                # Windows transient: a lockfile in delete-pending state, or
+                # briefly held without share-delete by a concurrent reader,
+                # reports EACCES instead of FileExistsError. The window is
+                # milliseconds, so treat it as contention. A persistent
+                # permission problem does not clear; bound the retry and
+                # re-raise instead of spinning forever.
+                now = time.monotonic()
+                if permission_error_since is None:
+                    permission_error_since = now
+                if now - permission_error_since > LOCK_PERMISSION_TIMEOUT:
+                    raise
                 time.sleep(LOCK_POLL_SECONDS)
                 continue
             try:
@@ -275,10 +292,19 @@ class _RegistryLock:
             os.close(self.fd)
             self.fd = None
         if self._lock_matches():
-            try:
-                self.lock_path.unlink()
-            except FileNotFoundError:
-                pass
+            for _attempt in range(5):
+                try:
+                    self.lock_path.unlink()
+                    return
+                except FileNotFoundError:
+                    return
+                except PermissionError:
+                    # Same Windows transient as in acquire: a concurrent
+                    # reader can briefly hold the lockfile without
+                    # share-delete. Retry for a moment, then leave the file
+                    # for the stale-lock sweeper; mutual exclusion is never
+                    # weakened by a leftover lockfile.
+                    time.sleep(LOCK_POLL_SECONDS)
 
     def __enter__(self):
         return self.acquire()

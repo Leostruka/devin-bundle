@@ -398,3 +398,64 @@ def test_concurrent_record_updates_both_survive(tmp_path):
         "branch-a", "branch-b"]
     assert sorted(lane["path"] for lane in data["lanes"]) == [
         str(tmp_path / "lane-a"), str(tmp_path / "lane-b")]
+
+
+def test_lock_acquire_retries_transient_permission_error(tmp_path, monkeypatch):
+    """Windows reports EACCES instead of FileExistsError when a lockfile is
+    delete-pending or briefly held without share-delete. Observed live:
+    pytest-xdist CI run 51874802399 job 160380202662 failed with
+    'registry lock failed: [Errno 13] Permission denied', and a six-worker
+    acquire/release hammer reproduced EACCES in 1 of 1800 iterations."""
+    registry = tmp_path / "registry.json"
+    real_open = os.open
+    state = {"fails": 3}
+
+    def flaky_open(path, flags, *args, **kwargs):
+        if str(path).endswith(".lock") and state["fails"] > 0:
+            state["fails"] -= 1
+            raise PermissionError(13, "Permission denied", str(path))
+        return real_open(path, flags, *args, **kwargs)
+
+    monkeypatch.setattr(registry_module.os, "open", flaky_open)
+    lock = registry_module._RegistryLock(registry)
+    lock.acquire()
+    assert state["fails"] == 0
+    lock.release()
+    assert not lock.lock_path.exists()
+
+
+def test_lock_acquire_raises_persistent_permission_error(tmp_path, monkeypatch):
+    monkeypatch.setattr(registry_module, "LOCK_PERMISSION_TIMEOUT", 0.1)
+
+    def always_denied(path, flags, *args, **kwargs):
+        if str(path).endswith(".lock"):
+            raise PermissionError(13, "Permission denied", str(path))
+        return 0
+
+    monkeypatch.setattr(registry_module.os, "open", always_denied)
+    lock = registry_module._RegistryLock(tmp_path / "registry.json")
+    with pytest.raises(PermissionError):
+        lock.acquire()
+
+
+def test_lock_contention_stress_no_permission_escape(tmp_path):
+    registry = tmp_path / "registry.json"
+    failures = []
+
+    def worker():
+        try:
+            for _ in range(150):
+                lock = registry_module._RegistryLock(registry)
+                lock.acquire()
+                lock.release()
+        except Exception as exc:  # noqa: BLE001 - any escape is the bug
+            failures.append(repr(exc))
+
+    threads = [threading.Thread(target=worker) for _ in range(4)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=60)
+    assert not any(thread.is_alive() for thread in threads)
+    assert failures == []
+    assert not (tmp_path / "registry.json.lock").exists()
