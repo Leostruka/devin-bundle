@@ -54,7 +54,10 @@ Use a disposable git clone under `/tmp`:
    directory so `/workspace` remains untouched input.
 2. New issue target: fetch `origin/main` and create branch
    `improvement/agent-YYYYMMDD-<issue-number>-<short-slug>`.
-3. PR fix target: fetch the PR head branch and reuse that exact branch.
+3. PR fix target: fetch the PR head branch and reuse that exact branch. When
+   the fix evidence is a `LANE_MERGE: conflict` note, the expected work is a
+   rebase onto current `origin/main` resolving the conflict, not new feature
+   work; keep the existing diff semantics intact.
 4. Before delivery, confirm local `HEAD` equals the remote base or PR head the
    helper will commit onto. If it does not, refetch instead of overwriting
    concurrent work.
@@ -74,17 +77,31 @@ Use a disposable git clone under `/tmp`:
 
 ## Validation gates
 
-Run in order and record exact commands plus decisive output:
+Gates are tier-aware. The prompt declares `TARGET_TIER`; run only the gates
+for that tier and report the rest as `skip`:
+
+| Tier | scoped | full suite | held-out | audit |
+|---|---|---|---|---|
+| `agent:tier0` | pass required | skip | skip | skip |
+| `agent:tier1` | pass required | skip | skip | pass required |
+| `agent:tier2` or none | pass required | pass required | pass required | pass required |
+
+Rationale: the PR CI matrix (3 operating systems, 2 Python versions) is the
+full-suite gate for every auto-mergeable tier, and the merger requires green
+CI bound to the exact head. In-lane full-suite reruns duplicate that evidence
+and fail for environmental reasons unrelated to the change. Rust tests still
+run when Rust files changed; exporter dry-run still runs when exported bundle
+resources changed, regardless of tier.
+
+Commands for the gates that apply:
 
 1. Scoped tests for edited behavior.
-2. `python -m pytest tests -q -n auto --dist loadfile`.
-3. `python -m pytest tests/held-out -q -n auto --dist loadfile`.
+2. `python -m pytest tests -q -n auto --dist loadfile` (full suite).
+3. `python -m pytest tests/held-out -q -n auto --dist loadfile` (held-out).
 4. `python audit.py`.
-5. Rust tests when Rust files changed.
-6. Exporter dry-run when exported bundle resources changed.
 
-If a gate fails and cannot be fixed inside scope, stop `FAILED` or `BLOCKED`.
-Do not claim green evidence from another session.
+If a required gate fails and cannot be fixed inside scope, stop `FAILED` or
+`BLOCKED`. Do not claim green evidence from another session.
 
 ## Delivery
 
@@ -109,6 +126,23 @@ Do not claim green evidence from another session.
    `agent:in-progress` from the issue because the PR labels become the queue
    state. Do not use the issue for further queue dispatch while the PR exists.
 7. Never merge the PR.
+
+## Failure handling
+
+The prompt declares `ATTEMPT_NUMBER` and `MAX_ATTEMPTS` for the current
+target signature. When the session ends `FAILED` or `BLOCKED` before a PR
+exists:
+
+1. Issue target with `ATTEMPT_NUMBER` below `MAX_ATTEMPTS`: requeue for one
+   retry. Post a one-line failure comment naming the failing gate, add
+   `agent:ready`, and only then remove `agent:in-progress`. This ordering
+   keeps the target in the queue across a crash.
+2. Issue target at `MAX_ATTEMPTS`: do not retry. Add `agent:human-review`,
+   only then remove `agent:in-progress`, and comment the failure evidence.
+3. PR fix target: leave labels unchanged and report `FAILED`; the watchdog
+   owns recovery of orphaned PR work.
+4. Never requeue when the failure is a policy, permission, or scope rejection;
+   that is terminal `BLOCKED` and goes straight to `agent:human-review`.
 
 ## Final response contract
 

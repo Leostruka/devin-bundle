@@ -187,7 +187,19 @@ def _read_target(state_dir, role):
     kind, number = raw.split(":", 1)
     if kind not in ("issue", "pr", "main") or not number.isdigit():
         return None, "target file malformed"
-    return {"kind": kind, "number": int(number)}, None
+    target = {"kind": kind, "number": int(number)}
+    try:
+        report = json.loads(
+            (state_dir / (role + ".json")).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        report = {}
+    reported = report.get("target") or {}
+    if (reported.get("kind") == kind
+            and reported.get("number") == int(number)):
+        for key in ("tier", "reason"):
+            if reported.get(key):
+                target[key] = reported[key]
+    return target, None
 
 
 def _skill_reference(skill):
@@ -197,7 +209,7 @@ def _skill_reference(skill):
     return ".agents/skills/" + skill + "/SKILL.md"
 
 
-def _prompt(role, target, repo, policy_path):
+def _prompt(role, target, repo, policy_path, attempt=None, max_attempts=None):
     skill = SKILL_NAMES[role]
     lines = [
         "MODE: " + skill,
@@ -214,6 +226,12 @@ def _prompt(role, target, repo, policy_path):
         lines.insert(2, "TARGET_NUMBER: " + str(target["number"]))
         if target["kind"] == "pr":
             lines.insert(3, "TARGET_PR: " + str(target["number"]))
+        tier = target.get("tier")
+        if tier:
+            lines.insert(4, "TARGET_TIER: " + str(tier))
+        if attempt is not None and max_attempts is not None:
+            lines.insert(5, "ATTEMPT_NUMBER: " + str(attempt))
+            lines.insert(6, "MAX_ATTEMPTS: " + str(max_attempts))
     return "\n".join(lines) + "\n"
 
 
@@ -271,6 +289,16 @@ def _write_redacted(path, text):
 def _role_status(stdout):
     matches = re.findall(r"(?m)^STATUS:\s*([A-Z_]+)\b", stdout or "")
     return matches[-1] if matches else ""
+
+
+def _write_telemetry(state_dir, record):
+    path = Path(state_dir) / "lane-telemetry.jsonl"
+    try:
+        with path.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(record, sort_keys=True) + "\n")
+        path.chmod(0o600)
+    except OSError:
+        pass
 
 
 def _write_attempt(path, signature, rc, previous):
@@ -481,7 +509,25 @@ def run(argv):
                     "preflight_status": preflight_status,
                     "executed": False}, 0
 
-    prompt = _prompt(args.role, target, args.repo, args.policy)
+    attempt_path = state_dir / (args.role + ".attempt.json")
+    if target:
+        signature = json.dumps(
+            {"kind": target["kind"], "number": target["number"]},
+            sort_keys=True)
+    else:
+        signature = "free-role"
+    try:
+        previous = json.loads(attempt_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        previous = {}
+    if previous.get("signature") != signature:
+        previous = {}
+    max_attempts = int(oracle.get("max_target_attempts") or 2)
+    attempt_number = int(previous.get("failure_count") or 0) + 1
+
+    prompt = _prompt(
+        args.role, target, args.repo, args.policy,
+        attempt=attempt_number, max_attempts=max_attempts)
     stamp = str(time.time_ns())
     prompt_path = state_dir / (args.role + "." + stamp + ".prompt.md")
     try:
@@ -504,16 +550,19 @@ def run(argv):
     if not args.execute:
         return plan, 0
 
-    attempt_path = state_dir / (args.role + ".attempt.json")
-    signature = json.dumps(target, sort_keys=True) if target else "free-role"
+    if target and attempt_number > max_attempts:
+        result = dict(plan)
+        result.update({
+            "status": "attempt-capped",
+            "reason": "target exceeded max attempts without resolution; "
+                      "human review owns it now",
+        })
+        return result, 0
+
     cooldown_seconds = args.cooldown_seconds
     if args.role == "watchdog" and target_reason == "freeze-active":
         cooldown_seconds = int(
             oracle.get("freeze_review_cooldown_seconds") or cooldown_seconds)
-    try:
-        previous = json.loads(attempt_path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        previous = {}
     if previous.get("signature") == signature:
         failures = int(previous.get("failure_count") or 0)
         if failures > 0:
@@ -555,6 +604,7 @@ def run(argv):
                 "ok": False, "status": "error",
                 "error": "session scratch unavailable: %s" % exc,
                 "role": args.role, "executed": False}, 1
+        session_start = time.time()
         proc, error = _launch_devin(
             args.devin_bin, Path(args.workspace), prompt_path,
             plan["model"], args.timeout, sandbox=sandbox,
@@ -564,8 +614,23 @@ def run(argv):
             respect_workspace_trust=bool(
                 oracle.get("respect_workspace_trust", False)),
             session_cwd=scratch)
+        duration_seconds = round(time.time() - session_start, 1)
+        telemetry = {
+            "ts": int(session_start),
+            "role": args.role,
+            "model": plan["model"],
+            "attempt": attempt_number,
+            "duration_seconds": duration_seconds,
+        }
+        if target:
+            telemetry["target_kind"] = target.get("kind")
+            telemetry["target_number"] = target.get("number")
+            if target.get("tier"):
+                telemetry["tier"] = target.get("tier")
         log_path = state_dir / (args.role + "." + stamp + ".log")
         if error and proc is None:
+            telemetry["outcome"] = "launch-error"
+            _write_telemetry(state_dir, telemetry)
             _write_attempt(attempt_path, signature, 1, previous)
             return {
                 "ok": False, "status": "error", "error": error,
@@ -595,6 +660,10 @@ def run(argv):
             result["error"] = "role final status contract failed"
         result["ok"] = success
         effective_rc = rc if rc != 0 else (0 if success else 1)
+        telemetry["outcome"] = "executed" if success else "failed"
+        telemetry["rc"] = rc
+        telemetry["role_status"] = role_status or "missing"
+        _write_telemetry(state_dir, telemetry)
         _write_attempt(attempt_path, signature, effective_rc, previous)
         return result, 0 if success else 1
     finally:

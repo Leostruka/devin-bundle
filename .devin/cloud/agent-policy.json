@@ -229,6 +229,7 @@
     "process_model": "in-process",
     "respect_workspace_trust": false,
     "max_parallel_agent_sessions": 1,
+    "max_target_attempts": 2,
     "supervisor_service": "supervisor",
     "supervisor_profile": "pipeline",
     "queue_interval_seconds": 300,
