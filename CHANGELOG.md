@@ -6,6 +6,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- fix(worktree-registry): tolerate transient Windows EACCES in concurrent lock acquire/release - delete-pending lockfiles report Permission denied instead of FileExistsError, racing CI workers out with exit 2 (#802, refs #785)
 - fix(cloud): lane calibration - tier-aware implementer gates (CI matrix is the full-suite gate for auto-mergeable tiers), merge-conflict routing to implementer rebase instead of human escalation, deterministic target attempt cap with retry budget, per-session runtime telemetry in lane-telemetry.jsonl with planner rollup (#801)
 - fix(cloud): reap orphaned per-session relay socats after each lane session - Devin CLI leaves claude-*.sock relays behind on session exit, accumulating orphans in the long-lived supervisor container (#794)
 - feat(cloud): daily-planner lane role - advisory start-of-day alignment on swe-2-1-max at 09:00 UTC, rolling issue comments with duplicate markers, zero-recommendation contract (#792)
