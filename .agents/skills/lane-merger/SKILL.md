@@ -54,6 +54,14 @@ Before merging:
     CI, add `agent:changes-requested`, only then remove `agent:review-pass`,
     post a concise `LANE_CI: failed` note with the failing check names, and
     exit `SKIP`. Do not merge or create a review-loop marker.
+12. Merge-conflict recovery: when the merge state is dirty or conflicting
+    rather than cleanly mergeable, the correct owner is the implementer, not
+    a human. Add `agent:changes-requested`, only then remove
+    `agent:review-pass`, post a concise `LANE_MERGE: conflict` note naming
+    the conflicting state, and exit `SKIP`. Do not escalate routine rebase
+    work to `agent:human-review`. Escalate to a human only when the conflict
+    evidences a policy or scope problem rather than ordinary concurrent
+    merges.
 
 ## Merge action
 
